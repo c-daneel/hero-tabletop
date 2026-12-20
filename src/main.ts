@@ -2073,8 +2073,8 @@ renderSquadDraft();
     await tabletop.loadAllAssets();
     assetsLoaded = true;
     tabletop.buildFromState(state);
-    loadingStatus.textContent = '12 Sculpted Heroes & Villains • 10 Arenas Ready!';
-    loadingStatus.style.color = '#4ade80';
+    loadingStatus.textContent = 'Alpha 0.1';
+    loadingStatus.style.color = '';
     renderSquadDraft();
     setStudioStep('heroes');
   } catch (err) {
