@@ -13,6 +13,7 @@ import {
   getFigure,
   getNextActionableFigure,
   getReachableTiles,
+  getTeamTurnActionLimit,
   getValidCloseTargets,
   getValidOutwitTargets,
   getValidRangedTargets,
@@ -20,6 +21,7 @@ import {
   hasActivePower,
   hasRemainingCostedActions,
   hasRemainingFigureActions,
+  hasRemainingTeamActions,
   resolveAttack,
   resolveMove,
   resolveOutwit,
@@ -803,5 +805,61 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
     expect(mobileTemplateHtml).toContain('function hasRemainingFigActions(');
     expect(mobileTemplateHtml).toContain('function getNextActionableFig(');
     expect(mobileTemplateHtml).toContain('function autoSelectNextUnitIfDone(');
+  });
+
+  it('caps turn actions to surviving heroes when allies are KOed and detects turn end across resting & free-power turns', () => {
+    const st = createInitialGameState('hotseat', 'alley');
+    const [thor, ironman, spidey] = st.figures.filter((f) => f.team === 'heroes');
+
+    // KO Iron Man -> only 2 surviving Avengers!
+    ironman.ko = true;
+    expect(getTeamTurnActionLimit(st, 'heroes')).toBe(2);
+
+    // Cycle turns to Heroes -> actionsRemaining must start at 2 (not 3!)
+    endTurn(st);
+    endTurn(st);
+    expect(st.activeTeam).toBe('heroes');
+    expect(st.actionsRemaining).toBe(2);
+    expect(hasRemainingCostedActions(st)).toBe(true);
+
+    // Move Thor (1st survivor) -> 1 action left, Spidey still actionable
+    resolveMove(st, thor.instanceId, { x: 3, y: 4 });
+    expect(st.actionsRemaining).toBe(1);
+    expect(hasRemainingCostedActions(st)).toBe(true);
+    expect(getNextActionableFigure(st, thor.instanceId)?.instanceId).toBe(spidey.instanceId);
+
+    // Move Spider-Man (2nd & last survivor) -> 0 actions left, turn is complete!
+    resolveMove(st, spidey.instanceId, { x: 6, y: 4 });
+    expect(st.actionsRemaining).toBe(0);
+    expect(hasRemainingCostedActions(st)).toBe(false);
+
+    // KO Spider-Man too -> only 1 surviving hero (Thor)!
+    spidey.ko = true;
+    endTurn(st);
+    endTurn(st);
+    expect(st.actionsRemaining).toBe(1);
+    expect(getTeamTurnActionLimit(st, 'heroes')).toBe(1);
+
+    // If sole survivor Thor has 2 action tokens (resting) and no free powers -> no remaining team actions!
+    thor.actionTokens = 2;
+    expect(hasRemainingCostedActions(st)).toBe(false);
+    expect(hasRemainingTeamActions(st)).toBe(false);
+
+    // If sole survivor has 2 action tokens BUT has free Perplex -> team still has 1 free action, then 0 once spent!
+    thor.ko = true;
+    spidey.ko = false;
+    spidey.clickIndex = 0; // Click 1 has Perplex
+    spidey.actionTokens = 2;
+    spidey.actedThisTurn = false;
+    spidey.freePowerUsedThisTurn = false;
+    expect(hasRemainingCostedActions(st)).toBe(false);
+    expect(hasRemainingTeamActions(st)).toBe(true);
+    resolvePerplex(st, spidey.instanceId, spidey.instanceId, 'attack', 1);
+    expect(hasRemainingTeamActions(st)).toBe(false);
+
+    // Verify 1:1 mobile template parity for surviving-hero action limits & rest-turn auto-end
+    expect(mobileTemplateHtml).toContain('getTeamActionLimit');
+    expect(mobileTemplateHtml).toContain('function hasUsableCosted(');
+    expect(mobileTemplateHtml).toContain('function hasRemainingTeamActions(');
   });
 });

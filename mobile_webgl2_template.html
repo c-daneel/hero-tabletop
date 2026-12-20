@@ -936,8 +936,9 @@
   }
 
   const adjToEnemy = (st, f) => st.figures.some(o => !o.ko && o.team !== f.team && areAdj(st, f.pos, o.pos));
+  const getTeamActionLimit = (st, team = st.activeTeam) =>
+    Math.min(st.maxActions, st.figures.filter(f => !f.ko && f.team === team).length);
   const canCosted = (st, f) => !st.winner && !f.ko && f.team === st.activeTeam && st.actions > 0 && !f.acted && f.tokens < 2;
-  const hasRemainingCosted = (st) => !st.winner && st.actions > 0 && st.figures.some(f => canCosted(st, f));
 
   function checkLoS(st, from, to, ignoreIds = new Set()) {
     if (from.x === to.x && from.y === to.y) return { clear: true, hindered: false };
@@ -1072,13 +1073,32 @@
     return getSupportTargets(st, f, true).filter(t => !!getFirstOutwitPower(st, t));
   }
 
+  function hasUsableCosted(st, f) {
+    if (!canCosted(st, f)) return false;
+    if (getReachable(st, f).size > 0) return true;
+    if (getCloseTargets(st, f).length > 0) return true;
+    if (getRangedTargets(st, f).length > 0) return true;
+    return false;
+  }
+
+  function hasRemainingCosted(st) {
+    if (st.winner || st.actions <= 0) return false;
+    return st.figures.some(f => hasUsableCosted(st, f));
+  }
+
   function hasRemainingFigActions(st, f) {
     if (st.winner || !f || f.ko || f.team !== st.activeTeam) return false;
-    if (canCosted(st, f)) return true;
+    if (hasUsableCosted(st, f)) return true;
     if (!f.poisonUsed && !f.acted && hasPower(st, f, 'poison') && getCloseTargets(st, f).length > 0) return true;
     if (!f.freeUsed && hasPower(st, f, 'perplex') && getSupportTargets(st, f, false).length > 0) return true;
     if (!f.freeUsed && hasPower(st, f, 'outwit') && getOutwitTargets(st, f).length > 0) return true;
     return false;
+  }
+
+  function hasRemainingTeamActions(st) {
+    if (st.winner) return false;
+    if (hasRemainingCosted(st)) return true;
+    return st.figures.some(f => !f.ko && f.team === st.activeTeam && hasRemainingFigActions(st, f));
   }
 
   function getNextActionableFig(st, currentId = null) {
@@ -1108,7 +1128,15 @@
     const before = target.click;
     target.click = Math.min(len, target.click + clicks);
     const dealt = target.click - before;
-    if (target.click >= len) { target.ko = true; checkWinner(st); return { dealt, ko: true, before, after: target.click }; }
+    if (target.click >= len) {
+      target.ko = true;
+      if (target.team === st.activeTeam) {
+        const remSurvivors = st.figures.filter(f => !f.ko && f.team === st.activeTeam && !f.acted).length;
+        st.actions = Math.min(st.actions, remSurvivors);
+      }
+      checkWinner(st);
+      return { dealt, ko: true, before, after: target.click };
+    }
     return { dealt, ko: false, before, after: target.click };
   }
 
@@ -1344,10 +1372,10 @@
     }
     st.activeTeam = st.activeTeam === 'heroes' ? 'villains' : 'heroes';
     if (st.activeTeam === 'heroes') st.turn += 1;
-    st.actions = st.maxActions;
+    st.actions = getTeamActionLimit(st, st.activeTeam);
     st.mods = st.mods.filter(m => m.expTeam !== st.activeTeam);
     st.outwits = st.outwits.filter(o => o.expTeam !== st.activeTeam);
-    st.log.unshift(`— Turn ${st.turn}: ${st.activeTeam === 'heroes' ? 'Avengers' : 'Masters of Doom'} —`);
+    st.log.unshift(`— Turn ${st.turn}: ${st.activeTeam === 'heroes' ? 'Avengers' : 'Masters of Doom'} (${st.actions} action${st.actions === 1 ? '' : 's'}) —`);
     return evts;
   }
 
@@ -2581,6 +2609,8 @@
   let hoveredFigId = null;
   let animating = false;
   let autoEndingTurn = false;
+  let autoEndReason = 'done';
+  let consecutiveRestAutoEnds = 0;
   let started = false;
   let isLightTheme = document.documentElement.classList.contains('light');
 
@@ -3856,6 +3886,7 @@
 
   async function playEvents(events) {
     if (!events.length) return;
+    if (events.some(e => e.type !== 'clear')) consecutiveRestAutoEnds = 0;
     if (inspectMode) exitInspectMode(true);
     animating = true;
     reachablePaths.clear(); targetSet.clear();
@@ -4131,6 +4162,10 @@
     selectUnit(first?.id || null);
     if (state.mode === 'vs_ai' && state.activeTeam === 'villains' && !state.winner) {
       await runAi();
+      return;
+    }
+    if (!state.winner && !hasRemainingTeamActions(state)) {
+      await maybeAutoEndTurn({ restTurn: true });
     }
   }
 
@@ -4142,6 +4177,7 @@
       if (!act) break;
       const evts = act();
       if (!evts.length) break;
+      consecutiveRestAutoEnds = 0;
       await playEvents(evts);
     }
     if (!state.winner && state.activeTeam === 'villains') {
@@ -4152,6 +4188,11 @@
     if (!state.winner) {
       const nextHero = getNextActionableFig(state, null) || state.figures.find(f => !f.ko && f.team === 'heroes');
       selectUnit(nextHero?.id || null);
+      renderUI();
+      if (!hasRemainingTeamActions(state)) {
+        await maybeAutoEndTurn({ restTurn: true });
+      }
+      return;
     } else showVictory();
     renderUI();
   }
@@ -4168,22 +4209,33 @@
     }
   }
 
-  async function maybeAutoEndTurn() {
+  async function maybeAutoEndTurn(opts = {}) {
     if (animating || !started || state.winner) return;
     if (state.mode === 'vs_ai' && state.activeTeam === 'villains') return;
     if (mode === 'charge_attack' || mode === 'running_shot_attack') return;
-    if (hasRemainingCosted(state)) {
+
+    const stillHasMoves = () => (opts.afterFreePower || opts.restTurn)
+      ? hasRemainingTeamActions(state)
+      : hasRemainingCosted(state);
+
+    if (stillHasMoves()) {
       autoSelectNextUnitIfDone();
       return;
     }
 
+    if (opts.restTurn) {
+      if (consecutiveRestAutoEnds >= 2) return;
+      consecutiveRestAutoEnds += 1;
+    }
+
+    autoEndReason = opts.restTurn ? 'rest' : 'done';
     autoEndingTurn = true;
     animating = true;
     renderUI();
-    await sleep(650);
+    await sleep(opts.restTurn ? 950 : 650);
     autoEndingTurn = false;
     animating = false;
-    if (!state.winner && !hasRemainingCosted(state)) {
+    if (!state.winner && !stillHasMoves()) {
       await runEndTurn();
     } else {
       autoSelectNextUnitIfDone();
@@ -4211,8 +4263,7 @@
       else if (mode === 'outwit_target') evts = resolveOutwit(state, active.id, figureId);
       setMode('idle');
       await playEvents(evts);
-      if (prevMode !== 'perplex_target' && prevMode !== 'outwit_target') await maybeAutoEndTurn();
-      else autoSelectNextUnitIfDone();
+      await maybeAutoEndTurn({ afterFreePower: prevMode === 'perplex_target' || prevMode === 'outwit_target' });
       return;
     }
 
@@ -4337,7 +4388,8 @@
     tb.textContent = `T${state.turn} • ${teamTag}`;
     tb.style.color = state.activeTeam === 'heroes' ? '#60a5fa' : '#f87171';
 
-    document.getElementById('action-pips').innerHTML = Array.from({ length: state.maxActions }, (_, i) =>
+    const totalPips = Math.max(state.actions, getTeamActionLimit(state));
+    document.getElementById('action-pips').innerHTML = Array.from({ length: totalPips }, (_, i) =>
       `<span class="inline-block w-2.5 h-2.5 rounded-full" style="background:${i < state.actions ? '#f59e0b' : 'rgba(148,163,184,0.28)'}"></span>`
     ).join('');
 
@@ -4383,7 +4435,7 @@
         outwit_target: 'Tap enemy to strip their defense power!',
       };
       const msg = autoEndingTurn
-        ? 'All moves complete — ending turn...'
+        ? (autoEndReason === 'rest' ? 'Surviving heroes resting — clearing tokens...' : 'All moves complete — ending turn...')
         : isAiTurn && !state.winner
           ? 'Masters of Doom AI is acting...'
           : hints[mode];
@@ -4427,7 +4479,7 @@
         addBtn('Close', cT.length ? `${cT.length} in reach` : 'No adj', !ok || !cT.length, mode === 'close_attack', () => setMode(mode === 'close_attack' ? 'idle' : 'close_attack'));
         if (bp.range > 0) addBtn('Blast', rT.length ? `${rT.length} LoS` : `Rng ${bp.range}`, !ok || !rT.length, mode === 'ranged_attack', () => setMode(mode === 'ranged_attack' ? 'idle' : 'ranged_attack'));
         if (hasPower(state, fig, 'quake')) addBtn('Quake', 'AoE KB', !ok || !cT.length, false, async () => { setMode('idle'); await playEvents(resolveQuake(state, fig.id)); await maybeAutoEndTurn(); });
-        if (hasPower(state, fig, 'poison')) addBtn('Poison', fig.acted ? 'Pre-move' : 'FREE Adj', animating || fig.poisonUsed || fig.acted || !cT.length, false, async () => { setMode('idle'); await playEvents(resolvePoison(state, fig.id)); autoSelectNextUnitIfDone(); }, true);
+        if (hasPower(state, fig, 'poison')) addBtn('Poison', fig.acted ? 'Pre-move' : 'FREE Adj', animating || fig.poisonUsed || fig.acted || !cT.length, false, async () => { setMode('idle'); await playEvents(resolvePoison(state, fig.id)); await maybeAutoEndTurn({ afterFreePower: true }); }, true);
         if (hasPower(state, fig, 'perplex')) {
           const pEnemyT = getSupportTargets(state, fig, true);
           addBtn('Perplex+', 'FREE +ATK', animating || fig.freeUsed, mode === 'perplex_target' && perplexOpt.delta > 0, () => { perplexOpt = { stat: 'attack', delta: 1 }; setMode(mode === 'perplex_target' ? 'idle' : 'perplex_target'); }, true);
@@ -5004,6 +5056,8 @@
     }
 
     inspectMode = false;
+    autoEndingTurn = false;
+    consecutiveRestAutoEnds = 0;
     showcaseBpId = null;
     closeHeroCardModal();
     mode = 'idle';

@@ -112,6 +112,11 @@ export function getEffectiveStats(state: GameState, fig: FigureState): {
   };
 }
 
+export function getTeamTurnActionLimit(state: GameState, team: TeamId = state.activeTeam): number {
+  const surviving = state.figures.filter((f) => !f.ko && f.team === team).length;
+  return Math.min(state.maxActionsPerTurn, surviving);
+}
+
 export function canFigureTakeCostedAction(state: GameState, fig: FigureState): boolean {
   if (state.winner) return false;
   if (fig.ko) return false;
@@ -122,14 +127,22 @@ export function canFigureTakeCostedAction(state: GameState, fig: FigureState): b
   return true;
 }
 
+export function hasUsableCostedAction(state: GameState, fig: FigureState): boolean {
+  if (!canFigureTakeCostedAction(state, fig)) return false;
+  if (getReachableTiles(state, fig).paths.size > 0) return true;
+  if (getValidCloseTargets(state, fig).length > 0) return true;
+  if (getValidRangedTargets(state, fig).length > 0) return true;
+  return false;
+}
+
 export function hasRemainingCostedActions(state: GameState): boolean {
   if (state.winner || state.actionsRemaining <= 0) return false;
-  return state.figures.some((f) => canFigureTakeCostedAction(state, f));
+  return state.figures.some((f) => hasUsableCostedAction(state, f));
 }
 
 export function hasRemainingFigureActions(state: GameState, fig: FigureState): boolean {
   if (state.winner || fig.ko || fig.team !== state.activeTeam) return false;
-  if (canFigureTakeCostedAction(state, fig)) return true;
+  if (hasUsableCostedAction(state, fig)) return true;
   if (
     !fig.poisonUsedThisTurn &&
     !fig.actedThisTurn &&
@@ -153,6 +166,12 @@ export function hasRemainingFigureActions(state: GameState, fig: FigureState): b
     return true;
   }
   return false;
+}
+
+export function hasRemainingTeamActions(state: GameState): boolean {
+  if (state.winner) return false;
+  if (hasRemainingCostedActions(state)) return true;
+  return state.figures.some((f) => !f.ko && f.team === state.activeTeam && hasRemainingFigureActions(state, f));
 }
 
 export function getNextActionableFigure(
@@ -581,6 +600,12 @@ export function applyDamageClicks(state: GameState, target: FigureState, clicks:
   const dealt = target.clickIndex - before;
   if (target.clickIndex >= bp.dial.length) {
     target.ko = true;
+    if (target.team === state.activeTeam) {
+      const remainingSurvivors = state.figures.filter(
+        (f) => !f.ko && f.team === state.activeTeam && !f.actedThisTurn,
+      ).length;
+      state.actionsRemaining = Math.min(state.actionsRemaining, remainingSurvivors);
+    }
     checkWinner(state);
     return { clicksDealt: dealt, ko: true };
   }
@@ -1116,13 +1141,15 @@ export function endTurn(state: GameState): CombatEvent[] {
   if (state.activeTeam === 'heroes') {
     state.turnNumber += 1;
   }
-  state.actionsRemaining = state.maxActionsPerTurn;
+  state.actionsRemaining = getTeamTurnActionLimit(state, state.activeTeam);
 
   // Expire Perplex & Outwit buffs belonging to the team whose turn just started
   state.modifiers = state.modifiers.filter((m) => m.expiresOnTeamTurn !== state.activeTeam);
   state.outwits = state.outwits.filter((o) => o.expiresOnTeamTurn !== state.activeTeam);
 
   const label = state.activeTeam === 'heroes' ? 'Avengers' : 'Masters of Doom';
-  state.log.unshift(`--- Turn ${state.turnNumber}: ${label}'s Turn (${state.actionsRemaining} actions) ---`);
+  state.log.unshift(
+    `--- Turn ${state.turnNumber}: ${label}'s Turn (${state.actionsRemaining} action${state.actionsRemaining === 1 ? '' : 's'}) ---`,
+  );
   return events;
 }

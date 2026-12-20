@@ -13,6 +13,7 @@ import {
   getFigure,
   getNextActionableFigure,
   getReachableTiles,
+  getTeamTurnActionLimit,
   getValidCloseTargets,
   getValidOutwitTargets,
   getValidRangedTargets,
@@ -20,6 +21,7 @@ import {
   hasActivePower,
   hasRemainingCostedActions,
   hasRemainingFigureActions,
+  hasRemainingTeamActions,
   isPowerOutwitted,
   resolveAttack,
   resolveMove,
@@ -155,6 +157,8 @@ let activeReachable = new Map<string, GridCoord[]>();
 let validTargetIds = new Set<string>();
 let isAnimating = false;
 let autoEndingTurn = false;
+let autoEndReason: 'done' | 'rest' = 'done';
+let consecutiveRestAutoEnds = 0;
 let matchStarted = false;
 let diceBannerTimer: number | null = null;
 
@@ -298,6 +302,9 @@ function selectFigure(figureId: string | null): void {
 
 async function playAndSync(events: CombatEvent[]): Promise<void> {
   if (events.length === 0) return;
+  if (events.some((e) => e.type !== 'clear_tokens')) {
+    consecutiveRestAutoEnds = 0;
+  }
   isAnimating = true;
   tabletop.clearHighlights();
   tabletop.setTargetHighlights([]);
@@ -331,22 +338,34 @@ function autoSelectNextHeroIfDone(): void {
   }
 }
 
-async function maybeAutoEndTurn(): Promise<void> {
+async function maybeAutoEndTurn(opts?: { afterFreePower?: boolean; restTurn?: boolean }): Promise<void> {
   if (isAnimating || !matchStarted || state.winner) return;
   if (state.mode === 'vs_ai' && state.activeTeam === 'villains') return;
   if (actionMode === 'charge_attack' || actionMode === 'running_shot_attack') return;
-  if (hasRemainingCostedActions(state)) {
+
+  const checkStillHasMoves = () =>
+    opts?.afterFreePower || opts?.restTurn
+      ? hasRemainingTeamActions(state)
+      : hasRemainingCostedActions(state);
+
+  if (checkStillHasMoves()) {
     autoSelectNextHeroIfDone();
     return;
   }
 
+  if (opts?.restTurn) {
+    if (consecutiveRestAutoEnds >= 2) return;
+    consecutiveRestAutoEnds += 1;
+  }
+
+  autoEndReason = opts?.restTurn ? 'rest' : 'done';
   autoEndingTurn = true;
   isAnimating = true;
   renderHud();
-  await new Promise((r) => setTimeout(r, 650));
+  await new Promise((r) => setTimeout(r, opts?.restTurn ? 950 : 650));
   autoEndingTurn = false;
   isAnimating = false;
-  if (!state.winner && !hasRemainingCostedActions(state)) {
+  if (!state.winner && !checkStillHasMoves()) {
     await handleEndTurn();
   } else {
     autoSelectNextHeroIfDone();
@@ -370,6 +389,12 @@ async function handleEndTurn(): Promise<void> {
   // If VS AI and it is now Villains' turn, run AI sequence!
   if (state.mode === 'vs_ai' && state.activeTeam === 'villains' && !state.winner) {
     await runAiTurn();
+    return;
+  }
+
+  // If all surviving heroes on this human team are resting (2 tokens) with no free powers, auto-clear their turn!
+  if (!state.winner && !hasRemainingTeamActions(state)) {
+    await maybeAutoEndTurn({ restTurn: true });
   }
 }
 
@@ -385,6 +410,7 @@ async function runAiTurn(): Promise<void> {
     if (!decision) break;
     const events = decision.execute(state);
     if (events.length === 0) break;
+    consecutiveRestAutoEnds = 0;
 
     for (const evt of events) {
       if (evt.dice) showDiceBannerForEvent(evt);
@@ -410,6 +436,11 @@ async function runAiTurn(): Promise<void> {
       state.figures.find((f) => !f.ko && f.team === 'heroes') ??
       null;
     selectFigure(hero?.instanceId ?? null);
+    renderHud();
+    if (!hasRemainingTeamActions(state)) {
+      await maybeAutoEndTurn({ restTurn: true });
+    }
+    return;
   }
   renderHud();
 }
@@ -549,14 +580,14 @@ tabletop.onFigureClick = async (clickedId) => {
       );
       setActionMode('idle');
       await playAndSync(evts);
-      autoSelectNextHeroIfDone();
+      await maybeAutoEndTurn({ afterFreePower: true });
       return;
     }
     if (actionMode === 'outwit_target') {
       const evts = resolveOutwit(state, activeFig.instanceId, clickedId);
       setActionMode('idle');
       await playAndSync(evts);
-      autoSelectNextHeroIfDone();
+      await maybeAutoEndTurn({ afterFreePower: true });
       return;
     }
   }
@@ -891,7 +922,7 @@ function renderActionDock(): void {
         const evts = resolvePoison(state, fig.instanceId);
         setActionMode('idle');
         await playAndSync(evts);
-        autoSelectNextHeroIfDone();
+        await maybeAutoEndTurn({ afterFreePower: true });
       },
     });
   }
@@ -952,7 +983,9 @@ function renderModeBanner(): void {
   };
 
   const msg = autoEndingTurn
-    ? 'ALL MOVES COMPLETE — PASSING TURN...'
+    ? autoEndReason === 'rest'
+      ? 'SURVIVING HEROES RESTING — CLEARING TOKENS...'
+      : 'ALL MOVES COMPLETE — PASSING TURN...'
     : state.mode === 'vs_ai' && state.activeTeam === 'villains' && !state.winner
     ? 'MASTERS OF DOOM AI IS COMMANDING ITS MINIATURES...'
     : hints[actionMode];
@@ -982,9 +1015,10 @@ function renderHud(): void {
   turnTitle.textContent = `TURN ${state.turnNumber} • ${teamLabel}`;
   turnTitle.className = `turn-title ${state.activeTeam}`;
 
+  const totalPips = Math.max(state.actionsRemaining, getTeamTurnActionLimit(state));
   actionPipsEl.innerHTML =
     '<span>ACTIONS:</span>' +
-    Array.from({ length: state.maxActionsPerTurn }, (_, idx) => {
+    Array.from({ length: totalPips }, (_, idx) => {
       return `<span class="act-pip${idx < state.actionsRemaining ? '' : ' used'}"></span>`;
     }).join('');
 
@@ -1687,6 +1721,8 @@ function startNewMatch(mode: GameMode): void {
   if (aiDraftLog) state.log.unshift(aiDraftLog);
   matchStarted = true;
   isAnimating = false;
+  autoEndingTurn = false;
+  consecutiveRestAutoEnds = 0;
   actionMode = 'idle';
   tabletop.buildFromState(state);
   tabletop.resetCamera();
