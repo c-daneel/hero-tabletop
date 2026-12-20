@@ -129,13 +129,23 @@ export interface FigureState {
 
 export type GameMode = 'vs_ai' | 'hotseat';
 
-export type MapId = 'alley' | 'manhattan' | 'helicarrier' | 'latveria' | 'nexus';
+export type MapId =
+  | 'alley'
+  | 'manhattan'
+  | 'helicarrier'
+  | 'latveria'
+  | 'nexus'
+  | 'stark_plaza'
+  | 'asgard_bifrost'
+  | 'wakanda_basin'
+  | 'danger_room'
+  | 'titan_crater';
 
 export interface MapDefinition {
   id: MapId;
   name: string;
   sizeLabel: string;
-  sizeTier: 'small' | 'standard' | 'wide' | 'large' | 'xlarge';
+  sizeTier: 'small' | 'standard' | 'wide' | 'large' | 'xlarge' | 'huge' | 'massive' | 'colossal';
   tagline: string;
   theme: MapId;
   trimColor: string;

@@ -1157,6 +1157,11 @@ function drawArenaBlueprint(mapId: MapId): void {
     helicarrier: '#0f2438',
     latveria: '#0d261f',
     nexus: '#1e1635',
+    stark_plaza: '#132238',
+    asgard_bifrost: '#1c1938',
+    wakanda_basin: '#211634',
+    danger_room: '#1a2230',
+    titan_crater: '#2d1617',
   };
   ctx.fillStyle = bgPalette[mapId] ?? '#111827';
   ctx.fillRect(0, 0, cw, ch);
@@ -1578,7 +1583,7 @@ function renderSquadDraft(): void {
     ? `Pick ${3 - selectedHeroes.length} more hero${3 - selectedHeroes.length === 1 ? '' : 'es'} first`
     : !readyP2
     ? `Pick ${3 - selectedVillains.length} more enemy hero${3 - selectedVillains.length === 1 ? '' : 'es'}`
-    : `Next: Pick from 5 arenas (${getMapDefinition(selectedMapId).name})`;
+    : `Next: Pick from 10 arenas (${getMapDefinition(selectedMapId).name})`;
   if (assetsLoaded) {
     btnStartAi.disabled = !readyP1 || !readyP2;
     btnStartHotseat.disabled = !readyP1 || selectedVillains.length !== 3;
@@ -2001,7 +2006,7 @@ renderSquadDraft();
     await tabletop.loadAllAssets();
     assetsLoaded = true;
     tabletop.buildFromState(state);
-    loadingStatus.textContent = '12 Sculpted Heroes & Villains • 5 Arenas Ready!';
+    loadingStatus.textContent = '12 Sculpted Heroes & Villains • 10 Arenas Ready!';
     loadingStatus.style.color = '#4ade80';
     renderSquadDraft();
     setStudioStep('heroes');

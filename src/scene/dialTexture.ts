@@ -115,15 +115,16 @@ export class BaseDialWindow {
 }
 
 /**
- * Generates bespoke painted WizKids-style Hero-Tabletop battle mat textures for all 5 custom maps:
- * alley (8x6), manhattan (10x8), helicarrier (12x8), latveria (12x10), nexus (14x10).
+ * Generates bespoke painted Hero-Tabletop battle mat textures for all 10 custom maps:
+ * alley (8x6), manhattan (10x8), helicarrier (12x8), latveria (12x10), nexus (14x10),
+ * stark_plaza (16x12), asgard_bifrost (18x12), wakanda_basin (20x14), danger_room (22x14), titan_crater (24x16).
  */
 export function createBattleMatTexture(
   width: number,
   height: number,
   theme: MapId = 'manhattan',
 ): THREE.CanvasTexture {
-  const tilePx = Math.max(120, Math.min(180, Math.round(1800 / Math.max(width, height))));
+  const tilePx = Math.max(84, Math.min(180, Math.round(2048 / Math.max(width, height))));
   const canvas = document.createElement('canvas');
   canvas.width = width * tilePx;
   canvas.height = height * tilePx;
@@ -436,6 +437,254 @@ export function createBattleMatTexture(
       ctx.beginPath();
       ctx.arc(rx, ry, tilePx * 0.8, 0, Math.PI * 2);
       ctx.fill();
+    }
+  } else if (theme === 'stark_plaza') {
+    // 6. STARK TOWER PLAZA (16x12 HUGE)
+    const grad = ctx.createLinearGradient(0, 0, Wpx, Hpx);
+    grad.addColorStop(0, '#162133');
+    grad.addColorStop(0.5, '#1e2d45');
+    grad.addColorStop(1, '#131d2d');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, Wpx, Hpx);
+
+    // Polished titanium plaza slabs
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        if ((x + y) % 2 === 0) {
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.04)';
+          ctx.fillRect(x * tilePx, y * tilePx, tilePx, tilePx);
+        }
+      }
+    }
+    // Glowing cyan architectural walkways
+    ctx.strokeStyle = 'rgba(14, 165, 233, 0.34)';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(0, Hpx * 0.5); ctx.lineTo(Wpx, Hpx * 0.5);
+    ctx.moveTo(Wpx * 0.5, 0); ctx.lineTo(Wpx * 0.5, Hpx);
+    ctx.stroke();
+
+    // Central glowing Arc Reactor Emblem beneath the 2x2 terrace
+    const cx = Wpx * 0.5;
+    const cy = Hpx * 0.5;
+    const rArc = tilePx * 2.9;
+    const arcGlow = ctx.createRadialGradient(cx, cy, tilePx * 0.3, cx, cy, rArc * 1.2);
+    arcGlow.addColorStop(0, 'rgba(56, 189, 248, 0.44)');
+    arcGlow.addColorStop(0.55, 'rgba(14, 165, 233, 0.16)');
+    arcGlow.addColorStop(1, 'rgba(14, 165, 233, 0)');
+    ctx.fillStyle = arcGlow;
+    ctx.beginPath(); ctx.arc(cx, cy, rArc * 1.2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(125, 211, 252, 0.62)';
+    ctx.lineWidth = 5;
+    for (const r of [rArc, rArc * 0.72, rArc * 0.44]) {
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+    }
+    for (let k = 0; k < 10; k++) {
+      const a = (k * Math.PI) / 5;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * rArc * 0.44, cy + Math.sin(a) * rArc * 0.44);
+      ctx.lineTo(cx + Math.cos(a) * rArc, cy + Math.sin(a) * rArc);
+      ctx.stroke();
+    }
+
+    // Twin West/East Helipad "H" Deck Circles
+    for (const hx of [tilePx * 2.2, Wpx - tilePx * 2.2]) {
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.44)';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(hx, cy, tilePx * 1.35, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = 'rgba(248, 250, 252, 0.16)';
+      ctx.font = `900 ${Math.round(tilePx * 0.85)}px system-ui, sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('H', hx, cy);
+    }
+  } else if (theme === 'asgard_bifrost') {
+    // 7. ASGARD BIFROST BRIDGE (18x12 HUGE)
+    const grad = ctx.createLinearGradient(0, 0, Wpx, Hpx);
+    grad.addColorStop(0, '#13162b');
+    grad.addColorStop(0.5, '#1d1c38');
+    grad.addColorStop(1, '#121528');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, Wpx, Hpx);
+
+    // Golden Asgardian marble flagstones along flanks
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        if ((x + y) % 2 === 0) {
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.04)';
+          ctx.fillRect(x * tilePx, y * tilePx, tilePx, tilePx);
+        }
+      }
+    }
+    // Radiant Prismatic Rainbow Bridge sweeping across the center!
+    const rainbow = ctx.createLinearGradient(0, Hpx * 0.22, 0, Hpx * 0.78);
+    rainbow.addColorStop(0.0, 'rgba(239, 68, 68, 0.24)');
+    rainbow.addColorStop(0.2, 'rgba(245, 158, 11, 0.28)');
+    rainbow.addColorStop(0.4, 'rgba(250, 204, 21, 0.30)');
+    rainbow.addColorStop(0.55, 'rgba(34, 197, 94, 0.26)');
+    rainbow.addColorStop(0.72, 'rgba(56, 189, 248, 0.30)');
+    rainbow.addColorStop(1.0, 'rgba(168, 85, 247, 0.26)');
+    ctx.fillStyle = rainbow;
+    ctx.fillRect(0, tilePx * 3, Wpx, Hpx - tilePx * 6);
+
+    const vRainbow = ctx.createLinearGradient(Wpx * 0.38, 0, Wpx * 0.62, 0);
+    vRainbow.addColorStop(0.0, 'rgba(56, 189, 248, 0.24)');
+    vRainbow.addColorStop(0.5, 'rgba(250, 204, 21, 0.34)');
+    vRainbow.addColorStop(1.0, 'rgba(168, 85, 247, 0.24)');
+    ctx.fillStyle = vRainbow;
+    ctx.fillRect((width * 0.5 - 2) * tilePx, 0, 4 * tilePx, Hpx);
+
+    // Ornate golden bridge borders & central Bifrost portal seal
+    ctx.strokeStyle = 'rgba(245, 158, 11, 0.62)';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(0, tilePx * 3); ctx.lineTo(Wpx, tilePx * 3);
+    ctx.moveTo(0, Hpx - tilePx * 3); ctx.lineTo(Wpx, Hpx - tilePx * 3);
+    ctx.stroke();
+
+    const cx = Wpx * 0.5, cy = Hpx * 0.5;
+    for (const r of [tilePx * 2.6, tilePx * 1.9, tilePx * 1.1]) {
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+    }
+    for (let k = 0; k < 16; k++) {
+      const a = (k * Math.PI) / 8;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * tilePx * 1.1, cy + Math.sin(a) * tilePx * 1.1);
+      ctx.lineTo(cx + Math.cos(a) * tilePx * 2.6, cy + Math.sin(a) * tilePx * 2.6);
+      ctx.stroke();
+    }
+  } else if (theme === 'wakanda_basin') {
+    // 8. WAKANDA CITADEL BASIN (20x14 MASSIVE)
+    const grad = ctx.createRadialGradient(Wpx * 0.5, Hpx * 0.5, tilePx * 0.5, Wpx * 0.5, Hpx * 0.5, Wpx * 0.72);
+    grad.addColorStop(0, '#251a38');
+    grad.addColorStop(0.55, '#1d1a2c');
+    grad.addColorStop(1, '#12131f');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, Wpx, Hpx);
+
+    // Basalt stonework & violet Vibranium veins
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const shade = (rnd() - 0.5) * 12;
+        ctx.fillStyle = shade > 0 ? `rgba(192,132,252,${(shade / 360).toFixed(3)})` : `rgba(0,0,0,${(-shade / 240).toFixed(3)})`;
+        ctx.fillRect(x * tilePx + 2, y * tilePx + 2, tilePx - 4, tilePx - 4);
+      }
+    }
+    const cx = Wpx * 0.5, cy = Hpx * 0.5;
+    const vGlow = ctx.createRadialGradient(cx, cy, tilePx * 0.4, cx, cy, tilePx * 5.2);
+    vGlow.addColorStop(0, 'rgba(168, 85, 247, 0.38)');
+    vGlow.addColorStop(0.55, 'rgba(139, 92, 246, 0.14)');
+    vGlow.addColorStop(1, 'rgba(168, 85, 247, 0)');
+    ctx.fillStyle = vGlow;
+    ctx.beginPath(); ctx.arc(cx, cy, tilePx * 5.2, 0, Math.PI * 2); ctx.fill();
+
+    // Glowing Vibranium conduits radiating in 6 directions
+    ctx.strokeStyle = 'rgba(192, 132, 252, 0.48)';
+    ctx.lineWidth = 4;
+    for (let k = 0; k < 6; k++) {
+      const a = (k * Math.PI) / 3;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(a) * Wpx * 0.48, cy + Math.sin(a) * Hpx * 0.48);
+      ctx.stroke();
+    }
+    // Concentric royal Wakandan hexagonal seals with gold filigree
+    for (const [rad, col] of [[tilePx * 3.6, 'rgba(168,85,247,0.52)'], [tilePx * 2.4, 'rgba(250,204,21,0.44)'], [tilePx * 1.4, 'rgba(192,132,252,0.58)']] as const) {
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      for (let k = 0; k <= 6; k++) {
+        const a = (k * Math.PI) / 3 - Math.PI / 6;
+        const px = cx + Math.cos(a) * rad, py = cy + Math.sin(a) * rad;
+        if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+  } else if (theme === 'danger_room') {
+    // 9. X-MANSION DANGER GROUNDS (22x14 MASSIVE)
+    const grad = ctx.createLinearGradient(0, 0, Wpx, Hpx);
+    grad.addColorStop(0, '#18202c');
+    grad.addColorStop(0.5, '#202938');
+    grad.addColorStop(1, '#141b26');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, Wpx, Hpx);
+
+    // Holographic simulator grid plates
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+    ctx.lineWidth = 2;
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        if ((x + y) % 2 === 0) {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.025)';
+          ctx.fillRect(x * tilePx, y * tilePx, tilePx, tilePx);
+        }
+        ctx.strokeRect(x * tilePx + 6, y * tilePx + 6, tilePx - 12, tilePx - 12);
+      }
+    }
+    // Crimson/Amber Danger Room Hazard Borders & Central X-Emblem!
+    ctx.fillStyle = 'rgba(244, 63, 94, 0.12)';
+    ctx.fillRect(tilePx * 3.5, tilePx * 2.5, Wpx - tilePx * 7, Hpx - tilePx * 5);
+    ctx.strokeStyle = 'rgba(244, 63, 94, 0.56)';
+    ctx.lineWidth = 5;
+    ctx.setLineDash([28, 18]);
+    ctx.strokeRect(tilePx * 3.5, tilePx * 2.5, Wpx - tilePx * 7, Hpx - tilePx * 5);
+    ctx.setLineDash([]);
+
+    const cx = Wpx * 0.5, cy = Hpx * 0.5, rX = tilePx * 3.2;
+    ctx.strokeStyle = 'rgba(245, 158, 11, 0.54)';
+    ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(cx, cy, rX, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, rX * 0.82, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(244, 63, 94, 0.52)';
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.moveTo(cx - rX * 0.65, cy - rX * 0.65); ctx.lineTo(cx + rX * 0.65, cy + rX * 0.65);
+    ctx.moveTo(cx + rX * 0.65, cy - rX * 0.65); ctx.lineTo(cx - rX * 0.65, cy + rX * 0.65);
+    ctx.stroke();
+  } else if (theme === 'titan_crater') {
+    // 10. TITAN WASTELAND — ENDGAME CRATER (24x16 COLOSSAL)
+    const grad = ctx.createRadialGradient(Wpx * 0.5, Hpx * 0.5, tilePx * 0.8, Wpx * 0.5, Hpx * 0.5, Wpx * 0.68);
+    grad.addColorStop(0, '#3a1d1c');
+    grad.addColorStop(0.45, '#2b1819');
+    grad.addColorStop(1, '#1a1114');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, Wpx, Hpx);
+
+    // Scorched red alien soil patches
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const s = (rnd() - 0.5) * 16;
+        ctx.fillStyle = s > 0 ? `rgba(251,146,60,${(s / 320).toFixed(3)})` : `rgba(0,0,0,${(-s / 210).toFixed(3)})`;
+        ctx.fillRect(x * tilePx, y * tilePx, tilePx, tilePx);
+      }
+    }
+    // Concentric shattered gravity crater rings & glowing magma fissures
+    const cx = Wpx * 0.5, cy = Hpx * 0.5;
+    const cGlow = ctx.createRadialGradient(cx, cy, tilePx * 0.5, cx, cy, tilePx * 6.5);
+    cGlow.addColorStop(0, 'rgba(239, 68, 68, 0.36)');
+    cGlow.addColorStop(0.5, 'rgba(249, 115, 22, 0.14)');
+    cGlow.addColorStop(1, 'rgba(239, 68, 68, 0)');
+    ctx.fillStyle = cGlow;
+    ctx.beginPath(); ctx.arc(cx, cy, tilePx * 6.5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.strokeStyle = 'rgba(251, 146, 60, 0.38)';
+    ctx.lineWidth = 4;
+    for (const r of [tilePx * 6.0, tilePx * 4.2, tilePx * 2.4]) {
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+    }
+    // Tectonic ember fissure lines radiating from crater core
+    ctx.strokeStyle = 'rgba(239, 68, 68, 0.46)';
+    ctx.lineWidth = 3;
+    for (let k = 0; k < 10; k++) {
+      let a = (k * Math.PI * 2) / 10 + 0.15;
+      let px = cx, py = cy;
+      ctx.beginPath(); ctx.moveTo(px, py);
+      for (let step = 1; step <= 6; step++) {
+        a += (rnd() - 0.5) * 0.35;
+        px += Math.cos(a) * tilePx * 1.45;
+        py += Math.sin(a) * tilePx * 1.15;
+        ctx.lineTo(px, py);
+      }
+      ctx.stroke();
     }
   } else {
     // 5. CLASSIC DOWNTOWN MANHATTAN (10x8)

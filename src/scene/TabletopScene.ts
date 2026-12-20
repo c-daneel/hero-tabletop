@@ -105,6 +105,7 @@ export class TabletopScene {
   private readonly pathMarkers: THREE.Mesh[] = [];
   private readonly losGroup = new THREE.Group();
   private readonly hoverTileMesh: THREE.Mesh;
+  private keyLight!: THREE.DirectionalLight;
 
   private readonly rigs = new Map<string, MiniatureRig>();
   private readonly loadedModels = new Map<string, THREE.Object3D>();
@@ -159,15 +160,15 @@ export class TabletopScene {
     this.scene.background = new THREE.Color('#0c1018');
     this.scene.fog = new THREE.FogExp2('#0c1018', 0.015);
 
-    // 3. Camera & Smooth Tabletop OrbitControls
-    this.camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 110);
+    // 3. Camera & Smooth Tabletop OrbitControls (extended far plane for colossal 24x16 arenas!)
+    this.camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 240);
     this.camera.position.set(0, 9.6, 10.0);
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.08;
     this.controls.minDistance = 3.2;
-    this.controls.maxDistance = 26.0;
+    this.controls.maxDistance = 36.0;
     this.controls.maxPolarAngle = Math.PI * 0.455;
     this.controls.minPolarAngle = 0.25;
     this.controls.target.set(0, 0.25, 0.55);
@@ -231,6 +232,7 @@ export class TabletopScene {
 
     // Warm overhead tabletop gaming lamp casting crisp miniature shadows
     const key = new THREE.DirectionalLight('#fff4e0', 2.45);
+    this.keyLight = key;
     key.position.set(-4.5, 12.5, 5.5);
     key.castShadow = true;
     key.shadow.mapSize.width = 2048;
@@ -318,8 +320,25 @@ export class TabletopScene {
     this.figuresGroup.clear();
 
     const mapDef = getMapDefinition(state.mapId);
+    const boardScale = Math.max(state.width / 10, state.height / 8);
 
-    // 1. Rich Walnut Gaming Table Surface scaled cleanly to accommodate small to XL arenas
+    // Dynamically expand shadow frustum, fog clarity, and zoom limits for Huge / Massive / Colossal boards!
+    if (this.keyLight) {
+      const shadowSpan = Math.max(11.5, Math.max(state.width, state.height) * 0.78);
+      this.keyLight.position.set(-4.5 * Math.min(2.0, boardScale), 12.5 * Math.max(1.0, boardScale * 0.72), 5.5 * Math.min(2.0, boardScale));
+      this.keyLight.shadow.camera.left = -shadowSpan;
+      this.keyLight.shadow.camera.right = shadowSpan;
+      this.keyLight.shadow.camera.top = shadowSpan;
+      this.keyLight.shadow.camera.bottom = -shadowSpan;
+      this.keyLight.shadow.camera.far = 36 + Math.max(state.width, state.height) * 1.8;
+      this.keyLight.shadow.camera.updateProjectionMatrix();
+    }
+    if (this.scene.fog instanceof THREE.FogExp2) {
+      this.scene.fog.density = Math.min(0.015, 0.15 / Math.max(state.width, state.height));
+    }
+    this.controls.maxDistance = Math.max(26.0, 22.0 * boardScale);
+
+    // 1. Rich Walnut Gaming Table Surface scaled cleanly from Small 8x6 up to Colossal 24x16 arenas
     const woodTex = createWoodTableTexture();
     const tableW = Math.max(24, state.width + 14);
     const tableD = Math.max(18, state.height + 10);
@@ -574,7 +593,7 @@ export class TabletopScene {
 
   public zoomArenaPreview(deltaDist: number): void {
     const minD = 7.2;
-    const maxD = 28.0;
+    const maxD = Math.max(28.0, this.getDefaultArenaPreviewDist() * 1.65);
     this.arenaPreviewDist = Math.max(minD, Math.min(maxD, this.arenaPreviewDist + deltaDist));
     if (this.arenaPreviewPane) this.applyArenaPreviewCamera();
   }

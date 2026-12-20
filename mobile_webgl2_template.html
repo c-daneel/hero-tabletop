@@ -172,9 +172,9 @@
     <div id="m-screen-arena" class="hidden flex-1 min-h-0 flex flex-col justify-between pointer-events-none">
       <!-- Split Body: Vertical Map List (Left) + Big Selected Map Picture (Right) -->
       <div class="flex-1 min-h-0 flex gap-2 p-2 pointer-events-none">
-        <!-- Left: Vertical List of All 5 Maps -->
-        <aside id="m-arena-list-col" class="pointer-events-auto w-[138px] shrink-0 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-1.5 flex flex-col gap-1.5 min-h-0 shadow-xl">
-          <div class="text-xs font-extrabold uppercase tracking-wider text-[var(--warning)] px-1">Arenas (5)</div>
+        <!-- Left: Vertical List of All 10 Maps -->
+        <aside id="m-arena-list-col" class="pointer-events-auto w-[146px] shrink-0 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-1.5 flex flex-col gap-1.5 min-h-0 shadow-xl">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-[var(--warning)] px-1">Arenas (10)</div>
           <div id="mobile-map-picker" class="flex-1 min-h-0 overflow-y-auto no-scrollbar flex flex-col gap-1.5"></div>
         </aside>
 
@@ -750,10 +750,63 @@
       blocking: [[4,2,'pillar'],[9,7,'pillar'],[4,7,'pillar'],[9,2,'pillar'],[6,6,'pillar'],[7,3,'pillar']],
       hindering: [[1,5],[12,4],[5,4],[8,5],[3,6],[10,3],[6,2],[7,7],[5,7],[8,2],[1,2],[12,7]],
       heroSpawns: [['hero_thor',6,9],['hero_ironman',3,9],['hero_spiderman',10,9]],
-      villainSpawns: [['villain_doom',10,0],['villain_magneto',3,0],['villain_venom',7,0]],
+      villainSpawns: [['villain_doom',7,0],['villain_magneto',10,0],['villain_venom',3,0]],
+    },
+    stark_plaza: {
+      id: 'stark_plaza', name: 'Stark Tower Plaza', shortName: 'Stark Plaza', sizeLabel: '16×12 • Huge',
+      tagline: '192-tile Avengers corporate plaza — central Arc Reactor terrace, twin helipads & convoy cover.',
+      theme: 'stark_plaza', trimColor: '#0ea5e9', width: 16, height: 12,
+      elevated: [[7,5],[8,5],[7,6],[8,6],[1,4],[1,5],[1,6],[1,7],[2,5],[14,4],[14,5],[14,6],[14,7],[13,6]],
+      blocking: [[4,4,'van'],[11,7,'van'],[4,7,'van'],[11,4,'van'],[6,2,'pillar'],[9,9,'pillar'],[6,9,'pillar'],[9,2,'pillar']],
+      hindering: [[3,2],[12,9],[3,9],[12,2],[5,5],[10,6],[5,6],[10,5],[7,3],[8,8],[7,8],[8,3],[2,8],[13,3],[0,5],[15,6]],
+      heroSpawns: [['hero_thor',7,11],['hero_ironman',4,11],['hero_spiderman',11,11]],
+      villainSpawns: [['villain_doom',8,0],['villain_magneto',11,0],['villain_venom',4,0]],
+    },
+    asgard_bifrost: {
+      id: 'asgard_bifrost', name: 'Asgard Bifrost Bridge', shortName: 'Bifrost', sizeLabel: '18×12 • Huge',
+      tagline: '216-tile Rainbow Bridge spanning the cosmos — fortified gate towers & sweeping golden lanes.',
+      theme: 'asgard_bifrost', trimColor: '#f59e0b', width: 18, height: 12,
+      elevated: [[2,3],[2,4],[15,3],[15,4],[2,7],[2,8],[15,7],[15,8],[6,5],[6,6],[11,5],[11,6],[0,5],[0,6],[17,5],[17,6]],
+      blocking: [[4,2,'pillar'],[13,2,'pillar'],[4,9,'pillar'],[13,9,'pillar'],[8,4,'pillar'],[9,7,'pillar'],[5,5,'pillar'],[12,6,'pillar'],[8,8,'pillar'],[9,3,'pillar']],
+      hindering: [[3,5],[14,6],[3,6],[14,5],[7,2],[10,9],[7,9],[10,2],[7,5],[10,6],[7,6],[10,5],[1,2],[16,9],[1,9],[16,2]],
+      heroSpawns: [['hero_thor',8,11],['hero_ironman',4,11],['hero_spiderman',13,11]],
+      villainSpawns: [['villain_doom',9,0],['villain_magneto',13,0],['villain_venom',4,0]],
+    },
+    wakanda_basin: {
+      id: 'wakanda_basin', name: 'Wakanda Citadel Basin', shortName: 'Wakanda', sizeLabel: '20×14 • Massive',
+      tagline: '280-tile Vibranium basin — seize the central Warrior’s Mesa between twin terraced ridges!',
+      theme: 'wakanda_basin', trimColor: '#a855f7', width: 20, height: 14,
+      elevated: [[9,6],[10,6],[9,7],[10,7],[8,6],[11,7],[1,4],[1,5],[1,6],[1,7],[1,8],[1,9],[2,6],[18,4],[18,5],[18,6],[18,7],[18,8],[18,9],[17,7]],
+      blocking: [[5,3,'pillar'],[14,3,'pillar'],[5,10,'pillar'],[14,10,'pillar'],[6,6,'pillar'],[13,7,'pillar'],[6,7,'pillar'],[13,6,'pillar'],[9,3,'van'],[10,10,'van'],[3,2,'pillar'],[16,11,'pillar']],
+      hindering: [[4,5],[15,8],[4,8],[15,5],[7,4],[12,9],[7,9],[12,4],[8,2],[11,11],[8,11],[11,2],[3,7],[16,6],[3,10],[16,3],[7,6],[12,7],[9,4],[10,9],[2,3],[17,10]],
+      heroSpawns: [['hero_thor',9,13],['hero_ironman',5,13],['hero_spiderman',14,13]],
+      villainSpawns: [['villain_doom',10,0],['villain_magneto',14,0],['villain_venom',5,0]],
+    },
+    danger_room: {
+      id: 'danger_room', name: 'X-Mansion Danger Grounds', shortName: 'Danger Rm', sizeLabel: '22×14 • Massive',
+      tagline: '308-tile holographic combat simulator — long catwalk spans, corner towers & sentinel kill-zones.',
+      theme: 'danger_room', trimColor: '#f43f5e', width: 22, height: 14,
+      elevated: [[10,6],[11,6],[10,7],[11,7],[4,4],[4,5],[4,6],[4,7],[4,8],[4,9],[17,4],[17,5],[17,6],[17,7],[17,8],[17,9],[1,3],[1,4],[1,9],[1,10],[20,3],[20,4],[20,9],[20,10]],
+      blocking: [[7,3,'pillar'],[14,3,'pillar'],[7,10,'pillar'],[14,10,'pillar'],[8,6,'van'],[13,7,'van'],[8,7,'pillar'],[13,6,'pillar'],[10,3,'pillar'],[11,10,'pillar'],[2,6,'van'],[19,7,'van'],[5,2,'pillar'],[16,11,'pillar']],
+      hindering: [[6,5],[15,8],[6,8],[15,5],[9,4],[12,9],[9,9],[12,4],[3,5],[18,8],[3,8],[18,5],[9,2],[12,11],[6,2],[15,11],[10,4],[11,9],[7,6],[14,7],[2,11],[19,2],[5,11],[16,2]],
+      heroSpawns: [['hero_thor',10,13],['hero_ironman',5,13],['hero_spiderman',16,13]],
+      villainSpawns: [['villain_doom',11,0],['villain_magneto',16,0],['villain_venom',5,0]],
+    },
+    titan_crater: {
+      id: 'titan_crater', name: 'Titan Wasteland', shortName: 'Titan Ruin', sizeLabel: '24×16 • Colossal',
+      tagline: 'Colossal 384-tile alien ruin — multi-ridge sieges, shattered citadel plateau & grand flanking warfare!',
+      theme: 'titan_crater', trimColor: '#ef4444', width: 24, height: 16,
+      elevated: [[11,7],[12,7],[11,8],[12,8],[10,7],[13,8],[11,6],[12,9],[5,4],[5,5],[6,4],[6,5],[17,10],[17,11],[18,10],[18,11],[17,4],[17,5],[18,4],[18,5],[5,10],[5,11],[6,10],[6,11],[1,6],[1,7],[1,8],[1,9],[22,6],[22,7],[22,8],[22,9]],
+      blocking: [[8,3,'pillar'],[15,3,'pillar'],[8,12,'pillar'],[15,12,'pillar'],[9,6,'pillar'],[14,9,'pillar'],[9,9,'pillar'],[14,6,'pillar'],[3,5,'van'],[20,10,'van'],[3,10,'van'],[20,5,'van'],[11,3,'van'],[12,12,'van'],[7,7,'pillar'],[16,8,'pillar'],[2,2,'pillar'],[21,13,'pillar']],
+      hindering: [[4,7],[19,8],[4,8],[19,7],[8,5],[15,10],[8,10],[15,5],[10,4],[13,11],[10,11],[13,4],[6,2],[17,13],[6,13],[17,2],[10,9],[13,6],[7,8],[16,7],[3,7],[20,8],[9,12],[14,3],[11,13],[12,2],[4,3],[19,12]],
+      heroSpawns: [['hero_thor',11,15],['hero_ironman',6,15],['hero_spiderman',17,15]],
+      villainSpawns: [['villain_doom',12,0],['villain_magneto',17,0],['villain_venom',6,0]],
     },
   };
-  const MAP_LIST = [MAPS.alley, MAPS.manhattan, MAPS.helicarrier, MAPS.latveria, MAPS.nexus];
+  const MAP_LIST = [
+    MAPS.alley, MAPS.manhattan, MAPS.helicarrier, MAPS.latveria, MAPS.nexus,
+    MAPS.stark_plaza, MAPS.asgard_bifrost, MAPS.wakanda_basin, MAPS.danger_room, MAPS.titan_crater,
+  ];
   let selectedMapId = 'manhattan';
   let W = MAPS.manhattan.width, H = MAPS.manhattan.height;
   const ELEV_H = 0.45;
@@ -2107,7 +2160,7 @@
     return { vao, count: 6 };
   }
 
-  const walnutTablePlane = createTexturedPlane(34, 26);
+  const walnutTablePlane = createTexturedPlane(46, 36);
   const unitQuad = createTexturedPlane(1, 1);
 
   // Procedural High-Res Canvas Textures -> WebGL2 Mipmapped + Anisotropic Textures!
@@ -2132,7 +2185,7 @@
 
   function createBattleMapTexture(mapDef) {
     const mw = mapDef.width, mh = mapDef.height, theme = mapDef.theme;
-    const tilePx = Math.max(112, Math.min(160, Math.round(1600 / Math.max(mw, mh))));
+    const tilePx = Math.max(76, Math.min(160, Math.round(1920 / Math.max(mw, mh))));
     const c = document.createElement('canvas');
     c.width = mw * tilePx; c.height = mh * tilePx;
     const g = c.getContext('2d');
@@ -2272,6 +2325,112 @@
         const rg = g.createRadialGradient(rx, ry, 4, rx, ry, tilePx * 0.8);
         rg.addColorStop(0, 'rgba(192,132,252,0.42)'); rg.addColorStop(1, 'rgba(192,132,252,0)');
         g.fillStyle = rg; g.beginPath(); g.arc(rx, ry, tilePx * 0.8, 0, Math.PI * 2); g.fill();
+      }
+    } else if (theme === 'stark_plaza') {
+      const grad = g.createLinearGradient(0, 0, Wpx, Hpx);
+      grad.addColorStop(0, '#162133'); grad.addColorStop(0.5, '#1e2d45'); grad.addColorStop(1, '#131d2d');
+      g.fillStyle = grad; g.fillRect(0, 0, Wpx, Hpx);
+      for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) {
+        if ((x + y) % 2 === 0) { g.fillStyle = 'rgba(56,189,248,0.04)'; g.fillRect(x * tilePx, y * tilePx, tilePx, tilePx); }
+      }
+      g.strokeStyle = 'rgba(14,165,233,0.34)'; g.lineWidth = 4;
+      g.beginPath(); g.moveTo(0, Hpx * 0.5); g.lineTo(Wpx, Hpx * 0.5); g.moveTo(Wpx * 0.5, 0); g.lineTo(Wpx * 0.5, Hpx); g.stroke();
+      const cx = Wpx * 0.5, cy = Hpx * 0.5, rArc = tilePx * 2.9;
+      const ag = g.createRadialGradient(cx, cy, tilePx * 0.3, cx, cy, rArc * 1.2);
+      ag.addColorStop(0, 'rgba(56,189,248,0.44)'); ag.addColorStop(0.55, 'rgba(14,165,233,0.16)'); ag.addColorStop(1, 'rgba(14,165,233,0)');
+      g.fillStyle = ag; g.beginPath(); g.arc(cx, cy, rArc * 1.2, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = 'rgba(125,211,252,0.62)'; g.lineWidth = 4;
+      for (const r of [rArc, rArc * 0.72, rArc * 0.44]) { g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke(); }
+      for (let k = 0; k < 10; k++) {
+        const a = (k * Math.PI) / 5;
+        g.beginPath(); g.moveTo(cx + Math.cos(a) * rArc * 0.44, cy + Math.sin(a) * rArc * 0.44);
+        g.lineTo(cx + Math.cos(a) * rArc, cy + Math.sin(a) * rArc); g.stroke();
+      }
+      for (const hx of [tilePx * 2.2, Wpx - tilePx * 2.2]) {
+        g.strokeStyle = 'rgba(250,204,21,0.44)'; g.lineWidth = 4;
+        g.beginPath(); g.arc(hx, cy, tilePx * 1.35, 0, Math.PI * 2); g.stroke();
+        g.fillStyle = 'rgba(248,250,252,0.16)'; g.font = `900 ${Math.round(tilePx * 0.85)}px system-ui, sans-serif`;
+        g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('H', hx, cy);
+      }
+    } else if (theme === 'asgard_bifrost') {
+      const grad = g.createLinearGradient(0, 0, Wpx, Hpx);
+      grad.addColorStop(0, '#13162b'); grad.addColorStop(0.5, '#1d1c38'); grad.addColorStop(1, '#121528');
+      g.fillStyle = grad; g.fillRect(0, 0, Wpx, Hpx);
+      const rb = g.createLinearGradient(0, Hpx * 0.22, 0, Hpx * 0.78);
+      rb.addColorStop(0.0, 'rgba(239,68,68,0.24)'); rb.addColorStop(0.2, 'rgba(245,158,11,0.28)');
+      rb.addColorStop(0.4, 'rgba(250,204,21,0.30)'); rb.addColorStop(0.55, 'rgba(34,197,94,0.26)');
+      rb.addColorStop(0.72, 'rgba(56,189,248,0.30)'); rb.addColorStop(1.0, 'rgba(168,85,247,0.26)');
+      g.fillStyle = rb; g.fillRect(0, tilePx * 3, Wpx, Hpx - tilePx * 6);
+      const vrb = g.createLinearGradient(Wpx * 0.38, 0, Wpx * 0.62, 0);
+      vrb.addColorStop(0, 'rgba(56,189,248,0.24)'); vrb.addColorStop(0.5, 'rgba(250,204,21,0.34)'); vrb.addColorStop(1, 'rgba(168,85,247,0.24)');
+      g.fillStyle = vrb; g.fillRect((mw * 0.5 - 2) * tilePx, 0, 4 * tilePx, Hpx);
+      g.strokeStyle = 'rgba(245,158,11,0.62)'; g.lineWidth = 4;
+      g.beginPath(); g.moveTo(0, tilePx * 3); g.lineTo(Wpx, tilePx * 3); g.moveTo(0, Hpx - tilePx * 3); g.lineTo(Wpx, Hpx - tilePx * 3); g.stroke();
+      const cx = Wpx * 0.5, cy = Hpx * 0.5;
+      for (const r of [tilePx * 2.6, tilePx * 1.9, tilePx * 1.1]) { g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke(); }
+    } else if (theme === 'wakanda_basin') {
+      const grad = g.createRadialGradient(Wpx * 0.5, Hpx * 0.5, tilePx * 0.5, Wpx * 0.5, Hpx * 0.5, Wpx * 0.72);
+      grad.addColorStop(0, '#251a38'); grad.addColorStop(0.55, '#1d1a2c'); grad.addColorStop(1, '#12131f');
+      g.fillStyle = grad; g.fillRect(0, 0, Wpx, Hpx);
+      const cx = Wpx * 0.5, cy = Hpx * 0.5;
+      const vg = g.createRadialGradient(cx, cy, tilePx * 0.4, cx, cy, tilePx * 5.2);
+      vg.addColorStop(0, 'rgba(168,85,247,0.38)'); vg.addColorStop(0.55, 'rgba(139,92,246,0.14)'); vg.addColorStop(1, 'rgba(168,85,247,0)');
+      g.fillStyle = vg; g.beginPath(); g.arc(cx, cy, tilePx * 5.2, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = 'rgba(192,132,252,0.48)'; g.lineWidth = 3;
+      for (let k = 0; k < 6; k++) {
+        const a = (k * Math.PI) / 3;
+        g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * Wpx * 0.48, cy + Math.sin(a) * Hpx * 0.48); g.stroke();
+      }
+      for (const [rad, col] of [[tilePx * 3.6, 'rgba(168,85,247,0.52)'], [tilePx * 2.4, 'rgba(250,204,21,0.44)'], [tilePx * 1.4, 'rgba(192,132,252,0.58)']]) {
+        g.strokeStyle = col; g.lineWidth = 3; g.beginPath();
+        for (let k = 0; k <= 6; k++) {
+          const a = (k * Math.PI) / 3 - Math.PI / 6;
+          const px = cx + Math.cos(a) * rad, py = cy + Math.sin(a) * rad;
+          if (k === 0) g.moveTo(px, py); else g.lineTo(px, py);
+        }
+        g.stroke();
+      }
+    } else if (theme === 'danger_room') {
+      const grad = g.createLinearGradient(0, 0, Wpx, Hpx);
+      grad.addColorStop(0, '#18202c'); grad.addColorStop(0.5, '#202938'); grad.addColorStop(1, '#141b26');
+      g.fillStyle = grad; g.fillRect(0, 0, Wpx, Hpx);
+      g.strokeStyle = 'rgba(56,189,248,0.14)'; g.lineWidth = 2;
+      for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) {
+        if ((x + y) % 2 === 0) { g.fillStyle = 'rgba(255,255,255,0.025)'; g.fillRect(x * tilePx, y * tilePx, tilePx, tilePx); }
+        g.strokeRect(x * tilePx + 5, y * tilePx + 5, tilePx - 10, tilePx - 10);
+      }
+      g.fillStyle = 'rgba(244,63,94,0.12)'; g.fillRect(tilePx * 3.5, tilePx * 2.5, Wpx - tilePx * 7, Hpx - tilePx * 5);
+      g.strokeStyle = 'rgba(244,63,94,0.56)'; g.lineWidth = 4; g.setLineDash([24, 16]);
+      g.strokeRect(tilePx * 3.5, tilePx * 2.5, Wpx - tilePx * 7, Hpx - tilePx * 5); g.setLineDash([]);
+      const cx = Wpx * 0.5, cy = Hpx * 0.5, rX = tilePx * 3.2;
+      g.strokeStyle = 'rgba(245,158,11,0.54)'; g.lineWidth = 5;
+      g.beginPath(); g.arc(cx, cy, rX, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.arc(cx, cy, rX * 0.82, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = 'rgba(244,63,94,0.52)'; g.lineWidth = 6;
+      g.beginPath();
+      g.moveTo(cx - rX * 0.65, cy - rX * 0.65); g.lineTo(cx + rX * 0.65, cy + rX * 0.65);
+      g.moveTo(cx + rX * 0.65, cy - rX * 0.65); g.lineTo(cx - rX * 0.65, cy + rX * 0.65); g.stroke();
+    } else if (theme === 'titan_crater') {
+      const grad = g.createRadialGradient(Wpx * 0.5, Hpx * 0.5, tilePx * 0.8, Wpx * 0.5, Hpx * 0.5, Wpx * 0.68);
+      grad.addColorStop(0, '#3a1d1c'); grad.addColorStop(0.45, '#2b1819'); grad.addColorStop(1, '#1a1114');
+      g.fillStyle = grad; g.fillRect(0, 0, Wpx, Hpx);
+      for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) {
+        const s = (rnd() - 0.5) * 16;
+        g.fillStyle = s > 0 ? `rgba(251,146,60,${(s / 320).toFixed(3)})` : `rgba(0,0,0,${(-s / 210).toFixed(3)})`;
+        g.fillRect(x * tilePx, y * tilePx, tilePx, tilePx);
+      }
+      const cx = Wpx * 0.5, cy = Hpx * 0.5;
+      const cg = g.createRadialGradient(cx, cy, tilePx * 0.5, cx, cy, tilePx * 6.5);
+      cg.addColorStop(0, 'rgba(239,68,68,0.36)'); cg.addColorStop(0.5, 'rgba(249,115,22,0.14)'); cg.addColorStop(1, 'rgba(239,68,68,0)');
+      g.fillStyle = cg; g.beginPath(); g.arc(cx, cy, tilePx * 6.5, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = 'rgba(251,146,60,0.38)'; g.lineWidth = 3;
+      for (const r of [tilePx * 6.0, tilePx * 4.2, tilePx * 2.4]) { g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke(); }
+      g.strokeStyle = 'rgba(239,68,68,0.46)'; g.lineWidth = 3;
+      for (let k = 0; k < 10; k++) {
+        let a = (k * Math.PI * 2) / 10 + 0.15, px = cx, py = cy;
+        g.beginPath(); g.moveTo(px, py);
+        for (let step = 1; step <= 6; step++) { a += (rnd() - 0.5) * 0.35; px += Math.cos(a) * tilePx * 1.45; py += Math.sin(a) * tilePx * 1.15; g.lineTo(px, py); }
+        g.stroke();
       }
     } else {
       // Classic Downtown Manhattan (10x8)
@@ -2447,7 +2606,7 @@
     const fovy = (viewW < 520 ? 48 : 42) * (Math.PI / 180);
     tanHalfFov = Math.tan(fovy * 0.5);
 
-    mat4Perspective(projMat, fovy, aspect, 0.12, 120.0);
+    mat4Perspective(projMat, fovy, aspect, 0.12, 240.0);
     // In Screen 2 Arena Selection, shift projection lens cleanly into the right-hand big map preview pane!
     if (!started && mStageMode === 'arena' && !document.getElementById('start-modal').classList.contains('hidden')) {
       const stageEl = document.getElementById('m-arena-preview-stage');
@@ -4481,7 +4640,10 @@
     const m = MAPS[mapId] || MAPS.manhattan;
     const cw = cv.width, ch = cv.height;
     ctx.clearRect(0, 0, cw, ch);
-    const bgMap = { alley: '#1c1917', manhattan: '#1e293b', helicarrier: '#0f2438', latveria: '#0d261f', nexus: '#1e1635' };
+    const bgMap = {
+      alley: '#1c1917', manhattan: '#1e293b', helicarrier: '#0f2438', latveria: '#0d261f', nexus: '#1e1635',
+      stark_plaza: '#132238', asgard_bifrost: '#1c1938', wakanda_basin: '#211634', danger_room: '#1a2230', titan_crater: '#2d1617',
+    };
     ctx.fillStyle = bgMap[m.id] || '#111827';
     ctx.fillRect(0, 0, cw, ch);
     const pad = 7;
@@ -4685,7 +4847,10 @@
       terrainEl.innerHTML = `<span>▲ ${active.elevated.length} Elev</span><span>■ ${active.blocking.length} Block</span><span>░ ${active.hindering.length} Cover</span>`;
     }
     drawMobileArenaBlueprint(active.id);
-    const compactMapLabel = { alley: 'Alleyway', manhattan: 'Manhattan', helicarrier: 'Helicarrier', latveria: 'Castle Doom', nexus: 'Sanctum XL' };
+    const compactMapLabel = {
+      alley: 'Alleyway', manhattan: 'Manhattan', helicarrier: 'Helicarrier', latveria: 'Castle Doom', nexus: 'Sanctum XL',
+      stark_plaza: 'Stark Plaza', asgard_bifrost: 'Bifrost', wakanda_basin: 'Wakanda', danger_room: 'Danger Rm', titan_crater: 'Titan Ruin',
+    };
     picker.innerHTML = MAP_LIST.map((m) => `
       <button data-map="${m.id}" class="w-full px-2 py-2 rounded-xl border text-left flex flex-col gap-0.5 active:scale-95 transition ${m.id === selectedMapId ? 'border-[var(--warning)] bg-[var(--secondary)] shadow' : 'border-[var(--border)] bg-[var(--background)]'}" style="border-left: 4px solid ${m.trimColor}">
         <div class="flex items-center justify-between gap-1">

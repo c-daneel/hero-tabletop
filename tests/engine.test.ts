@@ -279,8 +279,8 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
     expect(executedCount).toBeGreaterThan(0);
   });
 
-  it('builds all 5 custom maps (8x6 small through 14x10 XL) with valid non-overlapping spawns and terrain', () => {
-    expect(MAP_LIST).toHaveLength(5);
+  it('builds all 10 custom maps (8x6 Small through 24x16 Colossal) with valid non-overlapping spawns and terrain', () => {
+    expect(MAP_LIST).toHaveLength(10);
     for (const m of MAP_LIST) {
       const st = createInitialGameState('vs_ai', m.id);
       expect(st.mapId).toBe(m.id);
@@ -288,6 +288,21 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
       expect(st.height).toBe(m.height);
       expect(st.tiles).toHaveLength(m.height);
       expect(st.tiles[0]).toHaveLength(m.width);
+
+      // Verify zero overlapping terrain coordinates across elevated, blocking, and hindering
+      const terrainUsed = new Set<string>();
+      const claimTerrain = (x: number, y: number, kind: string) => {
+        expect(x, `${m.id} ${kind} x`).toBeGreaterThanOrEqual(0);
+        expect(x, `${m.id} ${kind} x`).toBeLessThan(m.width);
+        expect(y, `${m.id} ${kind} y`).toBeGreaterThanOrEqual(0);
+        expect(y, `${m.id} ${kind} y`).toBeLessThan(m.height);
+        const key = `${x},${y}`;
+        expect(terrainUsed.has(key), `${m.id} duplicate/overlapping terrain at (${key}) for ${kind}`).toBe(false);
+        terrainUsed.add(key);
+      };
+      for (const [ex, ey] of m.elevated) claimTerrain(ex, ey, 'elevated');
+      for (const [bx, by] of m.blocking) claimTerrain(bx, by, 'blocking');
+      for (const [hx, hy] of m.hindering) claimTerrain(hx, hy, 'hindering');
 
       // Every figure spawns in-bounds on clear walkable start-zone tiles without overlap
       const seen = new Set<string>();
@@ -303,7 +318,7 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
         expect(getReachableTiles(st, f).paths.size).toBeGreaterThan(3);
       }
 
-      // Verify elevated & blocking coords are all in-bounds
+      // Verify elevated coords are applied cleanly
       expect(m.elevated.length).toBeGreaterThanOrEqual(4);
       for (const [ex, ey] of m.elevated) {
         expect(st.tiles[ey][ex].terrain).toBe('elevated');
@@ -699,6 +714,31 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
         expect(POWERS[entry.powerId]).toBeDefined();
         expect(entry.clicks.length).toBeGreaterThan(0);
       }
+    }
+  });
+
+  it('maintains 1:1 desktop-to-mobile parity across all 10 custom arena boards', () => {
+    const match = mobileTemplateHtml.match(/const MAPS = (\{[\s\S]*?\n  \});/);
+    expect(match).not.toBeNull();
+    const mobileMaps = new Function(`return (${match![1]});`)() as Record<
+      string,
+      {
+        width: number;
+        height: number;
+        elevated: Array<[number, number]>;
+        blocking: Array<[number, number, string]>;
+        hindering: Array<[number, number]>;
+      }
+    >;
+
+    expect(Object.keys(mobileMaps).sort()).toEqual(MAP_LIST.map((m) => m.id).sort());
+    for (const dm of MAP_LIST) {
+      const mm = mobileMaps[dm.id];
+      expect(mm.width, `${dm.id} width`).toBe(dm.width);
+      expect(mm.height, `${dm.id} height`).toBe(dm.height);
+      expect(mm.elevated, `${dm.id} elevated`).toEqual(dm.elevated);
+      expect(mm.blocking, `${dm.id} blocking`).toEqual(dm.blocking);
+      expect(mm.hindering, `${dm.id} hindering`).toEqual(dm.hindering);
     }
   });
 });

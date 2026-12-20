@@ -514,8 +514,8 @@ async function runMobileSuite(browser, baseUrl) {
     // across Small (Alley 8x6), Large (Castle Doom 12x10), and XL (Sanctum Nexus 14x10)!
     const mapChecks = [
       { id: 'alley', w: 8, h: 6, wave2: true, file: '09a_mobile_map_alley_wave2.png', cap: 'Wave 2 Heroes on Alleyway Ambush (8×6)' },
-      { id: 'latveria', w: 12, h: 10, wave2: true, file: '09b_mobile_map_latveria_wave2.png', cap: 'Wave 2 Heroes on Castle Doom (12×10)' },
-      { id: 'nexus', w: 14, h: 10, wave2: true, file: '09c_mobile_map_nexus_wave2.png', cap: 'Wave 2 Heroes on Grand Sanctum XL (14×10)' },
+      { id: 'wakanda_basin', w: 20, h: 14, wave2: true, file: '09b_mobile_map_wakanda_wave2.png', cap: 'Wave 2 Heroes on Wakanda Citadel Basin (20×14 Massive)' },
+      { id: 'titan_crater', w: 24, h: 16, wave2: true, file: '09c_mobile_map_titan_wave2.png', cap: 'Wave 2 Heroes on Titan Wasteland (24×16 Colossal)' },
     ];
     for (const mc of mapChecks) {
       await page.click('#btn-menu');
@@ -914,9 +914,9 @@ async function runDesktopSuite(browser, baseUrl) {
   await runCase('desktop', '03_desktop_wave2_heroes_and_custom_maps', async () => {
     // Draft ALL 6 brand-new Wave 2 Heroes & Villains on Helicarrier (12x8), Castle Doom (12x10), and Sanctum XL (14x10)!
     const dMaps = [
-      { id: 'helicarrier', w: 12, h: 8, file: '13_desktop_wave2_helicarrier.png', cap: 'Desktop Wave 2 Heroes — Helicarrier (12×8)' },
-      { id: 'latveria', w: 12, h: 10, file: '14_desktop_wave2_latveria.png', cap: 'Desktop Wave 2 Heroes — Castle Doom (12×10)' },
-      { id: 'nexus', w: 14, h: 10, file: '15_desktop_wave2_nexus.png', cap: 'Desktop Wave 2 Heroes — Grand Sanctum XL (14×10)' },
+      { id: 'stark_plaza', w: 16, h: 12, file: '13_desktop_wave2_stark_plaza.png', cap: 'Desktop Wave 2 Heroes — Stark Tower Plaza (16×12 Huge)' },
+      { id: 'wakanda_basin', w: 20, h: 14, file: '14_desktop_wave2_wakanda.png', cap: 'Desktop Wave 2 Heroes — Wakanda Citadel Basin (20×14 Massive)' },
+      { id: 'titan_crater', w: 24, h: 16, file: '15_desktop_wave2_titan.png', cap: 'Desktop Wave 2 Heroes — Titan Wasteland (24×16 Colossal)' },
     ];
     for (const dm of dMaps) {
       await page.click('#btn-new-match');

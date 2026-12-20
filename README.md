@@ -1,6 +1,6 @@
 # HERO TABLETOP
 
-A living 3D superhero tabletop skirmish game inspired by animated wizard's-chess miniature battles—featuring 12 procedurally sculpted Blender superheroes & supervillains mounted on rotating click-dial bases, a pre-game Hand-of-Cards draft studio with free-3D miniature inspection, 5 tactical 3D arenas, and full tabletop combat rules.
+A living 3D superhero tabletop skirmish game inspired by animated wizard's-chess miniature battles—featuring 12 procedurally sculpted Blender superheroes & supervillains mounted on rotating click-dial bases, a two-screen Hand-of-Cards draft studio and Arena selector with free-3D inspection, 10 tactical 3D arenas (from compact `8×6` alleys up to colossal `24×16` grand battlefields), and full tabletop combat rules.
 
 ---
 
@@ -18,10 +18,9 @@ HERO TABLETOP deploys automatically to GitHub Pages on every push to `main` via 
 ## Key Features
 
 - **12 Sculpted 3D Superheroes & Supervillains**: Thor, Iron Man, Spider-Man, Captain America, Wolverine, Hulk, Doctor Doom, Magneto, Venom, Loki, Green Goblin, and Thanos—sculpted in Blender and animated with character-specific poses, projectiles, sky-lightning, repulsor beams, vibranium shield ricochets, web-lines, adamantium claw slashes, pumpkin bombs, Infinity Gauntlet beams, physical dial-click twists, and shatter-and-topple KOs.
-- **Hand-of-Cards Draft Studio & Free-3D Showcase**:
-  - Browse collectible character cards fanned in a hand with full stats and ability descriptions.
-  - Inspect the selected miniature on a live 3D stage directly above its card—drag freely in full 3D (360° yaw + vertical worm's-eye to overhead pitch) and pinch/scroll to zoom. Dragging automatically pauses auto-rotate, with a top-bar **Auto** toggle button right beside **3D** to resume anytime.
-  - Draft any 3-character squad across heroes and villains, switch presets (**Classic**, **Wave 2**, **Random**), preview any 3D Arena board, and play **Battle vs AI** (dynamic AI drafts a fresh, balanced rival squad every match without repeating the previous trio) or **2P Hotseat** (pass-and-play).
+- **Two-Screen Draft Studio & Arena Selector**:
+  - **Screen 1 (Choose Squad)**: Browse collectible character cards fanned in a hand with full stats and ability descriptions, inspect the selected miniature in full free-3D (360° yaw + vertical pitch + zoom; drag auto-pauses spin with a top **Auto** toggle beside **3D**), and manage your 3-hero squad + dynamic AI rival in the bottom squad bar directly below the cards.
+  - **Screen 2 (Choose Arena)**: Browse all **10 custom 3D arenas** in a vertical list on the left while inspecting a large live interactive 3D preview and overhead tactical layout blueprint of the selected map on the right, then launch **Battle vs AI** (dynamic AI drafts a fresh, balanced rival squad every match without repeating the previous trio) or **2P Hotseat**.
 - **In-Game Character Card Viewer**: Open the full character card for any friendly or enemy miniature at any time during a match to review stats and power descriptions (enemy hidden dial clicks remain masked while friendly clicks support read-only peek preview).
 - **Wizard's Chess Clash Camera & Auto-End Turn**: Dynamic clash camera zooms in on combat exchanges (toggleable in the HUD), and turns automatically advance once all remaining costed actions are spent.
 
@@ -180,15 +179,20 @@ Every miniature sits on a rotating combat dial with **5 to 7 health clicks** (Cl
 
 ---
 
-## Custom 3D Arenas (5 Boards)
+## Custom 3D Arenas (10 Boards — Small to Colossal)
 
-| Arena | Size | Tier | Terrain (Elev / Block / Hind) | Tactical Layout |
-| :--- | :-: | :-: | :-: | :--- |
-| **Alleyway Ambush** | `8×6` | Small | 4 / 2 / 6 | Tight Hell's Kitchen brawl with fire-escape ledges and instant Turn-1 clashes. |
-| **Downtown Manhattan** | `10×8` | Standard | 4 / 4 / 8 | Classic Midtown intersection with flanking rooftops, central van cover, and rubble alleys. |
-| **Helicarrier Deck** | `12×8` | Wide | 6 / 4 / 8 | S.H.I.E.L.D. flight runway with twin elevated command bridges and wide sniper lanes. |
-| **Castle Doom** | `12×10` | Large | 8 / 4 / 10 | King-of-the-Hill Latverian courtyard centered on a contested `2×2` Arcane Dais. |
-| **Grand Sanctum Nexus** | `14×10` | X-Large | 8 / 6 / 12 | 140-tile multiverse arena with twin sky-bridges and six central arcane spires. |
+| Arena | Size | Tiles | Tier | Terrain (Elev / Block / Hind) | Tactical Layout |
+| :--- | :-: | :-: | :-: | :-: | :--- |
+| **Alleyway Ambush** | `8×6` | 48 | Small | 4 / 2 / 6 | Tight Hell's Kitchen brawl with fire-escape ledges and instant Turn-1 clashes. |
+| **Downtown Manhattan** | `10×8` | 80 | Standard | 4 / 4 / 8 | Classic Midtown intersection with flanking rooftops, central van cover, and rubble alleys. |
+| **Helicarrier Deck** | `12×8` | 96 | Wide | 6 / 4 / 8 | S.H.I.E.L.D. flight runway with twin elevated command bridges and wide sniper lanes. |
+| **Castle Doom** | `12×10` | 120 | Large | 8 / 4 / 10 | King-of-the-Hill Latverian courtyard centered on a contested `2×2` Arcane Dais. |
+| **Grand Sanctum Nexus** | `14×10` | 140 | X-Large | 8 / 6 / 12 | Multiverse sanctum arena with twin sky-bridges and six central arcane spires. |
+| **Stark Tower Plaza** | `16×12` | 192 | Huge | 14 / 8 / 16 | Midtown Avengers plaza with a glowing central Arc Reactor terrace, twin helipads, and armored convoy vans. |
+| **Asgard Bifrost Bridge** | `18×12` | 216 | Huge | 16 / 10 / 16 | Radiant Rainbow Bridge spanning the cosmos with four gatehouse towers, central bastions, and sweeping lanes. |
+| **Wakanda Citadel Basin** | `20×14` | 280 | Massive | 20 / 12 / 22 | Vibranium-veined royal courtyard anchored by a 6-tile Warrior's Mesa between twin 7-tile terraced ridges. |
+| **X-Mansion Danger Grounds** | `22×14` | 308 | Massive | 24 / 14 / 24 | Holographic combat simulator featuring long elevated catwalk bridges, corner overlook towers, and sentinel kill-zones. |
+| **Titan Wasteland** | `24×16` | 384 | Colossal | 32 / 18 / 28 | Grand 384-tile alien crater with an 8-tile shattered citadel plateau, four inner fortress ridges, and twin canyon mesas. |
 
 ---
 

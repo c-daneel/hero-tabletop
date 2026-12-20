@@ -850,9 +850,9 @@ body,
 #selected-map-tagline {
   font-weight: 600;
   letter-spacing: 0;
-  color: #e2e8f0;
-  font-size: 11.5px;
-  text-align: right;
+  color: #cbd5e1;
+  font-size: 12px;
+  text-align: left;
 }
 
 .map-picker-grid {
