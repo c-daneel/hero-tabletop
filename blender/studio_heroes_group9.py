@@ -984,8 +984,8 @@ def build_hero_starlord(models_dir, mobile_dir, audit_dir=None):
         "SLShoulderPatches",
         lambda rx, ry, rz, fs: (fs in (1, 20, 21)) and (1.280 <= rz <= 1.404) and (abs(rx) >= 0.126) and (abs(rx) <= 0.236),
         mat_jacket_d,
-        offset=0.015,
-        thickness=0.010,
+        offset=0.0205,
+        thickness=0.011,
         smooth_iters=3,
     )
     # Crisp non-overlapping horizontal quilted leather ribs molded strictly onto upper deltoid cap!
@@ -994,7 +994,7 @@ def build_hero_starlord(models_dir, mobile_dir, audit_dir=None):
             f"SLShoulderQuilt_{ri}",
             lambda rx, ry, rz, fs, a=z_lo, b=z_hi: (fs in (1, 20, 21)) and (a <= rz <= b) and (abs(rx) >= 0.142) and (abs(rx) <= 0.218) and (abs(ry) < 0.052),
             mat_jacket,
-            offset=0.026,
+            offset=0.032,
             thickness=0.005,
             smooth_iters=2,
         )

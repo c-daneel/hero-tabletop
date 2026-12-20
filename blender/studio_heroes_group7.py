@@ -653,9 +653,9 @@ def build_villain_doc_ock(models_dir, mobile_dir, audit_dir=None):
     # Conformed Metallic Titanium Harness Waist Clamp hugging cleanly strictly OUTSIDE the yellow belt (ZERO overlap smudge!)
     hero.extract_shell(
         "DocOckHarnessStrap",
-        lambda rx, ry, rz, fs: (fs in (18, 19)) and (0.926 <= rz <= 0.968),
+        lambda rx, ry, rz, fs: (fs in (18, 19)) and (0.928 <= rz <= 0.968),
         mat_harness,
-        offset=0.0205,
+        offset=0.0235,
         thickness=0.0085,
         smooth_iters=2,
     )
@@ -922,14 +922,14 @@ def build_villain_doc_ock(models_dir, mobile_dir, audit_dir=None):
         claw_land_R,
     ]
 
-    # 2 Upper Attack Tentacles: arch high over his shoulders & curl menacingly forward framing head & chest!
+    # 2 Upper Attack Tentacles: arch high over his shoulders & curl menacingly forward framing head & chest cleanly in all views!
     pts_UL = [
         sock_UL,
         sock_UL + Vector(( 0.13,  0.14,  0.15)),
-        Vector(( 0.36,  0.18,  1.52)),
-        Vector(( 0.42, -0.04,  1.62)),
-        Vector(( 0.33, -0.28,  1.46)),
-        Vector(( 0.25, -0.37,  1.38)),
+        Vector(( 0.37,  0.18,  1.54)),
+        Vector(( 0.45, -0.04,  1.68)),
+        Vector(( 0.38, -0.24,  1.58)),
+        Vector(( 0.34, -0.32,  1.54)),
     ]
     pts_UR = [
         sock_UR,
@@ -1374,19 +1374,23 @@ def build_villain_mystique(models_dir, mobile_dir, audit_dir=None):
     c_lip      = hex_rgb01("#a81038")
     c_hair_u   = hex_rgb01("#991b1b")
 
-    def _mystique_bodice_mask(rx, ry, rz):
+    def _mystique_bodice_mask(rx, ry, rz, shrink_top=0.0):
         """Silky smooth sweetheart-top strapless/halter bodice (ZERO jagged diagonal shoulder strap quads!)."""
         ax = np.abs(rx) if isinstance(rx, np.ndarray) else abs(rx)
         is_front = (ry < -0.015) if isinstance(ry, np.ndarray) else (ry < -0.015)
-        # Gentle sweetheart bust curve in front (1.224 center dip -> 1.246 over bust crests -> 1.225 under arms),
-        # smooth straight tailored cut across upper back (1.216) exposing her bare cobalt shoulder blades!
+        # Gentle sweetheart bust curve in front, smooth lowered straight cut across upper back (1.196,
+        # tapering gently near armpits so raised right clavicle never yanks the back into a sharp slant!)
         if isinstance(rx, np.ndarray):
             bust_arch = 0.022 * np.exp(-(((ax - 0.068) / 0.052) ** 2))
-            top_z = np.where(is_front, 1.224 + bust_arch - 0.014 * np.clip((ax - 0.115) / 0.06, 0.0, 1.0), 1.216)
+            front_z = 1.224 + bust_arch - 0.018 * np.clip((ax - 0.105) / 0.06, 0.0, 1.0)
+            back_z  = 1.196 - 0.016 * np.clip((ax - 0.085) / 0.08, 0.0, 1.0)
+            top_z = np.where(is_front, front_z, back_z) - shrink_top
         else:
             bust_arch = 0.022 * math.exp(-(((ax - 0.068) / 0.052) ** 2))
-            top_z = (1.224 + bust_arch - 0.014 * max(0.0, min(1.0, (ax - 0.115) / 0.06))) if is_front else 1.216
-        return (rz >= 0.855) & (rz <= top_z) & (ax <= 0.168)
+            front_z = 1.224 + bust_arch - 0.018 * max(0.0, min(1.0, (ax - 0.105) / 0.06))
+            back_z  = 1.196 - 0.016 * max(0.0, min(1.0, (ax - 0.085) / 0.08))
+            top_z = (front_z if is_front else back_z) - shrink_top
+        return (rz >= 0.855) & (rz <= top_z) & (ax <= 0.162)
 
     def paint_mystique(X, Y, Z, NY, FS):
         rgb = np.empty(X.shape + (3,), dtype=np.float32)
@@ -1400,9 +1404,9 @@ def build_villain_mystique(models_dir, mobile_dir, audit_dir=None):
         rgb[hi_mask] = c_blue * 0.78 + c_blue_hi * 0.22
         rgb[sh_mask] = c_blue * 0.78 + c_blue_sh * 0.22
 
-        # Smooth white bodice underpaint strictly matching the sweetheart bustier + subtle halter strap seam underpaint
+        # Smooth white bodice underpaint tucked 10mm INSIDE the 3D sweetheart shell rim (ZERO jagged rim bleed!)
         is_torso = np.isin(FS, [1, 19, 18])
-        bodice = is_torso & _mystique_bodice_mask(X, Y, Z)
+        bodice = is_torso & _mystique_bodice_mask(X, Y, Z, shrink_top=0.011)
         # High-cut modest white brief underpaint directly under front/back loin panels (preserving bare cobalt hips!)
         briefs = (FS == 18) & (Z < 0.865) & (Z > 0.750) & (ax < 0.078 + 0.26 * np.clip(Z - 0.750, 0.0, 0.12))
         rgb[bodice | briefs] = c_white
@@ -1448,7 +1452,8 @@ def build_villain_mystique(models_dir, mobile_dir, audit_dir=None):
         mat_white_cloth,
         offset=0.0040,
         thickness=0.0065,
-        smooth_iters=4,
+        smooth_iters=3,
+        subsurf=1,
     )
     _build_mystique_halter_straps(hero, mat_white_cloth)
     hero.extract_shell(
@@ -1585,10 +1590,10 @@ def build_villain_mystique(models_dir, mobile_dir, audit_dir=None):
             "target": (-0.16 * hs,  0.14 * hs, 0.08 * hs),
             "pole":   (-0.22 * hs, -0.40 * hs, 0.48 * hs),
         },
-        # Natural tactical spy stance with slight athletic bend in aiming right elbow!
+        # Natural tactical spy stance with crisp athletic ~22 deg bend in aiming right elbow!
         "arm.R": {
-            "target": (-0.24 * hs, -0.46 * hs, 1.24 * hs),
-            "pole":   (-0.46 * hs, -0.02 * hs, 1.04 * hs),
+            "target": (-0.25 * hs, -0.41 * hs, 1.22 * hs),
+            "pole":   (-0.48 * hs,  0.06 * hs, 1.02 * hs),
             "hand_euler": (0.0, 0.0, 0.0),
         },
         # Left hand poised gracefully on her upper waist/hip cleanly ABOVE the skull belt (ZERO finger/skull overlap!)
@@ -1789,14 +1794,17 @@ def build_villain_mystique(models_dir, mobile_dir, audit_dir=None):
 # 3. HERO STORM — Mutant Weather Goddess (female_heroic, Wind Cyclone & Lightning)
 # ===========================================================================
 
-def _build_storm_wing_panel(name, sh_pt, wrist_pt, hip_pt, cape_edge_pt, mat_cloth, mat_gold):
+def _build_storm_wing_panel(name, sh_pt, elbow_pt, wrist_pt, hip_pt, cape_edge_pt, mat_cloth, mat_gold):
     """Build ONE sleek curved Storm wing-cape fabric panel connecting her chest shoulder clasp cleanly
-    along the back-underside of her raised arm to her golden wrist bracer and sweeping down in a
+    along the back-underside of her bent raised arm (sh -> elbow -> wrist) and sweeping down in a
     graceful scalloped bat/manta wing curve to her waist/cape, trimmed in gleaming gold!"""
-    u_segs = 14
+    u_segs = 16
     v_segs = 10
     bm = bmesh.new()
     back_billow = Vector((0.0, 1.0, 0.0))
+
+    # Smooth quadratic Bezier along shoulder -> elbow -> wrist so wing panel tracks bent arm cleanly!
+    ctrl_mid = elbow_pt * 1.15 - (sh_pt + wrist_pt) * 0.075
 
     grid = []
     for iv in range(v_segs + 1):
@@ -1804,12 +1812,14 @@ def _build_storm_wing_panel(name, sh_pt, wrist_pt, hip_pt, cape_edge_pt, mat_clo
         row = []
         for iu in range(u_segs + 1):
             tu = iu / float(u_segs)
-            # Top edge tracks cleanly behind/under her raised arm from shoulder clasp -> wrist bracer
-            p_top = sh_pt.lerp(wrist_pt, tu) + Vector((0.0, 0.030, -0.020 * math.sin(tu * math.pi)))
+            om = 1.0 - tu
+            arm_pt = sh_pt * (om * om) + ctrl_mid * (2.0 * om * tu) + wrist_pt * (tu * tu)
+            # Top edge tracks cleanly behind/under her raised bent arm from shoulder clasp -> elbow -> wrist bracer
+            p_top = arm_pt + Vector((0.0, 0.032, -0.018 * math.sin(tu * math.pi)))
             # Bottom scalloped edge arcs smoothly from hip/cape side up to wrist cuff
             scallop_mid = hip_pt.lerp(cape_edge_pt, 0.58)
-            p_bot_base = scallop_mid.lerp(wrist_pt + Vector((0.0, 0.032, -0.040)), tu ** 0.76)
-            arch_z = 0.088 * math.sin(tu * math.pi)
+            p_bot_base = scallop_mid.lerp(wrist_pt + Vector((0.0, 0.034, -0.042)), tu ** 0.78)
+            arch_z = 0.082 * math.sin(tu * math.pi)
             p_bot = p_bot_base + Vector((0.0, 0.072 * math.sin(tu * math.pi * 0.85), arch_z))
 
             p = p_top.lerp(p_bot, tv)
@@ -1920,9 +1930,13 @@ def build_hero_storm(models_dir, mobile_dir, audit_dir=None):
         # Classic Matte Jet-Black Cutout Superheroine Bodysuit (bare mahogany arms, shoulders & upper thighs!)
         is_torso = np.isin(FS, [1, 19, 18])
         hip_cut = 0.742 + 0.78 * np.clip(ax - 0.042, 0.0, 0.20)
-        # Elegant V-cutout chest bodice cleanly framing bust & bare shoulders
+        # Elegant V-cutout chest bodice cleanly framing bust & bare shoulders (smooth hourglass side contour — ZERO armpit notch!)
         neck_top = 1.298 - 0.072 * np.exp(-((ax / 0.055) ** 2)) * (Y < -0.02)
-        arm_lim = 0.145 - 0.032 * np.clip((Z - 1.18) / 0.14, 0.0, 1.2)
+        arm_lim = np.where(
+            Y < 0.0,
+            0.122 - 0.022 * np.clip((Z - 1.18) / 0.12, 0.0, 1.0),
+            0.130 - 0.026 * np.clip((Z - 1.16) / 0.14, 0.0, 1.1),
+        )
         in_suit = is_torso & (Z >= hip_cut) & (Z <= neck_top) & (ax <= arm_lim)
 
         side_cut = (
@@ -1961,8 +1975,8 @@ def build_hero_storm(models_dir, mobile_dir, audit_dir=None):
     hero.paint_body_uv_texture("hero_storm", paint_storm, res=1024, roughness=0.72, metallic=0.0, coat=0.0, mobile_mat_type=0)
     hero.paint_eyeballs(glow_hex="#f8fafc", glow_strength=4.5)
 
-    # 2. PBR Materials
-    mat_black_cloth = make_pbr_mat("StormCapeCloth", "#181c24", metallic=0.0,  roughness=0.80, coat=0.0, sheen=0.18, specular=0.18, mobile_mat_type=0)
+    # 2. PBR Materials (sheen=0.0 on matte jet-black cape so grazing rim light never washes it out to pale silver!)
+    mat_black_cloth = make_pbr_mat("StormCapeCloth", "#141820", metallic=0.0,  roughness=0.84, coat=0.0, sheen=0.0, specular=0.14, mobile_mat_type=0)
     mat_black_boot  = make_pbr_mat("StormBoots",     "#161a22", metallic=0.02, roughness=0.64, coat=0.0, specular=0.25, mobile_mat_type=0)
     mat_dark_sole   = make_pbr_mat("StormSole",      "#0d1016", metallic=0.02, roughness=0.84, coat=0.0, specular=0.16, mobile_mat_type=0)
     mat_white_hair  = make_pbr_mat("StormHair",      "#eef3f8", metallic=0.0,  roughness=0.72, coat=0.0, specular=0.22, mobile_mat_type=0)
@@ -2195,15 +2209,16 @@ def build_hero_storm(models_dir, mobile_dir, audit_dir=None):
             "target": (-0.16 * hs,  0.12 * hs, 0.30 * hs),
             "pole":   (-0.24 * hs, -0.62 * hs, 0.62 * hs),
         },
+        # Regal bent-elbow tempest-summoning arms (~48 deg crisp athletic elbow bend — ZERO droopy curve!)
         "arm.L": {
-            "target": (0.56 * hs, -0.18 * hs, 1.56 * hs),
-            "pole":   (0.48 * hs,  0.22 * hs, 1.24 * hs),
-            "hand_euler": (-12.0, 0.0, -18.0),
+            "target": (0.43 * hs, -0.18 * hs, 1.56 * hs),
+            "pole":   (0.58 * hs,  0.16 * hs, 1.18 * hs),
+            "hand_euler": (-10.0, 0.0, -14.0),
         },
         "arm.R": {
-            "target": (-0.56 * hs, -0.18 * hs, 1.54 * hs),
-            "pole":   (-0.48 * hs,  0.22 * hs, 1.22 * hs),
-            "hand_euler": (-12.0, 0.0, 18.0),
+            "target": (-0.43 * hs, -0.18 * hs, 1.54 * hs),
+            "pole":   (-0.58 * hs,  0.16 * hs, 1.16 * hs),
+            "hand_euler": (-10.0, 0.0, 14.0),
         },
     }
     bones = hero.pose_and_finalize(
@@ -2296,16 +2311,17 @@ def build_hero_storm(models_dir, mobile_dir, audit_dir=None):
     set_smooth(cape)
     hero.add_post_prop(cape)
 
-    # Sleek curved wing-fabric panels connecting chest shoulder clasps smoothly out to golden wrist bracers!
+    # Sleek curved wing-fabric panels connecting chest shoulder clasps smoothly along bent elbows out to golden wrist bracers!
     hip_c = bones["pelvis"]["head"]
     for side, sgn in (("L", 1.0), ("R", -1.0)):
+        el_p = bones[f"uarm.{side}"]["tail"]
         wr_p = bones[f"hand.{side}"]["head"]
         sh_anchor = clasp_posed[side] + Vector((sgn * 0.022, 0.072, -0.010))
         hip_anchor = Vector((hip_c.x + sgn * 0.14, hip_c.y + 0.11, hip_c.z - 0.04))
         cape_side = Vector((hip_c.x + sgn * 0.25, hip_c.y + 0.22, hip_c.z - 0.10))
         hero.add_post_prop(_build_storm_wing_panel(
             f"StormWingPanel_{side}",
-            sh_anchor, wr_p, hip_anchor, cape_side,
+            sh_anchor, el_p, wr_p, hip_anchor, cape_side,
             mat_black_cloth, mat_gold,
         ))
 

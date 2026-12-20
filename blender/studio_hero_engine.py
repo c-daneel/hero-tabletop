@@ -332,7 +332,10 @@ def _create_armature(name="StudioHeroRig", gender="male"):
         uarm = add_bone(f"uarm.{side}",     pt(J["sh_L"]),     pt(J["el_L"]), clav,  connect=True)
         farm = add_bone(f"farm.{side}",     pt(J["el_L"]),     pt(J["wr_L"]), uarm,  connect=True)
         hand = add_bone(f"hand.{side}",     pt(J["wr_L"]),     pt(J["hand_t_L"]), farm, connect=True)
-        for b in (clav, uarm, farm, hand):
+        # Sibling swing-only deltoid helper bone connected to clavicle.tail (absorbs 100% swing + 22% twist -> ZERO shoulder pinch!)
+        udelt = add_bone(f"uarm_deltoid.{side}", pt(J["sh_L"]), pt(J["sh_L"]).lerp(pt(J["el_L"]), 0.48), clav, connect=True)
+        udelt.use_deform = False  # Enabled right after ARMATURE_AUTO inside _sharpen_arm_weights!
+        for b in (clav, uarm, udelt, farm, hand):
             b.align_roll(Vector((0.0, 1.0, 0.0)))
 
         thigh = add_bone(f"thigh.{side}", pt(J["hip_L"]),   pt(J["knee_L"]),  pelvis, connect=False)
@@ -820,9 +823,12 @@ class StudioHero:
         self.body.select_set(True)
         bpy.context.view_layer.objects.active = self.body
         bpy.ops.object.mode_set(mode='WEIGHT_PAINT')
-        bpy.ops.object.vertex_group_smooth(group_select_mode='ALL', factor=0.45, repeat=3)
+        # Gentle 1-pass torso/hip smoothing ONLY; arm joints are sharpened anatomically below so elbows NEVER look like rubber noodles!
+        bpy.ops.object.vertex_group_smooth(group_select_mode='ALL', factor=0.30, repeat=1)
         bpy.ops.object.vertex_group_normalize_all(group_select_mode='ALL', lock_active=False)
         bpy.ops.object.mode_set(mode='OBJECT')
+
+        self._sharpen_arm_weights()
 
         # Rigidly bind eyeballs & teeth to 'head'
         for eo in [self.eye_l, self.eye_r] + self.teeth_objs:
@@ -831,6 +837,183 @@ class StudioHero:
             mod = eo.modifiers.new("Armature", 'ARMATURE')
             mod.object = self.arm
             mod.use_deform_preserve_volume = True
+
+    def _sharpen_arm_weights(self):
+        """Replace diffuse bone-heat arm weight bleed with crisp anatomical joint transitions:
+        - Shoulder (clavicle -> uarm): tight deltoid transition so mid-bicep is 100% rigid uarm (zero wavy bicep sag!)
+        - Elbow (uarm -> farm): tight ~5 cm hinge crease so bent elbows have sharp anatomical angles (zero rubber noodles!)
+        - Wrist (farm -> hand): tight wrist crease so forearms stay straight & crisp into the hand."""
+        me = self.body.data
+        vg_map = {g.name: g for g in self.body.vertex_groups}
+
+        def smoothstep(e0, e1, x):
+            t = max(0.0, min(1.0, (x - e0) / max(1e-6, e1 - e0)))
+            return t * t * (3.0 - 2.0 * t)
+
+        for side, u_fs, f_fs, h_fs in (
+            ("L", FS_UARM_L, FS_FARM_L, FS_HAND_L_ALL),
+            ("R", FS_UARM_R, FS_FARM_R, FS_HAND_R_ALL),
+        ):
+            g_clav = vg_map.get(f"clavicle.{side}")
+            g_uarm = vg_map.get(f"uarm.{side}")
+            g_farm = vg_map.get(f"farm.{side}")
+            g_hand = vg_map.get(f"hand.{side}")
+            if not (g_clav and g_uarm and g_farm and g_hand):
+                continue
+
+            # Enable swing-twist deltoid helper bone now (after ARMATURE_AUTO) so shoulder twists NEVER candy-wrap!
+            b_udelt = self.arm.data.bones.get(f"uarm_deltoid.{side}")
+            if b_udelt:
+                b_udelt.use_deform = True
+            g_udelt = vg_map.get(f"uarm_deltoid.{side}") or self.body.vertex_groups.new(name=f"uarm_deltoid.{side}")
+            vg_map[f"uarm_deltoid.{side}"] = g_udelt
+
+            b_u = self.arm.data.bones[f"uarm.{side}"]
+            b_f = self.arm.data.bones[f"farm.{side}"]
+            sh = b_u.head_local.copy()
+            el = b_u.tail_local.copy()
+            wr = b_f.tail_local.copy()
+            u_vec = el - sh
+            L_u = max(1e-5, u_vec.length)
+            u_dir = u_vec / L_u
+            f_vec = wr - el
+            L_f = max(1e-5, f_vec.length)
+            f_dir = f_vec / L_f
+            # Average elbow plane normal (bisector of u_dir and f_dir) for clean elbow slice!
+            el_ax = (u_dir + f_dir).normalized()
+
+            for vi, v in enumerate(me.vertices):
+                vfs = self.vert_fs[vi]
+                in_hand = bool(vfs & h_fs)
+                in_farm = (f_fs in vfs)
+                in_uarm = (u_fs in vfs)
+                # STRICTLY arm face sets ONLY — never touch torso/ribcage vertices!
+                if not (in_hand or in_farm or in_uarm):
+                    continue
+                # Preserve exact chest-shoulder boundary seam vertices untouched so shoulder meets torso seamlessly!
+                if (1 in vfs) and not (in_farm or in_hand):
+                    continue
+
+                cur_ws = {g.group: g.weight for g in v.groups}
+                p = v.co
+                tu = (p - sh).dot(u_dir) / L_u
+                tf = (p - el).dot(f_dir) / L_f
+                s_el = (p - el).dot(el_ax) / (0.5 * (L_u + L_f))
+
+                if in_hand:
+                    w_h = smoothstep(0.88, 1.01, tf)
+                    w_f = 1.0 - w_h
+                    for gid in list(cur_ws.keys()):
+                        self.body.vertex_groups[gid].remove([vi])
+                    if w_h > 1e-4:
+                        g_hand.add([vi], w_h, 'REPLACE')
+                    if w_f > 1e-4:
+                        g_farm.add([vi], w_f, 'REPLACE')
+                    continue
+
+                # Forearm + distal elbow zone (s_el >= -0.14): crisp ~5 cm anatomical elbow hinge!
+                if in_farm or (in_uarm and s_el > -0.14):
+                    if tf > 0.85:
+                        w_h = smoothstep(0.88, 1.01, tf)
+                        w_f = 1.0 - w_h
+                        for gid in list(cur_ws.keys()):
+                            self.body.vertex_groups[gid].remove([vi])
+                        if w_f > 1e-4:
+                            g_farm.add([vi], w_f, 'REPLACE')
+                        if w_h > 1e-4:
+                            g_hand.add([vi], w_h, 'REPLACE')
+                    else:
+                        is_outer_el = (p.y > el.y)
+                        e_lo = -0.090 if is_outer_el else -0.115
+                        e_hi =  0.100 if is_outer_el else  0.115
+                        w_f = smoothstep(e_lo, e_hi, s_el)
+                        w_u = 1.0 - w_f
+                        for gid in list(cur_ws.keys()):
+                            self.body.vertex_groups[gid].remove([vi])
+                        if w_u > 1e-4:
+                            g_uarm.add([vi], w_u, 'REPLACE')
+                        if w_f > 1e-4:
+                            g_farm.add([vi], w_f, 'REPLACE')
+                    continue
+
+                # Upper Arm Swing-Twist Split (tu in -0.02..0.88):
+                #   1. Smoothly ramp total arm authority from shoulder seam (tu=-0.02 -> 0.34) so shoulder meets chest seamlessly!
+                #   2. Split arm authority smoothly between uarm_deltoid (swing + 22% twist) and uarm (swing + 100% twist)
+                #      across tu=0.18..0.72 -> ZERO candy-wrapper pinch AND ZERO mid-bicep clavicle sag!
+                if in_uarm:
+                    old_u = cur_ws.get(g_uarm.index, 0.0)
+                    if tu >= 0.34:
+                        w_arm_tot = 1.0
+                    elif tu > -0.02:
+                        blend_k = smoothstep(-0.02, 0.34, tu)
+                        w_arm_tot = old_u + (1.0 - old_u) * blend_k
+                    else:
+                        w_arm_tot = old_u
+
+                    # Twist blend along upper arm: 0% twisted at deltoid (tu<=0.18) -> 100% twisted by tu>=0.72!
+                    twist_frac = smoothstep(0.18, 0.72, tu)
+                    w_u_full = w_arm_tot * twist_frac
+                    w_u_delt = w_arm_tot * (1.0 - twist_frac)
+                    w_rest = max(0.0, 1.0 - w_arm_tot)
+                    non_u_sum = sum(val for gid, val in cur_ws.items() if gid != g_uarm.index and gid != g_udelt.index)
+
+                    for gid in list(cur_ws.keys()):
+                        self.body.vertex_groups[gid].remove([vi])
+                    if w_u_full > 1e-4:
+                        g_uarm.add([vi], w_u_full, 'REPLACE')
+                    if w_u_delt > 1e-4:
+                        g_udelt.add([vi], w_u_delt, 'REPLACE')
+                    if w_rest > 1e-4:
+                        if non_u_sum > 1e-4:
+                            sc_r = w_rest / non_u_sum
+                            for gid, val in cur_ws.items():
+                                if gid != g_uarm.index and gid != g_udelt.index and val > 1e-4:
+                                    self.body.vertex_groups[gid].add([vi], val * sc_r, 'REPLACE')
+                        else:
+                            g_clav.add([vi], w_rest, 'REPLACE')
+
+            # Gentle 2-pass topological weight relaxation STRICTLY on the narrow shoulder-seam band (tu in [-0.10, +0.18])
+            # so chest->deltoid blends seamlessly without re-blurring the mid-bicep or elbow!
+            seam_vs = set()
+            for vi, v in enumerate(me.vertices):
+                vfs = self.vert_fs[vi]
+                if (u_fs in vfs) or (1 in vfs):
+                    tu_s = (v.co - sh).dot(u_dir) / L_u
+                    proj_s = sh + u_dir * (tu_s * L_u)
+                    if -0.10 <= tu_s <= 0.18 and (v.co - proj_s).length < 0.125:
+                        seam_vs.add(vi)
+            if seam_vs:
+                adj = {vi: [] for vi in seam_vs}
+                for e in me.edges:
+                    a, b = e.vertices[0], e.vertices[1]
+                    if a in seam_vs:
+                        adj[a].append(b)
+                    if b in seam_vs:
+                        adj[b].append(a)
+                for _ in range(2):
+                    snap = {
+                        vi: {g.group: g.weight for g in me.vertices[vi].groups}
+                        for vi in seam_vs | {n for ns in adj.values() for n in ns}
+                    }
+                    for vi in seam_vs:
+                        nbrs = adj[vi]
+                        if not nbrs:
+                            continue
+                        merged = {}
+                        for gid, w in snap[vi].items():
+                            merged[gid] = merged.get(gid, 0.0) + w * 0.58
+                        inv_n = 0.42 / len(nbrs)
+                        for nb in nbrs:
+                            for gid, w in snap[nb].items():
+                                merged[gid] = merged.get(gid, 0.0) + w * inv_n
+                        tot = sum(merged.values())
+                        if tot > 1e-6:
+                            for gid in list(snap[vi].keys()):
+                                self.body.vertex_groups[gid].remove([vi])
+                            for gid, w in merged.items():
+                                wn = w / tot
+                                if wn > 1e-4:
+                                    self.body.vertex_groups[gid].add([vi], wn, 'REPLACE')
 
     def _apply_archetype_proportions(self):
         """Apply approved Studio body proportions cleanly via Pose Mode -> Rest Pose."""
@@ -843,6 +1026,8 @@ class StudioHero:
             base_name = pb.name.split(".")[0]
             if base_name in bone_scales:
                 pb.scale = Vector(bone_scales[base_name])
+            elif base_name == "uarm_deltoid" and "uarm" in bone_scales:
+                pb.scale = Vector(bone_scales["uarm"])
             if base_name == "clavicle" and abs(clav_dx) > 1e-5:
                 pb.location = Vector((0.0, clav_dx, 0.0))
         bpy.ops.object.mode_set(mode='OBJECT')
@@ -904,11 +1089,23 @@ class StudioHero:
 
         bpy.context.view_layer.objects.active = self.arm
         bpy.ops.object.mode_set(mode='EDIT')
+        # Snapshot ALL bone endpoints before mutating so connected parent/child joints are NEVER double-scaled!
+        saved_bones = {
+            eb.name: (
+                Vector((eb.head.x * hs, eb.head.y * hs, (eb.head.z - minz_pre) * hs)),
+                Vector((eb.tail.x * hs, eb.tail.y * hs, (eb.tail.z - minz_pre) * hs)),
+                eb.use_connect,
+            )
+            for eb in self.arm.data.edit_bones
+        }
         for eb in self.arm.data.edit_bones:
-            eb.head.z -= minz_pre
-            eb.tail.z -= minz_pre
-            eb.head *= hs
-            eb.tail *= hs
+            eb.use_connect = False
+        for eb in self.arm.data.edit_bones:
+            h_new, t_new, _ = saved_bones[eb.name]
+            eb.head = h_new
+            eb.tail = t_new
+        for eb in self.arm.data.edit_bones:
+            eb.use_connect = saved_bones[eb.name][2]
         bpy.ops.object.mode_set(mode='OBJECT')
 
         # Re-attach Armature modifier for posing
@@ -917,9 +1114,90 @@ class StudioHero:
             mod.object = self.arm
             mod.use_deform_preserve_volume = True
 
+        # Store total_scale & sculpt crisp anatomical superhero arm musculature (deltoid cap, bicep/tricep, tapered forearm!)
+        self.total_scale = hs
+        self._sculpt_rest_arm_anatomy()
+
         # Store morphed A-pose coords (for accurate shell extraction & prop placement before posing!)
         self.morphed_coords = [v.co.copy() for v in self.body.data.vertices]
-        self.total_scale = hs
+
+    def _sculpt_rest_arm_anatomy(self):
+        """Sculpt clean C2 anatomical arm landmarks in morphed rest space BEFORE shell extraction & posing:
+        - Distinct deltoid cap with subtle deltoid-bicep insertion taper (no smooth hose shoulder!)
+        - Defined bicep/tricep belly tapering cleanly toward the elbow tendon
+        - Muscular upper forearm (brachioradialis) tapering smoothly down to a lean anatomical wrist."""
+        bulk_map = {
+            "brute":         1.25,
+            "stocky":        1.15,
+            "heroic":        1.00,
+            "athletic":      0.68,
+            "agile":         0.55,
+            "female_heroic": 0.36,
+            "female_agile":  0.28,
+        }
+        bm = bulk_map.get(self.archetype, 0.65)
+        sc = self.total_scale
+        me = self.body.data
+
+        for side, sgn, u_fs, f_fs in (("L", 1.0, FS_UARM_L, FS_FARM_L), ("R", -1.0, FS_UARM_R, FS_FARM_R)):
+            sh, el, _ = self.get_bone_rest_info(f"uarm.{side}")
+            _, wr, _ = self.get_bone_rest_info(f"farm.{side}")
+            u_vec = el - sh
+            L_u = max(1e-5, u_vec.length)
+            u_dir = u_vec / L_u
+            f_vec = wr - el
+            L_f = max(1e-5, f_vec.length)
+            f_dir = f_vec / L_f
+            # Front/bicep direction in rest space (-Y perpendicular to bone)
+            bicep_ax = (Vector((0.0, -1.0, 0.0)) - u_dir * (-u_dir.y)).normalized()
+            lat_ax = u_dir.cross(bicep_ax).normalized()
+            if lat_ax.x * sgn < 0:
+                lat_ax = -lat_ax
+
+            for vi, v in enumerate(me.vertices):
+                vfs = self.vert_fs[vi]
+                p = v.co
+                if u_fs in vfs:
+                    tu = (p - sh).dot(u_dir) / L_u
+                    proj = sh + u_dir * (tu * L_u)
+                    rad_v = p - proj
+                    r_len = rad_v.length
+                    if r_len < 1e-4:
+                        continue
+                    r_hat = rad_v / r_len
+                    # 1. Distinct rounded deltoid cap (tu ~ -0.02..0.24) + crisp insertion groove (tu ~ 0.27)
+                    w_delt = math.exp(-((tu - 0.08) / 0.13) ** 2)
+                    lat_f = max(0.0, r_hat.dot(lat_ax) * 0.7 + 0.3)
+                    w_groove = math.exp(-((tu - 0.28) / 0.055) ** 2)
+                    # 2. Defined mid-upper-arm bicep (front) & tricep (back) fullness tapering into elbow tendon!
+                    w_mid = math.exp(-((tu - 0.54) / 0.20) ** 2)
+                    fb_dot = r_hat.dot(bicep_ax)  # +1 = front bicep, -1 = back tricep
+                    w_el_taper = math.exp(-((tu - 0.90) / 0.11) ** 2)
+
+                    dr = 0.0
+                    dr += (0.0085 * bm * sc) * w_delt * lat_f
+                    dr -= (0.0032 * bm * sc) * w_groove * (0.5 + 0.5 * abs(r_hat.dot(lat_ax)))
+                    if fb_dot > 0.0:
+                        dr += (0.0068 * bm * sc) * w_mid * (fb_dot ** 1.2)
+                    else:
+                        dr += (0.0055 * bm * sc) * w_mid * ((-fb_dot) ** 1.3)
+                    dr -= (0.0038 * bm * sc) * w_el_taper * (1.0 - 0.6 * max(0.0, -fb_dot))
+                    v.co = p + r_hat * dr
+
+                elif f_fs in vfs:
+                    tf = (p - el).dot(f_dir) / L_f
+                    proj = el + f_dir * (tf * L_f)
+                    rad_v = p - proj
+                    r_len = rad_v.length
+                    if r_len < 1e-4:
+                        continue
+                    r_hat = rad_v / r_len
+                    # Muscular proximal forearm (brachioradialis) tapering cleanly to a crisp narrow wrist!
+                    w_prox = math.exp(-((tf - 0.25) / 0.19) ** 2)
+                    w_wrist = math.exp(-((tf - 0.86) / 0.18) ** 2)
+                    dr = (0.0062 * bm * sc) * w_prox - (0.0046 * bm * sc) * w_wrist
+                    v.co = p + r_hat * dr
+        me.update()
 
     def _compute_hand_frame(self, side="L"):
         """Measure EXACT morphed Studio hand geometry (curled palm hollow, handle grip axis,
@@ -1479,6 +1757,7 @@ class StudioHero:
         shell.data.materials.clear()
         shell.data.materials.append(mat)
         set_smooth(shell)
+        shell["is_studio_shell"] = True
         self.extra_objs.append(shell)
         return shell
 
@@ -1634,19 +1913,25 @@ class StudioHero:
         is_arm = upper_name.startswith("uarm.")
         is_leg = upper_name.startswith("thigh.")
 
-        # Gentle anatomical clavicle lift when an arm raises above shoulder height!
+        # Natural anatomical clavicle elevation + subtle horizontal follow-through when raising/reaching an arm!
         if is_arm:
             side = upper_name.split(".")[1]
             pb_c = self.arm.pose.bones.get(f"clavicle.{side}")
             if pb_c:
                 sh_pos = (self.arm.matrix_world @ pb_u.head).copy()
-                lift = Vector(target_world).z - sh_pos.z
-                if lift > 0.05 * self.total_scale:
-                    shrug_deg = min(18.0, (lift / (0.55 * self.total_scale)) * 18.0)
-                    sgn = 1.0 if side == "L" else -1.0
+                rel_t = Vector(target_world) - sh_pos
+                lift = rel_t.z
+                sgn = 1.0 if side == "L" else -1.0
+                shrug_deg = 0.0
+                if lift > -0.02 * self.total_scale:
+                    shrug_deg = min(22.0, max(0.0, (lift + 0.02 * self.total_scale) / (0.52 * self.total_scale) * 22.0))
+                # Subtle protraction/retraction yaw along Z so reaching forward or back moves the shoulder blade cleanly!
+                fwd_yaw = max(-9.0, min(11.0, (-rel_t.y / (0.50 * self.total_scale)) * 9.0))
+                if abs(shrug_deg) > 0.2 or abs(fwd_yaw) > 0.2:
                     mc = pb_c.matrix.copy()
-                    rot_shrug = Matrix.Rotation(math.radians(-sgn * shrug_deg), 3, 'Y') @ mc.to_3x3()
-                    mc_new = rot_shrug.to_4x4()
+                    r_shrug = Matrix.Rotation(math.radians(-sgn * shrug_deg), 3, 'Y')
+                    r_yaw = Matrix.Rotation(math.radians(-sgn * fwd_yaw), 3, 'Z')
+                    mc_new = (r_yaw @ r_shrug @ mc.to_3x3()).to_4x4()
                     mc_new.translation = mc.translation
                     pb_c.matrix = mc_new
                     bpy.context.view_layer.update()
@@ -1871,6 +2156,9 @@ class StudioHero:
                 for side in level_feet:
                     self._level_foot_bone(side, pitch_deg=0.0)
 
+        # 6. Automatic Swing-Twist Deltoid Alignment (100% swing + 25% axial twist -> ZERO shoulder pinch!)
+        self._align_deltoid_swing_twist_bones()
+
         bpy.ops.object.mode_set(mode='OBJECT')
         bpy.context.view_layer.update()
 
@@ -1898,6 +2186,9 @@ class StudioHero:
         # Remove armature object cleanly
         bpy.data.objects.remove(self.arm, do_unlink=True)
         self.arm = None
+
+        # Pose-space anatomical elbow/bicep corrective sculpting (crisp olecranon elbow corner + flexed bicep peak!)
+        self._apply_pose_space_arm_correctives(posed_bones)
 
         # Sample UV texture into 'Col' vertex colors for Mobile WebGL2 export
         self._bake_body_vertex_colors_for_mobile()
@@ -1928,6 +2219,148 @@ class StudioHero:
         self.all_objs = list(all_rigged)
         self.posed_bones = posed_bones
         return posed_bones
+
+    def _align_deltoid_swing_twist_bones(self):
+        """Pose `uarm_deltoid.{side}` using exact Swing-Twist decomposition of `uarm.{side}` relative to
+        `clavicle.{side}`: receives 100% of the humerus swing + only 25% of the axial twist!
+        Eliminates upper-arm candy-wrapper pinching when arms hoist overhead or twist outward."""
+        bpy.context.view_layer.update()
+        for side in ("L", "R"):
+            pb_c = self.arm.pose.bones.get(f"clavicle.{side}")
+            pb_u = self.arm.pose.bones.get(f"uarm.{side}")
+            pb_d = self.arm.pose.bones.get(f"uarm_deltoid.{side}")
+            if not (pb_c and pb_u and pb_d):
+                continue
+
+            # Rest orientation of uarm carried purely by posed clavicle (0 local rotation at shoulder!)
+            rc_rest = pb_c.bone.matrix_local.to_3x3()
+            ru_rest = pb_u.bone.matrix_local.to_3x3()
+            rd_rest = pb_d.bone.matrix_local.to_3x3()
+            # Carry uarm_deltoid rest frame rigidly with posed clavicle
+            r_clav_delta = pb_c.matrix.to_3x3() @ rc_rest.inverted()
+            r_base = r_clav_delta @ rd_rest
+
+            # Shortest-arc SWING from carried rest axis -> final posed uarm axis!
+            y_base = (r_base @ Vector((0.0, 1.0, 0.0))).normalized()
+            y_target = (pb_u.matrix.to_3x3() @ Vector((0.0, 1.0, 0.0))).normalized()
+            q_swing = y_base.rotation_difference(y_target)
+            r_swing = q_swing.to_matrix() @ r_base
+
+            # Measure pure axial TWIST angle between r_swing and posed uarm around y_target
+            x_swing = (r_swing @ Vector((1.0, 0.0, 0.0))).normalized()
+            x_uarm = (pb_u.matrix.to_3x3() @ (ru_rest.inverted() @ (rd_rest @ Vector((1.0, 0.0, 0.0))))).normalized()
+            x_uarm = (x_uarm - y_target * x_uarm.dot(y_target))
+            if x_uarm.length > 1e-4:
+                x_uarm.normalize()
+                sin_t = y_target.dot(x_swing.cross(x_uarm))
+                cos_t = max(-1.0, min(1.0, x_swing.dot(x_uarm)))
+                twist_rad = math.atan2(sin_t, cos_t)
+            else:
+                twist_rad = 0.0
+
+            # Deltoid takes 100% swing + gentle 22% of axial twist!
+            r_delt = Matrix.Rotation(twist_rad * 0.22, 3, y_target) @ r_swing
+            m_d = r_delt.to_4x4()
+            m_d.translation = pb_u.matrix.translation.copy()
+            pb_d.matrix = m_d
+        bpy.context.view_layer.update()
+
+    def _apply_pose_space_arm_correctives(self, posed_bones):
+        """Pose-Space Deformer (PSD) applied seamlessly to HeroBody AND tight studio clothing shells:
+        When an elbow flexes (>18 deg), sharpens the outer bony olecranon elbow point, bulges the flexed
+        bicep peak cleanly, and maintains upper-forearm brachioradialis fullness — eliminating rubber-hose arcs!"""
+        bulk_map = {
+            "brute":         1.20,
+            "stocky":        1.10,
+            "heroic":        1.00,
+            "athletic":      0.75,
+            "agile":         0.62,
+            "female_heroic": 0.45,
+            "female_agile":  0.38,
+        }
+        bm = bulk_map.get(self.archetype, 0.75)
+        sc = self.total_scale
+        targets = [self.body] + [o for o in self.extra_objs if o.name in bpy.data.objects and o.get("is_studio_shell")]
+
+        for side in ("L", "R"):
+            bu = posed_bones.get(f"uarm.{side}")
+            bf = posed_bones.get(f"farm.{side}")
+            if not (bu and bf):
+                continue
+            sh = bu["head"]
+            el = bu["tail"]
+            wr = bf["tail"]
+            u_vec = el - sh
+            f_vec = wr - el
+            L_u = max(1e-5, u_vec.length)
+            L_f = max(1e-5, f_vec.length)
+            u_dir = u_vec / L_u
+            f_dir = f_vec / L_f
+            cos_ang = max(-1.0, min(1.0, (-u_dir).dot(f_dir)))
+            bend_deg = 180.0 - math.degrees(math.acos(cos_ang))
+            if bend_deg < 18.0:
+                continue
+            flex = min(1.0, (bend_deg - 18.0) / 82.0)
+
+            out_el = (u_dir - f_dir)
+            if out_el.length < 1e-4:
+                continue
+            out_el.normalize()
+            in_el = -out_el
+            # Flexion plane inner normal perpendicular to upper arm (points directly toward flexed forearm -> bicep peak!)
+            bicep_n = (f_dir - u_dir * f_dir.dot(u_dir))
+            if bicep_n.length < 1e-4:
+                bicep_n = in_el
+            else:
+                bicep_n.normalize()
+
+            arm_rad_limit = 0.145 * sc * max(1.0, bm)
+            for obj in targets:
+                if obj.type != 'MESH':
+                    continue
+                changed = False
+                for v in obj.data.vertices:
+                    p = v.co
+                    # Quick bounding reject relative to elbow/upper-arm
+                    d_el_v = p - el
+                    d_el = d_el_v.length
+                    dp = Vector((0.0, 0.0, 0.0))
+
+                    # 1. Crisp outer bony olecranon elbow corner
+                    if d_el < 0.095 * sc:
+                        out_dot = d_el_v.dot(out_el)
+                        if out_dot > 0.008 * sc:
+                            lat_d = (d_el_v - out_el * out_dot).length
+                            w_el = math.exp(-((lat_d / (0.036 * sc)) ** 2)) * math.exp(-(((out_dot - 0.042 * sc) / (0.045 * sc)) ** 2))
+                            dp += out_el * (0.0115 * sc * flex * w_el)
+
+                    # 2. Flexed bicep peak bulge on inner upper arm
+                    tu = (p - sh).dot(u_dir) / L_u
+                    if 0.22 < tu < 0.84:
+                        proj_u = sh + u_dir * (tu * L_u)
+                        rv = p - proj_u
+                        rl = rv.length
+                        if 1e-4 < rl < arm_rad_limit:
+                            b_dot = (rv / rl).dot(bicep_n)
+                            if b_dot > 0.15:
+                                w_b = math.exp(-(((tu - 0.54) / 0.19) ** 2)) * ((b_dot - 0.15) / 0.85) ** 1.3
+                                dp += bicep_n * (0.0115 * sc * bm * flex * w_b)
+
+                    # 3. Proximal forearm brachioradialis fullness near crease
+                    tf = (p - el).dot(f_dir) / L_f
+                    if 0.08 < tf < 0.52:
+                        proj_f = el + f_dir * (tf * L_f)
+                        rv_f = p - proj_f
+                        rl_f = rv_f.length
+                        if 1e-4 < rl_f < arm_rad_limit:
+                            w_f = math.exp(-(((tf - 0.24) / 0.14) ** 2))
+                            dp += (rv_f / rl_f) * (0.0048 * sc * bm * flex * w_f)
+
+                    if dp.length_squared > 1e-12:
+                        v.co = p + dp
+                        changed = True
+                if changed:
+                    obj.data.update()
 
     def get_posed_mesh_bounds(self, obj_filter=None):
         """Query exact world-space bounding box of posed character (or filtered sub-mesh) for exact prop alignment!"""

@@ -1425,7 +1425,7 @@ def build_villain_goblin(models_dir, mobile_dir, audit_dir=None):
     # 1. SILKY-SMOOTH TAILORED UPPER PURPLE TUNIC + FLARED SCULPTED POINTED ZIG-ZAG TUNIC SKIRT!
     hero.extract_shell(
         "GoblinTunicUpper",
-        lambda rx, ry, rz, fs: (0.94 <= rz <= 1.375) and (abs(rx) < 0.168) and (fs in (1, 18, 19)),
+        lambda rx, ry, rz, fs: (0.94 <= rz <= 1.375) and (abs(rx) < (0.156 if rz > 1.24 else 0.168)) and (fs in (1, 18, 19)),
         mat_purp, offset=0.005, thickness=0.007, smooth_iters=3,
     )
     # Sculpted flared 8-point medieval zig-zag purple comic Goblin tunic skirt below belt (clear of bent surfing thighs!)
@@ -1574,9 +1574,9 @@ def build_villain_goblin(models_dir, mobile_dir, audit_dir=None):
             "pole":   (-0.38 * hs, -0.62 * hs, 0.44 * hs),
         },
         "arm.R": {
-            "target": (-0.39 * hs, -0.36 * hs, 1.20 * hs),
-            "pole":   (-0.66 * hs,  0.06 * hs, 0.92 * hs),
-            "twist":  115.0,
+            "target": (-0.39 * hs, -0.34 * hs, 1.20 * hs),
+            "pole":   (-0.65 * hs,  0.08 * hs, 0.92 * hs),
+            "twist":  105.0,
         },
         "arm.L": {
             "target": ( 0.42 * hs, -0.36 * hs, 0.88 * hs),

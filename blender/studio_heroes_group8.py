@@ -63,6 +63,12 @@ def _bezier3(p0, p1, p2, p3, t):
     )
 
 
+def _log_export_stats(hero_id, objs):
+    v_cnt = sum(len(o.data.vertices) for o in objs if o.type == 'MESH')
+    t_cnt = sum(sum(max(0, len(p.vertices) - 2) for p in o.data.polygons) for o in objs if o.type == 'MESH')
+    print(f"[DESKTOP MESH] {hero_id}: {v_cnt} verts, {t_cnt} tris ({len([o for o in objs if o.type == 'MESH'])} parts)")
+
+
 def _make_bmesh_obj(name, bm, mat, smooth=True):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     md = bpy.data.meshes.new(name)
@@ -518,12 +524,12 @@ def build_hero_hawkeye(models_dir, mobile_dir, audit_dir=None):
     st_n = 28
     strap_pts_f = []
     strap_pts_b = []
-    # Trace cleanly from right shoulder crest (-0.11, 1.38) -> front diagonal across chest -> left hip (+0.145, 0.98) -> back up to right shoulder!
+    # Trace cleanly from right collarbone (-0.103, 1.38) -> front diagonal across chest -> left hip (+0.133, 0.98) -> back up to right collarbone!
     for k in range(st_n):
-        ang = 2.0 * math.pi * k / st_n  # 0=front center, pi/2=left hip, pi=back center, 3pi/2=right shoulder
+        ang = 2.0 * math.pi * k / st_n  # 0=front center, pi/2=left hip, pi=back center, 3pi/2=right collarbone
         ca, sa = math.cos(ang), math.sin(ang)
-        # Parametric diagonal ellipse around torso
-        sx = 0.132 * hs * sa + 0.015 * hs
+        # Parametric diagonal ellipse around torso (medial of bare right deltoid!)
+        sx = 0.118 * hs * sa + 0.015 * hs
         sz = 1.185 * hs - 0.195 * hs * sa
         want_front = (ca >= 0.0)
         # Snap to exact nearest torso surface vertex at (sx, sz) on front/back side!
@@ -786,36 +792,37 @@ def build_hero_hawkeye(models_dir, mobile_dir, audit_dir=None):
         "hand.L",
     )
 
-    # 10. OPEN-PROFILE SIDEWAYS ARCHER LUNGE POSE (100% VERTICAL BOW, ZERO FACE OBSTRUCTION!)
+    # 10. TRUE COMIC ARCHERY LUNGE POSE (Left shoulder leading toward bow, Right shoulder pulled cleanly back ->
+    #     crisp muscular ~98 deg draw arm with ZERO shoulder crush, razor-vertical bow, open chest & face sightline!)
     pose_angles = {
-        "pelvis":     (-8,  22, 0),
-        "spine":      (-4,  16, 0),
-        "chest":      (-2,  16, 0),
-        "neck":       ( 4, -20, 0),
-        "head":       ( 5, -24, 0),
+        "pelvis":     (-5, -10, 0),
+        "spine":      (-3,  -8, 0),
+        "chest":      (-2,  -8, 0),
+        "neck":       ( 2,  26, 0),
+        "head":       ( 2,  34, 0),
         "clavicle.L": ( 0,   0, 0),
-        "clavicle.R": ( 0,  -6, 4),
+        "clavicle.R": ( 0,   0, 0),
     }
     ik_targets = {
         "leg.L": {
-            "target": ( 0.24 * hs, -0.19 * hs, 0.09 * hs),
-            "pole":   ( 0.36 * hs, -0.68 * hs, 0.48 * hs),
+            "target": ( 0.26 * hs, -0.16 * hs, 0.08 * hs),
+            "pole":   ( 0.36 * hs, -0.62 * hs, 0.48 * hs),
         },
         "leg.R": {
-            "target": (-0.22 * hs,  0.18 * hs, 0.09 * hs),
-            "pole":   (-0.30 * hs, -0.34 * hs, 0.48 * hs),
+            "target": (-0.24 * hs,  0.14 * hs, 0.08 * hs),
+            "pole":   (-0.32 * hs, -0.36 * hs, 0.48 * hs),
         },
-        # Left arm extended cleanly out-and-forward with negative anatomical roll so bow stands UPRIGHT VERTICAL!
+        # Left bow arm extended strongly & cleanly toward target (+X, -Y) with negative roll so bow stands 100% VERTICAL!
         "arm.L": {
-            "target": ( 0.50 * hs, -0.44 * hs, 1.28 * hs),
-            "pole":   ( 0.46 * hs, -0.02 * hs, 1.08 * hs),
-            "twist":  -38.0,
+            "target": ( 0.52 * hs, -0.38 * hs, 1.25 * hs),
+            "pole":   ( 0.44 * hs,  0.12 * hs, 1.12 * hs),
+            "twist":  -36.0,
             "hand_euler": (0.0, 0.0, 0.0),
         },
-        # Right draw arm pulled cleanly back by cheek with high classic archer elbow!
+        # Right draw arm anchored cleanly beside cheek/jaw IN FRONT of chest -> dead-level horizontal arrow & ZERO chest string graze!
         "arm.R": {
-            "target": (-0.12 * hs, -0.22 * hs, 1.33 * hs),
-            "pole":   (-0.54 * hs,  0.20 * hs, 1.38 * hs),
+            "target": (-0.08 * hs, -0.26 * hs, 1.38 * hs),
+            "pole":   (-0.56 * hs,  0.22 * hs, 1.44 * hs),
             "twist":   0.0,
             "hand_euler": (0.0, 0.0, 0.0),
         },
@@ -824,10 +831,10 @@ def build_hero_hawkeye(models_dir, mobile_dir, audit_dir=None):
         pose_angles=pose_angles,
         target_scale=0.88,
         floor_z=0.056,
-        pelvis_offset=(0.0, 0.0, -0.14 * hs),
+        pelvis_offset=(0.0, 0.0, -0.10 * hs),
         ik_targets=ik_targets,
         level_feet=("L", "R"),
-        hand_twists={"L": -30.0, "R": -15.0},
+        hand_twists={"L": -26.0, "R": -12.0},
     )
 
     fb = hero.get_posed_mesh_bounds(lambda n: "bootfoot" in n.lower())
@@ -925,6 +932,7 @@ def build_hero_hawkeye(models_dir, mobile_dir, audit_dir=None):
         ))
 
     ground_scene_objects(hero.all_objs, 0.0)
+    _log_export_stats("hero_hawkeye", hero.all_objs)
     export_hero_dual("hero_hawkeye", hero.all_objs, models_dir, mobile_dir, mobile_target_tris=1850)
     if audit_dir:
         render_hero_verification_sheet(
@@ -955,14 +963,14 @@ def build_hero_scarlet_witch(models_dir, mobile_dir, audit_dir=None):
     c_crimson_d = hex_rgb01("#7f1d1d")
     c_rose      = hex_rgb01("#e06d91")
     c_rose_sh   = hex_rgb01("#c25276")
-    # AgX-calibrated warm radiant fair Sokovian skin (#e0a484 — ZERO chalk-white blowout!)
-    c_skin      = hex_rgb01("#e0a484")
-    c_skin_sh   = hex_rgb01("#be7d5f")
-    c_cheek     = hex_rgb01("#ce766e")
-    c_lip       = hex_rgb01("#ad1c2c")
-    c_lip_dark  = hex_rgb01("#7a0f1c")
-    c_brow      = hex_rgb01("#462018")
-    c_liner     = hex_rgb01("#230d0b")
+    # AgX-calibrated warm radiant Sokovian skin (#d48e6e — warm & natural under AgX, ZERO chalk-white blowout!)
+    c_skin      = hex_rgb01("#d48e6e")
+    c_skin_sh   = hex_rgb01("#af6c4e")
+    c_cheek     = hex_rgb01("#c6645e")
+    c_lip       = hex_rgb01("#a81828")
+    c_lip_dark  = hex_rgb01("#750d1a")
+    c_brow      = hex_rgb01("#381710")
+    c_liner     = hex_rgb01("#190807")
     c_hair_base = hex_rgb01("#3f1511")
 
     def paint_wanda(X, Y, Z, NY, FS):
@@ -1020,27 +1028,21 @@ def build_hero_scarlet_witch(models_dir, mobile_dir, audit_dir=None):
         jaw_sh = is_head & (Zf < 1.488) & (Y > -0.095)
         rgb[jaw_sh] = rgb[jaw_sh] * 0.85 + c_skin_sh * 0.15
 
-        # Delicate dark upper eyeliner / lash accent framing her emerald-green eyes!
+        # Crisp dark upper/lower lash eyeliner on FS_EYELIDS framing her emerald-jade eyes!
         eyelash_m = (
-            front_h
-            & (ax > 0.017) & (ax < 0.046)
-            & (Zf > 1.577) & (Zf < 1.586)
-            & (Y < -0.106)
+            (np.isin(FS, list(FS_EYELIDS)) & (Y < -0.100) & (Zf > 1.563) & (Zf < 1.590))
+            | (front_h & (ax > 0.016) & (ax < 0.048) & (Zf > 1.578) & (Zf < 1.588) & (Y < -0.104))
         )
-        rgb[eyelash_m] = rgb[eyelash_m] * 0.42 + c_liner * 0.58
+        rgb[eyelash_m] = rgb[eyelash_m] * 0.34 + c_liner * 0.66
 
-        # Soft, naturally feathered arched dark-auburn eyebrows right on the female brow ridge!
-        brow_z = 1.5885 + 0.0048 * np.sin(np.clip((ax - 0.014) / 0.035, 0.0, 1.0) * math.pi) - 0.0014 * np.clip(1.0 - ax / 0.022, 0.0, 1.0)
-        brow_band = front_h & (ax > 0.014) & (ax < 0.048) & (np.abs(Zf - brow_z) < 0.0042) & (Y < -0.108)
-        brow_w = (
-            np.exp(-(((Zf - brow_z) / 0.0019) ** 2))
-            * (np.maximum(0.0, np.sin(np.clip((ax - 0.014) / 0.034, 0.0, 1.0) * math.pi)) ** 0.45)
-            * 0.62
+        # Rich, sculpted arched dark-auburn eyebrows calibrated to exact female Studio brow ridge (Zf = 1.595..1.606)!
+        brow_z = (
+            1.595
+            + 0.010 * np.sin(np.clip((ax - 0.011) / 0.043, 0.0, 1.0) * math.pi)
+            - 0.0045 * np.clip(1.0 - ax / 0.025, 0.0, 1.0)
         )
-        rgb[brow_band] = (
-            rgb[brow_band] * (1.0 - brow_w[brow_band, None])
-            + c_brow * brow_w[brow_band, None]
-        )
+        brow_band = front_h & (ax > 0.011) & (ax < 0.055) & (np.abs(Zf - brow_z) < 0.0040) & (Y < -0.100)
+        rgb[brow_band] = rgb[brow_band] * 0.16 + c_brow * 0.84
 
         # Lush velvety crimson-ruby comic lips spanning full sculpted mouth width cleanly!
         lip_u = np.clip(ax / 0.0285, 0.0, 1.0)
@@ -1058,14 +1060,15 @@ def build_hero_scarlet_witch(models_dir, mobile_dir, audit_dir=None):
         return rgb
 
     hero.paint_body_uv_texture("hero_scarlet_witch", paint_wanda, res=1024, roughness=0.72, metallic=0.0, coat=0.0, mobile_mat_type=0)
-    hero.paint_eyeballs(sclera_hex="#f7f9fb", iris_hex="#10b981", pupil_hex="#07120c")
+    hero.paint_eyeballs(sclera_hex="#f3f5f8", iris_hex="#059669", pupil_hex="#06120c")
 
-    # 2. PBR Materials (matte-satin crimson fabric/boots/gloves/hair + luminous rich scarlet-magenta Hex-magic!)
+    # 2. PBR Materials (matte-satin crimson fabric/boots/gloves/hair, sheen=0.0 so cape never washes pink-white!)
     mat_crimson_boot  = make_pbr_mat("WandaBootCrim",   "#b91c1c", metallic=0.02, roughness=0.68, coat=0.0, specular=0.22, mobile_mat_type=0)
     mat_crimson_glove = make_pbr_mat("WandaGloveCrim",  "#b91c1c", metallic=0.02, roughness=0.68, coat=0.0, specular=0.22, mobile_mat_type=0)
     mat_dark_sole     = make_pbr_mat("WandaBootSole",   "#1c0d12", metallic=0.02, roughness=0.84, coat=0.0, specular=0.16, mobile_mat_type=0)
-    mat_crimson_cape  = make_pbr_mat("WandaCape",       "#a61620", metallic=0.00, roughness=0.82, coat=0.0, sheen=0.04, specular=0.16, mobile_mat_type=0)
+    mat_crimson_cape  = make_pbr_mat("WandaCape",       "#a6141e", metallic=0.00, roughness=0.84, coat=0.0, sheen=0.0, specular=0.14, mobile_mat_type=0)
     mat_tiara         = make_pbr_mat("WandaTiara",      "#c81a28", metallic=0.08, roughness=0.58, coat=0.0, specular=0.24, mobile_mat_type=0)
+    mat_clasp_metal   = make_pbr_mat("WandaClasp",      "#b91c1c", metallic=0.78, roughness=0.28, coat=0.18, mobile_mat_type=1)
     mat_auburn_hair   = make_pbr_mat("WandaAuburnHair", "#4a1712", metallic=0.00, roughness=0.74, coat=0.0, specular=0.20, mobile_mat_type=0)
     mat_hex_core      = make_pbr_mat("WandaHexCore",    "#ff1e56", metallic=0.00, roughness=0.10, emission_hex="#e11d48", emission_strength=4.8, mobile_mat_type=3)
     mat_hex_aura      = make_pbr_mat("WandaHexAura",    "#dc1648", metallic=0.00, roughness=0.16, emission_hex="#be123c", emission_strength=3.0, alpha=0.50, mobile_mat_type=4)
@@ -1111,15 +1114,15 @@ def build_hero_scarlet_witch(models_dir, mobile_dir, audit_dir=None):
         "WandaCapeCollar",
         lambda rx, ry, rz, fs: (
             (fs in (1, 20, 21))
-            and (abs(rx) < 0.172)
+            and (abs(rx) < 0.178)
             and (
-                (ry >= -0.018 and 1.248 <= rz <= 1.374)
-                or (ry < -0.018 and abs(rx) > 0.052 and 1.318 <= rz <= 1.368)
+                (ry >= -0.022 and 1.242 <= rz <= 1.384)
+                or (ry < -0.022 and abs(rx) > 0.048 and 1.314 <= rz <= 1.374)
             )
         ),
         mat_crimson_cape,
-        offset=0.0075,
-        thickness=0.009,
+        offset=0.0095,
+        thickness=0.010,
         smooth_iters=4,
     )
 
@@ -1293,18 +1296,18 @@ def build_hero_scarlet_witch(models_dir, mobile_dir, audit_dir=None):
             "target": (-0.14 * hs,  0.14 * hs, 0.08 * hs),
             "pole":   (-0.20 * hs, -0.40 * hs, 0.46 * hs),
         },
-        # Graceful asymmetric bent-elbow sorceress spellcasting arms (ZERO stiff zombie parallel arms!)
+        # Graceful asymmetric bent-elbow sorceress spellcasting arms (crisp ~45 deg bends — ZERO straight sticks!)
         "arm.R": {
-            "target": (-0.28 * hs, -0.40 * hs, 1.28 * hs),
-            "pole":   (-0.50 * hs,  0.08 * hs, 1.04 * hs),
+            "target": (-0.29 * hs, -0.34 * hs, 1.26 * hs),
+            "pole":   (-0.54 * hs,  0.12 * hs, 1.02 * hs),
             "twist":   12.0,
-            "hand_euler": (-14.0, 0.0, -16.0),
+            "hand_euler": (-12.0, 0.0, -14.0),
         },
         "arm.L": {
-            "target": ( 0.34 * hs, -0.40 * hs, 1.12 * hs),
-            "pole":   ( 0.52 * hs,  0.10 * hs, 0.96 * hs),
+            "target": ( 0.33 * hs, -0.34 * hs, 1.12 * hs),
+            "pole":   ( 0.56 * hs,  0.12 * hs, 0.92 * hs),
             "twist":  -12.0,
-            "hand_euler": (-10.0, 0.0,  16.0),
+            "hand_euler": (-10.0, 0.0,  14.0),
         },
     }
     bones = hero.pose_and_finalize(
@@ -1325,9 +1328,9 @@ def build_hero_scarlet_witch(models_dir, mobile_dir, audit_dir=None):
         cape_back = -cape_back
     cape_back = cape_back.normalized() if cape_back.length > 1e-4 else Vector((0.0, 1.0, 0.0))
 
-    nk_w = bones["neck"]["head"] + cape_back * 0.068 - Vector((0.0, 0.0, 0.002))
-    sh_lw = bones["uarm.L"]["head"] + cape_back * 0.074 - Vector((0.0, 0.0, 0.002))
-    sh_rw = bones["uarm.R"]["head"] + cape_back * 0.074 - Vector((0.0, 0.0, 0.002))
+    nk_w = bones["neck"]["head"] + cape_back * 0.062 + Vector((0.0, 0.0, 0.006))
+    sh_lw = bones["uarm.L"]["head"] + cape_back * 0.070 + Vector((0.0, 0.0, 0.010))
+    sh_rw = bones["uarm.R"]["head"] + cape_back * 0.070 + Vector((0.0, 0.0, 0.010))
 
     cape_w = build_flowing_cape(
         "WandaCapeMesh",
@@ -1336,7 +1339,7 @@ def build_hero_scarlet_witch(models_dir, mobile_dir, audit_dir=None):
         nk_w,
         mat_crimson_cape,
         length=1.26,
-        top_w_mult=1.02,
+        top_w_mult=1.04,
         bot_w=1.18,
         back_sweep=0.50,
         side_sway=0.22,
@@ -1347,14 +1350,17 @@ def build_hero_scarlet_witch(models_dir, mobile_dir, audit_dir=None):
         shoulder_drape=False,
     )
     clear_targets = [hero.body] + ([hair_obj] if hair_obj is not None else [])
-    enforce_body_clearance(cape_w, clear_targets, min_gap=0.024, push_bias=cape_back, smooth_iters=4, pin_top_z=None)
+    enforce_body_clearance(cape_w, clear_targets, min_gap=0.020, push_bias=cape_back, smooth_iters=4, pin_top_z=None)
     hero.add_post_prop(cape_w)
 
-    # Crisp symmetric crimson cape clasps anchored neatly on front shoulder edges of WandaCapeCollar!
+    # Crisp sculpted crimson-metallic diamond cape clasps seated proudly on front edges of WandaCapeCollar!
     for sgn, s_pt in ((1.0, bones["uarm.L"]["head"]), (-1.0, bones["uarm.R"]["head"])):
-        sh_in = bones["neck"]["head"].lerp(s_pt, 0.72)
-        clasp_p = sh_in - cape_back * 0.036 + Vector((0.0, 0.0, 0.004))
-        hero.add_post_prop(add_sphere_part(f"WandaCapeClasp_{sgn:+.0f}", clasp_p, 0.015, mat_tiara, segs=12, rings=8, scale_vec=(1.15, 0.55, 1.15)))
+        sh_in = bones["neck"]["head"].lerp(s_pt, 0.68)
+        clasp_p = sh_in - cape_back * 0.040 + Vector((0.0, 0.0, 0.012))
+        c_rot = rot_deg(24.0, 45.0, -sgn * 14.0)
+        hero.add_post_prop(add_faceted_box(
+            f"WandaCapeClasp_{sgn:+.0f}", clasp_p, (0.020, 0.011, 0.020), c_rot, mat_clasp_metal, bevel=0.003,
+        ))
 
     # 9. Twin Swirling Glowing Crimson-Magenta Hex-Magic Orbs & Orbiting Arcane Rings around BOTH Palms!
     for side, sgn in (("L", 1.0), ("R", -1.0)):
@@ -1424,6 +1430,7 @@ def build_hero_scarlet_witch(models_dir, mobile_dir, audit_dir=None):
         hero.add_post_prop(_make_bmesh_obj(f"WandaLevWisp_{wi}", bm_rw, mat_hex_aura, smooth=True))
 
     ground_scene_objects(hero.all_objs, 0.0)
+    _log_export_stats("hero_scarlet_witch", hero.all_objs)
     export_hero_dual("hero_scarlet_witch", hero.all_objs, models_dir, mobile_dir, mobile_target_tris=1850)
     if audit_dir:
         render_hero_verification_sheet(
@@ -1534,9 +1541,9 @@ def build_hero_vision(models_dir, mobile_dir, audit_dir=None):
     hero.paint_body_uv_texture("hero_vision", paint_vision, res=1024, roughness=0.72, metallic=0.0, coat=0.0, mobile_mat_type=0)
     hero.paint_eyeballs(glow_hex="#fef08a", glow_strength=3.2)
 
-    # 2. PBR Materials (AgX-calibrated RICH golden-yellow cloth/collar/cape — ZERO pale cream wash-out!)
+    # 2. PBR Materials (AgX-calibrated RICH golden-yellow cloth/collar/cape, sheen=0.0 -> ZERO pale cream wash-out!)
     mat_yellow_suit  = make_pbr_mat("VisionYellowSuit",  "#d49806", metallic=0.04, roughness=0.68, coat=0.0, specular=0.22, mobile_mat_type=0)
-    mat_yellow_cape  = make_pbr_mat("VisionYellowCape",  "#d49606", metallic=0.00, roughness=0.80, coat=0.0, sheen=0.04, specular=0.16, mobile_mat_type=0)
+    mat_yellow_cape  = make_pbr_mat("VisionYellowCape",  "#d69604", metallic=0.00, roughness=0.82, coat=0.0, sheen=0.0, specular=0.14, mobile_mat_type=0)
     mat_yellow_trim  = make_pbr_mat("VisionYellowTrim",  "#ad7704", metallic=0.04, roughness=0.70, coat=0.0, specular=0.20, mobile_mat_type=0)
     mat_dark_sole    = make_pbr_mat("VisionBootSole",    "#14261c", metallic=0.02, roughness=0.84, coat=0.0, specular=0.16, mobile_mat_type=0)
     mat_gold_metal   = make_pbr_mat("VisionGoldMetal",   "#f5bf18", metallic=0.88, roughness=0.22, coat=0.24, mobile_mat_type=1)
@@ -1754,9 +1761,9 @@ def build_hero_vision(models_dir, mobile_dir, audit_dir=None):
     hero.add_post_prop(collar_obj)
 
     # 7. Majestic Billowing Golden-Yellow Cape (anchored seamlessly right inside collar base!)
-    nk_v = nk_h + c_back * 0.026 - Vector((0.0, 0.0, 0.022))
-    sh_lv = sh_l + c_back * 0.022 - Vector((0.0, 0.0, 0.024))
-    sh_rv = sh_r + c_back * 0.022 - Vector((0.0, 0.0, 0.024))
+    nk_v = nk_h + c_back * 0.028 - Vector((0.0, 0.0, 0.022))
+    sh_lv = sh_l + c_back * 0.028 - Vector((0.0, 0.0, 0.024))
+    sh_rv = sh_r + c_back * 0.028 - Vector((0.0, 0.0, 0.024))
     cape_v = build_flowing_cape(
         "VisionCapeMesh",
         sh_lv,
@@ -1764,7 +1771,7 @@ def build_hero_vision(models_dir, mobile_dir, audit_dir=None):
         nk_v,
         mat_yellow_cape,
         length=1.28,
-        top_w_mult=0.86,
+        top_w_mult=0.95,
         bot_w=1.10,
         back_sweep=0.44,
         side_sway=0.18,
@@ -1774,7 +1781,7 @@ def build_hero_vision(models_dir, mobile_dir, audit_dir=None):
         floor_clear=0.065,
         shoulder_drape=True,
     )
-    enforce_body_clearance(cape_v, [hero.body], min_gap=0.016, push_bias=c_back, smooth_iters=3, pin_top_z=nk_v.z - 0.015)
+    enforce_body_clearance(cape_v, [hero.body], min_gap=0.018, push_bias=c_back, smooth_iters=3, pin_top_z=nk_v.z - 0.015)
     hero.add_post_prop(cape_v)
 
     # Soft translucent glowing solar-gold energy halos centered gracefully in each open palm (ZERO dangling finger rings!)
@@ -1847,6 +1854,7 @@ def build_hero_vision(models_dir, mobile_dir, audit_dir=None):
         ))
 
     ground_scene_objects(hero.all_objs, 0.0)
+    _log_export_stats("hero_vision", hero.all_objs)
     export_hero_dual("hero_vision", hero.all_objs, models_dir, mobile_dir, mobile_target_tris=1850)
     if audit_dir:
         render_hero_verification_sheet(

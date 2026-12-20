@@ -551,9 +551,9 @@ def build_hero_captain_america(models_dir, mobile_dir, audit_dir=None):
             "pole":   (0.64 * hs, -0.02 * hs, 0.85 * hs),
         },
         "arm.R": {
-            # Right fist coiled low & back ready to throw a thunderous haymaker punch (natural relaxed elbow!)
-            "target": (-0.42 * hs, 0.20 * hs, 0.94 * hs),
-            "pole":   (-0.62 * hs, 0.40 * hs, 0.88 * hs),
+            # Right fist coiled tightly in a heroic ~95-deg boxer's haymaker tucked close to his flank!
+            "target": (-0.35 * hs, 0.04 * hs, 1.00 * hs),
+            "pole":   (-0.54 * hs, 0.44 * hs, 0.84 * hs),
         },
     }
     bones = hero.pose_and_finalize(
