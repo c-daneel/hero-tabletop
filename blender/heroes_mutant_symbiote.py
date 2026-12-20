@@ -37,6 +37,14 @@ from sculpt_core import (
     rot_deg,
     set_smooth,
 )
+from anatomy_sculpt import (
+    add_apose_fitted_belt,
+    add_apose_fitted_sleeve_or_cuff,
+    add_sculpted_eyebrows,
+    bake_bvh_ao_and_paint,
+    build_rigged_superhero_statue,
+    hand_axes,
+)
 
 
 # ---------------------------------------------------------------------------
@@ -400,31 +408,32 @@ def _bm_add_surface_ribbon(bm, surf_pts, surf_norms, widths, lift_outer=0.0115, 
 # 1. VILLAIN MAGNETO — MASTER OF MAGNETISM
 # ---------------------------------------------------------------------------
 
-def _build_magneto_helmet_and_eyes(head, s, m_crimson_metal, m_violet_metal, m_eye_glow):
+def _build_magneto_helmet_and_eyes(head, s, m_crimson_metal, m_violet_metal):
     """
-    Sculpt Magneto's iconic glossy metallic crimson-and-violet winged helmet:
+    Sculpt Magneto's iconic glossy metallic crimson-and-violet winged helmet scaled
+    strictly to `head.length / 0.180` so his real sculpted brow & recessed eyes shine cleanly:
       - Contoured skull-hugging dome & flared nape guard (solidified strictly outward!)
-      - Sharp angular downward brow V-peak right between his eyes
+      - Sharp angular downward brow V-peak lifted cleanly above his sculpted eyebrows
       - Crisp forward-curving cheek/jaw armor wings framing his stern face cleanly
       - Royal-violet metallic rim piping, cheek-wing border & central crown crest
-      - Fierce glowing white-violet mutant eyes beneath his furrowed brow
     """
     objs = []
+    s = head.length / 0.180
     head_center = head.point(0.54, 0.0, 0.0)
 
     def _helmet_rim_t(abs_phi):
         if abs_phi < 0.36:
             u = abs_phi / 0.36
-            return 0.47 + 0.19 * (u ** 0.85)
+            return 0.54 + 0.16 * (u ** 0.85)
         elif abs_phi < 0.78:
             u = (abs_phi - 0.36) / 0.42
-            return 0.66 - 0.24 * (u * u * (3.0 - 2.0 * u))
+            return 0.70 - 0.25 * (u * u * (3.0 - 2.0 * u))
         elif abs_phi < 1.35:
             u = (abs_phi - 0.78) / 0.57
-            return 0.42 - 0.20 * (u * u * (3.0 - 2.0 * u))
+            return 0.45 - 0.22 * (u * u * (3.0 - 2.0 * u))
         else:
             u = (abs_phi - 1.35) / (math.pi - 1.35)
-            return 0.22 - 0.07 * math.sin(u * math.pi * 0.5)
+            return 0.23 - 0.07 * math.sin(u * math.pi * 0.5)
 
     def _helmet_surface_pt(phi, v):
         abs_phi = abs(phi)
@@ -525,9 +534,9 @@ def _build_magneto_helmet_and_eyes(head, s, m_crimson_metal, m_violet_metal, m_e
         _bm_add_swept_tube(bm_trim, cheek_edge_pts, cheek_rads, segs=7, cap_ends=True)
 
     crest_pts = [
-        head.point(0.46, 0.0, 0.100 * s),
-        head.point(0.64, 0.0, 0.102 * s),
-        head.point(0.84, 0.0, 0.082 * s),
+        head.point(0.53, 0.0, 0.102 * s),
+        head.point(0.68, 0.0, 0.102 * s),
+        head.point(0.86, 0.0, 0.082 * s),
         head.point(1.03, 0.0, 0.042 * s),
         head.point(1.11, 0.0, -0.012 * s),
         head.point(1.00, 0.0, -0.066 * s),
@@ -536,16 +545,6 @@ def _build_magneto_helmet_and_eyes(head, s, m_crimson_metal, m_violet_metal, m_e
     crest_rads = [0.0055 * s, 0.0088 * s, 0.0098 * s, 0.0092 * s, 0.0085 * s, 0.0078 * s, 0.0062 * s]
     _bm_add_swept_tube(bm_trim, crest_pts, crest_rads, segs=7, cap_ends=True)
     objs.append(_finalize_bmesh("MagnetoHelmetTrim", bm_trim, m_violet_metal, smooth=True))
-
-    # D) Fierce Glowing White-Violet Mutant Eyes cleanly framed beneath furrowed brow!
-    bm_eyes = bmesh.new()
-    for sign in (-1.0, 1.0):
-        eye_center = head.point(0.465, sign * 0.025 * s, 0.072 * s)
-        ret = bmesh.ops.create_uvsphere(bm_eyes, u_segments=10, v_segments=7, radius=1.0)
-        e_rot = head.basis @ rot_deg(6, sign * -16, sign * 22)
-        xf = Matrix.Translation(eye_center) @ e_rot.to_4x4() @ Matrix.Diagonal((0.0145 * s, 0.0072 * s, 0.0056 * s, 1.0))
-        bmesh.ops.transform(bm_eyes, matrix=xf, verts=ret["verts"])
-    objs.append(_finalize_bmesh("MagnetoMutantEyes", bm_eyes, m_eye_glow, smooth=True))
 
     return objs
 
@@ -1019,18 +1018,19 @@ def _build_magneto_electromagnetic_stand(skel, body_obj, cape_obj, s, m_energy_b
             s_name, loc, sz, rot_deg(*rot_d), m_steel, bevel=0.004, smooth=False,
         ))
 
-    # F) Sleek Glowing Magenta Magnetic Force Rings Orbiting BOTH Outstretched Clawed Hands!
+    # F) Sleek Glowing Magenta Magnetic Force Rings Orbiting BOTH Outstretched 5-Fingered Clawed Hands!
     bm_hrings = bmesh.new()
     for side, sign in [("L", -1.0), ("R", 1.0)]:
         ha = skel.b(f"hand_{side}")
-        center = ha.point(0.75, 0.0, 0.046 * s)
-        u0 = ha.basis @ Vector((1, 0, 0))
-        v0 = ha.basis @ Vector((0, 0, 1))
-        w0 = ha.basis @ Vector((0, -1, 0))
+        fwd_h, thumb_h, back_h, palm_h = hand_axes(skel, side)
+        center = ha.point(0.75, 0.0, 0.0) + palm_h * (0.048 * s)
+        u0 = thumb_h
+        v0 = fwd_h
+        w0 = palm_h
 
         for ring_i, (r_u, r_v, tilt_rad, tube_r) in enumerate([
-            (0.114 * s, 0.102 * s, math.radians(24 * sign), 0.0075 * s),
-            (0.080 * s, 0.090 * s, math.radians(-38 * sign), 0.0062 * s),
+            (0.112 * s, 0.100 * s, math.radians(24 * sign), 0.0072 * s),
+            (0.078 * s, 0.088 * s, math.radians(-38 * sign), 0.0060 * s),
         ]):
             pts_r = []
             ct, st = math.cos(tilt_rad), math.sin(tilt_rad)
@@ -1050,186 +1050,206 @@ def _build_magneto_electromagnetic_stand(skel, body_obj, cape_obj, s, m_energy_b
 
 def build_villain_magneto(models_dir, mobile_dir):
     """
-    Build & dual-export MAGNETO (Master of Magnetism) — collector miniature sculpt:
-      - Sleek commanding regal physique (`bulk=1.02, musculature=1.02`) in rich scarlet crimson
-      - Physical 3D royal-violet (`#6d28d9`) armor overlays: BVH-fitted V-chest yoke, shoulder
-        pauldrons, tall standing collar, metallic belt & buckle, flared wrist gauntlets, and
-        knee-high cuffed boots — zero blurry vertex-painted costume seams
-      - Crisp winged metallic crimson-and-violet helmet with stern jaw & glowing white-violet eyes
-      - Gravity-draped wind-swept crimson cape anchored snugly inside his royal-violet shoulder
-        yoke & collar with BVH body-clearance (zero clipping, zero plank stiffness!)
-      - Sleek concentric translucent magenta electromagnetic energy rings & orbiting bright steel girders!
+    Build & dual-export MAGNETO (Master of Magnetism — Production Rigged Sculpt):
+      - Commanding 8-head regal physique built on `anatomy_sculpt` DQ-skinned heroic rig with
+        5-fingered casting claws, real sculpted stern face, silver eyebrows, and recessed mutant eyes!
+      - T-pose rigged royal-violet belt, flared wrist gauntlets, and knee-high cuffed boots +
+        BVH-fitted 3D royal-violet chest V-yoke, shoulder pauldrons, tall standing collar & clasps!
+      - Crisp winged metallic crimson-and-violet helmet framed cleanly above his sculpted brow
+      - Gravity-draped wind-swept crimson cape + concentric translucent magenta electromagnetic
+        vortex rings & orbiting brushed-steel I-beam girders!
     """
     clear_scene()
     all_objs = []
 
-    # Commanding balanced regal hover pose (proud chest arch without awkward limbo tilt!)
-    pose = {
-        "pelvis_offset": (0.0, 0.0, 0.25),
-        "pelvis_rot": (-5, 6, -12),
-        "spine_rot": (-5, -3, 6),
-        "chest_rot": (-6, -3, 8),
-        "neck_rot": (12, 0, 0),
-        "head_rot": (10, -3, -5),
-        # Arms flung wide in imperious diagonal magnetic command
-        "shoulder_L": (-54, 38, -36),
-        "elbow_L": 34,
-        "elbow_twist_L": -26,
-        "shoulder_R": (-76, -32, 32),
-        "elbow_R": 28,
-        "elbow_twist_R": 22,
+    # Commanding balanced regal hover pose (natural forward-flexing elbows, wide magnetic command!)
+    pose_cfg = {
+        "pelvis_offset": (0.0, 0.0, 0.24),
+        "pelvis": (-4, 4, -10),
+        "spine": (-4, -2, 5),
+        "chest": (-5, -2, 6),
+        "neck": (6, 0, 0),
+        "head": (6, -2, -4),
+        # Arms flung wide-forward in imperious magnetic command (zero torso obstruction!)
+        "uarm_L_dir": (-0.76, -0.46, -0.46),
+        "farm_L_dir": (-0.50, -0.84, 0.20),
+        "hand_L_dir": (-0.42, -0.88, 0.22),
+        "uarm_R_dir": (0.70, -0.60, -0.38),
+        "farm_R_dir": (0.44, -0.88, 0.16),
+        "hand_R_dir": (0.36, -0.90, 0.24),
         # Graceful floating legs: left bent heroically mid-air, right extended with pointed toe
-        "hip_L": (-30, 10, 8),
-        "knee_L": 54,
-        "ankle_L": (34, 0, 0),
-        "hip_R": (12, -8, -6),
-        "knee_R": 16,
-        "ankle_R": (40, 0, 0),
+        "thigh_L_dir": (-0.22, -0.52, -0.82),
+        "shin_L_dir": (-0.14, 0.34, -0.93),
+        "foot_L_dir": (-0.10, -0.70, -0.70),
+        "thigh_R_dir": (0.16, 0.18, -0.97),
+        "shin_R_dir": (0.14, 0.36, -0.92),
+        "foot_R_dir": (0.10, -0.62, -0.78),
     }
-    s = 1.06
-    b = 1.02
-    skel = HeroSkeleton(scale=s, bulk=b, pose=pose)
 
-    # Calibrated PBR Materials (metallic <= 0.68 for luminous Three.js & WebGL2 readability!)
+    # Deep saturated PBR materials (sheen=0.0 prevents pastel white IBL glare!)
     m_body = make_pbr_mat(
-        "MagnetoSuitBody", "#b91c1c", metallic=0.10, roughness=0.36, coat=0.28,
-        use_vertex_color=True, mobile_mat_type=0,
+        "MagnetoSuitBody", "#a81518", metallic=0.06, roughness=0.44, coat=0.14,
+        sheen=0.0, specular=0.18, use_vertex_color=True, mobile_mat_type=0,
     )
     m_crimson_metal = make_pbr_mat(
-        "MagnetoHelmetCrimson", "#cc2222", metallic=0.58, roughness=0.24, coat=0.55,
+        "MagnetoHelmetCrimson", "#c81c1c", metallic=0.58, roughness=0.24, coat=0.52,
         mobile_mat_type=1,
     )
     m_violet_metal = make_pbr_mat(
-        "MagnetoHelmetViolet", "#6d28d9", metallic=0.52, roughness=0.26, coat=0.50,
+        "MagnetoHelmetViolet", "#6d28d9", metallic=0.52, roughness=0.26, coat=0.48,
         mobile_mat_type=1,
     )
     m_violet_armor = make_pbr_mat(
-        "MagnetoVioletArmor", "#6d28d9", metallic=0.34, roughness=0.28, coat=0.45,
-        mobile_mat_type=0,
+        "MagnetoVioletArmor", "#6b21a8", metallic=0.28, roughness=0.32, coat=0.34,
+        sheen=0.0, mobile_mat_type=0,
     )
     m_cape_crimson = make_pbr_mat(
-        "MagnetoCapeCrimson", "#991b1b", metallic=0.04, roughness=0.52, coat=0.08, sheen=0.48,
+        "MagnetoCapeCrimson", "#921414", metallic=0.02, roughness=0.62, coat=0.04, sheen=0.0, specular=0.10,
         mobile_mat_type=0,
     )
     m_collar_violet = make_pbr_mat(
-        "MagnetoCollarViolet", "#6d28d9", metallic=0.22, roughness=0.34, coat=0.28, sheen=0.32,
+        "MagnetoCollarViolet", "#6d28d9", metallic=0.18, roughness=0.38, coat=0.20, sheen=0.0, specular=0.16,
         mobile_mat_type=0,
     )
+    m_eye_white = make_pbr_mat(
+        "MagnetoEyeWhite", "#f1f5f9", metallic=0.0, roughness=0.14, coat=0.75,
+        emission_hex="#e9d5ff", emission_strength=0.45, mobile_mat_type=3,
+    )
     m_eye_glow = make_pbr_mat(
-        "MagnetoMutantEyeGlow", "#f8fafc", metallic=0.0, roughness=0.12, coat=0.80,
-        emission_hex="#d8b4fe", emission_strength=2.6, mobile_mat_type=3,
+        "MagnetoMutantEyeGlow", "#c084fc", metallic=0.0, roughness=0.12, coat=0.80,
+        emission_hex="#a855f7", emission_strength=2.2, mobile_mat_type=3,
+    )
+    m_pupil = make_pbr_mat(
+        "MagnetoPupil", "#1e1033", metallic=0.0, roughness=0.18, coat=0.60, mobile_mat_type=0,
+    )
+    m_brow_silver = make_pbr_mat(
+        "MagnetoSilverBrowsMat", "#cbd5e1", metallic=0.04, roughness=0.74, coat=0.0, specular=0.08,
+        mobile_mat_type=0,
     )
     m_energy_base = make_pbr_mat(
         "MagnetoEnergyBaseMat", "#d946ef", metallic=0.04, roughness=0.14, coat=0.65,
-        emission_hex="#c026d3", emission_strength=1.8, alpha=0.52, mobile_mat_type=4,
+        emission_hex="#c026d3", emission_strength=1.4, alpha=0.52, mobile_mat_type=4,
     )
     m_energy_ring = make_pbr_mat(
         "MagnetoEnergyRingMat", "#e879f9", metallic=0.04, roughness=0.12, coat=0.72,
-        emission_hex="#d946ef", emission_strength=2.4, alpha=0.64, mobile_mat_type=4,
+        emission_hex="#d946ef", emission_strength=1.9, alpha=0.64, mobile_mat_type=4,
     )
     m_hand_ring = make_pbr_mat(
-        "MagnetoHandRingMat", "#f5d0fe", metallic=0.04, roughness=0.10, coat=0.75,
-        emission_hex="#e879f9", emission_strength=3.0, alpha=0.76, mobile_mat_type=3,
+        "MagnetoHandRingMat", "#f0abfc", metallic=0.04, roughness=0.10, coat=0.75,
+        emission_hex="#d946ef", emission_strength=2.2, alpha=0.76, mobile_mat_type=3,
     )
     m_steel = make_pbr_mat(
         "MagnetoBrushedSteel", "#94a3b8", metallic=0.62, roughness=0.26, coat=0.28,
         mobile_mat_type=1,
     )
 
-    # 1) Smooth Cohesive Regal Mutant Body (rich scarlet crimson `#b91c1c`)
-    body_obj = build_anatomical_statue(
+    def _build_magneto_apose_gear(apose_statue, apose_skel):
+        gear = []
+        # Snug T-pose V-dip metallic royal-violet waist belt
+        gear.append(add_apose_fitted_belt(
+            "MagnetoBelt", apose_statue, apose_skel,
+            [-0.06, 0.08, 0.24], m_violet_metal, bone_name="spine",
+            segs=28, front_dip=0.14, normal_offset=0.0045,
+        ))
+        # Snug T-pose flared royal-violet gauntlets & knee-high cuffed boots!
+        for side in ("L", "R"):
+            gear.append(add_apose_fitted_sleeve_or_cuff(
+                f"MagnetoGauntlet_{side}", apose_statue, apose_skel, f"farm_{side}",
+                [0.36, 0.46, 0.62, 0.80, 0.98], m_violet_armor, segs=20,
+                radial_lifts=[0.014, 0.0075, 0.0042, 0.0038, 0.0032],
+            ))
+            gear.append(add_apose_fitted_sleeve_or_cuff(
+                f"MagnetoBoot_{side}", apose_statue, apose_skel, f"shin_{side}",
+                [0.10, 0.20, 0.42, 0.68, 0.96], m_violet_armor, segs=20,
+                radial_lifts=[0.014, 0.0075, 0.0045, 0.0040, 0.0035],
+            ))
+        return gear
+
+    # 1) Production Rigged Regal Mutant Body + Recessed Eyes + T-Pose Rigged Belt/Gauntlets/Boots!
+    body_obj, face_inserts, rigged_gear, skel = build_rigged_superhero_statue(
         "MagnetoBody",
-        skel,
-        cfg={
-            "musculature": 1.02,
-            "lean": 0.96,
-            "include_head": True,
-            "include_boots": True,
-            "voxel_size": 0.0062 * s,
-            "smooth_iters": 16,
-            "decimate_ratio": 0.42,
-            "hands": {"L": "claw", "R": "claw"},
-        },
-        mat=m_body,
+        archetype="heroic",
+        pose_cfg=pose_cfg,
+        hand_styles={"L": "claw", "R": "claw"},
+        mat_body=m_body,
+        mat_eye_white=m_eye_white,
+        mat_iris=m_eye_glow,
+        mat_maw=m_pupil,
+        include_head=True,
+        include_eyes=True,
+        profile_overrides={"mouth_style": "grim", "brow_scowl": 0.72},
+        extra_rigged_objs_fn=_build_magneto_apose_gear,
     )
+    s = skel.scale
+    b = skel.bulk
     all_objs.append(body_obj)
+    all_objs.extend(face_inserts)
 
-    # 2) Clean Cavity-Washed Vertex Painting (ALL visible color transitions physically framed by 3D armor!)
-    col_crimson = hex_to_srgb("#b91c1c")
-    col_crimson_deep = hex_to_srgb("#881313")
-    col_violet = hex_to_srgb("#6d28d9")
-    col_violet_dark = hex_to_srgb("#4c1d95")
-    col_skin = hex_to_srgb("#e0b898")
-    col_skin_shadow = hex_to_srgb("#b88a6a")
-    col_brow_silver = hex_to_srgb("#94a3b8")
-    col_lips = hex_to_srgb("#a36d5e")
+    belt_obj = rigged_gear[0]
+    boot_objs = []
+    for g_obj in rigged_gear:
+        enforce_body_clearance(g_obj, [body_obj], min_gap=0.0035 * s, smooth_iters=1)
+        sol = g_obj.modifiers.new("ArmorSolid", 'SOLIDIFY')
+        sol.thickness = (0.0095 if g_obj is belt_obj else 0.0072) * s
+        sol.offset = 1.0
+        sol.use_rim = True
+        apply_modifiers(g_obj)
+        set_smooth(g_obj)
+        all_objs.append(g_obj)
+        if "Boot" in g_obj.name:
+            boot_objs.append(g_obj)
 
-    chest_b = skel.b("chest")
     head_b = skel.b("head")
+    chest_b = skel.b("chest")
     neck_b = skel.b("neck")
-
-    def paint_magneto(wpos, wnorm):
-        bname, _, _ = skel.closest_bone(wpos)
-
-        # Stern chiseled mature face cleanly framed by helmet brow peak & cheek wings
-        if bname == "head":
-            th, rx, fy = head_b.world_to_local(wpos)
-            if fy > 0.014 * s and th < 0.62 and abs(rx) < 0.056 * s:
-                if 0.50 < th < 0.56 and 0.010 * s < abs(rx) < 0.040 * s and fy > 0.052 * s:
-                    return col_brow_silver
-                if 0.19 < th < 0.25 and abs(rx) < 0.022 * s and fy > 0.055 * s:
-                    return col_lips
-                if 0.42 < th < 0.51 and 0.012 * s < abs(rx) < 0.036 * s and fy > 0.050 * s:
-                    return lerp_rgb(col_skin, col_skin_shadow, 0.38)
-                return col_skin
-            return col_crimson_deep
-
-        if bname == "neck":
-            tn, rx, fy = neck_b.world_to_local(wpos)
-            if tn > 0.70 and fy > 0.016 * s and abs(rx) < 0.040 * s:
-                return col_skin_shadow
-            return col_crimson
-
-        # Gloved clawed hands & lower wrists tucked cleanly inside 3D flared gauntlets
-        if bname in ("hand_L", "hand_R"):
-            return col_violet
-        if bname in ("farm_L", "farm_R"):
-            tf, _, _ = skel.b(bname).world_to_local(wpos)
-            return col_violet if tf > 0.54 else col_crimson
-
-        # Lower boots & feet tucked cleanly inside 3D knee-high cuffed boot armor
-        if bname in ("foot_L", "foot_R"):
-            return col_violet_dark if wnorm.z < -0.55 else col_violet
-        if bname in ("shin_L", "shin_R"):
-            ts, _, _ = skel.b(bname).world_to_local(wpos)
-            return col_violet if ts > 0.28 else col_crimson
-
-        # Sleek uninterrupted rich scarlet crimson suit everywhere else!
-        return col_crimson
-
-    paint_statue_vertex_colors(body_obj, paint_magneto, cavity_strength=0.42)
+    abd_b = skel.b("spine")
+    hs = head_b.length / 0.180
 
     # Shared BVH projector for exact zero-clipping 3D armor fitting
     proj = _BodySurfaceProjector(body_obj, skel)
 
-    # 3) Iconic Winged Metallic Crimson-and-Violet Magneto Helmet + Glowing Mutant Eyes
-    all_objs.extend(_build_magneto_helmet_and_eyes(
-        head_b, s, m_crimson_metal, m_violet_metal, m_eye_glow,
-    ))
+    # 2) Sculpted Silver Eyebrows + Iconic Winged Metallic Crimson-and-Violet Magneto Helmet!
+    brows_obj = add_sculpted_eyebrows(
+        "MagnetoSilverBrows", body_obj, head_b, m_brow_silver, scowl=0.72, thick_mult=1.08,
+    )
+    all_objs.append(brows_obj)
+    helm_objs = _build_magneto_helmet_and_eyes(head_b, s, m_crimson_metal, m_violet_metal)
+    all_objs.extend(helm_objs)
 
-    # 4) Sculpted 3D Royal-Violet Chest Yoke, Shoulder Pauldrons, High Standing Collar & Clasps
+    # 3) Sculpted 3D Royal-Violet Chest Yoke, Shoulder Pauldrons, High Standing Collar & Clasps
     yoke_parts, _yoke_obj = _build_magneto_yoke_collar_and_pauldrons(
         body_obj, proj, skel, s, b, m_violet_armor, m_collar_violet, m_violet_metal, m_crimson_metal,
     )
     all_objs.extend(yoke_parts)
 
-    # 5) Sculpted 3D Metallic Belt & Buckle, Flared Wrist Gauntlets, and Sleek Knee-High Cuffed Boots
-    armor_parts, belt_obj, boot_objs = _build_magneto_belt_gauntlets_and_boots(
-        body_obj, proj, skel, s, b, m_violet_armor, m_violet_metal, m_crimson_metal,
+    # 4) Geometric Metallic Crimson Belt Buckle & Side Clasps seated cleanly on T-pose rigged belt!
+    right_a = abd_b.basis @ Vector((1, 0, 0))
+    fwd_a = abd_b.basis @ Vector((0, -1, 0))
+    buck_hit, buck_norm = proj.project_ray(abd_b.point(0.08, 0.0, 0.0), fwd_a, start_dist=0.28 * s)
+    buckle_obj = add_faceted_box(
+        "MagnetoBeltBuckle",
+        buck_hit + buck_norm * (0.018 * s),
+        (0.066 * s, 0.022 * s, 0.054 * s),
+        abd_b.basis,
+        m_crimson_metal,
+        bevel=0.005,
+        smooth=False,
     )
-    all_objs.extend(armor_parts)
+    all_objs.append(buckle_obj)
+    for side, sign in [("L", -1.0), ("R", 1.0)]:
+        pod_dir = (right_a * (sign * 0.78) + fwd_a * 0.62).normalized()
+        pod_hit, pod_norm = proj.project_ray(abd_b.point(0.11, 0.0, 0.0), pod_dir, start_dist=0.28 * s)
+        all_objs.append(add_faceted_box(
+            f"MagnetoBeltClasp_{side}",
+            pod_hit + pod_norm * (0.016 * s),
+            (0.028 * s, 0.016 * s, 0.034 * s),
+            abd_b.basis @ rot_deg(0, 0, sign * -48),
+            m_crimson_metal,
+            bevel=0.003,
+            smooth=False,
+        ))
 
-    # 6) Gravity-Draped Wind-Swept Crimson Cape anchored snugly into rear of Shoulder Yoke & Collar!
+    # 5) Gravity-Draped Wind-Swept Crimson Cape anchored snugly into rear of Shoulder Yoke & Collar!
     sh_L_cape = chest_b.point(0.88, -0.175 * b * s, 0.006 * s)
     sh_R_cape = chest_b.point(0.88,  0.175 * b * s, 0.006 * s)
     cape_obj = add_draped_cape(
@@ -1249,13 +1269,67 @@ def build_villain_magneto(models_dir, mobile_dir):
     )
     all_objs.append(cape_obj)
 
-    # 7) Sleek Concentric Translucent Magenta Electromagnetic Energy Stand + Orbiting Steel Girders!
-    all_objs.extend(_build_magneto_electromagnetic_stand(
+    # 6) Sleek Concentric Translucent Magenta Electromagnetic Energy Stand + Orbiting Steel Girders!
+    stand_objs = _build_magneto_electromagnetic_stand(
         skel, body_obj, cape_obj, s, m_energy_base, m_energy_ring, m_hand_ring, m_steel,
-    ))
+    )
+    all_objs.extend(stand_objs)
 
+    # 7) Rich Crimson & Stern Chiseled Face Paint + Multi-Ray BVH Ambient Occlusion!
+    col_crimson = hex_to_srgb("#a81518")
+    col_crimson_deep = hex_to_srgb("#7c1012")
+    col_violet = hex_to_srgb("#6b21a8")
+    col_violet_dark = hex_to_srgb("#4c1d95")
+    col_skin = hex_to_srgb("#dfa988")
+    col_skin_shadow = hex_to_srgb("#b68162")
+    col_lips = hex_to_srgb("#a86c5c")
+
+    def paint_magneto(wpos, wnorm, ao=1.0):
+        bname, _, _ = skel.closest_bone(wpos)
+
+        if bname == "head":
+            th, rx, fy = head_b.world_to_local(wpos)
+            if fy > 0.012 * hs and th < 0.64 and abs(rx) < 0.058 * hs:
+                if 0.19 < th < 0.25 and abs(rx) < 0.022 * hs and fy > 0.055 * hs:
+                    return col_lips
+                if 0.42 < th < 0.51 and 0.012 * hs < abs(rx) < 0.036 * hs and fy > 0.050 * hs:
+                    return lerp_rgb(col_skin, col_skin_shadow, 0.34)
+                return col_skin
+            return col_crimson_deep
+
+        if bname == "neck":
+            tn, rx, fy = neck_b.world_to_local(wpos)
+            if tn > 0.68 and fy > 0.014 * hs and abs(rx) < 0.042 * hs:
+                return col_skin_shadow
+            return col_crimson
+
+        if bname in ("hand_L", "hand_R"):
+            return col_violet
+        if bname in ("farm_L", "farm_R"):
+            tf, _, _ = skel.b(bname).world_to_local(wpos)
+            return col_violet if tf > 0.44 else col_crimson
+
+        if bname in ("foot_L", "foot_R"):
+            return col_violet_dark if wnorm.z < -0.55 else col_violet
+        if bname in ("shin_L", "shin_R"):
+            ts, _, _ = skel.b(bname).world_to_local(wpos)
+            return col_violet if ts > 0.20 else col_crimson
+
+        return col_crimson
+
+    bake_bvh_ao_and_paint(
+        body_obj,
+        [body_obj, cape_obj, brows_obj, buckle_obj] + helm_objs + yoke_parts + rigged_gear,
+        paint_magneto,
+        shadow_tint_hex="#26060d",
+        ao_strength=0.46,
+        cavity_strength=0.34,
+        ao_dist=0.24,
+    )
+
+    bpy.context.view_layer.update()
     ground_scene_objects(all_objs, target_min_z=0.0)
-    export_hero_dual("villain_magneto", all_objs, models_dir, mobile_dir, mobile_target_tris=2100)
+    export_hero_dual("villain_magneto", all_objs, models_dir, mobile_dir, mobile_target_tris=4000)
 
 
 # ---------------------------------------------------------------------------
@@ -1499,30 +1573,34 @@ def _build_venom_3d_spider_emblem(body_obj, proj, skel, s, b, m_spider_white):
     enforce_body_clearance(spider_back, [body_obj], min_gap=0.0055, smooth_iters=0)
     objs.append(spider_back)
 
-    # C) Crisp 3D Raised Glossy White Dorsal Hand Patches on BOTH Massive Clawed Hands!
+    # C) Crisp Sleek 3D Raised Glossy White Dorsal Hand Patches on BOTH Massive Clawed Hands!
     bm_hp = bmesh.new()
     for side in ("L", "R"):
         hb = skel.b(f"hand_{side}")
-        # Dorsal back of hand is -fwd in HeroSkeleton hand basis (+Y local)
-        dorsal_dir = (hb.basis @ Vector((0, 1, 0))).normalized()
+        fwd_h, thumb_h, back_h, palm_h = hand_axes(skel, side)
+        dorsal_dir = back_h
+        across_dir = thumb_h
         outer_g = []
         inner_g = []
-        for it in range(4):
-            t_h = 0.16 + 0.40 * (it / 3.0)
+        for it in range(5):
+            ft = it / 4.0
+            t_h = 0.18 + 0.44 * ft
+            # Taper front & wrist ends into sleek comic diamond-shield crest!
+            w_taper = 0.48 + 0.52 * math.sin(ft * math.pi)
             ro, ri = [], []
             for ix in range(4):
-                ux = ((ix / 3.0) * 2.0 - 1.0) * 0.026 * b * s
-                c_pt = hb.point(t_h, ux, 0.0)
-                pt, nm = proj.project_ray(c_pt, dorsal_dir, start_dist=0.10 * s, fallback_dist=0.026 * s)
-                ro.append(bm_hp.verts.new(pt + nm * (0.0082 * s)))
-                ri.append(bm_hp.verts.new(pt + nm * (0.0022 * s)))
+                ux = ((ix / 3.0) * 2.0 - 1.0) * 0.024 * w_taper * b * s
+                c_pt = hb.point(t_h, 0.0, 0.0) + across_dir * ux
+                pt, nm = proj.project_ray(c_pt, dorsal_dir, start_dist=0.12 * s, fallback_dist=0.028 * s)
+                ro.append(bm_hp.verts.new(pt + nm * (0.0046 * s)))
+                ri.append(bm_hp.verts.new(pt + nm * (0.0014 * s)))
             outer_g.append(ro)
             inner_g.append(ri)
-        for r in range(3):
+        for r in range(4):
             for c in range(3):
                 bm_hp.faces.new((outer_g[r][c], outer_g[r][c + 1], outer_g[r + 1][c + 1], outer_g[r + 1][c]))
                 bm_hp.faces.new((inner_g[r][c], inner_g[r + 1][c], inner_g[r + 1][c + 1], inner_g[r][c + 1]))
-        for r in range(3):
+        for r in range(4):
             bm_hp.faces.new((outer_g[r][0], outer_g[r + 1][0], inner_g[r + 1][0], inner_g[r][0]))
             bm_hp.faces.new((outer_g[r][-1], inner_g[r][-1], inner_g[r + 1][-1], outer_g[r + 1][-1]))
         for c in range(3):
@@ -1530,7 +1608,7 @@ def _build_venom_3d_spider_emblem(body_obj, proj, skel, s, b, m_spider_white):
             bm_hp.faces.new((outer_g[-1][c], outer_g[-1][c + 1], inner_g[-1][c + 1], inner_g[-1][c]))
 
     hand_patches = _finalize_bmesh("VenomHandPatches", bm_hp, m_spider_white, smooth=True)
-    enforce_body_clearance(hand_patches, [body_obj], min_gap=0.0045, smooth_iters=0)
+    enforce_body_clearance(hand_patches, [body_obj], min_gap=0.0028, smooth_iters=0)
     objs.append(hand_patches)
 
     return objs
@@ -1546,6 +1624,7 @@ def _build_venom_head_sculpt(body_obj, head, s, m_symbiote, m_eye_white, m_maw_c
       - Long sinuous Catmull-Rom smooth curling glossy crimson symbiote tongue (`#dc2626`)
     """
     objs = []
+    s = head.length / 0.180
     head_center = head.point(0.45, 0.0, 0.0)
 
     # 1) Snarling Upper Snout Ridge + Wide-Open Hinged Lower Mandible Jaw
@@ -1725,7 +1804,7 @@ def _build_venom_head_sculpt(body_obj, head, s, m_symbiote, m_eye_white, m_maw_c
     return objs
 
 
-def _build_venom_tendrils_and_asphalt_base(skel, s, b, m_symbiote, m_asphalt, m_concrete):
+def _build_venom_tendrils_and_asphalt_base(body_obj, skel, s, b, m_symbiote, m_asphalt, m_concrete):
     """
     Build Venom's shattered asphalt diorama stand & smooth organic tapered symbiote tendrils:
       - Shattered cracked charcoal-slate asphalt & weathered concrete slabs directly beneath planted soles
@@ -1741,28 +1820,29 @@ def _build_venom_tendrils_and_asphalt_base(skel, s, b, m_symbiote, m_asphalt, m_
 
     fL_mid = foot_L.point(0.55, 0.0, 0.0)
     fR_mid = foot_R.point(0.55, 0.0, 0.0)
-    min_foot_z = min(foot_L.end.z, foot_R.end.z, foot_L.start.z - 0.04, foot_R.start.z - 0.04)
-    base_z = min_foot_z - 0.052
+    mw = body_obj.matrix_world
+    min_foot_z = min((mw @ v.co).z for v in body_obj.data.vertices)
+    base_z = min_foot_z - 0.068
 
-    # A) Shattered Cracked Asphalt + Broken Concrete Diorama Base (grounded cleanly under both soles!)
+    # A) Unified Cohesive Shattered Cracked Asphalt Street Slab solidly beneath BOTH soles!
     objs.append(add_sculpted_rock_mound(
         "VenomAsphaltMain_L",
-        (fL_mid.x + 0.03, fL_mid.y + 0.03, base_z),
-        (0.24, 0.22, 0.088),
+        (fL_mid.x + 0.02, fL_mid.y + 0.01, base_z),
+        (0.28, 0.26, 0.092),
         m_asphalt,
         seed=11,
     ))
     objs.append(add_sculpted_rock_mound(
         "VenomAsphaltMain_R",
-        (fR_mid.x - 0.05, fR_mid.y - 0.02, base_z),
-        (0.23, 0.21, 0.090),
+        (fR_mid.x - 0.02, fR_mid.y - 0.01, base_z),
+        (0.27, 0.25, 0.094),
         m_asphalt,
         seed=23,
     ))
     objs.append(add_sculpted_rock_mound(
         "VenomConcreteCenter",
-        (0.01, -0.04, base_z),
-        (0.25, 0.22, 0.072),
+        (0.00, -0.02, base_z),
+        (0.32, 0.28, 0.084),
         m_concrete,
         seed=37,
     ))
@@ -1917,13 +1997,13 @@ def _build_venom_tendrils_and_asphalt_base(skel, s, b, m_symbiote, m_asphalt, m_
 
 def build_villain_venom(models_dir, mobile_dir):
     """
-    Build & dual-export VENOM (Lethal Symbiote) — collector miniature sculpt:
-      - Smooth cohesive predatory symbiote anatomy (`bulk=1.18, musculature=1.12, smooth_iters=16,
-        decimate_ratio=0.44`) — powerful without disjoint grape-like muscle lumps!
-      - Rich comic-book obsidian-midnight indigo skin (`#182036`, `roughness=0.24, coat=0.55`)
-        with cool blue-violet ridge highlights so every muscle reads crisply in Three.js & WebGL2
+    Build & dual-export VENOM (Lethal Symbiote — Production Rigged Sculpt):
+      - Hulking alien predator musculature built on `anatomy_sculpt` DQ-skinned `symbiote` rig
+        with 5-fingered clawed hands!
+      - Rich comic-book obsidian-midnight indigo skin (`#151e36`, `roughness=0.24, coat=0.55`)
+        with cool blue-violet ridge highlights + Multi-Ray BVH Ambient Occlusion!
       - Razor-sharp PHYSICAL 3D RAISED GLOSSY WHITE SPIDER EMBLEM wrapping front chest, over
-        traps, and back + raised 3D white dorsal hand patches (zero blurry vertex paint!)
+        traps, and back + raised 3D white dorsal hand patches (via `hand_axes`)!
       - Ferocious grinning fanged maw, 14 curved white fangs, smooth Catmull-Rom curling glossy
         crimson tongue, and sweeping wrap-around white symbiote eyes
       - Smooth Catmull-Rom gracefully curving organic tapered symbiote tendrils!
@@ -1931,41 +2011,38 @@ def build_villain_venom(models_dir, mobile_dir):
     clear_scene()
     all_objs = []
 
-    # Dynamic grounded predatory symbiote lunge (34 deg forward hunch displays chest & back spiders cleanly!)
-    pose = {
-        "pelvis_offset": (-0.02, -0.02, -0.12),
-        "pelvis_rot": (12, -4, 14),
-        "spine_rot": (12, 4, -8),
-        "chest_rot": (10, 3, -10),
-        "neck_rot": (-14, 0, 0),
-        "head_rot": (-18, -6, 8),
-        # Savage slashing right claw lunging forward; left claw coiled wide & predatory
-        "shoulder_R": (-82, -26, 16),
-        "elbow_R": 36,
-        "elbow_twist_R": -18,
-        "shoulder_L": (-28, 36, -22),
-        "elbow_L": 54,
-        "elbow_twist_L": 18,
-        # Balanced wide predatory stance (left & right soles meet shattered asphalt cleanly!)
-        "hip_L": (-46, 16, -10),
-        "knee_L": 60,
-        "ankle_L": (-16, 0, 0),
-        "hip_R": (-24, -16, 10),
-        "knee_R": 46,
-        "ankle_R": (-16, 0, 0),
+    # Dynamic grounded predatory symbiote lunge with natural forward-flexing elbows (ZERO pinch!)
+    pose_cfg = {
+        "pelvis_offset": (-0.02, -0.02, -0.14),
+        "pelvis": (10, -4, 12),
+        "spine": (12, 4, -8),
+        "chest": (10, 3, -10),
+        "neck": (-12, 0, 0),
+        "head": (-14, -4, 10),
+        # Coiled predatory arms flexing naturally inward-forward so elbows stay muscular & seamless!
+        "uarm_R_dir": (0.72, -0.52, -0.46),
+        "farm_R_dir": (0.38, -0.90, -0.22),
+        "hand_R_dir": (0.28, -0.92, -0.26),
+        "uarm_L_dir": (-0.74, -0.44, -0.51),
+        "farm_L_dir": (-0.42, -0.84, -0.34),
+        "hand_L_dir": (-0.34, -0.88, -0.32),
+        # Balanced wide predatory crouch
+        "thigh_L_dir": (-0.30, -0.66, -0.69),
+        "shin_L_dir": (-0.18, 0.26, -0.95),
+        "foot_L_dir": (-0.24, -0.97, 0.0),
+        "thigh_R_dir": (0.34, -0.42, -0.84),
+        "shin_R_dir": (0.22, 0.28, -0.93),
+        "foot_R_dir": (0.28, -0.96, 0.0),
     }
-    s = 1.12
-    b = 1.18
-    skel = HeroSkeleton(scale=s, bulk=b, pose=pose)
 
-    # Calibrated Comic-Book Obsidian-Midnight Indigo Symbiote Materials (crisp 360-deg readability!)
+    # Deep Comic-Book Glossy Obsidian-Midnight Indigo Symbiote (ZERO sheen prevents grey wash!)
     m_venom_body = make_pbr_mat(
-        "VenomSymbioteBody", "#182036", metallic=0.10, roughness=0.24, coat=0.55, coat_roughness=0.18,
-        sheen=0.24, use_vertex_color=True, mobile_mat_type=2,
+        "VenomSymbioteBody", "#080c18", metallic=0.04, roughness=0.28, coat=0.28, coat_roughness=0.20,
+        sheen=0.0, specular=0.26, use_vertex_color=True, mobile_mat_type=2,
     )
     m_symbiote_gloss = make_pbr_mat(
-        "VenomSymbioteGloss", "#182036", metallic=0.10, roughness=0.24, coat=0.55, coat_roughness=0.18,
-        sheen=0.24, mobile_mat_type=2,
+        "VenomSymbioteGloss", "#080c18", metallic=0.04, roughness=0.28, coat=0.28, coat_roughness=0.20,
+        sheen=0.0, specular=0.26, mobile_mat_type=2,
     )
     m_spider_white = make_pbr_mat(
         "VenomSpiderWhite", "#f8fafc", metallic=0.02, roughness=0.16, coat=0.72,
@@ -1996,66 +2073,72 @@ def build_villain_venom(models_dir, mobile_dir):
         mobile_mat_type=0,
     )
 
-    # 1) Smooth Cohesive Predatory Symbiote Body (zero disjoint grape-lumps!)
-    body_obj = build_anatomical_statue(
+    # 1) Production Rigged Hulking Symbiote Predator Body with 5-fingered clawed hands!
+    body_obj, _inserts, skel = build_rigged_superhero_statue(
         "VenomBody",
-        skel,
-        cfg={
-            "musculature": 1.12,
-            "lean": 1.02,
-            "include_head": True,
-            "include_boots": True,
-            "voxel_size": 0.0062 * s,
-            "smooth_iters": 16,
-            "decimate_ratio": 0.44,
-            "hands": {"L": "claw", "R": "claw"},
-        },
-        mat=m_venom_body,
+        archetype="symbiote",
+        pose_cfg=pose_cfg,
+        hand_styles={"L": "claw", "R": "claw"},
+        mat_body=m_venom_body,
+        include_head=True,
+        include_eyes=False,
+        profile_overrides={"mouth_style": "hero", "brow_scowl": 0.95},
     )
+    s = skel.scale
+    b = skel.bulk
     all_objs.append(body_obj)
 
-    # 2) Comic-Book Obsidian-Midnight Indigo Shading (clean muscle highlights; ZERO blurry painted spider!)
-    col_indigo_base = hex_to_srgb("#182036")
-    col_indigo_mid = hex_to_srgb("#27355c")
-    col_indigo_ridge = hex_to_srgb("#3b528c")
-    col_maw_dark = hex_to_srgb("#5c0d18")
-
     head_b = skel.b("head")
-
-    def paint_venom(wpos, wnorm):
-        bname, _, _ = skel.closest_bone(wpos)
-
-        # Recessed dark crimson throat cavity behind sculpted jaw & fangs
-        if bname == "head":
-            th, rx, fy = head_b.world_to_local(wpos)
-            if th < 0.36 and fy > 0.030 * s and abs(rx) < 0.048 * s:
-                return col_maw_dark
-
-        # Rich 360-degree comic-book midnight-indigo rim & muscle-ridge shading!
-        up_lift = max(0.0, wnorm.z)
-        side_rim = math.sqrt(wnorm.x * wnorm.x + wnorm.y * wnorm.y)
-        base_col = lerp_rgb(col_indigo_base, col_indigo_mid, 0.45 * side_rim)
-        return lerp_rgb(base_col, col_indigo_ridge, 0.72 * (up_lift ** 1.15))
-
-    paint_statue_vertex_colors(body_obj, paint_venom, cavity_strength=0.42)
+    hs = head_b.length / 0.180
 
     # Shared BVH surface projector for exact zero-clipping 3D raised spider & hand patches
     proj = _BodySurfaceProjector(body_obj, skel)
 
-    # 3) Razor-Sharp PHYSICAL 3D Raised Glossy White Spider Emblem (Front + Over-Trap + Back + Hands!)
-    all_objs.extend(_build_venom_3d_spider_emblem(
+    # 2) Razor-Sharp PHYSICAL 3D Raised Glossy White Spider Emblem (Front + Over-Trap + Back + Hands!)
+    spider_objs = _build_venom_3d_spider_emblem(
         body_obj, proj, skel, s, b, m_spider_white,
-    ))
+    )
+    all_objs.extend(spider_objs)
 
-    # 4) Ferocious Sculpted Venom Head: Wrap-Around White Eyes, Gaping Maw, 14 Fangs & Smooth Curling Tongue!
-    all_objs.extend(_build_venom_head_sculpt(
+    # 3) Ferocious Sculpted Venom Head: Wrap-Around White Eyes, Gaping Maw, 14 Fangs & Smooth Curling Tongue!
+    head_objs = _build_venom_head_sculpt(
         body_obj, head_b, s, m_symbiote_gloss, m_eye_white, m_maw_crimson, m_fang_white, m_tongue_crimson,
-    ))
+    )
+    all_objs.extend(head_objs)
 
-    # 5) Shattered Asphalt Base + Symbiote Ooze + 8 Smooth Catmull-Rom Organic Tapered Tendrils!
-    all_objs.extend(_build_venom_tendrils_and_asphalt_base(
-        skel, s, b, m_symbiote_gloss, m_asphalt, m_concrete,
-    ))
+    # 4) Shattered Asphalt Base + Symbiote Ooze + 8 Smooth Catmull-Rom Organic Tapered Tendrils!
+    base_objs = _build_venom_tendrils_and_asphalt_base(
+        body_obj, skel, s, b, m_symbiote_gloss, m_asphalt, m_concrete,
+    )
+    all_objs.extend(base_objs)
 
+    # 5) Deep Comic-Book Obsidian-Midnight Indigo Shading + Multi-Ray BVH Ambient Occlusion!
+    col_indigo_base = hex_to_srgb("#090d1a")
+    col_indigo_mid = hex_to_srgb("#131d38")
+    col_indigo_ridge = hex_to_srgb("#223666")
+    col_maw_dark = hex_to_srgb("#4a0812")
+
+    def paint_venom(wpos, wnorm, ao=1.0):
+        bname, _, _ = skel.closest_bone(wpos)
+        if bname == "head":
+            th, rx, fy = head_b.world_to_local(wpos)
+            if th < 0.36 and fy > 0.030 * hs and abs(rx) < 0.048 * hs:
+                return col_maw_dark
+        up_lift = max(0.0, wnorm.z)
+        side_rim = math.sqrt(wnorm.x * wnorm.x + wnorm.y * wnorm.y)
+        base_col = lerp_rgb(col_indigo_base, col_indigo_mid, 0.38 * side_rim)
+        return lerp_rgb(base_col, col_indigo_ridge, 0.56 * (up_lift ** 1.35))
+
+    bake_bvh_ao_and_paint(
+        body_obj,
+        [body_obj] + spider_objs + head_objs + base_objs,
+        paint_venom,
+        shadow_tint_hex="#03040a",
+        ao_strength=0.52,
+        cavity_strength=0.40,
+        ao_dist=0.26,
+    )
+
+    bpy.context.view_layer.update()
     ground_scene_objects(all_objs, target_min_z=0.0)
-    export_hero_dual("villain_venom", all_objs, models_dir, mobile_dir, mobile_target_tris=2150)
+    export_hero_dual("villain_venom", all_objs, models_dir, mobile_dir, mobile_target_tris=4000)

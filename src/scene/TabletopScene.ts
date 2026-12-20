@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { sound } from '../audio/sound';
 import { createBattleMatTexture, createWoodTableTexture } from './dialTexture';
@@ -92,6 +93,7 @@ export class TabletopScene {
   private showcaseYaw = 0;
   private showcasePitch = 0.16;
   private showcaseDist = 8.4;
+  private showcasePivotY = 1.05;
   private showcaseAutoRotate = true;
   private showcaseCenterYRatio = 0.28;
   private arenaPreviewPane: { cx: number; cy: number; width: number; height: number } | null = null;
@@ -155,10 +157,14 @@ export class TabletopScene {
     this.renderer.toneMappingExposure = 1.18;
     container.appendChild(this.renderer.domElement);
 
-    // 2. Scene & moody warm-lit game room atmosphere
+    // 2. Scene & moody warm-lit game room atmosphere + studio PMREM IBL reflections
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color('#0c1018');
     this.scene.fog = new THREE.FogExp2('#0c1018', 0.015);
+    const pmrem = new THREE.PMREMGenerator(this.renderer);
+    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    this.scene.environmentIntensity = 0.58;
+    pmrem.dispose();
 
     // 3. Camera & Smooth Tabletop OrbitControls (extended far plane for colossal 24x16 arenas!)
     this.camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 240);
@@ -202,9 +208,12 @@ export class TabletopScene {
     rimMesh.position.y = 0.004;
     this.showcaseGroup.add(rimMesh);
 
-    this.showcaseLight = new THREE.PointLight('#60a5fa', 2.4, 8.5, 1.4);
-    this.showcaseLight.position.set(1.5, 2.2, 2.1);
+    this.showcaseLight = new THREE.PointLight('#eef6ff', 1.85, 9.5, 1.3);
+    this.showcaseLight.position.set(1.6, 2.4, 2.8);
     this.showcaseGroup.add(this.showcaseLight);
+    const showcaseFill = new THREE.PointLight('#93c5fd', 1.15, 9.5, 1.4);
+    showcaseFill.position.set(-2.2, 1.5, 2.0);
+    this.showcaseGroup.add(showcaseFill);
     this.scene.add(this.showcaseGroup);
 
     // Hover tile reticle frame
@@ -226,12 +235,12 @@ export class TabletopScene {
   }
 
   private setupLighting(): void {
-    // Soft ambient game-room bounce
-    const hemi = new THREE.HemisphereLight('#d6e6ff', '#2a1d15', 0.85);
+    // Soft ambient game-room bounce (prevents pitch-black undersides under chests/chins!)
+    const hemi = new THREE.HemisphereLight('#dceaff', '#3b2e26', 0.95);
     this.scene.add(hemi);
 
     // Warm overhead tabletop gaming lamp casting crisp miniature shadows
-    const key = new THREE.DirectionalLight('#fff4e0', 2.45);
+    const key = new THREE.DirectionalLight('#fff5e4', 2.25);
     this.keyLight = key;
     key.position.set(-4.5, 12.5, 5.5);
     key.castShadow = true;
@@ -248,13 +257,18 @@ export class TabletopScene {
     key.shadow.normalBias = 0.02;
     this.scene.add(key);
 
+    // Soft opposite-side studio fill to sculpt facial planes & abdominal musculature cleanly
+    const studioFill = new THREE.DirectionalLight('#c7dcff', 0.85);
+    studioFill.position.set(6.0, 4.2, 7.0);
+    this.scene.add(studioFill);
+
     // Cool comic-book rim backlight to pop painted miniature silhouettes!
-    const rim = new THREE.DirectionalLight('#60a5fa', 1.15);
+    const rim = new THREE.DirectionalLight('#7dd3fc', 1.2);
     rim.position.set(6.5, 7.5, -8.5);
     this.scene.add(rim);
 
     // Subtle warm tabletop accent fill from hero side
-    const fill = new THREE.PointLight('#fbbf24', 1.1, 22, 1.4);
+    const fill = new THREE.PointLight('#fbbf24', 0.95, 22, 1.4);
     fill.position.set(0, 6.2, 2.0);
     this.scene.add(fill);
   }
@@ -527,7 +541,7 @@ export class TabletopScene {
   private applyShowcaseCamera(): void {
     const w = Math.max(1, this.container.clientWidth);
     const h = Math.max(1, this.container.clientHeight);
-    const pivotY = 1.05;
+    const pivotY = this.showcasePivotY;
     const cp = Math.cos(this.showcasePitch);
     const ex = this.showcaseDist * cp * Math.sin(this.showcaseYaw);
     const ey = pivotY + this.showcaseDist * Math.sin(this.showcasePitch);
@@ -539,6 +553,15 @@ export class TabletopScene {
     this.camera.position.set(ex, ey, ez);
     this.controls.target.set(0, pivotY, 0);
     this.camera.lookAt(0, pivotY, 0);
+  }
+
+  public setShowcaseView(yaw: number, pitch: number, dist: number, pivotY = 1.05, centerYRatio?: number): void {
+    this.showcaseYaw = yaw;
+    this.showcasePitch = pitch;
+    this.showcaseDist = dist;
+    this.showcasePivotY = pivotY;
+    if (centerYRatio !== undefined) this.showcaseCenterYRatio = centerYRatio;
+    if (this.showcaseBpId) this.applyShowcaseCamera();
   }
 
   private applyArenaPreviewCamera(): void {

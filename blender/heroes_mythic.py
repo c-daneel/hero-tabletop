@@ -37,6 +37,15 @@ from sculpt_core import (
     rot_deg,
     set_smooth,
 )
+from anatomy_sculpt import (
+    add_apose_fitted_belt,
+    add_apose_fitted_sleeve_or_cuff,
+    add_layered_comic_hair,
+    add_sculpted_eyebrows,
+    bake_bvh_ao_and_paint,
+    build_rigged_superhero_statue,
+    hand_axes,
+)
 
 
 # ---------------------------------------------------------------------------
@@ -449,9 +458,11 @@ def _build_thor_wing_feather(name, head, sign, root_pt, tip_pt, bow_out, width, 
     return _make_bmesh_obj(name, bm, mat, smooth=False, bevel=0.002)
 
 
-def _build_thor_helmet_and_wings(head, s, mat_silver, mat_gold):
+def _build_thor_helmet_and_wings(head, s_in, mat_silver, mat_gold):
     """Contoured silver Asgardian battle helmet with brow noseguard, crest & multi-feathered wings."""
     objs = []
+    # Scale strictly to actual sculpted head length (`0.180` unit baseline!) so helmet fits like a glove!
+    s = head.length / 0.180
 
     # 1. Contoured open-face silver helmet dome hugging cranium, brow & temples
     bm = bmesh.new()
@@ -471,16 +482,16 @@ def _build_thor_helmet_and_wings(head, s, mat_silver, mat_gold):
             # Sculpted Nordic lower rim profile: fierce V-dip at nosebridge, arch over eyes,
             # protective cheek/temple sweep, clean nape curve over flowing golden hair
             if abs_th < 0.55:
-                # Nosebridge V-peak to eyebrow arch
-                t_rim = 0.51 + 0.075 * (abs_th / 0.55) ** 1.3
+                # Nosebridge V-peak cleanly above eyes to eyebrow arch
+                t_rim = 0.555 + 0.075 * (abs_th / 0.55) ** 1.3
             elif abs_th < 1.38:
                 # Sweeping temple/cheek guard dipping over cheekbones
                 u_ch = (abs_th - 0.55) / (1.38 - 0.55)
-                t_rim = 0.585 - 0.21 * math.sin(u_ch * math.pi)
+                t_rim = 0.630 - 0.20 * math.sin(u_ch * math.pi)
             else:
                 # Back skull rim cleanly above flowing hair
                 u_bk = (abs_th - 1.38) / (math.pi - 1.38)
-                t_rim = 0.56 - 0.11 * u_bk
+                t_rim = 0.59 - 0.10 * u_bk
 
             t_val = t_rim + (1.03 - t_rim) * (vf ** 0.86)
             # Dome profile tapering smoothly to crown apex
@@ -560,54 +571,43 @@ def _build_thor_helmet_and_wings(head, s, mat_silver, mat_gold):
     return objs
 
 
-def _build_thor_beard_and_eyes(head, s, mat_hair, mat_dark_gold, mat_eye_blue):
-    """Sculpted golden Norse warrior beard, sweeping mustache, fierce brows & piercing blue eyes."""
+def _build_thor_beard_and_brows(statue_obj, head, mat_hair, mat_dark_gold):
+    """Sculpted golden Norse warrior beard, sweeping mustache & furrowed dark-gold brows (real recessed eyes come from statue rig!)."""
     objs = []
+    s = head.length / 0.180
 
-    # 1. Piercing electric-blue eyes + dark-gold fierce brows
-    for side, sign in [("L", -1.0), ("R", 1.0)]:
-        eye_p = head.point(0.468, sign * 0.0255 * s, 0.0685 * s)
-        eye_basis = _basis_from_z(head.basis @ Vector((sign * 0.18, -1.0, 0.0)), head.basis @ Vector((0, 0, 1)))
-        objs.append(add_faceted_cylinder(
-            f"ThorEye_{side}", eye_p, 0.0085 * s, 0.0065 * s, 0.006 * s,
-            eye_basis, mat_eye_blue, segs=10, bevel=0.0, smooth=True,
-        ))
-        # Fierce furrowed dark-gold eyebrow ridge
-        brow_p0 = head.point(0.515, sign * 0.008 * s, 0.076 * s)
-        brow_p1 = head.point(0.545, sign * 0.039 * s, 0.069 * s)
-        objs.append(add_tapered_curve_mesh(
-            f"ThorEyebrow_{side}", [brow_p0, brow_p1], [0.0068 * s, 0.0052 * s], mat_dark_gold, segs=6,
-        ))
+    # 1. Surface-projected furrowed dark-gold Asgardian warrior eyebrows cleanly above his sculpted eyes!
+    objs.append(add_sculpted_eyebrows("ThorWarriorBrows", statue_obj, head, mat_dark_gold, scowl=0.65, thick_mult=1.05))
 
-    # 2. Cohesive Sculpted Golden Norse Beard (full contoured warrior beard hugging jawline & chin)
+    # 2. Cohesive Sculpted Golden Norse Beard hugging his square chiseled jawline & chin!
     beard_locks = [
         # Center chin wedge locks
-        ( 0.000, 0.21, 0.058,  0.000, -0.09, 0.056, 0.023, 0.008),
-        (-0.019, 0.23, 0.056, -0.015, -0.06, 0.052, 0.020, 0.007),
-        ( 0.019, 0.23, 0.056,  0.015, -0.06, 0.052, 0.020, 0.007),
-        # Jawline cheek-beard sweeping down into chin point
-        (-0.042, 0.35, 0.045, -0.026,  0.00, 0.048, 0.018, 0.008),
-        ( 0.042, 0.35, 0.045,  0.026,  0.00, 0.048, 0.018, 0.008),
-        (-0.056, 0.43, 0.025, -0.040,  0.08, 0.040, 0.016, 0.008),
-        ( 0.056, 0.43, 0.025,  0.040,  0.08, 0.040, 0.016, 0.008),
+        ( 0.000, 0.20, 0.068,  0.000, -0.10, 0.064, 0.025, 0.008),
+        (-0.022, 0.22, 0.065, -0.017, -0.06, 0.060, 0.022, 0.008),
+        ( 0.022, 0.22, 0.065,  0.017, -0.06, 0.060, 0.022, 0.008),
+        # Jawline cheek-beard sweeping smoothly down into chin point
+        (-0.044, 0.34, 0.052, -0.028,  0.00, 0.054, 0.020, 0.008),
+        ( 0.044, 0.34, 0.052,  0.028,  0.00, 0.054, 0.020, 0.008),
+        (-0.060, 0.43, 0.028, -0.042,  0.08, 0.044, 0.017, 0.008),
+        ( 0.060, 0.43, 0.028,  0.042,  0.08, 0.044, 0.017, 0.008),
     ]
     for bi, (rx0, t0, fy0, rx1, t1, fy1, r0, r1) in enumerate(beard_locks):
         p0 = head.point(t0, rx0 * s, fy0 * s)
-        pm = head.point((t0 + t1) * 0.5, (rx0 + rx1) * 0.52 * s, (fy0 + fy1) * 0.52 * s + 0.006 * s)
+        pm = head.point((t0 + t1) * 0.5, (rx0 + rx1) * 0.52 * s, (fy0 + fy1) * 0.52 * s + 0.007 * s)
         p1 = head.point(t1, rx1 * s, fy1 * s)
         objs.append(add_tapered_curve_mesh(
-            f"ThorBeardLock_{bi}", [p0, pm, p1], [r0 * s, (r0 * 0.74 + r1 * 0.26) * s, r1 * s], mat_hair, segs=8,
+            f"ThorBeardLock_{bi}", [p0, pm, p1], [r0 * s, (r0 * 0.76 + r1 * 0.24) * s, r1 * s], mat_hair, segs=8,
         ))
 
-    # Sweeping Viking Mustache (left & right curving downward past corners of mouth)
+    # Sweeping Viking Mustache (curving downward cleanly past corners of his grim sculpted mouth!)
     for side, sign in [("L", -1.0), ("R", 1.0)]:
         m_pts = [
-            head.point(0.285, sign * 0.004 * s, 0.075 * s),
-            head.point(0.275, sign * 0.022 * s, 0.074 * s),
-            head.point(0.230, sign * 0.038 * s, 0.065 * s),
-            head.point(0.155, sign * 0.042 * s, 0.056 * s),
+            head.point(0.285, sign * 0.004 * s, 0.082 * s),
+            head.point(0.275, sign * 0.024 * s, 0.081 * s),
+            head.point(0.228, sign * 0.042 * s, 0.070 * s),
+            head.point(0.150, sign * 0.046 * s, 0.060 * s),
         ]
-        m_rads = [0.0102 * s, 0.0115 * s, 0.0096 * s, 0.0056 * s]
+        m_rads = [0.0108 * s, 0.0120 * s, 0.0100 * s, 0.0058 * s]
         objs.append(add_tapered_curve_mesh(f"ThorMustache_{side}", m_pts, m_rads, mat_hair, segs=8))
 
     return objs
@@ -753,48 +753,58 @@ def _build_asgardian_basalt_base(foot_L, foot_R, s, mat_basalt, mat_lightning_co
 
 
 def build_hero_thor(models_dir, mobile_dir):
-    """Build museum-grade WizKids Hero-Tabletop THOR (God of Thunder) and dual-export."""
+    """
+    Build production-grade rigged anatomical THOR (God of Thunder) and dual-export:
+      - Built via `build_rigged_superhero_statue(archetype='titan')`: massive sculpted Asgardian
+        anatomy (ZERO boxy chest shelf!), 5-fingered gripping fists, sculpted grim face with real
+        recessed electric-blue eyes & pupils, posed via Dual-Quaternion Armature!
+      - T-pose rigged golden war belt, steel/gold wrist bracers, and slate-blue boots + gold straps
+      - Layered sculpted golden Norse hair mane (`add_layered_comic_hair(..., style='norse_mane')`)
+        — ZERO spaghetti sticks! — cleared cleanly over his pleated crimson cape!
+      - Winged silver battle helmet, sculpted golden Viking beard & mustache, 6 silver chest medallions,
+        forged Uru Mjolnir gripped high in right fist, crackling lightning & basalt crag plinth!
+    """
     clear_scene()
     all_objs = []
 
-    # 8.3-head towering muscular Asgardian physique in commanding battle-charge power lunge!
-    s = 1.10
-    b = 1.22
-    pose = {
-        "pelvis_offset": (0.0, 0.02, -0.09),
-        "pelvis_rot": (6, -5, 16),
-        "spine_rot": (5, 3, -10),
-        "chest_rot": (2, 4, -10),
-        "head_rot": (-6, -3, 10),
-        # Aggressive forward lunge planting left boot on basalt peak; right leg braced back
-        "hip_L": (-60, 14, 10),
-        "knee_L": 68,
-        "ankle_L": (-14, 0, 0),
-        "hip_R": (20, -14, -12),
-        "knee_R": 14,
-        "ankle_R": (-36, 0, 0),
-        # Right arm swung HIGH overhead & back wielding Mjolnir; Left arm braced wide-forward
-        "shoulder_R": (-196, 24, -16),
-        "elbow_R": 28,
-        "elbow_twist_R": -10,
-        "shoulder_L": (-36, 28, 10),
-        "elbow_L": 48,
-        "elbow_twist_L": 18,
+    pose_cfg = {
+        "pelvis_offset": (0.0, 0.01, -0.06),
+        "pelvis": (4, 0, 14),
+        "spine": (4, 0, -6),
+        "chest": (2, 0, -8),
+        "neck": (-5, 0, 4),
+        "head": (-4, 0, 5),
+        # Commanding battle-charge lunge planting left boot forward on basalt peak, right braced back!
+        "thigh_L_dir": (-0.22, -0.52, -0.82),
+        "shin_L_dir": (-0.10,  0.22, -0.97),
+        "foot_L_dir": (-0.12, -0.98, -0.08),
+        "thigh_R_dir": ( 0.24,  0.16, -0.95),
+        "shin_R_dir": ( 0.16,  0.34, -0.92),
+        "foot_R_dir": ( 0.18, -0.98, -0.08),
+        # Right arm raised HIGH overhead-right summoning lightning with forged Mjolnir!
+        "uarm_R_dir": ( 0.62, -0.34,  0.70),
+        "uarm_R_roll": -14.0,
+        "farm_R_dir": ( 0.26, -0.42,  0.86),
+        "farm_R_roll": -22.0,
+        # Left power arm braced muscularly out-forward
+        "uarm_L_dir": (-0.72, -0.46, -0.48),
+        "uarm_L_roll": -14.0,
+        "farm_L_dir": (-0.24, -0.92, -0.24),
+        "farm_L_roll": 24.0,
     }
-    skel = HeroSkeleton(scale=s, bulk=b, pose=pose)
 
-    # Materials (calibrated for bright tabletop directional + hemisphere lighting!)
+    # Studio-calibrated PBR Materials
     mat_body = make_pbr_mat(
-        "ThorStatueBody", color_hex="#182034", metallic=0.08, roughness=0.42,
-        coat=0.14, coat_roughness=0.26, use_vertex_color=True, mobile_mat_type=0,
+        "ThorStatueBody", color_hex="#182034", metallic=0.06, roughness=0.48,
+        coat=0.10, coat_roughness=0.32, specular=0.26, use_vertex_color=True, mobile_mat_type=0,
     )
     mat_tunic_trim = make_pbr_mat(
-        "ThorTunicTrim", color_hex="#1f2940", metallic=0.20, roughness=0.42,
-        coat=0.20, coat_roughness=0.24, mobile_mat_type=0,
+        "ThorTunicTrim", color_hex="#1e2942", metallic=0.16, roughness=0.44,
+        coat=0.18, mobile_mat_type=0,
     )
     mat_silver = make_pbr_mat(
-        "ThorAsgardSilver", color_hex="#d8e3f0", metallic=0.66, roughness=0.24,
-        coat=0.35, coat_roughness=0.14, mobile_mat_type=1,
+        "ThorAsgardSilver", color_hex="#d8e3f0", metallic=0.66, roughness=0.22,
+        coat=0.36, coat_roughness=0.14, mobile_mat_type=1,
     )
     mat_uru = make_pbr_mat(
         "ThorUruSteel", color_hex="#aab8ca", metallic=0.64, roughness=0.26,
@@ -802,174 +812,140 @@ def build_hero_thor(models_dir, mobile_dir):
     )
     mat_uru_dark = make_pbr_mat(
         "ThorUruDark", color_hex="#56657c", metallic=0.58, roughness=0.32,
-        coat=0.26, coat_roughness=0.20, mobile_mat_type=1,
+        coat=0.24, mobile_mat_type=1,
     )
     mat_gold = make_pbr_mat(
-        "ThorBronzeGold", color_hex="#f2bc49", metallic=0.64, roughness=0.26,
-        coat=0.34, coat_roughness=0.16, mobile_mat_type=1,
+        "ThorBronzeGold", color_hex="#f2bc49", metallic=0.64, roughness=0.24,
+        coat=0.34, coat_roughness=0.14, mobile_mat_type=1,
     )
     mat_hair = make_pbr_mat(
-        "ThorGoldenHair", color_hex="#e6b645", metallic=0.05, roughness=0.44,
-        sheen=0.32, coat=0.10, mobile_mat_type=0,
+        "ThorGoldenHair", color_hex="#e6b645", metallic=0.02, roughness=0.56,
+        sheen=0.24, coat=0.04, specular=0.16, mobile_mat_type=0,
     )
     mat_hair_mane = make_pbr_mat(
-        "ThorGoldenMane", color_hex="#e4b342", metallic=0.05, roughness=0.44,
-        sheen=0.34, coat=0.10, use_vertex_color=True, mobile_mat_type=0,
+        "ThorGoldenMane", color_hex="#e4b342", metallic=0.02, roughness=0.58,
+        sheen=0.22, coat=0.02, specular=0.14, use_vertex_color=True, mobile_mat_type=0,
     )
     mat_dark_gold = make_pbr_mat(
-        "ThorDarkGoldBrow", color_hex="#9c6e1e", metallic=0.04, roughness=0.52, mobile_mat_type=0,
+        "ThorDarkGoldBrow", color_hex="#9c6e1e", metallic=0.0, roughness=0.72,
+        coat=0.0, specular=0.08, mobile_mat_type=0,
     )
     mat_leather = make_pbr_mat(
-        "ThorOiledLeather", color_hex="#5c381f", metallic=0.04, roughness=0.62, mobile_mat_type=0,
+        "ThorOiledLeather", color_hex="#5c381f", metallic=0.02, roughness=0.68,
+        coat=0.04, specular=0.12, mobile_mat_type=0,
     )
     mat_cape = make_pbr_mat(
-        "ThorCrimsonCape", color_hex="#b0151f", metallic=0.02, roughness=0.56,
-        sheen=0.50, coat=0.05, use_vertex_color=True, mobile_mat_type=0,
+        "ThorCrimsonCape", color_hex="#b0151f", metallic=0.0, roughness=0.68,
+        sheen=0.40, coat=0.0, specular=0.10, use_vertex_color=True, mobile_mat_type=0,
     )
     mat_basalt = make_pbr_mat(
-        "ThorBasaltRock", color_hex="#2d3542", metallic=0.06, roughness=0.84,
-        use_vertex_color=True, mobile_mat_type=0,
+        "ThorBasaltRock", color_hex="#2d3542", metallic=0.04, roughness=0.88,
+        specular=0.10, use_vertex_color=True, mobile_mat_type=0,
+    )
+    mat_eye_white = make_pbr_mat(
+        "ThorEyeSclera", color_hex="#eef6fa", metallic=0.0, roughness=0.20,
+        coat=0.35, specular=0.35, mobile_mat_type=2,
     )
     mat_eye_blue = make_pbr_mat(
-        "ThorThunderEye", color_hex="#68dcff", metallic=0.0, roughness=0.12,
-        emission_hex="#38b8ff", emission_strength=3.6, mobile_mat_type=3,
+        "ThorThunderEye", color_hex="#38bdf8", metallic=0.0, roughness=0.14,
+        coat=0.45, emission_hex="#38bdf8", emission_strength=0.65, mobile_mat_type=3,
+    )
+    mat_pupil = make_pbr_mat(
+        "ThorEyePupil", color_hex="#0c1420", metallic=0.0, roughness=0.25,
+        coat=0.35, mobile_mat_type=0,
     )
     mat_lightning_core = make_pbr_mat(
         "ThorLightningCore", color_hex="#d6f8ff", metallic=0.0, roughness=0.10,
-        emission_hex="#68e4ff", emission_strength=5.8, mobile_mat_type=3,
+        emission_hex="#68e4ff", emission_strength=5.4, mobile_mat_type=3,
     )
     mat_lightning_aura = make_pbr_mat(
         "ThorLightningAura", color_hex="#3ebeff", metallic=0.0, roughness=0.14,
-        emission_hex="#24a4ff", emission_strength=3.4, alpha=0.74, mobile_mat_type=4,
+        emission_hex="#24a4ff", emission_strength=3.0, alpha=0.66, mobile_mat_type=4,
     )
 
-    # 1. Seamless Striated Muscular Voxel-Remeshed Statue
-    statue = build_anatomical_statue(
+    # T-Pose Rigged Belt, Wrist Bracers & Boot Straps (ZERO floating gaps or arm ray-hits!)
+    def _build_thor_apose_garments(apose_statue, apose_skel):
+        g = []
+        # 0: Snug Golden Asgardian War Belt
+        g.append(add_apose_fitted_belt(
+            "ThorWarBelt", apose_statue, apose_skel,
+            t_vals=[-0.06, 0.06, 0.20], mat=mat_gold,
+            bone_name="spine", segs=28, front_dip=0.05, normal_offset=0.0060,
+        ))
+        # 1, 2: Asgardian Wrist Bracers on forearms
+        for side in ("L", "R"):
+            g.append(add_apose_fitted_sleeve_or_cuff(
+                f"ThorWristBracer_{side}", apose_statue, apose_skel, f"farm_{side}",
+                t_stations=[0.56, 0.65, 0.84, 0.94], mat=mat_uru_dark, segs=18,
+                radial_lifts=[0.0085, 0.0055, 0.0055, 0.0080],
+            ))
+        # 3..10: Millimeter-snug Golden Boot Upper Cuffs + 3 Golden Boot Strap Rings (ZERO loose hoops!)
+        for side in ("L", "R"):
+            g.append(add_apose_fitted_sleeve_or_cuff(
+                f"ThorBootTopCuff_{side}", apose_statue, apose_skel, f"shin_{side}",
+                t_stations=[0.16, 0.24, 0.30], mat=mat_gold, segs=20,
+                radial_lifts=[0.009, 0.007, 0.005],
+            ))
+            for ri, (st0, st1) in enumerate([(0.40, 0.48), (0.60, 0.68), (0.78, 0.86)]):
+                g.append(add_apose_fitted_sleeve_or_cuff(
+                    f"ThorBootGoldStrap_{side}_{ri}", apose_statue, apose_skel, f"shin_{side}",
+                    t_stations=[st0, (st0 + st1) * 0.5, st1], mat=mat_gold, segs=20,
+                    radial_lifts=[0.0045, 0.0065, 0.0045],
+                ))
+        return g
+
+    # 1. Production-Grade Rigged & Posed Asgardian Titan Statue + Recessed Blue Eyes + Rigged Armor!
+    statue, face_inserts, rigged_garments, skel = build_rigged_superhero_statue(
         "ThorBodySculpt",
-        skel,
-        cfg={
-            "musculature": 1.22,
-            "lean": 1.02,
-            "include_head": True,
-            "include_boots": True,
-            "voxel_size": 0.0066 * s,
-            "smooth_iters": 14,
-            "decimate_ratio": 0.38,
-            "hands": {"L": "fist", "R": "fist"},
-        },
-        mat=mat_body,
+        archetype="titan",
+        pose_cfg=pose_cfg,
+        hand_styles={"L": "fist", "R": "fist"},
+        mat_body=mat_body,
+        mat_eye_white=mat_eye_white,
+        mat_iris=mat_eye_blue,
+        mat_maw=mat_pupil,
+        include_head=True,
+        include_eyes=True,
+        extra_rigged_objs_fn=_build_thor_apose_garments,
     )
     all_objs.append(statue)
+    all_objs.extend(face_inserts)
+    s = skel.scale
+    b = skel.bulk
 
-    # Cavity-wash Hero-Tabletop comic-book vertex paint on Thor's muscular statue
-    # (Solid clean blue/slate boots & clean sleeveless seams; fine straps/trim are crisp 3D meshes!)
-    SKIN = hex_to_srgb("#e2a980")
-    SKIN_WARM = hex_to_srgb("#d2966c")
-    TUNIC = hex_to_srgb("#182034")
-    TUNIC_HI = hex_to_srgb("#253250")
-    BOOT_SLATE = hex_to_srgb("#385074")
-    BOOT_SLATE_HI = hex_to_srgb("#4a6894")
-    BOOT_SOLE = hex_to_srgb("#1e2738")
-    STEEL_BRACER = hex_to_srgb("#55647c")
-    GOLD_BEARD = hex_to_srgb("#e0aa3a")
-    DARK_GOLD = hex_to_srgb("#8c611a")
-    EYE_WHITE = hex_to_srgb("#eef7ff")
-    EYE_BLUE = hex_to_srgb("#34b8ff")
+    war_belt = rigged_garments[0]
+    enforce_body_clearance(war_belt, [statue], min_gap=0.0065 * s, smooth_iters=2)
+    sol_b = war_belt.modifiers.new("BeltThick", 'SOLIDIFY')
+    sol_b.thickness = 0.013 * s
+    sol_b.offset = 1.0
+    apply_modifiers(war_belt)
+    set_smooth(war_belt)
+    all_objs.append(war_belt)
+
+    for g_o in rigged_garments[1:]:
+        enforce_body_clearance(g_o, [statue], min_gap=0.0048 * s, smooth_iters=2)
+        sol_g = g_o.modifiers.new("GearThick", 'SOLIDIFY')
+        sol_g.thickness = 0.0085 * s
+        sol_g.offset = 1.0
+        apply_modifiers(g_o)
+        set_smooth(g_o)
+        all_objs.append(g_o)
 
     chest = skel.b("chest")
     abd = skel.b("abdomen")
-    pelv = skel.b("pelvis")
     head = skel.b("head")
     neck = skel.b("neck")
-
-    def thor_paint_fn(wpos, wnorm):
-        bname, bt, _ = skel.closest_bone(wpos)
-        t_c, rx_c, fy_c = chest.world_to_local(wpos)
-        t_a, rx_a, fy_a = abd.world_to_local(wpos)
-        t_h, rx_h, fy_h = head.world_to_local(wpos)
-
-        # Head & bearded heroic human face
-        if bname == "head" or (bname == "neck" and t_h > -0.06 and fy_h > 0.015 * s):
-            if t_h > 0.62 or fy_h < 0.005 * s:
-                return GOLD_BEARD
-            # Piercing electric-blue eyes + white sclera
-            if fy_h > 0.044 * s and 0.42 < t_h < 0.51 and 0.015 * s < abs(rx_h) < 0.036 * s:
-                if 0.020 * s < abs(rx_h) < 0.030 * s and 0.44 < t_h < 0.495:
-                    return EYE_BLUE
-                return EYE_WHITE
-            # Fierce furrowed dark-gold eyebrows
-            if fy_h > 0.048 * s and 0.515 < t_h < 0.585 and 0.007 * s < abs(rx_h) < 0.043 * s:
-                return DARK_GOLD
-            # Golden Viking beard & mustache zone across lower jaw/chin
-            if t_h < 0.28 and fy_h > 0.008 * s:
-                return GOLD_BEARD
-            if t_h < 0.36 and abs(rx_h) > 0.038 * s:
-                return GOLD_BEARD
-            if 0.25 < t_h < 0.315 and abs(rx_h) < 0.034 * s and fy_h > 0.042 * s:
-                return GOLD_BEARD
-            return SKIN
-
-        # Muscular neck transitioning cleanly under the 3D sculpted collar trim
-        if bname == "neck":
-            if bt < 0.16:
-                return TUNIC
-            return SKIN
-
-        # Clean sleeveless armhole seam (physical 3D black-and-silver armhole collar wraps bt ~0.04..0.15!)
-        if bname.startswith("uarm"):
-            if bt < 0.09 and abs(rx_c) < 0.185 * b * s:
-                return TUNIC
-            return SKIN
-
-        # Bare muscular forearms + clean dark steel underlayer beneath 3D wrist bracers
-        if bname.startswith("farm"):
-            if bt > 0.58:
-                return STEEL_BRACER
-            return SKIN
-
-        if bname.startswith("hand"):
-            return SKIN_WARM if bt < 0.10 else SKIN
-
-        # Deep navy-black Asgardian warrior tunic on torso/abdomen/pelvis (3D golden war belt sits outside!)
-        if bname in ("abdomen", "pelvis"):
-            rib = 0.5 + 0.5 * math.sin(t_a * 16.0)
-            return lerp_rgb(TUNIC, TUNIC_HI, rib * 0.20)
-
-        if bname == "chest":
-            panel = 0.5 + 0.5 * math.sin(t_c * 14.0 + abs(rx_c) * 20.0)
-            return lerp_rgb(TUNIC, TUNIC_HI, panel * 0.22)
-
-        # Deep navy armored thighs
-        if bname.startswith("thigh"):
-            return TUNIC
-
-        # Clean SOLID slate-blue Asgardian boots (NO blotchy painted stripes — crisp 3D gold rings wrap outside!)
-        if bname.startswith("shin"):
-            sh_b = skel.b(bname)
-            ts, _rxs, _fys = sh_b.world_to_local(wpos)
-            if ts < 0.15:
-                return TUNIC
-            return lerp_rgb(BOOT_SLATE, BOOT_SLATE_HI, max(0.0, wnorm.z * 0.5 + 0.5) * 0.45)
-
-        # Clean solid slate-blue boot feet with dark sole
-        if bname.startswith("foot"):
-            return BOOT_SOLE if wnorm.z < -0.45 else BOOT_SLATE
-
-        return TUNIC
-
-    paint_statue_vertex_colors(statue, thor_paint_fn, cavity_strength=0.46)
     statue_bvh = _build_bvh_list([statue])
 
     # 2. 6 Raised 3D Gleaming Silver Chest Medallions (BVH-snapped flush & proud onto torso!)
     disc_specs = [
-        # (bone, t, rx_mag, rad)
-        (chest, 0.74, 0.088 * b, 0.036),
-        (chest, 0.42, 0.076 * b, 0.033),
-        (abd,   0.78, 0.062 * b, 0.030),
+        (chest, 0.72, 0.076 * b, 0.036),
+        (chest, 0.36, 0.068 * b, 0.033),
+        (abd,   0.78, 0.056 * b, 0.030),
     ]
     for row_i, (bn, tv, rxm, rad) in enumerate(disc_specs):
         for side, sign in [("L", -1.0), ("R", 1.0)]:
-            out_dir = (bn.basis @ Vector((sign * 0.26, -1.0, 0.0))).normalized()
+            out_dir = (bn.basis @ Vector((sign * 0.24, -1.0, 0.0))).normalized()
             inner_pt = bn.point(tv, sign * rxm * s, 0.0)
             hit_pt, hit_norm = _snap_to_surface(
                 statue_bvh, inner_pt, out_dir, probe_dist=0.26 * s,
@@ -979,132 +955,80 @@ def build_hero_thor(models_dir, mobile_dir):
             d_basis = _basis_from_z(disc_dir, bn.basis @ Vector((0, 0, 1)))
             disc_center = hit_pt + disc_dir * (0.005 * s)
             all_objs.append(add_faceted_cylinder(
-                f"ThorChestDisc_{row_i}_{side}", disc_center, rad * s, rad * 0.86 * s, 0.020 * s,
+                f"ThorChestDisc_{row_i}_{side}", disc_center, rad * s, rad * 0.86 * s, 0.018 * s,
                 d_basis, mat_silver, segs=18, bevel=0.003 * s, smooth=True,
             ))
-            # Subtle raised inner Asgardian medallion boss ring
             all_objs.append(add_faceted_cylinder(
-                f"ThorChestDiscBoss_{row_i}_{side}", disc_center + disc_dir * (0.009 * s),
-                rad * 0.56 * s, rad * 0.46 * s, 0.008 * s,
+                f"ThorChestDiscBoss_{row_i}_{side}", disc_center + disc_dir * (0.008 * s),
+                rad * 0.56 * s, rad * 0.46 * s, 0.007 * s,
                 d_basis, mat_silver, segs=14, bevel=0.002 * s, smooth=True,
             ))
 
-    # Twin Gleaming GOLDEN Cloak Clasps snapped cleanly to upper shoulders + crimson cape shoulder straps
+    # Twin Gleaming GOLDEN Cloak Clasps snapped cleanly to upper shoulders
     clasp_positions = {}
     clasp_dirs = {}
     for side, sign in [("L", -1.0), ("R", 1.0)]:
-        out_dir = (chest.basis @ Vector((sign * 0.30, -0.88, 0.34))).normalized()
-        inner_pt = chest.point(0.88, sign * 0.138 * b * s, 0.0)
+        out_dir = (chest.basis @ Vector((sign * 0.28, -0.88, 0.34))).normalized()
+        inner_pt = chest.point(0.86, sign * 0.125 * b * s, 0.0)
         hit_pt, hit_norm = _snap_to_surface(
             statue_bvh, inner_pt, out_dir, probe_dist=0.22 * s,
-            fallback_pt=chest.point(0.90, sign * 0.148 * b * s, 0.072 * s),
+            fallback_pt=chest.point(0.88, sign * 0.138 * b * s, 0.072 * s),
         )
         c_dir = (out_dir * 0.60 + hit_norm * 0.40).normalized()
         c_basis = _basis_from_z(c_dir, chest.basis @ Vector((0, 0, 1)))
-        clasp_pos = hit_pt + c_dir * (0.010 * s)
+        clasp_pos = hit_pt + c_dir * (0.009 * s)
         clasp_positions[side] = clasp_pos
         clasp_dirs[side] = c_dir
         all_objs.append(add_faceted_cylinder(
-            f"ThorGoldClasp_{side}", clasp_pos, 0.044 * s, 0.036 * s, 0.022 * s,
+            f"ThorGoldClasp_{side}", clasp_pos, 0.042 * s, 0.034 * s, 0.020 * s,
             c_basis, mat_gold, segs=18, bevel=0.004 * s, smooth=True,
         ))
         all_objs.append(add_faceted_cylinder(
-            f"ThorGoldClaspBoss_{side}", clasp_pos + c_dir * (0.011 * s),
-            0.022 * s, 0.015 * s, 0.010 * s,
+            f"ThorGoldClaspBoss_{side}", clasp_pos + c_dir * (0.010 * s),
+            0.021 * s, 0.014 * s, 0.009 * s,
             c_basis, mat_gold, segs=12, bevel=0.002 * s, smooth=True,
         ))
 
-    # 3. Sculpted 3D Golden Asgardian War Belt (BVH-cleared cleanly outside waist!) + Embossed Buckle
-    war_belt = _add_curved_belt(
-        "ThorWarBelt", abd, 0.04, 0.140 * b * s, 0.135 * b * s, 0.072 * s, 0.017 * s,
-        mat_gold, segs=28, blocker_objs=[statue], min_gap=0.009,
-    )
-    all_objs.append(war_belt)
-
+    # 3. Embossed Gold Asgardian War Belt Buckle seated cleanly onto the rigged war belt!
     belt_bvh = _build_bvh_list([statue, war_belt])
     b_out = (abd.basis @ Vector((0.0, -1.0, 0.0))).normalized()
     b_hit, b_norm = _snap_to_surface(
-        belt_bvh, abd.point(0.02, 0.0, 0.0), b_out, probe_dist=0.26 * s,
-        fallback_pt=abd.point(0.02, 0.0, 0.145 * s),
+        belt_bvh, abd.point(0.05, 0.0, 0.0), b_out, probe_dist=0.26 * s,
+        fallback_pt=abd.point(0.05, 0.0, 0.145 * s),
     )
     b_dir = (b_out * 0.70 + b_norm * 0.30).normalized()
     b_basis = _basis_from_z(abd.basis @ Vector((0, 0, 1)), -b_dir)
     buckle_pos = b_hit + b_dir * (0.010 * s)
     all_objs.append(add_faceted_box(
-        "ThorBeltBuckle", buckle_pos, (0.098 * s, 0.032 * s, 0.090 * s),
+        "ThorBeltBuckle", buckle_pos, (0.092 * s, 0.030 * s, 0.084 * s),
         b_basis, mat_gold, bevel=0.007 * s, smooth=False,
     ))
     all_objs.append(add_faceted_box(
-        "ThorBeltBuckleInset", buckle_pos + b_dir * (0.014 * s), (0.056 * s, 0.014 * s, 0.052 * s),
+        "ThorBeltBuckleInset", buckle_pos + b_dir * (0.013 * s), (0.052 * s, 0.014 * s, 0.048 * s),
         b_basis, mat_uru_dark, bevel=0.004 * s, smooth=False,
     ))
 
-    # 4. Crisp 3D Sculpted Black-and-Silver Shoulder/Armhole Trim Collars, Neck Collar, Wrist Bracers & 3D Golden Boot Straps!
-    # Tunic neck collar trim
+    # 4. Crisp Silver Neck Collar Trim (boot golden straps are already T-pose rigged millimeter-snug!)
     all_objs.append(_add_fitted_limb_ring(
-        "ThorNeckCollar", statue, neck, 0.00, 0.24, mat_tunic_trim,
-        max_search_r=0.10 * b * s, margin=0.004 * s, thickness=0.009 * s, segs=20, fallback_r=0.068 * s,
-    ))
-    all_objs.append(_add_fitted_limb_ring(
-        "ThorNeckSilverTrim", statue, neck, 0.16, 0.27, mat_silver,
-        max_search_r=0.10 * b * s, margin=0.006 * s, thickness=0.008 * s, segs=20, fallback_r=0.068 * s,
+        "ThorNeckSilverTrim", statue, neck, 0.10, 0.24, mat_silver,
+        max_search_r=0.10 * b * s, margin=0.005 * s, thickness=0.008 * s, segs=20, fallback_r=0.068 * s,
     ))
 
-    for side in ("L", "R"):
-        # Crisp 3D black-and-silver sleeveless armhole collar hiding the torso-to-deltoid transition cleanly!
-        ua = skel.b(f"uarm_{side}")
-        all_objs.append(_add_fitted_limb_ring(
-            f"ThorArmholeCollar_{side}", statue, ua, 0.04, 0.14, mat_tunic_trim,
-            max_search_r=0.095 * b * s, margin=0.004 * s, thickness=0.010 * s, segs=20, fallback_r=0.072 * s,
-        ))
-        all_objs.append(_add_fitted_limb_ring(
-            f"ThorArmholeSilverRim_{side}", statue, ua, 0.11, 0.17, mat_silver,
-            max_search_r=0.095 * b * s, margin=0.006 * s, thickness=0.009 * s, segs=20, fallback_r=0.070 * s,
-        ))
+    # 5. Contoured Silver Asgardian Winged Battle Helmet + Sculpted Golden Viking Beard & Brows!
+    helm_objs = _build_thor_helmet_and_wings(head, s, mat_silver, mat_gold)
+    all_objs.extend(helm_objs)
+    beard_objs = _build_thor_beard_and_brows(statue, head, mat_hair, mat_dark_gold)
+    all_objs.extend(beard_objs)
 
-        # Fitted 3D Asgardian steel/gold wrist bracers cleanly outside forearms
-        fa = skel.b(f"farm_{side}")
-        all_objs.append(_add_fitted_limb_ring(
-            f"ThorWristBracer_{side}", statue, fa, 0.58, 0.90, mat_uru_dark,
-            max_search_r=0.085 * b * s, margin=0.004 * s, thickness=0.009 * s, segs=18, fallback_r=0.044 * s,
-        ))
-        all_objs.append(_add_fitted_limb_ring(
-            f"ThorBracerGoldTop_{side}", statue, fa, 0.55, 0.63, mat_gold,
-            max_search_r=0.085 * b * s, margin=0.007 * s, thickness=0.008 * s, segs=18, fallback_r=0.046 * s,
-        ))
-        all_objs.append(_add_fitted_limb_ring(
-            f"ThorBracerGoldBot_{side}", statue, fa, 0.85, 0.92, mat_gold,
-            max_search_r=0.085 * b * s, margin=0.007 * s, thickness=0.008 * s, segs=18, fallback_r=0.038 * s,
-        ))
-
-        # Crisp 3D physical golden upper boot cuff + 3 golden strap rings cleanly wrapping the solid slate-blue boots!
-        sh = skel.b(f"shin_{side}")
-        all_objs.append(_add_fitted_limb_ring(
-            f"ThorBootTopCuff_{side}", statue, sh, 0.13, 0.24, mat_gold,
-            max_search_r=0.105 * b * s, margin=0.005 * s, thickness=0.011 * s, segs=20,
-            fallback_r=0.058 * s, flare_t0=1.04, flare_t1=1.00,
-        ))
-        for ri, (st0, st1) in enumerate([(0.36, 0.44), (0.57, 0.65), (0.77, 0.85)]):
-            all_objs.append(_add_fitted_limb_ring(
-                f"ThorBootGoldStrap_{side}_{ri}", statue, sh, st0, st1, mat_gold,
-                max_search_r=0.105 * b * s, margin=0.005 * s, thickness=0.0095 * s, segs=20, fallback_r=0.052 * s,
-            ))
-
-    # 5. Contoured Silver Asgardian Battle Helmet + Sweeping Multi-Feathered Wings
-    all_objs.extend(_build_thor_helmet_and_wings(head, s, mat_silver, mat_gold))
-
-    # 6. Sculpted Golden Viking Beard, Mustache & Piercing Blue Eyes
-    all_objs.extend(_build_thor_beard_and_eyes(head, s, mat_hair, mat_dark_gold, mat_eye_blue))
-
-    # 7. Sculpted Cracked Dark Asgardian Basalt Rock Outcrop (built before cape so we clamp hem cleanly)
+    # 6. Sculpted Cracked Dark Asgardian Basalt Rock Outcrop
     foot_L = skel.b("foot_L")
     foot_R = skel.b("foot_R")
     rock_objs, z_floor, rock_crack_pt = _build_asgardian_basalt_base(foot_L, foot_R, s, mat_basalt, mat_lightning_core)
     all_objs.extend(rock_objs)
 
-    # 8. Sweeping Pleated Royal Crimson Cape with FULL BVH Body Clearance (ZERO clipping!)
-    cape_sh_L = chest.point(0.90, -0.165 * b * s, -0.042 * s)
-    cape_sh_R = chest.point(0.90,  0.165 * b * s, -0.042 * s)
+    # 7. Sweeping Pleated Royal Crimson Cape with FULL BVH Body Clearance (ZERO clipping!)
+    cape_sh_L = chest.point(0.88, -0.158 * b * s, -0.044 * s)
+    cape_sh_R = chest.point(0.88,  0.158 * b * s, -0.044 * s)
     cape_top_z = (cape_sh_L.z + cape_sh_R.z) * 0.5
     cape_len = min(0.92, max(0.74, cape_top_z - (z_floor + 0.08)))
     cape_obj = add_draped_cape(
@@ -1114,7 +1038,7 @@ def build_hero_thor(models_dir, mobile_dir):
         mat_cape,
         length=cape_len,
         bottom_width_mult=2.35,
-        wind_x=-0.30,
+        wind_x=-0.28,
         flare_back=0.40,
         folds=4.5,
         fold_depth=0.044,
@@ -1122,7 +1046,6 @@ def build_hero_thor(models_dir, mobile_dir):
         collar_lift=0.028,
         body_objs=[statue, war_belt],
     )
-    # Sweep lowest hem gently up & back above basalt floor without pinching or piercing rocks
     for v in cape_obj.data.vertices:
         if v.co.z < z_floor + 0.055:
             overshoot = (z_floor + 0.055) - v.co.z
@@ -1132,20 +1055,18 @@ def build_hero_thor(models_dir, mobile_dir):
     _paint_solid_cavity(cape_obj, "#b0151f", cavity_strength=0.58, rim_hex="#dc2a34")
     all_objs.append(cape_obj)
 
-    # Sculpted crimson cloth shoulder cape-straps tucking cleanly BEHIND golden clasps & arching into cape!
+    # Sculpted crimson cloth shoulder cape-straps tucking cleanly BEHIND golden clasps
     cape_strap_objs = []
     for side, sign, cape_anchor in [("L", -1.0, cape_sh_L), ("R", 1.0, cape_sh_R)]:
         p_clasp = clasp_positions[side] - clasp_dirs[side] * (0.006 * s) + (chest.basis @ Vector((0.0, 0.0, 0.010 * s)))
-        p_apex = chest.point(1.03, sign * 0.155 * b * s, 0.008 * s)
+        p_apex = chest.point(1.02, sign * 0.142 * b * s, 0.008 * s)
         p_back = cape_anchor + Vector((0.0, 0.068, 0.012))
         bm_st = bmesh.new()
-        st_rows = 7
-        st_cols = 5
+        st_rows, st_cols = 7, 5
         st_grid = []
         side_ax = (chest.basis @ Vector((1.0, 0.0, 0.0))).normalized()
         for ir in range(st_rows):
             t = ir / (st_rows - 1)
-            # Quadratic Bezier over the trapezius
             c_pt = ((1.0 - t) ** 2) * p_clasp + 2.0 * (1.0 - t) * t * p_apex + (t ** 2) * p_back
             w_half = (0.028 + 0.018 * t) * s
             row = []
@@ -1169,61 +1090,47 @@ def build_hero_thor(models_dir, mobile_dir):
         cape_strap_objs.append(strap_obj)
         all_objs.append(strap_obj)
 
-    # 9. Lush Cohesive Sculpted Norse Golden Hair Mane flowing smoothly OVER his red cape!
-    # Lowered hair anchor bone sits snugly inside the lower helmet dome so hair emerges cleanly from the nape
-    # without poking through the silver helmet crown, and automatically clears [statue, cape_obj]!
-    hair_bone = BoneFrame(
-        "ThorHairAnchor",
-        head.point(-0.10, 0.0, 0.006 * s),
-        head.point(0.72, 0.0, 0.006 * s),
-        head.basis,
-    )
-    hair_mane = add_sculpted_hair_mane(
+    # 8. Flowing Layered Sculpted Golden Warrior Hair Blades (ZERO spaghetti tubes!) cleared over cape!
+    hair_mane = add_layered_comic_hair(
         "ThorGoldenMane",
-        hair_bone,
+        head,
         mat_hair_mane,
-        length=0.38 * s,
-        width=0.20 * s,
-        sweep_x=-0.12 * s,
-        sweep_back=0.15 * s,
-        layers=8,
-        body_objs=[statue, cape_obj] + cape_strap_objs,
+        statue_obj=statue,
+        style="norse_mane",
+        scale_mult=1.02,
+    )
+    enforce_body_clearance(
+        hair_mane, [statue, cape_obj] + cape_strap_objs,
+        min_gap=0.009, push_bias=Vector((0.0, 0.85, 0.25)), smooth_iters=3,
     )
     _paint_solid_cavity(hair_mane, "#dfa938", cavity_strength=0.46, rim_hex="#fae08c")
     all_objs.append(hair_mane)
 
-    # 10. Iconic Forged Uru-Steel Mjolnir gripped in raised right fist
+    # 9. Iconic Forged Uru-Steel Mjolnir gripped in 5-fingered raised right fist
     hand_R = skel.b("hand_R")
     mjolnir_objs, mj_center, mj_long, mj_up = _build_mjolnir(
         hand_R, s, mat_uru, mat_uru_dark, mat_leather, mat_silver,
     )
     all_objs.extend(mjolnir_objs)
 
-    # 11. 5 Jagged Glowing Electric-Blue Lightning Bolts arcing cleanly clear of face, helmet & torso!
-    sh_R_outer = chest.point(0.90, 0.225 * b * s, 0.02 * s)
+    # 10. Crisp Jagged Glowing Electric-Blue Lightning Bolts strictly CLEAR of face, helmet & torso!
+    uarm_R_outer = skel.b("uarm_R").point(0.45) + Vector((0.065, -0.02, 0.02)) * s
     hand_L_pt = skel.b("hand_L").point(0.55, 0.0, 0.02 * s)
     farm_R_outer = skel.b("farm_R").point(0.45) + Vector((0.065, -0.025, 0.0)) * s
     mj_front = mj_center + mj_long * (0.125 * s)
     mj_back = mj_center - mj_long * (0.125 * s)
     mj_top = mj_center + mj_up * (0.08 * s)
 
-    # Exclusion spheres guaranteeing NO lightning kink ever stabs Thor's face, winged helmet, or torso!
     avoid_body = [
-        (head.point(0.55, 0.0, 0.0), 0.22 * s),
-        (chest.point(0.58, 0.0, 0.0), 0.24 * s),
+        (head.point(0.55, 0.0, 0.0), 0.28 * s),
+        (chest.point(0.58, 0.0, 0.0), 0.26 * s),
     ]
-
     bolt_specs = [
-        # 1. Arcing from Mjolnir's striking face cleanly down outside Thor's right shoulder
-        (mj_front, sh_R_outer, 0.0085 * s, 0.0045 * s, 0.042 * s, 7, 11, True),
-        # 2. Sky-fork surging fiercely upward from Mjolnir's crown into the storm
-        (mj_top, mj_top + Vector((0.08, -0.05, 0.24)) * s, 0.009 * s, 0.0025 * s, 0.048 * s, 6, 23, True),
-        # 3. High storm-crown bolt leaping outward-back from Mjolnir well above helmet wings!
-        (mj_back, mj_back + Vector((-0.24, 0.09, 0.18)) * s, 0.008 * s, 0.003 * s, 0.046 * s, 7, 37, False),
-        # 4. Tight crackling coil wrapping Mjolnir down outside his right forearm
-        (mj_front + Vector((0.03, 0.0, -0.02)) * s, farm_R_outer, 0.007 * s, 0.0035 * s, 0.036 * s, 6, 53, True),
-        # 5. Grounding thunderbolt blasting from left fist down into the cracked basalt rock!
-        (hand_L_pt, rock_crack_pt, 0.009 * s, 0.0055 * s, 0.054 * s, 8, 71, True),
+        (mj_front, uarm_R_outer, 0.0075 * s, 0.0038 * s, 0.036 * s, 6, 11, True),
+        (mj_top, mj_top + Vector((0.12, -0.04, 0.22)) * s, 0.0085 * s, 0.0025 * s, 0.044 * s, 6, 23, True),
+        (mj_back, mj_back + Vector((0.18, 0.10, 0.16)) * s, 0.0072 * s, 0.0028 * s, 0.038 * s, 6, 37, False),
+        (mj_front + Vector((0.03, 0.0, -0.02)) * s, farm_R_outer, 0.0062 * s, 0.0030 * s, 0.032 * s, 6, 53, True),
+        (hand_L_pt, rock_crack_pt, 0.0082 * s, 0.0048 * s, 0.048 * s, 8, 71, True),
     ]
     for bi, (p0, p1, r0, r1, amp, segs, sd, add_aura) in enumerate(bolt_specs):
         all_objs.append(_add_jagged_lightning(
@@ -1231,20 +1138,87 @@ def build_hero_thor(models_dir, mobile_dir):
         ))
         if add_aura:
             all_objs.append(_add_jagged_lightning(
-                f"ThorLightningAura_{bi}", p0, p1, r0 * 1.85, r1 * 1.75, amp * 1.06, segs, sd + 2,
+                f"ThorLightningAura_{bi}", p0, p1, r0 * 1.80, r1 * 1.70, amp * 1.05, segs, sd + 2,
                 mat_lightning_aura, avoid_spheres=avoid_body,
             ))
 
-    # Ground cleanly on z=0.0 and dual-export!
+    # 11. Multi-Ray BVH Ambient Occlusion + Classic Asgardian Collector Paint Shading!
+    SKIN = hex_to_srgb("#ebb890")
+    SKIN_WARM = hex_to_srgb("#d69a70")
+    TUNIC = hex_to_srgb("#182034")
+    TUNIC_HI = hex_to_srgb("#283656")
+    BOOT_SLATE = hex_to_srgb("#385074")
+    BOOT_SLATE_HI = hex_to_srgb("#4e6d9a")
+    BOOT_SOLE = hex_to_srgb("#1c2434")
+    STEEL_BRACER = hex_to_srgb("#55647c")
+    GOLD_BEARD = hex_to_srgb("#e0aa3a")
+
+    def thor_paint_fn(wpos, wnorm, ao):
+        bname, bt, _ = skel.closest_bone(wpos)
+        t_c, rx_c, fy_c = chest.world_to_local(wpos)
+        t_a, rx_a, fy_a = abd.world_to_local(wpos)
+        t_h, rx_h, fy_h = head.world_to_local(wpos)
+
+        if bname == "head":
+            if t_h > 0.64 or fy_h < 0.004 * s:
+                return GOLD_BEARD
+            if t_h < 0.25 and fy_h > 0.008 * s:
+                return GOLD_BEARD
+            return SKIN
+
+        if bname == "neck":
+            return TUNIC if bt < 0.22 else SKIN
+
+        # Sleeveless Asgardian arms (keep inner shoulder/pec strictly navy tunic -> ZERO skin bleed on chest!)
+        if bname.startswith("uarm"):
+            if abs(rx_c) < 0.205 * s or bt < 0.08:
+                return TUNIC
+            return SKIN
+
+        if bname.startswith("farm"):
+            return STEEL_BRACER if bt > 0.58 else SKIN
+
+        if bname.startswith("hand"):
+            return SKIN_WARM if bt < 0.10 else SKIN
+
+        if bname in ("spine", "abdomen", "pelvis"):
+            rib = 0.5 + 0.5 * math.sin(t_a * 16.0)
+            return lerp_rgb(TUNIC, TUNIC_HI, rib * 0.22)
+
+        if bname == "chest":
+            panel = 0.5 + 0.5 * math.sin(t_c * 14.0 + abs(rx_c) * 20.0)
+            return lerp_rgb(TUNIC, TUNIC_HI, panel * 0.24)
+
+        if bname.startswith("thigh"):
+            return TUNIC
+
+        if bname.startswith("shin"):
+            sh_b = skel.b(bname)
+            ts, _, _ = sh_b.world_to_local(wpos)
+            if ts < 0.20:
+                return TUNIC
+            return lerp_rgb(BOOT_SLATE, BOOT_SLATE_HI, max(0.0, wnorm.z * 0.5 + 0.5) * 0.45)
+
+        if bname.startswith("foot"):
+            return BOOT_SOLE if wnorm.z < -0.45 else BOOT_SLATE
+
+        return TUNIC
+
+    occluders = [statue, war_belt, cape_obj, hair_mane] + helm_objs[:1] + rigged_garments[1:]
+    bake_bvh_ao_and_paint(
+        statue, occluders, thor_paint_fn,
+        shadow_tint_hex="#0c1220", ao_strength=0.60, cavity_strength=0.42, ao_dist=0.25 * s, n_rays=14,
+    )
+
     ground_scene_objects(all_objs, target_min_z=0.0)
-    export_hero_dual("hero_thor", all_objs, models_dir, mobile_dir, mobile_target_tris=2100)
+    export_hero_dual("hero_thor", all_objs, models_dir, mobile_dir, mobile_target_tris=4000)
 
 
 # ---------------------------------------------------------------------------
 # DOCTOR DOOM (MONARCH OF LATVERIA) — Sculpted Components
 # ---------------------------------------------------------------------------
 
-def _build_doom_mask(head, s, mat_steel_bright, mat_steel_rivet, mat_dark_cavity, mat_doom_eyes):
+def _build_doom_mask(head, s_in, mat_steel_bright, mat_steel_rivet, mat_dark_cavity, mat_doom_eyes):
     """
     Sharp Faceted Metallic Steel Doctor Doom Death-Mask:
       - Recessed dark inner cranium & eye/mouth cavities
@@ -1254,6 +1228,7 @@ def _build_doom_mask(head, s, mat_steel_bright, mat_steel_rivet, mat_dark_cavity
       - Angled riveted steel jawplate & crisp 5-bar recessed steel mouth grille
     """
     objs = []
+    s = head.length / 0.180
 
     # 1. Dark recessed inner skull/socket cavity (creates deep shadow inside eye slits & mouth grille)
     bm_cav = bmesh.new()
@@ -1941,165 +1916,152 @@ def _build_latverian_flagstone_dais(foot_L, foot_R, sole_z, s, mat_stone):
 
 
 def build_villain_doom(models_dir, mobile_dir):
-    """Build museum-grade WizKids Hero-Tabletop DOCTOR DOOM (Monarch of Latveria) and dual-export."""
+    """
+    Build production-grade rigged anatomical DOCTOR DOOM (Monarch of Latveria) and dual-export:
+      - Built via `build_rigged_superhero_statue(archetype='heroic', include_head=False)`: tall
+        imperious monarch physique (ZERO flat chest shelf!), 5-fingered armored claw/fist hands!
+      - T-pose rigged snug leather belt, flared steel gauntlets & shin greaves (ZERO floating loops!)
+      - Sharp faceted steel death-mask with glowing eyes, organic emerald hood & mantle,
+        gold clasps & catenary chain, split emerald tabards, floor-length BVH-cleared cloak,
+        emerald mystic arcane flames, Latverian flagstone dais, and Multi-Ray BVH AO paint!
+    """
     clear_scene()
     all_objs = []
 
-    # 8.5-head tall, narrow-waisted, imperious aristocratic monarch silhouette!
-    s = 1.08
-    b = 1.02
-    pose = {
-        "pelvis_rot": (0, 5, -14),
-        "spine_rot": (-4, -4, 10),
-        "chest_rot": (-4, -2, 8),
-        "head_rot": (10, 2, -6),
-        # Regal contrapposto stance planted flat & level atop Latverian flagstones
-        "hip_L": (-16, 6, 8),
-        "knee_L": 16,
-        "ankle_L": (4, -4, 0),
-        "hip_R": (10, -8, -8),
-        "knee_R": 8,
-        "ankle_R": (-16, 4, 0),
-        # Right arm raised forward summoning emerald mystic energy; Left fist imperiously by hip
-        "shoulder_R": (-66, -16, -8),
-        "elbow_R": 36,
-        "wrist_R": (-12, 0, 0),
-        "shoulder_L": (14, 18, 12),
-        "elbow_L": 68,
-        "elbow_twist_L": 16,
+    pose_cfg = {
+        "pelvis_offset": (0.0, 0.01, 0.0),
+        "pelvis": (0, 2, -12),
+        "spine": (-3, -2, 8),
+        "chest": (-3, -1, 6),
+        "neck": (4, 1, -4),
+        "head": (5, 1, -4),
+        # Regal contrapposto stance planted flat & level atop Latverian flagstones!
+        "thigh_L_dir": (-0.16, -0.26, -0.95),
+        "shin_L_dir": (-0.08,  0.04, -0.99),
+        "foot_L_dir": (-0.12, -0.99, -0.04),
+        "thigh_R_dir": ( 0.18,  0.14, -0.97),
+        "shin_R_dir": ( 0.12,  0.22, -0.96),
+        "foot_R_dir": ( 0.14, -0.99, -0.04),
+        # Right armored claw-hand raised imperiously outward-forward summoning emerald arcane energy (keeps death-mask 100% clear!)
+        "uarm_R_dir": ( 0.64, -0.66,  0.34),
+        "uarm_R_roll": 14.0,
+        "farm_R_dir": ( 0.28, -0.78,  0.54),
+        "farm_R_roll": -18.0,
+        # Left armored fist poised regally by his hip
+        "uarm_L_dir": (-0.64,  0.18, -0.74),
+        "uarm_L_roll": -12.0,
+        "farm_L_dir": (-0.28, -0.76, -0.58),
+        "farm_L_roll": 18.0,
     }
-    skel = HeroSkeleton(scale=s, bulk=b, pose=pose)
 
-    # Materials (calibrated for gleaming tabletop steel under directional + hemisphere lighting!)
     mat_body_armor = make_pbr_mat(
-        "DoomArmorBody", color_hex="#cbd5e1", metallic=0.62, roughness=0.28,
-        coat=0.35, coat_roughness=0.14, use_vertex_color=True, mobile_mat_type=1,
+        "DoomArmorBody", color_hex="#cbd5e1", metallic=0.58, roughness=0.30,
+        coat=0.32, coat_roughness=0.16, use_vertex_color=True, mobile_mat_type=1,
     )
     mat_steel_bright = make_pbr_mat(
-        "DoomMaskSteel", color_hex="#cbd5e1", metallic=0.62, roughness=0.28,
-        coat=0.35, coat_roughness=0.14, mobile_mat_type=1,
+        "DoomMaskSteel", color_hex="#cbd5e1", metallic=0.64, roughness=0.26,
+        coat=0.36, coat_roughness=0.14, mobile_mat_type=1,
     )
     mat_steel_mid = make_pbr_mat(
-        "DoomSteelPlateMid", color_hex="#94a3b8", metallic=0.62, roughness=0.30,
-        coat=0.32, coat_roughness=0.16, mobile_mat_type=1,
+        "DoomSteelPlateMid", color_hex="#94a3b8", metallic=0.60, roughness=0.30,
+        coat=0.30, coat_roughness=0.16, mobile_mat_type=1,
     )
     mat_steel_rivet = make_pbr_mat(
-        "DoomSteelRivet", color_hex="#e2e8f0", metallic=0.66, roughness=0.22,
+        "DoomSteelRivet", color_hex="#e2e8f0", metallic=0.68, roughness=0.20,
         coat=0.40, coat_roughness=0.10, mobile_mat_type=1,
     )
     mat_dark_cavity = make_pbr_mat(
-        "DoomMaskShadow", color_hex="#0c1017", metallic=0.12, roughness=0.92, mobile_mat_type=0,
+        "DoomMaskShadow", color_hex="#080b10", metallic=0.0, roughness=0.96,
+        coat=0.0, specular=0.0, mobile_mat_type=0,
     )
     mat_emerald_cloth = make_pbr_mat(
-        "DoomLatverianEmerald", color_hex="#167a3a", metallic=0.02, roughness=0.58,
-        sheen=0.50, coat=0.05, use_vertex_color=True, mobile_mat_type=0,
+        "DoomLatverianEmerald", color_hex="#157a3a", metallic=0.0, roughness=0.72,
+        sheen=0.36, coat=0.0, specular=0.08, use_vertex_color=True, mobile_mat_type=0,
     )
     mat_gold = make_pbr_mat(
-        "DoomMonarchGold", color_hex="#f2bc42", metallic=0.65, roughness=0.24,
-        coat=0.35, coat_roughness=0.14, mobile_mat_type=1,
+        "DoomMonarchGold", color_hex="#f2bc42", metallic=0.66, roughness=0.24,
+        coat=0.36, coat_roughness=0.14, mobile_mat_type=1,
     )
     mat_leather = make_pbr_mat(
-        "DoomBeltLeather", color_hex="#56341c", metallic=0.04, roughness=0.62, mobile_mat_type=0,
+        "DoomBeltLeather", color_hex="#56341c", metallic=0.02, roughness=0.70,
+        coat=0.04, specular=0.10, mobile_mat_type=0,
     )
     mat_stone = make_pbr_mat(
-        "DoomLatverianStone", color_hex="#505864", metallic=0.05, roughness=0.86,
-        use_vertex_color=True, mobile_mat_type=0,
+        "DoomLatverianStone", color_hex="#505864", metallic=0.04, roughness=0.88,
+        specular=0.10, use_vertex_color=True, mobile_mat_type=0,
     )
     mat_doom_eyes = make_pbr_mat(
         "DoomGlaringEyes", color_hex="#fff7cc", metallic=0.0, roughness=0.08,
-        emission_hex="#ffe274", emission_strength=6.2, mobile_mat_type=3,
+        emission_hex="#ffe274", emission_strength=4.6, mobile_mat_type=3,
     )
     mat_mystic_core = make_pbr_mat(
         "DoomMysticCore", color_hex="#b6ffd6", metallic=0.0, roughness=0.10,
-        emission_hex="#36ff88", emission_strength=6.5, mobile_mat_type=3,
+        emission_hex="#36ff88", emission_strength=5.8, mobile_mat_type=3,
     )
     mat_mystic_flame = make_pbr_mat(
         "DoomMysticFlame", color_hex="#1ef272", metallic=0.0, roughness=0.16,
-        emission_hex="#10db5e", emission_strength=3.8, alpha=0.72, mobile_mat_type=4,
+        emission_hex="#10db5e", emission_strength=3.4, alpha=0.68, mobile_mat_type=4,
     )
 
-    # 1. Seamless Metallic Voxel-Remeshed Armored Body (head built separately as sharp steel mask + hood!)
-    statue = build_anatomical_statue(
+    # T-pose rigged leather belt + flared steel gauntlets + articulated shin greaves!
+    def _build_doom_apose_garments(apose_statue, apose_skel):
+        g = []
+        g.append(add_apose_fitted_belt(
+            "DoomLeatherBelt", apose_statue, apose_skel,
+            t_vals=[-0.05, 0.07, 0.19], mat=mat_leather,
+            bone_name="spine", segs=28, front_dip=0.04, normal_offset=0.0055,
+        ))
+        for side in ("L", "R"):
+            g.append(add_apose_fitted_sleeve_or_cuff(
+                f"DoomGauntletCuff_{side}", apose_statue, apose_skel, f"farm_{side}",
+                t_stations=[0.36, 0.45, 0.56, 0.78, 0.99], mat=mat_steel_bright, segs=20,
+                radial_lifts=[0.015, 0.012, 0.006, 0.0045, 0.0032],
+            ))
+            g.append(add_apose_fitted_sleeve_or_cuff(
+                f"DoomGreave_{side}", apose_statue, apose_skel, f"shin_{side}",
+                t_stations=[0.18, 0.28, 0.54, 0.80, 0.97], mat=mat_steel_bright, segs=20,
+                radial_lifts=[0.012, 0.008, 0.006, 0.005, 0.0035],
+            ))
+        return g
+
+    # 1. Production-Grade Rigged & Posed Armored Monarch Statue (5-fingered claw/fist hands!)
+    statue, _ins, rigged_garments, skel = build_rigged_superhero_statue(
         "DoomBodySculpt",
-        skel,
-        cfg={
-            "musculature": 1.04,
-            "lean": 0.92,
-            "include_head": False,
-            "include_boots": True,
-            "voxel_size": 0.0066 * s,
-            "smooth_iters": 14,
-            "decimate_ratio": 0.38,
-            "hands": {"L": "fist", "R": "claw"},
-        },
-        mat=mat_body_armor,
+        archetype="heroic",
+        pose_cfg=pose_cfg,
+        hand_styles={"L": "fist", "R": "claw"},
+        mat_body=mat_body_armor,
+        include_head=False,
+        include_eyes=False,
+        extra_rigged_objs_fn=_build_doom_apose_garments,
     )
     all_objs.append(statue)
+    s = skel.scale
+    b = skel.bulk
 
-    # Brightened gleaming Latverian steel + vibrant royal emerald tunic vertex paint
-    STEEL = hex_to_srgb("#a8b6ca")
-    STEEL_HI = hex_to_srgb("#d2dce8")
-    STEEL_JOINT = hex_to_srgb("#556378")
-    EMERALD = hex_to_srgb("#198440")
-    EMERALD_DARK = hex_to_srgb("#105b2b")
+    belt_obj = rigged_garments[0]
+    enforce_body_clearance(belt_obj, [statue], min_gap=0.0060 * s, smooth_iters=2)
+    sol_b = belt_obj.modifiers.new("BeltThick", 'SOLIDIFY')
+    sol_b.thickness = 0.013 * s
+    sol_b.offset = 1.0
+    apply_modifiers(belt_obj)
+    set_smooth(belt_obj)
+    all_objs.append(belt_obj)
+
+    for ao in rigged_garments[1:]:
+        enforce_body_clearance(ao, [statue], min_gap=0.0048 * s, smooth_iters=2)
+        sol_a = ao.modifiers.new("ArmorThick", 'SOLIDIFY')
+        sol_a.thickness = 0.0085 * s
+        sol_a.offset = 1.0
+        apply_modifiers(ao)
+        set_smooth(ao)
+        all_objs.append(ao)
 
     chest = skel.b("chest")
     abd = skel.b("abdomen")
     pelv = skel.b("pelvis")
     head = skel.b("head")
     neck = skel.b("neck")
-
-    def doom_paint_fn(wpos, wnorm):
-        bname, bt, _ = skel.closest_bone(wpos)
-        t_c, rx_c, fy_c = chest.world_to_local(wpos)
-        t_a, rx_a, fy_a = abd.world_to_local(wpos)
-
-        if bname == "neck":
-            return STEEL_JOINT
-
-        # Clean armhole transition beneath 3D pauldrons: royal emerald tunic vs gleaming brushed steel arms
-        if bname.startswith("uarm"):
-            if abs(rx_c) < 0.165 * b * s and -0.08 < t_c < 1.00 and bt < 0.18:
-                return EMERALD
-            if bt > 0.86:
-                return STEEL_JOINT
-            return lerp_rgb(STEEL, STEEL_HI, max(0.0, wnorm.z * 0.5 + 0.5) * 0.50)
-
-        if bname.startswith("farm"):
-            if bt < 0.12 or bt > 0.90:
-                return STEEL_JOINT
-            return lerp_rgb(STEEL, STEEL_HI, max(0.0, wnorm.z * 0.5 + 0.5) * 0.50)
-
-        if bname.startswith("hand"):
-            return STEEL_HI if bt > 0.35 else STEEL
-
-        # Royal Latverian emerald belted tunic (3D leather belt & gold buckle sit cleanly outside!)
-        if bname in ("abdomen", "pelvis"):
-            fold_var = 0.5 + 0.5 * math.sin(rx_a * 36.0)
-            return lerp_rgb(EMERALD_DARK, EMERALD, 0.58 + 0.42 * fold_var)
-
-        if bname == "chest":
-            return EMERALD
-
-        # Gleaming brushed titanium-steel legs, articulated joints & armored sabaton boots
-        if bname.startswith("thigh"):
-            if bt < 0.10:
-                return EMERALD_DARK
-            if bt > 0.86:
-                return STEEL_JOINT
-            return lerp_rgb(STEEL, STEEL_HI, max(0.0, wnorm.z * 0.5 + 0.5) * 0.48)
-
-        if bname.startswith("shin"):
-            if bt < 0.14 or bt > 0.88:
-                return STEEL_JOINT
-            return lerp_rgb(STEEL, STEEL_HI, max(0.0, wnorm.z * 0.5 + 0.5) * 0.48)
-
-        if bname.startswith("foot"):
-            return STEEL_JOINT if wnorm.z < -0.45 else STEEL_HI
-
-        return STEEL
-
-    paint_statue_vertex_colors(statue, doom_paint_fn, cavity_strength=0.44)
     statue_bvh = _build_bvh_list([statue])
 
     # 2. Sharp Faceted Gleaming Steel Doctor Doom Death-Mask + Glowing Eyes
@@ -2113,11 +2075,56 @@ def build_villain_doom(models_dir, mobile_dir):
     )
     all_objs.extend(hood_objs)
 
-    # 4. 3D BVH-Cleared Leather Belt, Gold Buckle, Holster, Riveted Pauldrons, Gauntlets, Knees & Greaves
-    armor_objs, belt_obj = _build_doom_armor_overlays(
-        skel, statue, statue_bvh, s, b, mat_steel_bright, mat_steel_mid, mat_leather, mat_gold,
+    # 4. Gold Buckle, Hip Holster, Riveted Steel Pauldrons & Knee Poleyns!
+    belt_bvh = _build_bvh_list([statue, belt_obj])
+    b_out = (abd.basis @ Vector((0.0, -1.0, 0.0))).normalized()
+    b_hit, b_norm = _snap_to_surface(
+        belt_bvh, abd.point(0.06, 0.0, 0.0), b_out, probe_dist=0.25 * s,
+        fallback_pt=abd.point(0.06, 0.0, 0.125 * s),
     )
-    all_objs.extend(armor_objs)
+    b_dir = (b_out * 0.72 + b_norm * 0.28).normalized()
+    b_basis = _basis_from_z(abd.basis @ Vector((0, 0, 1)), -b_dir)
+    buckle_pos = b_hit + b_dir * (0.010 * s)
+    all_objs.append(add_faceted_box(
+        "DoomGoldBuckle", buckle_pos, (0.082 * s, 0.026 * s, 0.074 * s),
+        b_basis, mat_gold, bevel=0.006 * s, smooth=False,
+    ))
+    all_objs.append(add_faceted_box(
+        "DoomGoldBucklePlate", buckle_pos + b_dir * (0.011 * s), (0.046 * s, 0.012 * s, 0.042 * s),
+        b_basis, mat_steel_mid, bevel=0.003 * s, smooth=False,
+    ))
+
+    h_out = (abd.basis @ Vector((1.0, -0.14, 0.0))).normalized()
+    h_hit, _ = _snap_to_surface(
+        belt_bvh, abd.point(-0.04, 0.0, 0.0), h_out, probe_dist=0.26 * s,
+        fallback_pt=abd.point(-0.04, 0.145 * b * s, 0.012 * s),
+    )
+    all_objs.append(add_faceted_box(
+        "DoomHipHolster", h_hit + h_out * (0.020 * s), (0.042 * s, 0.064 * s, 0.112 * s),
+        abd.basis @ rot_deg(10.0, -8.0, 0.0), mat_leather, bevel=0.008 * s, smooth=True,
+    ))
+
+    for side, sign in [("L", -1.0), ("R", 1.0)]:
+        ua = skel.b(f"uarm_{side}")
+        pauld_basis = _basis_from_z(ua.vec, ua.basis @ Vector((sign, -0.25, 0.0)))
+        all_objs.append(_add_curved_plate_shell(
+            f"DoomPauldron_{side}", ua.point(0.11, sign * 0.014 * s, 0.0),
+            pauld_basis @ rot_deg(0.0, 0.0, 180.0),
+            0.072 * b * s, 0.070 * b * s, 0.078 * s, 2.35, mat_steel_bright,
+            thickness=0.011 * s, blocker_objs=[statue], min_gap=0.011,
+        ))
+        th = skel.b(f"thigh_{side}")
+        k_out = (th.basis @ Vector((sign * 0.10, -1.0, 0.0))).normalized()
+        k_hit, k_norm = _snap_to_surface(
+            statue_bvh, th.end, k_out, probe_dist=0.18 * s,
+            fallback_pt=th.end + k_out * (0.048 * s),
+        )
+        k_dir = (k_out * 0.70 + k_norm * 0.30).normalized()
+        k_basis = _basis_from_z(-th.vec, -k_dir)
+        all_objs.append(add_faceted_box(
+            f"DoomKneePlate_{side}", k_hit + k_dir * (0.010 * s), (0.068 * b * s, 0.030 * s, 0.074 * s),
+            k_basis, mat_steel_bright, bevel=0.009 * s, smooth=False,
+        ))
 
     # 5. Sculpted Split Draped Emerald Tunic Tabard Skirt (BVH-cleared cleanly outside thighs & knees!)
     tabard_objs, back_tabard_obj = _build_doom_tabard_skirt(
@@ -2136,24 +2143,23 @@ def build_villain_doom(models_dir, mobile_dir):
     all_objs.extend(dais_objs)
 
     # 8. Floor-Length Sweeping Wind-Draped Emerald Cloak with FULL BVH Body/Tabard/Belt/Parapet Clearance!
-    cloak_sh_L = chest.point(0.91, -0.172 * b * s, -0.044 * s)
-    cloak_sh_R = chest.point(0.91,  0.172 * b * s, -0.044 * s)
+    cloak_sh_L = chest.point(0.90, -0.168 * b * s, -0.044 * s)
+    cloak_sh_R = chest.point(0.90,  0.168 * b * s, -0.044 * s)
     cloak_obj = add_draped_cape(
         "DoomEmeraldCloak",
         cloak_sh_L,
         cloak_sh_R,
         mat_emerald_cloth,
         length=1.00,
-        bottom_width_mult=2.55,
-        wind_x=0.26,
-        flare_back=0.42,
+        bottom_width_mult=2.50,
+        wind_x=0.24,
+        flare_back=0.40,
         folds=5.0,
-        fold_depth=0.048,
-        thickness=0.016,
+        fold_depth=0.046,
+        thickness=0.015,
         collar_lift=0.025,
         body_objs=[statue, back_tabard_obj, belt_obj, parapet_obj],
     )
-    # Sweep hem gracefully across the top of the flagstone dais without piercing below z_floor!
     for v in cloak_obj.data.vertices:
         if v.co.z < dais_top + 0.010:
             overshoot = (dais_top + 0.010) - v.co.z
@@ -2168,6 +2174,65 @@ def build_villain_doom(models_dir, mobile_dir):
         skel.b("hand_R"), skel.b("farm_R"), foot_L, foot_R, dais_top, s, mat_mystic_core, mat_mystic_flame,
     ))
 
-    # Ground cleanly on z=0.0 and dual-export!
+    # 10. Multi-Ray BVH Ambient Occlusion + Gleaming Steel & Emerald Tunic Paint!
+    STEEL = hex_to_srgb("#a8b6ca")
+    STEEL_HI = hex_to_srgb("#d2dce8")
+    STEEL_JOINT = hex_to_srgb("#556378")
+    EMERALD = hex_to_srgb("#18803e")
+    EMERALD_DARK = hex_to_srgb("#0f5629")
+
+    def doom_paint_fn(wpos, wnorm, ao):
+        bname, bt, _ = skel.closest_bone(wpos)
+        t_c, rx_c, fy_c = chest.world_to_local(wpos)
+        t_a, rx_a, fy_a = abd.world_to_local(wpos)
+
+        if bname == "neck":
+            return STEEL_JOINT
+
+        if bname.startswith("uarm"):
+            if abs(rx_c) < 0.185 * s or bt < 0.10:
+                return EMERALD
+            if bt > 0.86:
+                return STEEL_JOINT
+            return lerp_rgb(STEEL, STEEL_HI, max(0.0, wnorm.z * 0.5 + 0.5) * 0.50)
+
+        if bname.startswith("farm"):
+            if bt < 0.12 or bt > 0.90:
+                return STEEL_JOINT
+            return lerp_rgb(STEEL, STEEL_HI, max(0.0, wnorm.z * 0.5 + 0.5) * 0.50)
+
+        if bname.startswith("hand"):
+            return STEEL_HI if bt > 0.35 else STEEL
+
+        if bname in ("spine", "abdomen", "pelvis"):
+            fold_var = 0.5 + 0.5 * math.sin(rx_a * 36.0)
+            return lerp_rgb(EMERALD_DARK, EMERALD, 0.58 + 0.42 * fold_var)
+
+        if bname == "chest":
+            return EMERALD
+
+        if bname.startswith("thigh"):
+            if bt < 0.12:
+                return EMERALD_DARK
+            if bt > 0.86:
+                return STEEL_JOINT
+            return lerp_rgb(STEEL, STEEL_HI, max(0.0, wnorm.z * 0.5 + 0.5) * 0.48)
+
+        if bname.startswith("shin"):
+            if bt < 0.14 or bt > 0.88:
+                return STEEL_JOINT
+            return lerp_rgb(STEEL, STEEL_HI, max(0.0, wnorm.z * 0.5 + 0.5) * 0.48)
+
+        if bname.startswith("foot"):
+            return STEEL_JOINT if wnorm.z < -0.45 else STEEL_HI
+
+        return STEEL
+
+    occluders = [statue, belt_obj, mantle_obj, cloak_obj] + tabard_objs + rigged_garments[1:]
+    bake_bvh_ao_and_paint(
+        statue, occluders, doom_paint_fn,
+        shadow_tint_hex="#0c141d", ao_strength=0.60, cavity_strength=0.40, ao_dist=0.25 * s, n_rays=14,
+    )
+
     ground_scene_objects(all_objs, target_min_z=0.0)
-    export_hero_dual("villain_doom", all_objs, models_dir, mobile_dir, mobile_target_tris=2100)
+    export_hero_dual("villain_doom", all_objs, models_dir, mobile_dir, mobile_target_tris=4000)

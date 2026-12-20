@@ -19,7 +19,6 @@ from sculpt_core import (
     add_sculpted_rock_mound,
     add_tapered_curve_mesh,
     apply_modifiers,
-    build_anatomical_statue,
     clear_scene,
     enforce_body_clearance,
     export_hero_dual,
@@ -31,6 +30,12 @@ from sculpt_core import (
     paint_statue_vertex_colors,
     rot_deg,
     set_smooth,
+)
+from anatomy_sculpt import (
+    add_apose_fitted_sleeve_or_cuff,
+    bake_bvh_ao_and_paint,
+    build_rigged_superhero_statue,
+    hand_axes,
 )
 
 
@@ -468,39 +473,40 @@ def _build_spiderman_eyes(statue_obj, head_bone, s, rim_mat, lens_mat):
     Sculpt Spider-Man's iconic expressive curved 3D pure-white eye lenses framed by
     thick sharp matte-black rims, dual-ring projected millimeter-flush onto his curved mask!
     """
+    hs = head_bone.length / 0.180
     # Classic expressive wide-swept McFarlane/Bagley almond curves (14 smooth contour points!)
     eye_outline_uv = [
-        (0.009, 0.412),  # crisp inner tear-duct near nose bridge
-        (0.015, 0.460),  # rising inner brow curve
-        (0.023, 0.512),  # mid-inner upper brow sweep
-        (0.032, 0.562),  # high swept upper brow arc
-        (0.043, 0.598),  # rising temple peak approach
-        (0.054, 0.616),  # sharp expressive outer temple tip
-        (0.056, 0.568),  # upper outer temple wrap
-        (0.054, 0.506),  # mid outer cheek wrap
-        (0.048, 0.448),  # sweeping lower outer arc
-        (0.041, 0.402),  # lower cheek sweep
+        (0.008, 0.416),  # crisp inner tear-duct near nose bridge
+        (0.015, 0.466),  # rising inner brow curve
+        (0.024, 0.522),  # mid-inner upper brow sweep
+        (0.035, 0.576),  # high swept upper brow arc
+        (0.046, 0.616),  # rising temple peak approach
+        (0.059, 0.634),  # sharp expressive outer temple tip
+        (0.060, 0.580),  # upper outer temple wrap
+        (0.057, 0.514),  # mid outer cheek wrap
+        (0.050, 0.452),  # sweeping lower outer arc
+        (0.042, 0.404),  # lower cheek sweep
         (0.033, 0.376),  # lower rim trough
-        (0.025, 0.372),  # inner lower curve
-        (0.017, 0.382),  # inner cheek rise
-        (0.012, 0.396),  # return to tear duct
+        (0.024, 0.372),  # inner lower curve
+        (0.016, 0.382),  # inner cheek rise
+        (0.011, 0.398),  # return to tear duct
     ]
     # Crisp white lens inset cleanly inside the thick matte-black rim
     lens_outline_uv = [
-        (0.016, 0.422),
-        (0.020, 0.460),
-        (0.026, 0.498),
-        (0.033, 0.536),
-        (0.041, 0.562),
-        (0.047, 0.574),
-        (0.048, 0.538),
-        (0.046, 0.490),
-        (0.042, 0.448),
-        (0.036, 0.418),
-        (0.030, 0.402),
-        (0.025, 0.398),
-        (0.020, 0.404),
-        (0.017, 0.412),
+        (0.015, 0.424),
+        (0.020, 0.466),
+        (0.027, 0.508),
+        (0.035, 0.548),
+        (0.044, 0.576),
+        (0.051, 0.588),
+        (0.051, 0.548),
+        (0.048, 0.496),
+        (0.043, 0.452),
+        (0.036, 0.420),
+        (0.029, 0.402),
+        (0.024, 0.398),
+        (0.019, 0.404),
+        (0.016, 0.414),
     ]
 
     bm_rim = bmesh.new()
@@ -508,8 +514,8 @@ def _build_spiderman_eyes(statue_obj, head_bone, s, rim_mat, lens_mat):
 
     for sign in (-1.0, 1.0):
         def _ray_fn(u_val, t_val, sg=sign):
-            ro = head_bone.point(t_val, sg * u_val * 1.48 * s, 0.145 * s)
-            tgt = head_bone.point(t_val, 0.0, -0.008 * s)
+            ro = head_bone.point(t_val, sg * u_val * 1.48 * hs, 0.165 * hs)
+            tgt = head_bone.point(t_val, 0.0, -0.008 * hs)
             return ro, (tgt - ro).normalized()
 
         rim_uv = list(eye_outline_uv) if sign > 0 else list(reversed(eye_outline_uv))
@@ -517,12 +523,12 @@ def _build_spiderman_eyes(statue_obj, head_bone, s, rim_mat, lens_mat):
 
         _bm_add_projected_shell(
             bm_rim, statue_obj, rim_uv, _ray_fn,
-            base_gap=-0.0022 * s, thickness=0.0086 * s, dome=0.0014 * s,
+            base_gap=-0.0020 * hs, thickness=0.0056 * hs, dome=0.0014 * hs,
             inner_scale=0.68, chamfer_frac=0.55, smooth=True,
         )
         _bm_add_projected_shell(
             bm_lens, statue_obj, lens_uv, _ray_fn,
-            base_gap=0.0026 * s, thickness=0.0076 * s, dome=0.0032 * s,
+            base_gap=0.0016 * hs, thickness=0.0046 * hs, dome=0.0018 * hs,
             inner_scale=0.64, chamfer_frac=0.58, smooth=True,
         )
 
@@ -866,6 +872,13 @@ def _build_spiderman_rooftop_base(statue_obj, skel, s):
                 ledge_rot @ rot_deg(0, (bi - 1) * 0.8, 0),
                 mat_brick, bevel=0.004, smooth=False,
             ))
+            brick_parts.append(add_faceted_box(
+                f"_tmp_brk_b_{row}_{bi}",
+                _ledge_pt(l_cx, l_cy, dx, 0.135, bz),
+                (0.084, 0.044, course_h * 0.86),
+                ledge_rot @ rot_deg(0, (bi - 1) * 0.8, 0),
+                mat_brick, bevel=0.004, smooth=False,
+            ))
         for bi in range(3):
             dy = -0.092 + bi * 0.092 - stagger * 0.4
             brick_parts.append(add_faceted_box(
@@ -990,66 +1003,64 @@ def _build_spiderman_rooftop_base(statue_obj, skel, s):
 
 def build_hero_spiderman(models_dir, mobile_dir):
     """
-    Build & dual-export SPIDER-MAN:
-    Silky-smooth lean acrobatic crouch perched solidly on cracked NYC brick/concrete
-    rooftop rubble, with crisp red (#dc2626) & deep cobalt-blue (#1d4ed8) suit panels,
+    Build & dual-export SPIDER-MAN (Production Rigged Sculpt):
+    Lean acrobatic gymnast musculature built on `anatomy_sculpt` DQ-skinned rig with 5-fingered
+    open bracing hand & iconic right THWIP hand, perched solidly on cracked NYC brick/concrete
+    rooftop rubble, with crisp red (#dc2626) & deep cobalt-blue (#1d4ed8) suit panels + BVH AO,
     razor-sharp 3D raised black chest & crimson back spider emblems, expressive curved
     3D white eye lenses with thick black rims, and a taut sculpted THWIP web-line!
     """
     clear_scene()
 
-    s = 0.98
-    b = 0.92
-    pose = {
+    # Dynamic crouched rooftop perch via exact world-space limb aims (gentle head/neck split = ZERO chin stretch!)
+    pose_cfg = {
         "pelvis_offset": (0.0, 0.02, -0.22),
-        "pelvis_rot": (8, -4, 10),
-        "spine_rot": (24, 0, -16),
-        "chest_rot": (18, -6, -12),
-        "neck_rot": (-12, 2, 6),
-        "head_rot": (-36, 5, 16),
+        "pelvis": (8, -4, 10),
+        "spine": (14, 0, -12),
+        "chest": (10, -4, -8),
+        "neck": (-10, 2, 6),
+        "head": (-12, 4, 12),
         # Asymmetric agile legs: L tucked high on brick ledge, R braced wide & low
-        "hip_L": (-70, 16, -20),
-        "knee_L": 108,
-        "ankle_L": (-32, 0, 0),
-        "hip_R": (-22, -24, 16),
-        "knee_R": 62,
-        "ankle_R": (-36, 0, 0),
-        # Asymmetric arms: L reaching down to brace parapet, R thrust forward THWIP!
-        "shoulder_L": (-34, 22, 10),
-        "elbow_L": 26,
-        "wrist_L": (42, -14, 18),
-        "shoulder_R": (-88, -14, 18),
-        "elbow_R": 16,
-        "wrist_R": (44, 0, 0),
+        "thigh_L_dir": (-0.38, -0.84, 0.38),
+        "shin_L_dir": (-0.16, 0.24, -0.96),
+        "foot_L_dir": (-0.18, -0.98, -0.04),
+        "thigh_R_dir": (0.56, -0.58, -0.59),
+        "shin_R_dir": (0.22, 0.32, -0.92),
+        "foot_R_dir": (0.34, -0.94, -0.02),
+        # Asymmetric arms: L bracing corner parapet; R swung wide-right firing THWIP clear of chest spider!
+        "uarm_L_dir": (-0.64, -0.46, -0.62),
+        "farm_L_dir": (-0.34, -0.40, -0.85),
+        "hand_L_dir": (-0.28, -0.88, -0.38),
+        "uarm_R_dir": (0.66, -0.70, -0.26),
+        "farm_R_dir": (0.50, -0.84, 0.22),
+        "hand_R_dir": (0.42, -0.86, 0.28),
     }
 
-    skel = HeroSkeleton(scale=s, bulk=b, pose=pose)
-
-    # Calibrated vibrant PBR materials (bright & crisp under directional + hemi lighting!)
+    # Deep saturated comic-book spandex PBR (ZERO sheen prevents white IBL wash!)
     mat_suit = make_pbr_mat(
-        "SM_ComicSuit", color_hex="#dc2626",
-        metallic=0.04, roughness=0.38, coat=0.26, coat_roughness=0.24,
-        sheen=0.24, use_vertex_color=True, mobile_mat_type=0,
+        "SM_ComicSuit", color_hex="#b9121c",
+        metallic=0.02, roughness=0.48, coat=0.05, coat_roughness=0.32,
+        sheen=0.0, specular=0.14, use_vertex_color=True, mobile_mat_type=0,
     )
     mat_black = make_pbr_mat(
-        "SM_MatteBlack", color_hex="#0e1017",
-        metallic=0.05, roughness=0.28, coat=0.34,
+        "SM_MatteBlack", color_hex="#0c0e14",
+        metallic=0.04, roughness=0.34, coat=0.22, specular=0.25,
         mobile_mat_type=2,
     )
     mat_white_lens = make_pbr_mat(
         "SM_WhiteLens", color_hex="#ffffff",
-        metallic=0.0, roughness=0.14, coat=0.70,
-        emission_hex="#f0f8ff", emission_strength=0.38,
+        metallic=0.0, roughness=0.14, coat=0.72,
+        emission_hex="#f0f8ff", emission_strength=0.36,
         mobile_mat_type=3,
     )
     mat_back_spider = make_pbr_mat(
         "SM_BackSpiderRed", color_hex="#eb1e28",
-        metallic=0.04, roughness=0.30, coat=0.34,
+        metallic=0.04, roughness=0.32, coat=0.30,
         mobile_mat_type=0,
     )
     mat_silver = make_pbr_mat(
         "SM_WebShooterSilver", color_hex="#cbd5e1",
-        metallic=0.62, roughness=0.26, coat=0.38,
+        metallic=0.66, roughness=0.24, coat=0.40,
         mobile_mat_type=1,
     )
     mat_web = make_pbr_mat(
@@ -1059,32 +1070,93 @@ def build_hero_spiderman(models_dir, mobile_dir):
         alpha=0.80, mobile_mat_type=4,
     )
 
-    # 1. Silky-smooth lean acrobatic statue (eliminates blobby anatomy & lumps!)
-    statue = build_anatomical_statue(
-        "SM_Statue",
-        skel,
-        cfg={
-            "musculature": 0.95,
-            "lean": 0.92,
-            "voxel_size": 0.0058,
-            "smooth_iters": 16,
-            "decimate_ratio": 0.45,
-            "hands": {"L": "open", "R": "thwip"},
-        },
-        mat=mat_suit,
-    )
-    bpy.context.view_layer.update()
+    def _build_sm_wrist_cuffs(apose_statue, apose_skel):
+        cuffs = []
+        for side in ("L", "R"):
+            cuffs.append(add_apose_fitted_sleeve_or_cuff(
+                f"SM_WristBand_{side}", apose_statue, apose_skel, f"farm_{side}",
+                [0.84, 0.89, 0.94], mat_silver, segs=18,
+                radial_lifts=[0.0028, 0.0034, 0.0028],
+            ))
+        return cuffs
 
-    # 2. Razor-clean vibrant red (#dc2626) & deep cobalt-blue (#1d4ed8) costume panels!
-    #    Mathematically matched panel widths across every bone junction + zero muddy
-    #    aliased vertex-paint noise so borders read ultra-clean from all 360 degrees!
-    c_red = hex_to_srgb("#dc2626")
-    c_blue = hex_to_srgb("#1d4ed8")
+    # 1. Production rigged agile Spider-Man statue with 5-fingered open & THWIP hands!
+    statue, _inserts, wrist_cuffs, skel = build_rigged_superhero_statue(
+        "SM_Statue",
+        archetype="agile",
+        pose_cfg=pose_cfg,
+        hand_styles={"L": "open", "R": "thwip"},
+        mat_body=mat_suit,
+        include_head=True,
+        include_eyes=False,
+        profile_overrides={"mouth_style": "hero", "brow_scowl": 0.22},
+        extra_rigged_objs_fn=_build_sm_wrist_cuffs,
+    )
+    s = skel.scale
+
+    for cuff in wrist_cuffs:
+        enforce_body_clearance(cuff, [statue], min_gap=0.0025 * s, smooth_iters=1)
+        sol = cuff.modifiers.new("CuffSolid", 'SOLIDIFY')
+        sol.thickness = 0.0042 * s
+        sol.offset = 1.0
+        sol.use_rim = True
+        apply_modifiers(cuff)
+        set_smooth(cuff)
 
     head_b = skel.b("head")
     chest_b = skel.b("chest")
 
-    def paint_spiderman(wpos, wnorm):
+    # 2. Expressive curved 3D white eye lenses + thick black rims + razor-sharp 3D chest & back spiders
+    eye_rims, eye_lenses = _build_spiderman_eyes(statue, head_b, s, mat_black, mat_white_lens)
+    chest_spider = _build_spiderman_emblem("SM_ChestSpider", statue, chest_b, s, mat_black, is_back=False)
+    back_spider = _build_spiderman_emblem("SM_BackSpider", statue, chest_b, s, mat_back_spider, is_back=True)
+
+    # 3. Mechanical web-shooter nozzles aligned cleanly on inner wrists via hand_axes()!
+    shooter_parts = list(wrist_cuffs)
+    nozzle_tip_R = None
+    shoot_dir_R = None
+    for side in ("L", "R"):
+        fa = skel.b(f"farm_{side}")
+        fwd_h, thumb_h, back_h, palm_h = hand_axes(skel, side)
+        # Anchor nozzle on the exact inner-wrist (palm) surface of the forearm cuff
+        wrist_pt = fa.point(0.91, 0.0, 0.0)
+        ro_w = wrist_pt + palm_h * (0.12 * s)
+        surf_w, _ = _project_to_statue(statue, ro_w, -palm_h, normal_offset=0.0085 * s)
+        barrel_dir = (fwd_h * 0.56 + palm_h * 0.82).normalized()
+        nozzle_rot = _basis_from_z(barrel_dir, palm_h)
+        shooter_parts.append(add_faceted_box(
+            f"_tmp_noz_box_{side}",
+            surf_w,
+            (0.018 * s, 0.011 * s, 0.025 * s),
+            nozzle_rot, mat_silver, bevel=0.002, smooth=False,
+        ))
+        shooter_parts.append(add_faceted_cylinder(
+            f"_tmp_noz_tip_{side}",
+            surf_w + barrel_dir * (0.015 * s),
+            0.0058 * s, 0.0044 * s, 0.015 * s,
+            nozzle_rot, mat_silver, segs=10, bevel=0.001, smooth=True,
+        ))
+        if side == "R":
+            nozzle_tip_R = surf_w + barrel_dir * (0.023 * s)
+            # Aim crisp web blast cleanly outward-forward-right so chest spider stays 100% unobstructed!
+            shoot_dir_R = (
+                fwd_h * 0.42
+                + Vector((0.46, -0.84, 0.28)).normalized() * 0.58
+            ).normalized()
+
+    web_shooters = _join_meshes("SM_WebShooters", shooter_parts, mat_silver)
+
+    # 4. Taut sculpted translucent white web-line & radial spider-web flare
+    web_blast = _build_spiderman_web_blast(nozzle_tip_R, shoot_dir_R, mat_web)
+
+    # 5. Cracked NYC brick & concrete rooftop corner ledge matched precisely to statue feet/hand
+    rooftop_objs = _build_spiderman_rooftop_base(statue, skel, s)
+
+    # 6. Rich saturated comic red (#b9121c) & deep royal blue (#10349e) suit panels + Multi-Ray BVH AO!
+    c_red = hex_to_srgb("#b9121c")
+    c_blue = hex_to_srgb("#10349e")
+
+    def paint_spiderman(wpos, wnorm, ao=1.0):
         bname, _, _ = skel.closest_bone(wpos)
         bone = skel.b(bname)
         t, rx, fy = bone.world_to_local(wpos)
@@ -1093,23 +1165,22 @@ def build_hero_spiderman(models_dir, mobile_dir):
         if bname in ("head", "neck", "hand_L", "hand_R", "foot_L", "foot_R"):
             is_red = True
         elif bname == "chest":
-            if t >= 0.74:
+            if t >= 0.72:
                 # Crisp crimson shoulder & trapezius yoke merging seamlessly into sleeves
-                is_red = abs(rx) < 0.195 * s
-            elif fy >= -0.015 * s:
-                # Sleek athletic V-tapered crimson front chest panel (matches abdomen at t=0!)
-                lim = (0.076 + 0.068 * max(0.0, min(1.0, t / 0.74))) * s
+                is_red = abs(rx) < 0.205 * s
+            elif fy >= -0.016 * s:
+                # Sleek athletic V-tapered crimson front chest panel (matches spine at t=0!)
+                lim = (0.076 + 0.068 * max(0.0, min(1.0, t / 0.72))) * s
                 is_red = abs(rx) < lim
             else:
                 # Solid deep cobalt-blue back so the raised crimson 3D back spider pops!
                 is_red = False
-        elif bname == "abdomen":
+        elif bname in ("spine", "abdomen"):
             # Crisp crimson waist belt wrapping smoothly around front, sides & back
-            belt_h = 0.24 if fy >= -0.015 * s else 0.20
+            belt_h = 0.24 if fy >= -0.016 * s else 0.20
             if t < belt_h:
                 is_red = True
-            elif fy >= -0.015 * s:
-                # Continuous front crimson panel matching chest (0.076) down to belt (0.060)
+            elif fy >= -0.016 * s:
                 frac = max(0.0, min(1.0, (t - belt_h) / (1.0 - belt_h)))
                 lim = (0.060 + 0.016 * frac) * s
                 is_red = abs(rx) < lim
@@ -1117,84 +1188,41 @@ def build_hero_spiderman(models_dir, mobile_dir):
                 is_red = False
         elif bname == "pelvis":
             # Crisp crimson front V-belt tip dipping cleanly onto front pelvis center
-            v_tip = 0.84 - 0.56 * max(0.0, 1.0 - abs(rx) / (0.076 * s))
-            is_red = (fy > 0.014 * s) and (t > v_tip)
+            v_tip = 0.84 - 0.56 * max(0.0, 1.0 - abs(rx) / (0.078 * s))
+            is_red = (fy > 0.012 * s) and (t > v_tip)
         elif bname in ("uarm_L", "uarm_R"):
             side_sign = -1.0 if bname.endswith("_L") else 1.0
             outer_rx = side_sign * rx
-            if t < 0.22 and outer_rx > -0.020 * s:
+            if t < 0.24 and outer_rx > -0.022 * s:
                 is_red = True
             else:
-                stripe_w = (0.030 + 0.008 * (1.0 - max(0.0, min(1.0, t)))) * s
-                is_red = (outer_rx > 0.006 * s) and (abs(fy) < stripe_w)
+                stripe_w = (0.032 + 0.008 * (1.0 - max(0.0, min(1.0, t)))) * s
+                is_red = (outer_rx > 0.005 * s) and (abs(fy) < stripe_w)
         elif bname in ("farm_L", "farm_R"):
             side_sign = -1.0 if bname.endswith("_L") else 1.0
             outer_rx = side_sign * rx
-            # Seamless sleeve stripe transitioning into crisp crimson forearm gloves!
-            cuff_t = 0.26 - 0.05 * max(0.0, outer_rx / (0.042 * s))
+            cuff_t = 0.28 - 0.05 * max(0.0, outer_rx / (0.044 * s))
             if t >= cuff_t:
                 is_red = True
-            elif outer_rx > 0.006 * s and abs(fy) < 0.028 * s:
+            elif outer_rx > 0.005 * s and abs(fy) < 0.030 * s:
                 is_red = True
         elif bname in ("thigh_L", "thigh_R"):
             is_red = False
         elif bname in ("shin_L", "shin_R"):
-            # Iconic mid-calf crimson boots with crisp athletic front V-peak!
             boot_t = 0.34 - 0.08 * max(0.0, fy / (0.048 * s))
             is_red = t >= boot_t
 
         return c_red if is_red else c_blue
 
-    paint_statue_vertex_colors(statue, paint_spiderman, cavity_strength=0.34)
-
-    # 3. Expressive curved 3D white eye lenses + thick black rims + razor-sharp 3D chest & back spiders
-    eye_rims, eye_lenses = _build_spiderman_eyes(statue, head_b, s, mat_black, mat_white_lens)
-    chest_spider = _build_spiderman_emblem("SM_ChestSpider", statue, chest_b, s, mat_black, is_back=False)
-    back_spider = _build_spiderman_emblem("SM_BackSpider", statue, chest_b, s, mat_back_spider, is_back=True)
-
-    # 4. Sleek bright-silver mechanical web-shooter wrist collars & nozzles on both wrists
-    shooter_parts = []
-    nozzle_tip_R = None
-    shoot_dir_R = None
-    for side in ("L", "R"):
-        fa = skel.b(f"farm_{side}")
-        ha = skel.b(f"hand_{side}")
-        # Fitted concentric wrist collar cleanly clearing the sculpted wrist
-        shooter_parts.append(add_fitted_bone_collar(
-            f"_tmp_cuff_{side}", fa, 0.85, 0.95,
-            0.032 * b * s, 0.031 * b * s,
-            mat_silver, segs=16, thickness=0.0045 * s,
-        ))
-        barrel_dir = (ha.basis @ Vector((0.0, -0.78, -0.62))).normalized()
-        nozzle_base = fa.point(0.92, 0.0, 0.032 * s)
-        nozzle_rot = _basis_from_z(barrel_dir)
-        shooter_parts.append(add_faceted_box(
-            f"_tmp_noz_box_{side}",
-            nozzle_base,
-            (0.020 * s, 0.013 * s, 0.028 * s),
-            nozzle_rot, mat_silver, bevel=0.002, smooth=False,
-        ))
-        shooter_parts.append(add_faceted_cylinder(
-            f"_tmp_noz_tip_{side}",
-            nozzle_base + barrel_dir * (0.017 * s),
-            0.0064 * s, 0.0048 * s, 0.016 * s,
-            nozzle_rot, mat_silver, segs=10, bevel=0.001, smooth=True,
-        ))
-        if side == "R":
-            palm_out = (ha.basis @ Vector((0.0, -1.0, 0.0))).normalized()
-            nozzle_tip_R = nozzle_base + barrel_dir * (0.025 * s) + palm_out * (0.005 * s)
-            shoot_dir_R = (
-                palm_out * 0.52
-                + Vector((0.18, -0.96, 0.16)).normalized() * 0.48
-            ).normalized()
-
-    web_shooters = _join_meshes("SM_WebShooters", shooter_parts, mat_silver)
-
-    # 5. Taut sculpted translucent white web-line & radial spider-web flare
-    web_blast = _build_spiderman_web_blast(nozzle_tip_R, shoot_dir_R, mat_web)
-
-    # 6. Cracked NYC brick & concrete rooftop corner ledge matched precisely to statue feet/hand
-    rooftop_objs = _build_spiderman_rooftop_base(statue, skel, s)
+    bake_bvh_ao_and_paint(
+        statue,
+        [statue, eye_rims, chest_spider, back_spider, web_shooters] + rooftop_objs,
+        paint_spiderman,
+        shadow_tint_hex="#180a22",
+        ao_strength=0.46,
+        cavity_strength=0.34,
+        ao_dist=0.22,
+    )
 
     all_objs = [
         statue,
@@ -1208,7 +1236,7 @@ def build_hero_spiderman(models_dir, mobile_dir):
 
     bpy.context.view_layer.update()
     ground_scene_objects(all_objs, target_min_z=0.0)
-    export_hero_dual("hero_spiderman", all_objs, models_dir, mobile_dir, mobile_target_tris=2050)
+    export_hero_dual("hero_spiderman", all_objs, models_dir, mobile_dir, mobile_target_tris=4000)
 
 
 # ---------------------------------------------------------------------------
@@ -1248,53 +1276,99 @@ def _build_ironman_overlays(statue_obj, skel, s, b, mats):
     pelv = skel.b("pelvis")
     neck = skel.b("neck")
 
-    # --- A. COHESIVE MARK VII HELMET FACEPLATE, GLOWING CYAN EYES & EAR DISCS ---
+    # --- A. SLEEK HARD-SURFACE MARK VII HELMET SHELL, GOLD FACEPLATE, CYAN EYES & EAR ACTUATORS ---
+    hs = head.length / 0.180
+    head_c = head.point(0.50, 0.0, 0.0)
+
+    # 1. Compound-curved sleek armored crimson Mark VII Helmet Dome enclosing skull cleanly!
+    bm_hd = bmesh.new()
+    n_phi_h = 24
+    n_v_h = 11
+    hd_grid = []
+    for iv in range(n_v_h):
+        v = iv / float(n_v_h - 1)  # 0=jaw/nape bottom -> 1=crown apex
+        lat = math.radians(-68.0 + 150.0 * v)  # -68 deg .. +82 deg
+        clat = math.cos(lat)
+        slat = math.sin(lat)
+        row = []
+        for ip in range(n_phi_h):
+            phi = -math.pi + (2.0 * math.pi * ip) / n_phi_h  # 0=front (+fy), pi=back (-fy)
+            cphi = math.cos(phi)
+            sphi = math.sin(phi)
+            # Sleek tapered armored jaw at bottom, athletic oval cranium at crown!
+            jaw_taper = 0.80 + 0.20 * max(0.0, min(1.0, (v - 0.08) / 0.42))
+            rx_h = 0.072 * hs * clat * jaw_taper * (1.0 - 0.08 * max(0.0, cphi) * (1.0 - v))
+            fy_h = 0.088 * hs * clat * (1.04 if cphi > 0.0 else 0.96)
+            # Subtle swept aerodynamic crown ridge along center-top!
+            ridge = 0.0085 * hs * math.exp(-((sphi / 0.16) ** 2)) * max(0.0, v - 0.45) * 1.6
+            tz_h = 0.52 + 0.55 * slat + (ridge / (0.180 * hs))
+            row.append(bm_hd.verts.new(head.point(tz_h, sphi * rx_h, cphi * fy_h - 0.004 * hs)))
+        hd_grid.append(row)
+    for r in range(n_v_h - 1):
+        for c in range(n_phi_h):
+            nc = (c + 1) % n_phi_h
+            bm_hd.faces.new((hd_grid[r][c], hd_grid[r][nc], hd_grid[r + 1][nc], hd_grid[r + 1][c]))
+    top_v = bm_hd.verts.new(head.point(1.085, 0.0, -0.004 * hs))
+    bot_v = bm_hd.verts.new(head.point(0.02, 0.0, -0.008 * hs))
+    for c in range(n_phi_h):
+        nc = (c + 1) % n_phi_h
+        bm_hd.faces.new((hd_grid[-1][c], hd_grid[-1][nc], top_v))
+        bm_hd.faces.new((hd_grid[0][nc], hd_grid[0][c], bot_v))
+    bmesh.ops.recalc_face_normals(bm_hd, faces=bm_hd.faces)
+    m_hd = bpy.data.meshes.new("_im_helm_shell")
+    bm_hd.to_mesh(m_hd)
+    bm_hd.free()
+    helm_shell = bpy.data.objects.new("_im_helm_shell", m_hd)
+    link_obj(helm_shell)
+    helm_shell.data.materials.append(mat_red)
+    set_smooth(helm_shell)
+    bpy.context.view_layer.update()
+
     def _head_front_ray(rx_u, tv):
-        ro = head.point(tv, rx_u * 1.35 * s, 0.165 * s)
-        tgt = head.point(tv, 0.0, -0.010 * s)
+        ro = head.point(tv, rx_u * 1.42 * hs, 0.20 * hs)
+        tgt = head.point(tv, 0.0, -0.010 * hs)
         return ro, (tgt - ro).normalized()
 
-    # Iconic Mark VII sculpted gold faceplate (16 smooth contour points with forehead V-notch!)
+    # 2. Iconic Mark VII sculpted gold faceplate projected millimeter-flush onto the smooth helmet shell!
     faceplate_uv = [
-        (0.000, 0.605),  # iconic central forehead V-notch dip
-        (0.016, 0.680),  # right forehead crest rise
-        (0.036, 0.710),  # upper-outer forehead temple peak
-        (0.050, 0.640),  # outer temple corner
-        (0.053, 0.520),  # outer brow/cheek facet
-        (0.050, 0.390),  # upper cheekbone curve
-        (0.044, 0.270),  # tapered outer jawline
-        (0.030, 0.160),  # angular lower jaw
-        (0.014, 0.095),  # sculpted chin side
+        (0.000, 0.625),  # crisp central forehead V-notch dip
+        (0.018, 0.720),  # right forehead crest rise
+        (0.042, 0.745),  # upper-outer forehead temple peak
+        (0.056, 0.655),  # outer temple corner
+        (0.058, 0.520),  # outer brow/cheek facet
+        (0.055, 0.375),  # upper cheekbone curve
+        (0.048, 0.250),  # tapered outer jawline
+        (0.032, 0.145),  # angular lower jaw
+        (0.016, 0.095),  # sculpted chin side
         (0.000, 0.082),  # chin center
-        (-0.014, 0.095),
-        (-0.030, 0.160),
-        (-0.044, 0.270),
-        (-0.050, 0.390),
-        (-0.053, 0.520),
-        (-0.050, 0.640),
-        (-0.036, 0.710),
-        (-0.016, 0.680),
+        (-0.016, 0.095),
+        (-0.032, 0.145),
+        (-0.048, 0.250),
+        (-0.055, 0.375),
+        (-0.058, 0.520),
+        (-0.056, 0.655),
+        (-0.042, 0.745),
+        (-0.018, 0.720),
     ]
     bm_fp = bmesh.new()
     _bm_add_projected_shell(
-        bm_fp, statue_obj, faceplate_uv, _head_front_ray,
-        base_gap=-0.0015 * s, thickness=0.0068 * s, dome=0.0032 * s,
-        inner_scale=0.78, chamfer_frac=0.52, smooth=True,
+        bm_fp, helm_shell, faceplate_uv, _head_front_ray,
+        base_gap=-0.0010 * hs, thickness=0.0068 * hs, dome=0.0036 * hs,
+        inner_scale=0.76, chamfer_frac=0.52, smooth=True,
     )
-    # Sculpted lower jaw/chin armor reinforcement hugging cleanly over chin
     chin_uv = [
-        (0.000, 0.210),
-        (0.024, 0.200),
-        (0.028, 0.140),
-        (0.015, 0.092),
-        (0.000, 0.082),
-        (-0.015, 0.092),
-        (-0.028, 0.140),
-        (-0.024, 0.200),
+        (0.000, 0.215),
+        (0.026, 0.205),
+        (0.030, 0.142),
+        (0.016, 0.095),
+        (0.000, 0.084),
+        (-0.016, 0.095),
+        (-0.030, 0.142),
+        (-0.026, 0.205),
     ]
     _bm_add_projected_shell(
-        bm_fp, statue_obj, chin_uv, _head_front_ray,
-        base_gap=0.0030 * s, thickness=0.0046 * s, dome=0.0018 * s,
+        bm_fp, helm_shell, chin_uv, _head_front_ray,
+        base_gap=0.0036 * hs, thickness=0.0044 * hs, dome=0.0016 * hs,
         inner_scale=0.68, chamfer_frac=0.45, smooth=True,
     )
     bmesh.ops.recalc_face_normals(bm_fp, faces=bm_fp.faces)
@@ -1307,80 +1381,49 @@ def _build_ironman_overlays(statue_obj, skel, s, b, mats):
     set_smooth(o_fp)
     gold_parts.append(o_fp)
 
-    # Recessed titanium eye bezels, blazing glowing cyan eye slits & mouth slit
+    # Recessed titanium eye bezels, glowing electric-cyan eye slits & horizontal mouth vent
     for sign in (-1.0, 1.0):
-        ro_e, rd_e = _head_front_ray(sign * 0.025, 0.485)
-        sock_p, sock_n = _project_to_statue(statue_obj, ro_e, rd_e, normal_offset=0.0072 * s)
-        # Negative roll on +X / positive roll on -X lifts outer corners into fierce Mark VII eyes!
-        eye_rot = head.basis @ rot_deg(-4, -sign * 9, sign * 16)
+        ro_e, rd_e = _head_front_ray(sign * 0.025, 0.515)
+        sock_p, sock_n = _project_to_statue(helm_shell, ro_e, rd_e, normal_offset=0.0080 * hs)
+        eye_rot = head.basis @ rot_deg(-4, -sign * 10, sign * 16)
         gunmetal_parts.append(add_faceted_box(
             f"_im_eyesock_{sign}",
             sock_p,
-            (0.029 * s, 0.008 * s, 0.012 * s),
+            (0.031 * hs, 0.007 * hs, 0.0115 * hs),
             eye_rot, mat_gun, bevel=0.0012, smooth=False,
         ))
         cyan_parts.append(add_faceted_box(
             f"_im_eyeslit_{sign}",
-            sock_p + sock_n * (0.0032 * s),
-            (0.024 * s, 0.006 * s, 0.0072 * s),
+            sock_p + sock_n * (0.0032 * hs),
+            (0.026 * hs, 0.0055 * hs, 0.0068 * hs),
             eye_rot, mat_cyan, bevel=0.0008, smooth=False,
         ))
         # Sleek chamfered gold ear-actuator discs flush on helmet temples
         ear_dir = (head.basis @ Vector((sign, 0.0, 0.0))).normalized()
-        ear_ro = head.point(0.45, sign * 0.12 * s, -0.004 * s)
-        ear_p, ear_n = _project_to_statue(statue_obj, ear_ro, -ear_dir, normal_offset=0.004 * s)
+        ear_ro = head.point(0.45, sign * 0.14 * hs, -0.004 * hs)
+        ear_p, ear_n = _project_to_statue(helm_shell, ear_ro, -ear_dir, normal_offset=0.0028 * hs)
         ear_rot = _basis_from_z(ear_n)
         gold_parts.append(add_faceted_cylinder(
             f"_im_ear_{sign}",
-            ear_p, 0.019 * s, 0.015 * s, 0.011 * s,
+            ear_p, 0.020 * hs, 0.016 * hs, 0.010 * hs,
             ear_rot, mat_gold, segs=14, bevel=0.002, smooth=True,
         ))
         silver_parts.append(add_faceted_cylinder(
             f"_im_earpin_{sign}",
-            ear_p + ear_n * (0.005 * s), 0.008 * s, 0.007 * s, 0.004 * s,
+            ear_p + ear_n * (0.0045 * hs), 0.008 * hs, 0.007 * hs, 0.004 * hs,
             ear_rot, mat_silver, segs=12, bevel=0.001, smooth=True,
         ))
 
-    ro_m, rd_m = _head_front_ray(0.0, 0.225)
-    mouth_p, mouth_n = _project_to_statue(statue_obj, ro_m, rd_m, normal_offset=0.0075 * s)
+    ro_m, rd_m = _head_front_ray(0.0, 0.228)
+    mouth_p, mouth_n = _project_to_statue(helm_shell, ro_m, rd_m, normal_offset=0.0085 * hs)
     gunmetal_parts.append(add_faceted_box(
         "_im_mouthvent",
         mouth_p,
-        (0.036 * s, 0.007 * s, 0.0060 * s),
-        head.basis @ rot_deg(8, 0, 0),
+        (0.038 * hs, 0.0065 * hs, 0.0054 * hs),
+        head.basis @ rot_deg(6, 0, 0),
         mat_gun, bevel=0.0008, smooth=False,
     ))
-
-    # Sleek crimson helmet crown ridge hugging top skull curvature cleanly
-    def _head_top_ray(rx_u, fy_v):
-        ro = head.point(1.18, rx_u * s, fy_v * s)
-        tgt = head.point(0.55, 0.0, -0.005 * s)
-        return ro, (tgt - ro).normalized()
-
-    crown_uv = [
-        (0.000, 0.050),
-        (0.014, 0.038),
-        (0.016, -0.010),
-        (0.013, -0.056),
-        (0.000, -0.068),
-        (-0.013, -0.056),
-        (-0.016, -0.010),
-        (-0.014, 0.038),
-    ]
-    bm_cr = bmesh.new()
-    _bm_add_projected_shell(
-        bm_cr, statue_obj, crown_uv, _head_top_ray,
-        base_gap=-0.0015 * s, thickness=0.0085 * s, dome=0.0025 * s,
-        inner_scale=0.62, chamfer_frac=0.50, smooth=True,
-    )
-    m_cr = bpy.data.meshes.new("_im_crown")
-    bm_cr.to_mesh(m_cr)
-    bm_cr.free()
-    o_cr = bpy.data.objects.new("_im_crown", m_cr)
-    link_obj(o_cr)
-    o_cr.data.materials.append(mat_red)
-    set_smooth(o_cr)
-    crimson_parts.append(o_cr)
+    crimson_parts.append(helm_shell)
 
     # Gold neck collar bezel cleanly framing the titanium mechanical neck seal
     gold_parts.append(add_fitted_bone_collar(
@@ -1578,27 +1621,27 @@ def _build_ironman_overlays(statue_obj, skel, s, b, mats):
             fl_rot, mat_silver, bevel=0.0018, smooth=False,
         ))
 
-    # --- D. ARTICULATED ABDOMEN & ARMORED HIP-BELT SLEEVES ---
-    # Two sleek articulated conformal torso armor bands eliminate any skinny waist silhouette!
+    # --- D. SLEEK V-TAPERED ARTICULATED ABDOMEN & HIP ARMOR PLATES (ZERO barrel-belly bulk!) ---
+    # Slim form-fitting armor plates preserve Iron Man's athletic broad-chest -> narrow-waist V-taper!
     crimson_parts.append(_add_conformal_limb_armor(
-        "_im_ab_upper", abd, 0.52, 0.95,
-        0.106 * b * s, 0.114 * b * s,
-        mat_red, statue_obj, segs=20, steps=5, rx_ratio=1.18,
-        front_ridge=0.005 * s, min_gap=0.0045 * s, thickness=0.0088 * s,
+        "_im_ab_upper", abd, 0.54, 0.94,
+        0.090 * b * s, 0.098 * b * s,
+        mat_red, statue_obj, segs=20, steps=5, rx_ratio=1.12,
+        front_ridge=0.003 * s, mid_bulge=0.001, min_gap=0.0020 * s, thickness=0.0046 * s, bevel_width=0.0014,
     ))
     crimson_parts.append(_add_conformal_limb_armor(
-        "_im_ab_lower", abd, 0.08, 0.49,
-        0.112 * b * s, 0.106 * b * s,
-        mat_red, statue_obj, segs=20, steps=5, rx_ratio=1.18,
-        front_ridge=0.005 * s, min_gap=0.0045 * s, thickness=0.0085 * s,
+        "_im_ab_lower", abd, 0.12, 0.50,
+        0.092 * b * s, 0.088 * b * s,
+        mat_red, statue_obj, segs=20, steps=5, rx_ratio=1.12,
+        front_ridge=0.003 * s, mid_bulge=0.001, min_gap=0.0020 * s, thickness=0.0046 * s, bevel_width=0.0014,
     ))
     crimson_parts.append(_add_conformal_limb_armor(
-        "_im_hip_belt", pelv, 0.34, 0.94,
-        0.118 * b * s, 0.114 * b * s,
-        mat_red, statue_obj, segs=20, steps=5, rx_ratio=1.20,
-        front_ridge=0.008 * s, min_gap=0.0048 * s, thickness=0.0092 * s,
+        "_im_hip_belt", pelv, 0.42, 0.94,
+        0.102 * b * s, 0.096 * b * s,
+        mat_red, statue_obj, segs=20, steps=5, rx_ratio=1.14,
+        front_ridge=0.005 * s, mid_bulge=0.001, min_gap=0.0022 * s, thickness=0.0052 * s, bevel_width=0.0014,
     ))
-    # Radiant gold side hip-plate accents hugging both flanks of the armored belt
+    # Radiant gold side oblique & hip-plate accents highlighting his sleek V-tapered waist!
     def _pelv_side_ray(side_sg, fy_u, tv):
         ro = pelv.point(tv, side_sg * 0.24 * b * s, fy_u * s)
         tgt = pelv.point(tv, 0.0, 0.0)
@@ -1609,15 +1652,15 @@ def _build_ironman_overlays(statue_obj, skel, s, b, mats):
         hp_uv = [
             (0.036, 0.84),
             (0.044, 0.56),
-            (0.028, 0.32),
-            (-0.028, 0.32),
+            (0.028, 0.34),
+            (-0.028, 0.34),
             (-0.044, 0.56),
             (-0.036, 0.84),
         ]
         _bm_add_projected_shell(
             bm_hp, statue_obj, hp_uv,
             lambda fy_u, tv, sg=sign: _pelv_side_ray(sg, fy_u, tv),
-            base_gap=0.0110 * s, thickness=0.0068 * s, dome=0.0022 * s,
+            base_gap=0.0068 * s, thickness=0.0048 * s, dome=0.0016 * s,
             inner_scale=0.64, chamfer_frac=0.48, smooth=True,
         )
     m_hp = bpy.data.meshes.new("_im_hip_gold")
@@ -1751,10 +1794,12 @@ def _build_ironman_overlays(statue_obj, skel, s, b, mats):
     # --- F. PALM REPULSOR EMITTERS + RIGHT BLAST FLARE + LEFT STABILIZER THRUSTER ---
     for side in ("L", "R"):
         ha = skel.b(f"hand_{side}")
-        palm_n = (ha.basis @ Vector((0.0, -1.0, 0.0))).normalized()
-        palm_ro = ha.point(0.38, 0.0, 0.095 * s)
-        palm_p, _ = _project_to_statue(statue_obj, palm_ro, -palm_n, normal_offset=0.0035 * s)
-        p_rot = _basis_from_z(palm_n)
+        fwd_h, thumb_h, back_h, palm_h = hand_axes(skel, side)
+        palm_n = palm_h
+        palm_center = ha.point(0.42, 0.0, 0.0)
+        palm_ro = palm_center + palm_n * (0.10 * s)
+        palm_p, _ = _project_to_statue(statue_obj, palm_ro, -palm_n, normal_offset=0.0038 * s)
+        p_rot = _basis_from_z(palm_n, fwd_h)
 
         silver_parts.append(add_faceted_cylinder(
             f"_im_palm_ring_{side}",
@@ -1768,32 +1813,32 @@ def _build_ironman_overlays(statue_obj, skel, s, b, mats):
         ))
 
         if side == "R":
-            # HEROIC RIGHT-HAND PALM REPULSOR BLAST FLARE!
+            # HEROIC RIGHT-HAND PALM REPULSOR PLASMA BEAM + SHOCK RING (sleek electric cyan!)
             cyan_parts.append(add_faceted_cylinder(
                 "_im_rep_hotcore",
-                palm_p + palm_n * (0.028 * s), 0.016 * s, 0.027 * s, 0.044 * s,
-                p_rot, mat_cyan, segs=12, bevel=0.004, smooth=True,
+                palm_p + palm_n * (0.024 * s), 0.015 * s, 0.020 * s, 0.038 * s,
+                p_rot, mat_cyan, segs=12, bevel=0.003, smooth=True,
             ))
             flare_parts.append(add_tapered_curve_mesh(
                 "_im_rep_cone",
                 [
-                    palm_p + palm_n * 0.008,
-                    palm_p + palm_n * 0.065,
-                    palm_p + palm_n * 0.145,
-                    palm_p + palm_n * 0.225,
+                    palm_p + palm_n * 0.010,
+                    palm_p + palm_n * 0.075,
+                    palm_p + palm_n * 0.165,
+                    palm_p + palm_n * 0.255,
                 ],
-                [0.018, 0.045, 0.070, 0.015],
+                [0.017, 0.034, 0.026, 0.004],
                 mat_flare, segs=12, cap_ends=True,
             ))
-            ring_c = palm_p + palm_n * 0.068
+            ring_c = palm_p + palm_n * 0.056
             r_x = p_rot @ Vector((1.0, 0.0, 0.0))
             r_y = p_rot @ Vector((0.0, 1.0, 0.0))
             shock_pts = [
-                ring_c + (r_x * math.cos(2.0 * math.pi * k / 14) + r_y * math.sin(2.0 * math.pi * k / 14)) * 0.066
-                for k in range(15)
+                ring_c + (r_x * math.cos(2.0 * math.pi * k / 16) + r_y * math.sin(2.0 * math.pi * k / 16)) * 0.054
+                for k in range(17)
             ]
             flare_parts.append(add_tapered_curve_mesh(
-                "_im_rep_shock", shock_pts, 0.0065, mat_flare, segs=6, cap_ends=False,
+                "_im_rep_shock", shock_pts, 0.0052, mat_flare, segs=6, cap_ends=False,
             ))
             for k in range(3):
                 ang = 2.0 * math.pi * k / 3.0 + 0.4
@@ -1801,11 +1846,11 @@ def _build_ironman_overlays(statue_obj, skel, s, b, mats):
                 flare_parts.append(add_tapered_curve_mesh(
                     f"_im_rep_lance_{k}",
                     [
-                        palm_p + palm_n * 0.030 + rad_v * 0.018,
-                        palm_p + palm_n * 0.130 + rad_v * 0.054,
-                        palm_p + palm_n * 0.232 + rad_v * 0.086,
+                        palm_p + palm_n * 0.024 + rad_v * 0.014,
+                        palm_p + palm_n * 0.120 + rad_v * 0.038,
+                        palm_p + palm_n * 0.220 + rad_v * 0.056,
                     ],
-                    [0.0062, 0.0045, 0.0018],
+                    [0.0052, 0.0036, 0.0014],
                     mat_flare, segs=5, cap_ends=True,
                 ))
         else:
@@ -1825,8 +1870,12 @@ def _build_ironman_overlays(statue_obj, skel, s, b, mats):
     boot_anchors = {}
     for side in ("L", "R"):
         ft = skel.b(f"foot_{side}")
-        sole_dir = (ft.basis @ Vector((0.0, 0.0, -1.0))).normalized()
-        sole_ro = ft.point(0.42, 0.0, 0.0) + sole_dir * (0.11 * s)
+        foot_fwd = (ft.end - ft.start).normalized()
+        foot_right = (ft.basis @ Vector((1.0, 0.0, 0.0))).normalized()
+        sole_dir = foot_fwd.cross(foot_right).normalized()
+        if sole_dir.z > 0.0:
+            sole_dir = -sole_dir
+        sole_ro = ft.point(0.45, 0.0, 0.0) + sole_dir * (0.12 * s)
         nozzle_p, _ = _project_to_statue(statue_obj, sole_ro, -sole_dir, normal_offset=0.006 * s)
         n_rot = _basis_from_z(sole_dir)
 
@@ -1940,24 +1989,24 @@ def _build_ironman_flight_stand(boot_anchors, mat_exhaust):
     obj.data.materials.append(mat_exhaust)
     set_smooth(obj)
 
-    c_hot_white = hex_to_srgb("#fff9e2")
-    c_amber = hex_to_srgb("#ffb84d")
-    c_cyan_mid = hex_to_srgb("#78ecff")
-    c_smoke_base = hex_to_srgb("#dcf6ff")
+    c_hot_white = hex_to_srgb("#fde047")
+    c_amber = hex_to_srgb("#f97316")
+    c_cyan_mid = hex_to_srgb("#22d3ee")
+    c_smoke_base = hex_to_srgb("#67e8f9")
 
     def paint_exhaust(wpos, wnorm):
         dL = (wpos - pL).length
         dR = (wpos - pR).length
         d_boot = min(dL, dR)
-        if d_boot < 0.080:
-            return lerp_rgb(c_hot_white, c_amber, d_boot / 0.080)
-        elif d_boot < 0.205:
-            t = (d_boot - 0.080) / 0.125
+        if d_boot < 0.085:
+            return lerp_rgb(c_hot_white, c_amber, d_boot / 0.085)
+        elif d_boot < 0.215:
+            t = (d_boot - 0.085) / 0.130
             return lerp_rgb(c_amber, c_cyan_mid, t)
         else:
             t_cloud = max(0.0, min(1.0, (base_z + 0.24 - wpos.z) / 0.24))
             swirl = 0.5 + 0.5 * math.sin(wpos.x * 16.0 + wpos.y * 14.0 - wpos.z * 18.0)
-            return lerp_rgb(c_cyan_mid, c_smoke_base, 0.38 + 0.48 * t_cloud * swirl)
+            return lerp_rgb(c_cyan_mid, c_smoke_base, 0.34 + 0.48 * t_cloud * swirl)
 
     paint_statue_vertex_colors(obj, paint_exhaust, cavity_strength=0.18)
     return obj
@@ -1965,43 +2014,38 @@ def _build_ironman_flight_stand(boot_anchors, mat_exhaust):
 
 def build_hero_ironman(models_dir, mobile_dir):
     """
-    Build & dual-export IRON MAN (Mark VII):
-    Dynamic mid-flight banking pose in vibrant, gleaming hot-rod crimson (#dc2626) &
-    radiant bright Mark VII gold (#f59e0b) hard-surface armor with calibrated Three.js PBR,
-    glowing cyan Arc Reactor & eyes, right-palm repulsor blast, and twin boot thruster plumes!
+    Build & dual-export IRON MAN (Mark VII — Production Rigged Sculpt):
+    Dynamic mid-flight banking pose built on `anatomy_sculpt` heroic DQ-skinned rig with
+    5-fingered armored repulsor hands, gleaming hot-rod crimson (#dc2626) & radiant bright
+    Mark VII gold (#f59e0b) hard-surface armor shells, glowing cyan Arc Reactor & eyes,
+    right-palm repulsor blast, and twin boot thruster plumes!
     """
     clear_scene()
 
-    s = 1.03
-    b = 1.02
-    pose = {
-        "pelvis_offset": (0.0, 0.0, 0.28),
-        "pelvis_rot": (14, -8, -12),
-        "spine_rot": (6, 4, -6),
-        "chest_rot": (-8, 5, 10),
-        "neck_rot": (-4, 0, 2),
-        "head_rot": (-8, 3, 10),
+    pose_cfg = {
+        "pelvis_offset": (0.0, 0.0, 0.26),
+        "pelvis": (12, -6, -10),
+        "spine": (6, 4, -4),
+        "chest": (-8, 4, 8),
+        "neck": (-4, 0, 2),
+        "head": (-6, 3, 12),
         # Asymmetric dynamic banking flight legs
-        "hip_L": (-36, 10, 6),
-        "knee_L": 56,
-        "ankle_L": (32, 0, 0),
-        "hip_R": (16, -8, -6),
-        "knee_R": 16,
-        "ankle_R": (42, 0, 0),
-        # Asymmetric repulsor blast (R forward) & stabilizer thruster (L banked)
-        "shoulder_L": (26, 22, 10),
-        "elbow_L": 24,
-        "wrist_L": (38, 0, 0),
-        "shoulder_R": (-92, -20, -12),
-        "elbow_R": 10,
-        "elbow_twist_R": 176,
-        "wrist_R": (82, 0, 0),
+        "thigh_L_dir": (-0.22, -0.56, -0.80),
+        "shin_L_dir": (-0.14, 0.34, -0.93),
+        "foot_L_dir": (-0.10, -0.78, -0.62),
+        "thigh_R_dir": (0.16, 0.24, -0.96),
+        "shin_R_dir": (0.14, 0.44, -0.89),
+        "foot_R_dir": (0.10, -0.62, -0.78),
+        # Asymmetric repulsor blast (R forward, open palm aimed forward!) & stabilizer jet (L banked)
+        "uarm_L_dir": (-0.56, 0.40, -0.72),
+        "farm_L_dir": (-0.46, 0.22, -0.86),
+        "hand_L_dir": (-0.52, -0.25, -0.82),
+        "uarm_R_dir": (0.42, -0.86, -0.28),
+        "farm_R_dir": (0.26, -0.95, 0.16),
+        "hand_R_dir": (0.14, -0.24, 0.96),
     }
 
-    skel = HeroSkeleton(scale=s, bulk=b, pose=pose)
-
-    # Calibrated radiant Mark VII PBR materials (gleams brightly red-and-gold in Three.js
-    # under directional + hemisphere lights without ever crushing to dark/black!)
+    # Calibrated radiant Mark VII PBR materials
     mat_armor_statue = make_pbr_mat(
         "IM_ArmorStatue", color_hex="#dc2626",
         metallic=0.56, roughness=0.26, coat=0.55, coat_roughness=0.16,
@@ -2028,53 +2072,68 @@ def build_hero_ironman(models_dir, mobile_dir):
         mobile_mat_type=1,
     )
     mat_cyan = make_pbr_mat(
-        "IM_ArcCyanGlow", color_hex="#94faff",
+        "IM_ArcCyanGlow", color_hex="#38e8ff",
         metallic=0.04, roughness=0.10, coat=0.70,
-        emission_hex="#4eeeff", emission_strength=6.5,
+        emission_hex="#00c8ff", emission_strength=2.6,
         mobile_mat_type=3,
     )
     mat_flare = make_pbr_mat(
-        "IM_RepulsorFlareMat", color_hex="#82f5ff",
-        metallic=0.0, roughness=0.12, coat=0.45,
-        emission_hex="#4ae8ff", emission_strength=3.0,
-        alpha=0.64, mobile_mat_type=4,
+        "IM_RepulsorFlareMat", color_hex="#22d3ee",
+        metallic=0.0, roughness=0.14, coat=0.40,
+        emission_hex="#0284c7", emission_strength=1.35,
+        alpha=0.56, mobile_mat_type=4,
     )
     mat_exhaust = make_pbr_mat(
-        "IM_ExhaustPlumeMat", color_hex="#b4f4ff",
-        metallic=0.0, roughness=0.22, coat=0.38,
-        emission_hex="#7ce8ff", emission_strength=1.10,
-        alpha=0.72, use_vertex_color=True, mobile_mat_type=4,
+        "IM_ExhaustPlumeMat", color_hex="#38bdf8",
+        metallic=0.0, roughness=0.22, coat=0.32,
+        emission_hex="#0ea5e9", emission_strength=0.62,
+        alpha=0.70, use_vertex_color=True, mobile_mat_type=4,
     )
 
-    # 1. Smoothly sculpted heroic athletic Mark VII base armor body
-    statue = build_anatomical_statue(
+    # 1. Production rigged heroic Mark VII base armor body
+    statue, _inserts, skel = build_rigged_superhero_statue(
         "IM_ArmorStatue",
-        skel,
-        cfg={
-            "musculature": 1.0,
-            "lean": 1.0,
-            "voxel_size": 0.0060,
-            "smooth_iters": 14,
-            "decimate_ratio": 0.42,
-            "hands": {"L": "open", "R": "open"},
-        },
-        mat=mat_armor_statue,
+        archetype="heroic",
+        pose_cfg=pose_cfg,
+        hand_styles={"L": "open", "R": "open"},
+        mat_body=mat_armor_statue,
+        include_head=True,
+        include_eyes=False,
+        profile_overrides={"mouth_style": "hero", "brow_scowl": 0.15},
     )
-    bpy.context.view_layer.update()
+    s = skel.scale
+    b = skel.bulk
 
-    # 2. Vibrant Mark VII Hot-Rod Crimson, Radiant Gold & Brushed Titanium Under-Suit Paint
+    # 2. Sleek contoured Mark VII hard-surface armor shells, Arc Reactor, eyes & repulsor blast
+    overlay_objs, boot_anchors = _build_ironman_overlays(
+        statue, skel, s, b,
+        {
+            "red": mat_red,
+            "gold": mat_gold,
+            "gun": mat_gun,
+            "silver": mat_silver,
+            "cyan": mat_cyan,
+            "flare": mat_flare,
+        },
+    )
+
+    # 3. Sweeping billowing dual jet-exhaust thruster plume anchored cleanly from BOTH boots!
+    flight_stand = _build_ironman_flight_stand(boot_anchors, mat_exhaust)
+
+    # 4. Vibrant Mark VII Hot-Rod Crimson, Radiant Gold & Brushed Titanium Under-Suit Paint + BVH AO!
     c_red = hex_to_srgb("#e02828")
     c_gold = hex_to_srgb("#fbbf24")
     c_gun = hex_to_srgb("#64748b")
+    hs = skel.b("head").length / 0.180
 
-    def paint_ironman(wpos, wnorm):
+    def paint_ironman(wpos, wnorm, ao=1.0):
         bname, _, _ = skel.closest_bone(wpos)
         bone = skel.b(bname)
         t, rx, fy = bone.world_to_local(wpos)
 
         if bname == "head":
-            brow_top = 0.72 - 0.12 * max(0.0, 1.0 - abs(rx) / (0.028 * s))
-            if (fy > 0.022 * s) and (0.06 < t < brow_top) and (abs(rx) < 0.052 * s):
+            brow_top = 0.72 - 0.12 * max(0.0, 1.0 - abs(rx) / (0.028 * hs))
+            if (fy > 0.022 * hs) and (0.06 < t < brow_top) and (abs(rx) < 0.054 * hs):
                 return c_gold
             return c_red
         elif bname == "neck":
@@ -2085,16 +2144,16 @@ def build_hero_ironman(models_dir, mobile_dir):
             if abs(rx) > 0.132 * s and t < 0.60:
                 return c_gun
             return c_red
-        elif bname == "abdomen":
+        elif bname in ("spine", "abdomen"):
             if t < 0.12:
                 return c_gun
-            if abs(rx) > 0.072 * s:
+            if abs(rx) > 0.074 * s:
                 return c_gold if fy > -0.02 * s else c_gun
             return c_red
         elif bname == "pelvis":
-            if abs(rx) > 0.092 * s and t < 0.52:
+            if abs(rx) > 0.095 * s and t < 0.52:
                 return c_gun
-            if 0.46 < t < 0.86 and 0.054 * s < abs(rx) < 0.106 * s:
+            if 0.46 < t < 0.86 and 0.054 * s < abs(rx) < 0.108 * s:
                 return c_gold
             return c_red
         elif bname in ("uarm_L", "uarm_R"):
@@ -2110,8 +2169,6 @@ def build_hero_ironman(models_dir, mobile_dir):
                 return c_gold
             return c_red
         elif bname in ("hand_L", "hand_R"):
-            if 0.44 < t < 0.74 and fy < 0.0:
-                return c_gold
             return c_red
         elif bname in ("thigh_L", "thigh_R"):
             if t < 0.12 or t > 0.82:
@@ -2129,26 +2186,18 @@ def build_hero_ironman(models_dir, mobile_dir):
             return c_red
         return c_red
 
-    paint_statue_vertex_colors(statue, paint_ironman, cavity_strength=0.26)
-
-    # 3. Sleek contoured Mark VII hard-surface armor shells, Arc Reactor, eyes & repulsor blast
-    overlay_objs, boot_anchors = _build_ironman_overlays(
-        statue, skel, s, b,
-        {
-            "red": mat_red,
-            "gold": mat_gold,
-            "gun": mat_gun,
-            "silver": mat_silver,
-            "cyan": mat_cyan,
-            "flare": mat_flare,
-        },
+    bake_bvh_ao_and_paint(
+        statue,
+        [statue] + overlay_objs,
+        paint_ironman,
+        shadow_tint_hex="#26080a",
+        ao_strength=0.40,
+        cavity_strength=0.26,
+        ao_dist=0.22,
     )
-
-    # 4. Sweeping billowing dual jet-exhaust thruster plume anchored cleanly from BOTH boots!
-    flight_stand = _build_ironman_flight_stand(boot_anchors, mat_exhaust)
 
     all_objs = [statue] + overlay_objs + [flight_stand]
 
     bpy.context.view_layer.update()
     ground_scene_objects(all_objs, target_min_z=0.0)
-    export_hero_dual("hero_ironman", all_objs, models_dir, mobile_dir, mobile_target_tris=2100)
+    export_hero_dual("hero_ironman", all_objs, models_dir, mobile_dir, mobile_target_tris=4000)

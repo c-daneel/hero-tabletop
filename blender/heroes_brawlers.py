@@ -36,6 +36,15 @@ from sculpt_core import (
     rot_deg,
     set_smooth,
 )
+from anatomy_sculpt import (
+    add_apose_fitted_belt,
+    add_apose_fitted_sleeve_or_cuff,
+    add_layered_comic_hair,
+    add_sculpted_eyebrows,
+    bake_bvh_ao_and_paint,
+    build_rigged_superhero_statue,
+    hand_axes,
+)
 
 
 # ---------------------------------------------------------------------------
@@ -334,7 +343,7 @@ def _build_cap_torso_stripes_and_seam(statue_obj, chest, abd, s, mat_crimson, ma
         if v <= 0.65:
             ta = 0.10 + (v / 0.65) * 0.90  # abd t = 0.10 -> 1.00
             return abd.point(ta, 0.0, 0.0), abd.basis
-        tc = ((v - 0.65) / 0.35) * 0.40  # chest t = 0.00 -> 0.40
+        tc = ((v - 0.65) / 0.35) * 0.32  # chest t = 0.00 -> 0.32 (right beneath pectorals!)
         return chest.point(tc, 0.0, 0.0), chest.basis
 
     def _proj_torso(v, ang, lift_s):
@@ -408,59 +417,108 @@ def _build_cap_torso_stripes_and_seam(statue_obj, chest, abd, s, mat_crimson, ma
 
 def _build_cap_helmet_emblems_and_wings(statue_obj, head, s, mat_cowl_blue, mat_white):
     """
-    Sculpt Captain America's iconic winged cowl helmet details conformed tightly onto his head:
-      - Contoured 3D cobalt-blue cowl brow/cheek rim & chinstrap framing his determined jaw
+    Sculpt Captain America's iconic winged comic cowl helmet conformed tightly onto his sculpted head:
+      - Contoured 3D Cobalt-Blue Helmet Shell hugging cranium, forehead, temples, nosebridge & cheeks
+        with crisp openings framing his sculpted eyes, nose, cheekbones, determined lips & square jaw!
+      - Contoured 3D Chinstrap wrapping cleanly under his square jaw
       - Crisp raised sculpted white forehead "A" emblem projected onto his brow
-      - Twin sculpted white mini temple side-wings rooted solidly inside the helmet temples
+      - Twin sculpted white 3-feather temple side-wings rooted solidly inside the helmet temples
     """
     objs = []
+    head_core = head.point(0.54, 0.0, 0.0)
+    hs = head.length / 0.180
 
     def _proj_head(rx_s, t_val, lift_s=0.0060):
-        ro = head.point(t_val, rx_s * s, 0.16 * s)
-        tgt = head.point(t_val, 0.0, -0.01 * s)
+        ro = head.point(t_val, rx_s * hs, 0.17 * hs)
+        tgt = head.point(t_val, 0.0, -0.01 * hs)
         ps, ns = _project_to_statue(statue_obj, ro, (tgt - ro).normalized(), normal_offset=0.0)
         return ps + ns * (lift_s * s), ns
 
-    # 1. Contoured 3D Cobalt-Blue Helmet Brow Rim & Cheek-to-Jaw Chinstrap Trim (surface-conformed!)
+    # 1. Contoured 3D Cobalt-Blue Helmet Dome + Nosebridge & Cheek-Guard Rim (crisp blue-to-skin edge!)
+    bm_helm = bmesh.new()
+    # Sculpt upper dome & rear cowl cleanly from brow ridge (t=0.56 front, t=0.14 back/sides) up to crown (t=1.02)
+    n_az = 28
+    n_el = 8
+    grid_h = []
+    for ie in range(n_el):
+        v = ie / float(n_el - 1)  # 0 = lower rim -> 1 = near crown apex
+        row = []
+        for ia in range(n_az):
+            ang = 2.0 * math.pi * ia / n_az  # 0 = front (+fy), pi = back (-fy)
+            front_w = max(0.0, math.cos(ang))
+            side_w = abs(math.sin(ang))
+            # Lower rim sits cleanly ABOVE his eyes across the brow (0.585), dips at nosebridge (0.460),
+            # wraps smoothly down temples/cheeks (0.28) and covers back of skull down to nape (0.08)!
+            ang_s = ang if ang <= math.pi else ang - 2.0 * math.pi
+            eye_notch = math.exp(-((abs(ang_s) - 0.36) / 0.24) ** 2)
+            nose_dip = math.exp(-((ang_s / 0.14) ** 2))
+            t_bot = 0.08 + 0.49 * (front_w ** 1.35) + 0.095 * eye_notch - 0.115 * nose_dip + 0.14 * (side_w ** 2) * (1.0 - front_w)
+            t_cur = t_bot + (0.985 - t_bot) * (v ** 0.85)
+            r_probe = 0.15 * hs * (1.0 - 0.55 * (v ** 2.2))
+            ro = head.point(t_cur, math.sin(ang) * r_probe, math.cos(ang) * r_probe)
+            tgt = head.point(min(0.68, t_cur), 0.0, -0.005 * hs)
+            if v > 0.96:
+                ro = head.point(1.16, math.sin(ang) * 0.020 * hs, math.cos(ang) * 0.020 * hs)
+                tgt = head.point(0.62, 0.0, 0.0)
+            ps, ns = _project_to_statue(statue_obj, ro, (tgt - ro).normalized(), normal_offset=0.0038 * s)
+            row.append(bm_helm.verts.new(ps))
+        grid_h.append(row)
+    _bm_add_quad_grid(bm_helm, grid_h, closed_u=True)
+    # Cap crown apex cleanly
+    ro_top = head.point(1.22, 0.0, 0.0)
+    p_top, _ = _project_to_statue(statue_obj, ro_top, (head.point(0.55, 0, 0) - ro_top).normalized(), normal_offset=0.0040 * s)
+    v_top = bm_helm.verts.new(p_top)
+    for ia in range(n_az):
+        ni = (ia + 1) % n_az
+        bm_helm.faces.new((grid_h[-1][ia], grid_h[-1][ni], v_top))
+
+    helm_obj = _finalize_bmesh(
+        "CapHelmetShell", bm_helm, mat_cowl_blue,
+        smooth=True, solidify=0.0045 * s, solidify_offset=1.0, outward_ref=head_core,
+    )
+    objs.append(helm_obj)
+
+    # 2. Contoured 3D Cobalt-Blue Helmet Brow Rim & Cheek-to-Jaw Chinstrap Trim (frames eyes & square jaw!)
     bm_rim = bmesh.new()
     brow_uvs = [
-        (-0.056, 0.32),
-        (-0.054, 0.44),
-        (-0.042, 0.56),
-        (-0.014, 0.54),
-        ( 0.000, 0.45),  # crisp nosebridge V-peak
-        ( 0.014, 0.54),
-        ( 0.042, 0.56),
-        ( 0.054, 0.44),
-        ( 0.056, 0.32),
+        (-0.058, 0.34),
+        (-0.056, 0.48),
+        (-0.044, 0.605),
+        (-0.015, 0.590),
+        ( 0.000, 0.465),  # crisp nosebridge V-peak cleanly between both eyes!
+        ( 0.015, 0.590),
+        ( 0.044, 0.605),
+        ( 0.056, 0.48),
+        ( 0.058, 0.34),
     ]
-    brow_pts = [_proj_head(u, t, 0.0022)[0] for u, t in brow_uvs]
-    brow_rads = [0.0058 * s, 0.0066 * s, 0.0070 * s, 0.0064 * s, 0.0068 * s,
-                 0.0064 * s, 0.0070 * s, 0.0066 * s, 0.0058 * s]
-    _bm_add_swept_tube(bm_rim, brow_pts, brow_rads, segs=6, cap_ends=True)
+    brow_pts = [_proj_head(u, t, 0.0048)[0] for u, t in brow_uvs]
+    brow_rads = [0.0052 * s, 0.0058 * s, 0.0062 * s, 0.0056 * s, 0.0062 * s,
+                 0.0056 * s, 0.0062 * s, 0.0058 * s, 0.0052 * s]
+    _bm_add_swept_tube(bm_rim, brow_pts, brow_rads, segs=7, cap_ends=True)
 
+    # Chinstrap wrapping neatly from temples along jawline corners under chin!
     for sign in (-1.0, 1.0):
         strap_pts = []
         for t_st, rx_st, fy_st in [
-            (0.42, sign * 0.062, 0.018),
-            (0.28, sign * 0.058, 0.032),
-            (0.16, sign * 0.046, 0.044),
-            (0.08, sign * 0.026, 0.040),
+            (0.42, sign * 0.068, 0.010),
+            (0.26, sign * 0.062, 0.026),
+            (0.14, sign * 0.048, 0.044),
+            (0.05, sign * 0.026, 0.046),
         ]:
-            ro = head.point(t_st, rx_st * 2.2 * s, fy_st * 2.2 * s)
+            ro = head.point(t_st, rx_st * 2.2 * hs, fy_st * 2.2 * hs)
             tgt = head.point(t_st, 0.0, 0.0)
-            ps, ns = _project_to_statue(statue_obj, ro, (tgt - ro).normalized(), normal_offset=0.0020 * s)
+            ps, _ = _project_to_statue(statue_obj, ro, (tgt - ro).normalized(), normal_offset=0.0038 * s)
             strap_pts.append(ps)
-        _bm_add_swept_tube(bm_rim, strap_pts, [0.0066 * s, 0.0064 * s, 0.0060 * s, 0.0052 * s], segs=6)
+        _bm_add_swept_tube(bm_rim, strap_pts, [0.0062 * s, 0.0058 * s, 0.0054 * s, 0.0046 * s], segs=7)
     objs.append(_finalize_bmesh("CapHelmetRim", bm_rim, mat_cowl_blue, smooth=True))
 
-    # 2. Raised Sculpted Pure-White Forehead "A" Emblem (3 crisp surface-projected solid bars!)
+    # 3. Raised Sculpted Pure-White Forehead "A" Emblem (3 crisp surface-projected solid bars!)
     bm_a = bmesh.new()
 
     def _add_bar_on_forehead(p_uv0, p_uv1, half_w_s):
-        p0, n0 = _proj_head(p_uv0[0], p_uv0[1], 0.0068)
-        p1, n1 = _proj_head(p_uv1[0], p_uv1[1], 0.0068)
-        pm, nm = _proj_head((p_uv0[0] + p_uv1[0]) * 0.5, (p_uv0[1] + p_uv1[1]) * 0.5, 0.0072)
+        p0, n0 = _proj_head(p_uv0[0], p_uv0[1], 0.0112)
+        p1, n1 = _proj_head(p_uv1[0], p_uv1[1], 0.0112)
+        pm, nm = _proj_head((p_uv0[0] + p_uv1[0]) * 0.5, (p_uv0[1] + p_uv1[1]) * 0.5, 0.0118)
         seg_dir = (p1 - p0).normalized()
         avg_n = (n0 + nm + n1).normalized()
         side = avg_n.cross(seg_dir).normalized() * (half_w_s * s)
@@ -481,34 +539,32 @@ def _build_cap_helmet_emblems_and_wings(statue_obj, head, s, mat_cowl_blue, mat_
         bm_a.faces.new(list(reversed(rings[0])))
         bm_a.faces.new(rings[-1])
 
-    _add_bar_on_forehead((-0.021, 0.625), (-0.001, 0.845), 0.0055)
-    _add_bar_on_forehead(( 0.021, 0.625), ( 0.001, 0.845), 0.0055)
-    _add_bar_on_forehead((-0.014, 0.705), ( 0.014, 0.705), 0.0046)
+    _add_bar_on_forehead((-0.022, 0.625), (-0.001, 0.855), 0.0055)
+    _add_bar_on_forehead(( 0.022, 0.625), ( 0.001, 0.855), 0.0055)
+    _add_bar_on_forehead((-0.014, 0.710), ( 0.014, 0.710), 0.0046)
     objs.append(_finalize_bmesh("CapForeheadA", bm_a, mat_white, smooth=False))
 
-    # 3. Twin Sculpted Pure-White Mini Side-Wings rooted cleanly inside the smoothed helmet temples!
+    # 4. Twin Sculpted Pure-White Mini Side-Wings rooted cleanly inside the helmet temples!
     bm_wings = bmesh.new()
     up_dir = head.basis @ Vector((0.0, 0.0, 1.0))
 
     for sign in (-1.0, 1.0):
-        # Raycast temple surface so boss & feather roots embed solidly with zero air gap!
-        ro_t = head.point(0.62, sign * 0.16 * s, 0.010 * s)
-        tgt_t = head.point(0.62, 0.0, 0.004 * s)
-        p_temple, _ = _project_to_statue(statue_obj, ro_t, (tgt_t - ro_t).normalized(), normal_offset=-0.002 * s)
+        ro_t = head.point(0.62, sign * 0.17 * hs, 0.010 * hs)
+        tgt_t = head.point(0.62, 0.0, 0.004 * hs)
+        p_temple, _ = _project_to_statue(statue_obj, ro_t, (tgt_t - ro_t).normalized(), normal_offset=0.002 * s)
         ret = bmesh.ops.create_uvsphere(bm_wings, u_segments=10, v_segments=6, radius=1.0)
         xf = Matrix.Translation(p_temple) @ head.basis.to_4x4() @ Matrix.Diagonal((0.011 * s, 0.013 * s, 0.016 * s, 1.0))
         bmesh.ops.transform(bm_wings, matrix=xf, verts=ret["verts"])
 
         out_dir = (head.basis @ Vector((sign, 0.14, 0.06))).normalized()
         feather_specs = [
-            (0.67,  0.012, 0.100, -0.056, 0.90, 0.011, 0.019),
-            (0.62,  0.006, 0.098, -0.060, 0.76, 0.010, 0.017),
-            (0.57,  0.000, 0.090, -0.052, 0.62, 0.008, 0.014),
+            (0.67,  0.012, 0.106, -0.056, 0.92, 0.011, 0.020),
+            (0.62,  0.006, 0.102, -0.060, 0.78, 0.010, 0.018),
+            (0.57,  0.000, 0.094, -0.052, 0.64, 0.008, 0.015),
         ]
         for tr, fyr, rxt, fyt, tt, bow, fw in feather_specs:
-            # Root cleanly at 0.052*s inside the temple side so zero floating gap!
-            v0 = head.point(tr, sign * 0.052 * s, fyr * s)
-            v1 = head.point(tt, sign * rxt * s, fyt * s)
+            v0 = head.point(tr, sign * 0.058 * hs, fyr * hs)
+            v1 = head.point(tt, sign * rxt * hs, fyt * hs)
             span = (v1 - v0).normalized()
             edge_dir = span.cross(out_dir).normalized()
             if edge_dir.dot(up_dir) < 0.0:
@@ -649,7 +705,7 @@ def _build_vibranium_shield_and_swoosh(
     # Orthogonalize shield normal strictly perpendicular to left forearm axis so the shield lies
     # flat along the outer side of his left forearm and his fist curls cleanly behind the dome!
     arm_axis = farm_L.vec.normalized()
-    rough_norm = Vector((-0.58, -0.80, 0.14)).normalized()
+    rough_norm = Vector((-0.34, -0.92, 0.14)).normalized()
     sh_norm = (rough_norm - arm_axis * rough_norm.dot(arm_axis)).normalized()
 
     # In-plane orthonormal basis: +sh_v points UP (+Z), +sh_u points to viewer's right
@@ -926,80 +982,95 @@ def _build_cap_cobblestone_brick_plinth(foot_L, foot_R, s, mat_cobble, mat_brick
 
 def build_hero_captain_america(models_dir, mobile_dir):
     """
-    Build & dual-export CAPTAIN AMERICA (First Avenger) — collector-grade anatomical miniature:
-      - Heroic athletic super-soldier physique (`bulk=1.02, musculature=1.02, smooth_iters=16`) in
-        vibrant cobalt blue (`#1d4ed8`)
-      - Crisp raised 3D silver 5-point Chest Star AND matching Back Star
-      - Physical 3D raised crimson vertical torso stripes over clean pure-white torso + cobalt seam trim
-      - Surface-conformed dark-brown tactical utility belt with 6 beveled ammo pouches & silver buckle
-      - Crisp cuffed crimson pirate boots & red cuffed gauntlets (`add_fitted_bone_collar`) cleanly
-        clearing shins and forearms
-      - Winged cowl helmet with crisp white forehead 'A', twin 3-feather temple wings, determined jaw
-      - Iconic domed Vibranium Shield (`metallic=0.55`) mounted flush & parallel on left forearm with
-        clean dark-brown leather straps strictly on the concave back + clean outer ricochet swoosh!
+    Build & dual-export CAPTAIN AMERICA (First Avenger) — production-grade rigged anatomical miniature:
+      - Built via `build_rigged_superhero_statue(archetype='heroic')`: true sculpted 8-head athletic
+        ecorche with ZERO flat chest shelves, real 5-fingered knuckled fists, sculpted determined comic
+        face with recessed glossy blue eyes & pupils, posed cleanly via Dual-Quaternion Armature!
+      - Contoured 3D Cobalt-Blue Winged Helmet Shell + chinstrap + raised white forehead 'A' + temple wings
+      - Crisp raised 3D silver 5-point Chest Star AND Back Star, 3D raised crimson vertical torso stripes
+        over pure-white lower torso + cobalt chest-seam trim
+      - T-pose rigged surface-conformed tactical utility belt + 6 beveled ammo pouches & silver buckle
+      - T-pose rigged cuffed crimson buccaneer gauntlets & pirate boots (ZERO clipping, ZERO blurry paint!)
+      - Iconic domed Vibranium Shield mounted flush along left forearm + clean rear leather straps + swoosh!
+      - Multi-ray BVH Ambient Occlusion + collectible paint shading!
     """
     clear_scene()
     all_objs = []
 
-    s = 1.03
-    b = 1.02
-    pose = {
-        "pelvis_offset": (0.00, 0.02, -0.04),
-        "pelvis_rot": (6, -2, 14),
-        "spine_rot": (4, 2, -6),
-        "chest_rot": (4, 2, -14),
-        "neck_rot": (-6, 0, 5),
-        "head_rot": (-5, -2, 4),
-        # Dynamic grounded athletic lunge — BOTH boots flat & level inside plinth r <= 0.34!
-        "hip_L": (-28, 5, -6),
-        "knee_L": 32,
-        "ankle_L": (-14, 0, 0),
-        "hip_R": (-6, -6, 6),
-        "knee_R": 20,
-        "ankle_R": (-24, 0, 0),
-        # Left arm held heroically forward-left with forearm sweeping TANGENT to shield plane!
-        "shoulder_L": (-28, 56, 12),
-        "elbow_L": 106,
-        "elbow_twist_L": 10,
+    pose_cfg = {
+        "pelvis_offset": (0.00, 0.01, -0.04),
+        "pelvis": (4, 0, 14),
+        "spine": (4, 0, -6),
+        "chest": (3, 0, -10),
+        "neck": (-5, 0, 3),
+        "head": (-4, 0, 3),
+        # Grounded heroic athletic battle stance (both boots planted solidly inside plinth r <= 0.34!)
+        "thigh_L_dir": (-0.20, -0.44, -0.88),
+        "shin_L_dir": (-0.08,  0.14, -0.98),
+        "foot_L_dir": (-0.12, -0.99, -0.06),
+        "thigh_R_dir": ( 0.22,  0.06, -0.97),
+        "shin_R_dir": ( 0.14,  0.26, -0.95),
+        "foot_R_dir": ( 0.14, -0.98, -0.06),
+        # Left arm held heroically forward-left displaying gleaming Vibranium Shield cleanly toward front-3/4!
+        "uarm_L_dir": (-0.70, -0.52, -0.44),
+        "uarm_L_roll": -10.0,
+        "farm_L_dir": ( 0.48, -0.76,  0.38),
+        "farm_L_roll": 18.0,
         # Right fist cocked powerfully back ready to strike!
-        "shoulder_R": (22, -44, 42),
-        "elbow_R": 102,
-        "elbow_twist_R": -16,
+        "uarm_R_dir": ( 0.60,  0.24, -0.76),
+        "uarm_R_roll": 14.0,
+        "farm_R_dir": ( 0.20, -0.88, -0.40),
+        "farm_R_roll": -18.0,
     }
-    skel = HeroSkeleton(scale=s, bulk=b, pose=pose)
 
-    # PBR Materials (calibrated metallic <= 0.62 & vibrant albedo for clean Three.js + mobile lighting)
+    # Studio-calibrated PBR Materials (low specular on leather/cloth -> rich comic color under IBL!)
     mat_body = make_pbr_mat(
-        "CapStatueBody", color_hex="#1d4ed8", metallic=0.08, roughness=0.38,
-        coat=0.22, coat_roughness=0.24, use_vertex_color=True, mobile_mat_type=0,
+        "CapStatueBody", color_hex="#1d4ed8", metallic=0.06, roughness=0.46,
+        coat=0.14, coat_roughness=0.30, specular=0.30, use_vertex_color=True, mobile_mat_type=0,
     )
     mat_cowl_blue = make_pbr_mat(
-        "CapCowlBlue", color_hex="#1d4ed8", metallic=0.12, roughness=0.34,
-        coat=0.30, mobile_mat_type=0,
+        "CapCowlBlue", color_hex="#1d4ed8", metallic=0.10, roughness=0.38,
+        coat=0.22, specular=0.36, mobile_mat_type=0,
     )
     mat_crimson = make_pbr_mat(
-        "CapCrimsonLeather", color_hex="#dc2626", metallic=0.06, roughness=0.36,
-        coat=0.26, mobile_mat_type=0,
+        "CapCrimsonLeather", color_hex="#d42026", metallic=0.04, roughness=0.44,
+        coat=0.16, specular=0.28, mobile_mat_type=0,
     )
     mat_white = make_pbr_mat(
-        "CapPureWhite", color_hex="#f8fafc", metallic=0.05, roughness=0.28,
-        coat=0.32, mobile_mat_type=0,
+        "CapPureWhite", color_hex="#f8fafc", metallic=0.04, roughness=0.34,
+        coat=0.20, specular=0.32, mobile_mat_type=0,
     )
     mat_star_silver = make_pbr_mat(
-        "CapStarSilver", color_hex="#f1f5f9", metallic=0.58, roughness=0.20,
-        coat=0.44, coat_roughness=0.12, mobile_mat_type=1,
+        "CapStarSilver", color_hex="#f1f5f9", metallic=0.60, roughness=0.20,
+        coat=0.40, coat_roughness=0.14, mobile_mat_type=1,
     )
     mat_leather = make_pbr_mat(
-        "CapTacticalBrown", color_hex="#5c341a", metallic=0.04, roughness=0.58,
-        coat=0.12, mobile_mat_type=0,
+        "CapTacticalBrown", color_hex="#5c341a", metallic=0.02, roughness=0.68,
+        coat=0.06, specular=0.14, mobile_mat_type=0,
     )
     mat_leather_dark = make_pbr_mat(
-        "CapTacticalBrownDark", color_hex="#3d2210", metallic=0.04, roughness=0.64,
-        mobile_mat_type=0,
+        "CapTacticalBrownDark", color_hex="#3d2210", metallic=0.02, roughness=0.74,
+        coat=0.0, specular=0.10, mobile_mat_type=0,
     )
     mat_silver = make_pbr_mat(
         "CapMetallicSilver", color_hex="#e2e8f0", metallic=0.62, roughness=0.20,
-        coat=0.42, coat_roughness=0.12, mobile_mat_type=1,
+        coat=0.38, coat_roughness=0.12, mobile_mat_type=1,
+    )
+    mat_eye_white = make_pbr_mat(
+        "CapEyeSclera", color_hex="#f4f7fa", metallic=0.0, roughness=0.20,
+        coat=0.35, specular=0.35, mobile_mat_type=2,
+    )
+    mat_eye_blue = make_pbr_mat(
+        "CapEyeBlue", color_hex="#2563eb", metallic=0.0, roughness=0.14,
+        coat=0.45, emission_hex="#3b82f6", emission_strength=0.32, mobile_mat_type=2,
+    )
+    mat_brow = make_pbr_mat(
+        "CapHeroBrow", color_hex="#8a6234", metallic=0.0, roughness=0.78,
+        coat=0.0, specular=0.08, mobile_mat_type=0,
+    )
+    mat_pupil = make_pbr_mat(
+        "CapEyePupil", color_hex="#0c1018", metallic=0.0, roughness=0.25,
+        coat=0.35, mobile_mat_type=0,
     )
     mat_shield_red = make_pbr_mat(
         "CapShieldRed", color_hex="#dc2626", metallic=0.55, roughness=0.24,
@@ -1023,82 +1094,186 @@ def build_hero_captain_america(models_dir, mobile_dir):
         mobile_mat_type=4,
     )
     mat_cobble = make_pbr_mat(
-        "CapCobblestone", color_hex="#525b69", metallic=0.04, roughness=0.84,
-        use_vertex_color=True, mobile_mat_type=0,
+        "CapCobblestone", color_hex="#525b69", metallic=0.04, roughness=0.86,
+        specular=0.14, use_vertex_color=True, mobile_mat_type=0,
     )
     mat_brick = make_pbr_mat(
-        "CapShatteredBrick", color_hex="#9a4030", metallic=0.02, roughness=0.80,
-        use_vertex_color=True, mobile_mat_type=0,
+        "CapShatteredBrick", color_hex="#9a4030", metallic=0.02, roughness=0.84,
+        specular=0.12, use_vertex_color=True, mobile_mat_type=0,
     )
 
-    # 1. Super-Clean Heroic Athletic Super-Soldier Statue
-    statue = build_anatomical_statue(
+    # T-pose rigged garments (belt + cuffed crimson buccaneer gloves & boots -> ZERO floating or blurry seams!)
+    def _build_cap_apose_garments(apose_statue, apose_skel):
+        g = []
+        g.append(add_apose_fitted_belt(
+            "CapUtilityBeltRigged", apose_statue, apose_skel,
+            t_vals=[-0.04, 0.08, 0.21], mat=mat_leather,
+            bone_name="spine", segs=28, front_dip=0.04, normal_offset=0.0055,
+        ))
+        for side in ("L", "R"):
+            # Crisp cuffed crimson buccaneer gauntlet sleeve tapering smoothly into wrist/fist
+            g.append(add_apose_fitted_sleeve_or_cuff(
+                f"CapGauntletSleeve_{side}", apose_statue, apose_skel, f"farm_{side}",
+                t_stations=[0.36, 0.44, 0.50, 0.74, 1.00],
+                mat=mat_crimson, segs=20,
+                radial_lifts=[0.015, 0.012, 0.005, 0.0040, 0.0028],
+            ))
+            # Crisp cuffed crimson pirate boot shaft tapering smoothly into boot instep
+            g.append(add_apose_fitted_sleeve_or_cuff(
+                f"CapBootShaft_{side}", apose_statue, apose_skel, f"shin_{side}",
+                t_stations=[0.24, 0.34, 0.42, 0.70, 0.99],
+                mat=mat_crimson, segs=22,
+                radial_lifts=[0.017, 0.013, 0.0055, 0.0045, 0.0030],
+            ))
+        return g
+
+    # 1. Production-Grade Rigged & Posed Anatomical Super-Soldier Statue + Face Inserts + Garments!
+    statue, face_inserts, rigged_garments, skel = build_rigged_superhero_statue(
         "CapBodySculpt",
-        skel,
-        cfg={
-            "musculature": 1.02,
-            "lean": 0.98,
-            "include_head": True,
-            "include_boots": True,
-            "voxel_size": 0.0058 * s,
-            "smooth_iters": 16,
-            "decimate_ratio": 0.44,
-            "hands": {"L": "fist", "R": "fist"},
-        },
-        mat=mat_body,
+        archetype="heroic",
+        pose_cfg=pose_cfg,
+        hand_styles={"L": "fist", "R": "fist"},
+        mat_body=mat_body,
+        mat_eye_white=mat_eye_white,
+        mat_iris=mat_eye_blue,
+        mat_maw=mat_pupil,
+        include_head=True,
+        include_eyes=True,
+        extra_rigged_objs_fn=_build_cap_apose_garments,
     )
     all_objs.append(statue)
+    all_objs.extend(face_inserts)
+    s = skel.scale
 
-    # 2. Clean Vibrant Cobalt-Blue Costume + Crisp Pure-White Stripe Base + Determined Face Paint!
-    COBALT = hex_to_srgb("#1d4ed8")
-    COBALT_HI = hex_to_srgb("#3b82f6")
-    COBALT_DARK = hex_to_srgb("#1e3a8a")
-    CRIMSON = hex_to_srgb("#dc2626")
-    CRIMSON_DARK = hex_to_srgb("#88131d")
-    STRIPE_WHITE = hex_to_srgb("#f8fafc")
-    BELT_BROWN = hex_to_srgb("#4f2c16")
-    SKIN = hex_to_srgb("#e6b38a")
-    SKIN_SHADOW = hex_to_srgb("#c48a62")
-    LIPS = hex_to_srgb("#b5725c")
-    EYE_WHITE = hex_to_srgb("#f8fafc")
-    EYE_BLUE = hex_to_srgb("#2563eb")
-    SOLE_DARK = hex_to_srgb("#271118")
+    # Post-pose clearance BEFORE outward Solidify on belt, gauntlets & boots -> ZERO poke-through!
+    belt_obj = rigged_garments[0]
+    enforce_body_clearance(belt_obj, [statue], min_gap=0.0060 * s, smooth_iters=2)
+    sol_b = belt_obj.modifiers.new("BeltThick", 'SOLIDIFY')
+    sol_b.thickness = 0.012 * s
+    sol_b.offset = 1.0
+    apply_modifiers(belt_obj)
+    set_smooth(belt_obj)
+    all_objs.append(belt_obj)
+
+    for cuff_o in rigged_garments[1:]:
+        enforce_body_clearance(cuff_o, [statue], min_gap=0.0048 * s, smooth_iters=2)
+        sol_c = cuff_o.modifiers.new("CuffThick", 'SOLIDIFY')
+        sol_c.thickness = 0.0075 * s
+        sol_c.offset = 1.0
+        apply_modifiers(cuff_o)
+        set_smooth(cuff_o)
+        all_objs.append(cuff_o)
 
     chest = skel.b("chest")
     abd = skel.b("abdomen")
     head = skel.b("head")
 
-    def paint_cap(wpos, wnorm):
+    # 2. Crisp Raised 3D Metallic-Silver Chest Star AND Matching Back Star!
+    chest_star = _build_cap_torso_star("CapChestStar", statue, chest, s, mat_star_silver, side_sign=1.0, c_t=0.60)
+    back_star = _build_cap_torso_star("CapBackStar", statue, chest, s, mat_star_silver, side_sign=-1.0, c_t=0.58)
+    all_objs.extend([chest_star, back_star])
+
+    # 3. Crisp Physical 3D Raised Crimson Vertical Torso Stripes + Cobalt Chest-Seam Trim!
+    stripes_objs = _build_cap_torso_stripes_and_seam(statue, chest, abd, s, mat_crimson, mat_cowl_blue)
+    all_objs.extend(stripes_objs)
+
+    # 4. Contoured 3D Cobalt Helmet Shell + Brow/Chinstrap + Raised White 'A' + Twin Temple Side-Wings + Brows!
+    helm_objs = _build_cap_helmet_emblems_and_wings(statue, head, s, mat_cowl_blue, mat_white)
+    all_objs.extend(helm_objs)
+    all_objs.append(add_sculpted_eyebrows("CapHeroBrows", statue, head, mat_brow, scowl=0.45, thick_mult=0.82))
+
+    # 5. Silver Center Buckle + 6 Tactical Ammo Pouches seated cleanly onto the rigged belt!
+    up_ax = (abd.basis @ Vector((0.0, 0.0, 1.0))).normalized()
+    belt_thick = 0.014 * s
+
+    def _belt_pt(ang, z_off=0.0):
+        c_pt = abd.point(0.08, 0.0, 0.0, z_off)
+        rad_dir = (abd.basis @ Vector((math.sin(ang), -math.cos(ang), 0.0))).normalized()
+        ro = c_pt + rad_dir * (0.20 * s)
+        ps, _ = _project_to_statue(statue, ro, -rad_dir, normal_offset=0.006 * s, max_dist=0.20 * s)
+        return ps, rad_dir
+
+    p_front, out_front = _belt_pt(0.0, -0.003 * s)
+    buckle_pos = p_front + out_front * (belt_thick + 0.004 * s)
+    all_objs.append(add_faceted_box(
+        "CapBeltBuckle", buckle_pos, (0.056 * s, 0.016 * s, 0.048 * s),
+        abd.basis, mat_silver, bevel=0.004 * s, smooth=False,
+    ))
+    all_objs.append(add_faceted_box(
+        "CapBeltBuckleCore", buckle_pos + out_front * (0.005 * s),
+        (0.032 * s, 0.012 * s, 0.028 * s),
+        abd.basis, mat_leather_dark, bevel=0.002 * s, smooth=False,
+    ))
+    for pi, deg in enumerate([-44.0, 44.0, -90.0, 90.0, -140.0, 140.0]):
+        ang = math.radians(deg)
+        p_surf, out_dir = _belt_pt(ang, -0.003 * s)
+        p_pos = p_surf + out_dir * (belt_thick + 0.011 * s)
+        right_ax = up_ax.cross(out_dir).normalized()
+        p_basis = Matrix((right_ax, -out_dir, up_ax)).transposed()
+        all_objs.append(add_faceted_box(
+            f"CapBeltPouch_{pi}", p_pos, (0.044 * s, 0.028 * s, 0.054 * s),
+            p_basis, mat_leather, bevel=0.005 * s, smooth=False,
+        ))
+        all_objs.append(add_faceted_box(
+            f"CapBeltPouchFlap_{pi}", p_pos + up_ax * (0.016 * s) + out_dir * (0.005 * s),
+            (0.046 * s, 0.022 * s, 0.020 * s),
+            p_basis, mat_leather_dark, bevel=0.003 * s, smooth=False,
+        ))
+        snap_basis = _basis_from_z(out_dir, up_ax)
+        all_objs.append(add_faceted_cylinder(
+            f"CapBeltPouchSnap_{pi}", p_pos + up_ax * (0.008 * s) + out_dir * (0.016 * s),
+            0.0052 * s, 0.0046 * s, 0.005 * s, snap_basis, mat_silver, segs=8, bevel=0.0, smooth=True,
+        ))
+
+    # 6. Domed Brushed-Metallic Vibranium Shield (flush on left forearm, clean rear leather straps!)
+    shield_objs = _build_vibranium_shield_and_swoosh(
+        skel.b("farm_L"), skel.b("hand_L"), s,
+        mat_shield_red, mat_shield_white, mat_shield_blue, mat_silver,
+        mat_steel_back, mat_leather, mat_kinetic_arc,
+    )
+    all_objs.extend(shield_objs)
+
+    # 7. Cracked Cobblestone & Shattered Brick Diorama Plinth (Z = 0.0, footprint radius <= 0.34)!
+    all_objs.extend(_build_cap_cobblestone_brick_plinth(
+        skel.b("foot_L"), skel.b("foot_R"), s, mat_cobble, mat_brick,
+    ))
+
+    # 8. Multi-Ray BVH Ambient Occlusion + Collectible Paint Shading across Cap's Sculpted Body!
+    COBALT = hex_to_srgb("#1d4ed8")
+    COBALT_HI = hex_to_srgb("#3b82f6")
+    COBALT_DARK = hex_to_srgb("#173380")
+    CRIMSON = hex_to_srgb("#d42026")
+    CRIMSON_DARK = hex_to_srgb("#88131d")
+    STRIPE_WHITE = hex_to_srgb("#f8fafc")
+    BELT_BROWN = hex_to_srgb("#4f2c16")
+    SKIN = hex_to_srgb("#f2c29c")
+    LIPS = hex_to_srgb("#c47c64")
+    SOLE_DARK = hex_to_srgb("#221218")
+
+    def paint_cap(wpos, wnorm, ao):
         bname, bt, _ = skel.closest_bone(wpos)
         tc, rxc, fyc = chest.world_to_local(wpos)
         ta, rxa, fya = abd.world_to_local(wpos)
 
-        # Winged Cobalt-Blue Helmet + Exposed Blue Eyes + Determined Square Jaw!
         if bname == "head":
             th, rxh, fyh = head.world_to_local(wpos)
-            if fyh > 0.020 * s and th < 0.37 and abs(rxh) < 0.047 * s:
-                if 0.18 < th < 0.24 and abs(rxh) < 0.019 * s and fyh > 0.048 * s:
+            # Clean sunlit heroic flesh face under the 3D sculpted helmet shell (keep eyes & cheekbones bright!)
+            if fyh > 0.012 * s and th < 0.60 and abs(rxh) < 0.058 * s:
+                if 0.18 < th < 0.255 and abs(rxh) < 0.022 * s and fyh > 0.055 * s:
                     return LIPS
                 return SKIN
-            if fyh > 0.044 * s and 0.42 < th < 0.525 and 0.014 * s < abs(rxh) < 0.041 * s:
-                if 0.44 < th < 0.50 and 0.018 * s < abs(rxh) < 0.033 * s:
-                    if 0.022 * s < abs(rxh) < 0.029 * s and 0.45 < th < 0.495:
-                        return EYE_BLUE
-                    return EYE_WHITE
-                return SKIN_SHADOW
             return COBALT
 
         if bname == "neck":
             return COBALT_DARK if wnorm.z < -0.25 else COBALT
 
-        # Cobalt-Blue Upper Chest (with subtle scale-mail shimmer) + Clean White Base under 3D Crimson Stripes!
         if bname == "chest":
-            if tc >= 0.38:
+            if tc >= 0.31:
                 scale_shimmer = 0.5 + 0.5 * math.sin(tc * 34.0) * math.cos(rxc * 55.0)
                 return lerp_rgb(COBALT, COBALT_HI, scale_shimmer * 0.22)
             return STRIPE_WHITE
 
-        if bname == "abdomen":
+        if bname in ("spine", "abdomen"):
             if ta <= 0.16:
                 return BELT_BROWN
             return STRIPE_WHITE
@@ -1122,69 +1297,21 @@ def build_hero_captain_america(models_dir, mobile_dir):
 
         if bname in ("shin_L", "shin_R"):
             ts, _, _ = skel.b(bname).world_to_local(wpos)
-            return CRIMSON if ts >= 0.30 else COBALT
+            return CRIMSON if ts >= 0.34 else COBALT
 
         if bname in ("foot_L", "foot_R"):
-            return SOLE_DARK if wnorm.z < -0.48 else CRIMSON
+            return SOLE_DARK if wnorm.z < -0.45 else CRIMSON
 
         return COBALT
 
-    paint_statue_vertex_colors(statue, paint_cap, cavity_strength=0.40)
-
-    # 3. Crisp Raised 3D Metallic-Silver Chest Star AND Matching Back Star!
-    all_objs.append(_build_cap_torso_star("CapChestStar", statue, chest, s, mat_star_silver, side_sign=1.0, c_t=0.67))
-    all_objs.append(_build_cap_torso_star("CapBackStar",  statue, chest, s, mat_star_silver, side_sign=-1.0, c_t=0.66))
-
-    # 4. Crisp Physical 3D Raised Crimson Vertical Torso Stripes + Cobalt Chest-Seam Trim!
-    all_objs.extend(_build_cap_torso_stripes_and_seam(statue, chest, abd, s, mat_crimson, mat_cowl_blue))
-
-    # 5. Contoured Helmet Brow/Chinstrap + Raised White Forehead 'A' + Twin Temple Side-Wings!
-    all_objs.extend(_build_cap_helmet_emblems_and_wings(statue, head, s, mat_cowl_blue, mat_white))
-
-    # 6. Surface-Conformed Tactical Utility Belt + 6 Sculpted Ammo Pouches + Silver Buckle!
-    all_objs.extend(_build_cap_utility_belt(statue, abd, s, mat_leather, mat_leather_dark, mat_silver))
-
-    # 7. Crisp Cuffed Crimson Pirate Boots & Red Cuffed Gauntlets via `add_fitted_bone_collar`
-    #    (outward solidify + clean radial clearance around forearms & calves — ZERO clipping!)
-    for side in ("L", "R"):
-        fa = skel.b(f"farm_{side}")
-        # Fitted crimson gauntlet sleeve + flared buccaneer pirate gauntlet cuff
-        all_objs.append(add_fitted_bone_collar(
-            f"CapGauntletSleeve_{side}", fa, 0.44, 0.94,
-            0.044 * b * s, 0.032 * b * s, mat_crimson, segs=18, thickness=0.007 * s,
-        ))
-        all_objs.append(add_fitted_bone_collar(
-            f"CapGauntletCuff_{side}", fa, 0.34, 0.50,
-            0.056 * b * s, 0.047 * b * s, mat_crimson, segs=18, thickness=0.010 * s,
-        ))
-
-        sh = skel.b(f"shin_{side}")
-        # Flared buccaneer pirate boot cuff (generous radius cleanly clears calf muscle 360 deg!)
-        all_objs.append(add_fitted_bone_collar(
-            f"CapBootCuff_{side}", sh, 0.22, 0.40,
-            0.074 * b * s, 0.065 * b * s, mat_crimson, segs=20, thickness=0.011 * s,
-        ))
-        # Lower crimson boot shaft trim cleanly joining cuff into ankle/boot
-        all_objs.append(add_fitted_bone_collar(
-            f"CapBootShaft_{side}", sh, 0.36, 0.92,
-            0.063 * b * s, 0.042 * b * s, mat_crimson, segs=18, thickness=0.007 * s,
-        ))
-
-    # 8. Domed Brushed-Metallic Vibranium Shield (flush on left forearm, clean rear leather straps!)
-    #    + Clean Translucent Outer Ricochet Swoosh (strictly outside rim — ZERO intersection!)
-    all_objs.extend(_build_vibranium_shield_and_swoosh(
-        skel.b("farm_L"), skel.b("hand_L"), s,
-        mat_shield_red, mat_shield_white, mat_shield_blue, mat_silver,
-        mat_steel_back, mat_leather, mat_kinetic_arc,
-    ))
-
-    # 9. Cracked Cobblestone & Shattered Brick Diorama Plinth (Z = 0.0, footprint radius <= 0.34)!
-    all_objs.extend(_build_cap_cobblestone_brick_plinth(
-        skel.b("foot_L"), skel.b("foot_R"), s, mat_cobble, mat_brick,
-    ))
+    occluders = [statue, belt_obj] + helm_objs + stripes_objs + rigged_garments[1:]
+    bake_bvh_ao_and_paint(
+        statue, occluders, paint_cap,
+        shadow_tint_hex="#0c1c48", ao_strength=0.60, cavity_strength=0.40, ao_dist=0.24 * s, n_rays=14,
+    )
 
     ground_scene_objects(all_objs, target_min_z=0.0)
-    export_hero_dual("hero_captain_america", all_objs, models_dir, mobile_dir, mobile_target_tris=2200)
+    export_hero_dual("hero_captain_america", all_objs, models_dir, mobile_dir, mobile_target_tris=4000)
 
 
 # ---------------------------------------------------------------------------
@@ -1193,11 +1320,9 @@ def build_hero_captain_america(models_dir, mobile_dir):
 
 def _build_hulk_tattered_shorts(statue_obj, skel, s, b, mat_purple):
     """
-    Build ONE cohesive, manifold, surface-conformed tattered purple shorts garment wrapping
-    Hulk's waist, hips, glutes, crotch, and upper thighs with an organic sculpted jagged torn hem!
-    Every trunk ring is raycast-projected directly onto Hulk's sculpted statue (plus gentle taut-cloth
-    smoothing over the glute cleft) so the waistband hugs his muscular waist snugly with ZERO
-    boxy flare, ZERO rear slit/pinch, and ZERO body clipping!
+    Build tight, strained, tension-wrinkled shredded dark-purple denim shorts hugging Hulk's
+    actual sculpted hips, glutes, and massive bulging thighs (2-5mm snug clearance — ZERO hovering
+    plastic skirt gap!), with carved cloth wrinkles and ragged uneven torn denim hems!
     """
     bm = bmesh.new()
     abd = skel.b("abdomen")
@@ -1205,23 +1330,20 @@ def _build_hulk_tattered_shorts(statue_obj, skel, s, b, mat_purple):
     th_R = skel.b("thigh_R")
     th_L = skel.b("thigh_L")
 
-    # 1. Surface-Conformed Waist-to-Pelvis Trunk (N = 26 verts -> exact symmetric front/back split!)
-    #    Indices 0..12 = Right half (+rx), Indices 13..25 = Left half (-rx);
-    #    Front center seam straddles (25, 0); Back center seam straddles (12, 13).
-    n_waist = 26
+    n_waist = 28
+    # Project EVERY waist/hip/glute ring snugly onto Hulk's real sculpted torso/hips!
     trunk_specs = [
-        # (bone, t_val, waist_rip_amp, pad_s, min_rx_bs, min_fy_bs)
-        (abd,   0.15, 0.018, 0.0085, 0.118, 0.110),  # Snug stretched waistband gripping lower abs/obliques
-        (abd,   0.02, 0.006, 0.0105, 0.124, 0.116),  # Lower waist transition
-        (pelv,  0.76, 0.000, 0.0125, 0.132, 0.122),  # Upper hips
-        (pelv,  0.48, 0.000, 0.0135, 0.138, 0.126),  # Mid hips / upper glutes
-        (pelv,  0.20, 0.000, 0.0145, 0.142, 0.128),  # Full glute drape
-        (pelv, -0.05, 0.000, 0.0155, 0.144, 0.126),  # Hip-fork level right above crotch split
+        # (bone, t_val, rip_amp, pad_s)
+        (abd,   0.18, 0.015, 0.0025),  # Tight strained ripped waistband hugging lower abs & obliques!
+        (abd,   0.04, 0.006, 0.0040),
+        (pelv,  0.80, 0.000, 0.0052),
+        (pelv,  0.52, 0.000, 0.0058),
+        (pelv,  0.22, 0.000, 0.0064),
+        (pelv, -0.06, 0.000, 0.0070),  # Hip-fork right above leg split
     ]
 
     trunk_rings = []
-    for bone, t_val, rip_a, pad_s, min_rx_bs, min_fy_bs in trunk_specs:
-        raw_pts = []
+    for r_idx, (bone, t_val, rip_a, pad_s) in enumerate(trunk_specs):
         raw_rads = []
         centers = []
         rad_dirs = []
@@ -1229,70 +1351,66 @@ def _build_hulk_tattered_shorts(statue_obj, skel, s, b, mat_purple):
             phi = (2.0 * math.pi / n_waist) * (k + 0.5)
             t_cur = t_val + rip_a * math.sin(phi * 5.0 + 0.6)
             c_pt = bone.point(t_cur, 0.0, 0.0)
-            # In BoneFrame: rx is +X (right), fy is -Y (front), so (+sin(phi), -cos(phi), 0) aligns with (rx, fy)!
             r_dir = (bone.basis @ Vector((math.sin(phi), -math.cos(phi), 0.0))).normalized()
-            ro = c_pt + r_dir * (0.40 * s)
-            ps, _ = _project_to_statue(statue_obj, ro, -r_dir, normal_offset=pad_s * s, max_dist=0.38 * s)
-            # Measure radial distance from bone axis and enforce smooth taut-cloth floor (bridges glute cleft!)
-            proj_r = (ps - c_pt).dot(r_dir)
-            floor_r = math.hypot(math.sin(phi) * min_rx_bs * b * s, math.cos(phi) * min_fy_bs * b * s)
-            r_clamped = max(proj_r, floor_r)
-            raw_rads.append(r_clamped)
+            ro = c_pt + r_dir * (0.45 * s)
+            ps, _ = _project_to_statue(statue_obj, ro, -r_dir, normal_offset=pad_s * s, max_dist=0.44 * s)
+            proj_r = max(0.08 * s, (ps - c_pt).dot(r_dir))
+            raw_rads.append(proj_r)
             centers.append(c_pt)
             rad_dirs.append(r_dir)
-            raw_pts.append(c_pt + r_dir * r_clamped)
 
-        # 3-pass taut-fabric radial smooth (eliminates any inward pinch across glute cleft or hip creases!)
+        # Gentle taut-fabric radial smooth so fabric bridges the glute cleft cleanly without billowing out!
         sm_rads = list(raw_rads)
-        for _ in range(3):
+        for _ in range(2):
             nxt = []
             for k in range(n_waist):
                 avg_r = 0.25 * sm_rads[(k - 1) % n_waist] + 0.50 * sm_rads[k] + 0.25 * sm_rads[(k + 1) % n_waist]
-                # Keep outward envelope so taut fabric bridges cleanly over valleys without dipping inside!
-                nxt.append(max(sm_rads[k], avg_r))
+                nxt.append(max(sm_rads[k], avg_r * 0.995))
             sm_rads = nxt
 
         ring = []
         for k in range(n_waist):
             phi = (2.0 * math.pi / n_waist) * (k + 0.5)
-            fold = 0.0022 * s * math.cos(phi * 6.0)
-            pt = centers[k] + rad_dirs[k] * (sm_rads[k] + fold)
+            # Subtle sculpted diagonal denim tension wrinkles radiating from waist & hips!
+            wrinkle = 0.0024 * s * math.sin(phi * 9.0 + r_idx * 1.15) * (0.35 + 0.65 * (r_idx / 5.0))
+            pt = centers[k] + rad_dirs[k] * (sm_rads[k] + wrinkle)
             ring.append(bm.verts.new(pt))
         trunk_rings.append(ring)
 
     _bm_add_quad_grid(bm, trunk_rings, closed_u=True)
     row_fork = trunk_rings[-1]
 
-    # 2. Manifold Crotch Gusset Bridge splitting the waist tube cleanly into TWO 16-vert leg openings!
+    # Symmetric split at n_waist = 28: 0..13 (Right +X), 14..27 (Left -X)
+    half_n = n_waist // 2
     gusset_L = []
     gusset_R = []
-    for t_p, fy_g in [(-0.22, 0.064 * b * s), (-0.30, 0.000), (-0.22, -0.064 * b * s)]:
-        gusset_L.append(bm.verts.new(pelv.point(t_p, -0.015 * b * s, fy_g)))
-        gusset_R.append(bm.verts.new(pelv.point(t_p,  0.015 * b * s, fy_g)))
+    for t_p, fy_g in [(-0.20, 0.075 * s), (-0.28, 0.000), (-0.20, -0.075 * s)]:
+        gusset_L.append(bm.verts.new(pelv.point(t_p, -0.016 * s, fy_g)))
+        gusset_R.append(bm.verts.new(pelv.point(t_p,  0.016 * s, fy_g)))
 
-    # 4 manifold crotch-floor quads connecting front fly (25, 0) to back seam (12, 13)
-    bm.faces.new((row_fork[25], row_fork[0], gusset_R[0], gusset_L[0]))
+    bm.faces.new((row_fork[n_waist - 1], row_fork[0], gusset_R[0], gusset_L[0]))
     bm.faces.new((gusset_L[0], gusset_R[0], gusset_R[1], gusset_L[1]))
     bm.faces.new((gusset_L[1], gusset_R[1], gusset_R[2], gusset_L[2]))
-    bm.faces.new((gusset_L[2], gusset_R[2], row_fork[12], row_fork[13]))
+    bm.faces.new((gusset_L[2], gusset_R[2], row_fork[half_n - 1], row_fork[half_n]))
 
-    # Two 16-vertex closed leg opening loops
-    loop_R = [row_fork[k] for k in range(0, 13)] + [gusset_R[2], gusset_R[1], gusset_R[0]]
-    loop_L = [row_fork[k] for k in range(13, 26)] + [gusset_L[0], gusset_L[1], gusset_L[2]]
+    loop_R = [row_fork[k] for k in range(0, half_n)] + [gusset_R[2], gusset_R[1], gusset_R[0]]
+    loop_L = [row_fork[k] for k in range(half_n, n_waist)] + [gusset_L[0], gusset_L[1], gusset_L[2]]
 
-    # 3. Smoothly Loft Both Upper-Thigh Shorts Legs Down to Organic Sculpted Jagged Torn Hems!
+    # 3. Snug A-Pose Conformed Shredded Denim Thigh Legs (arms are high out of the way -> 100% clean raycasts!)
     for side, th, start_loop, phase in [
         ("R", th_R, loop_R, 0.45),
-        ("L", th_L, loop_L, 2.15),
+        ("L", th_L, loop_L, 2.35),
     ]:
         n_loop = len(start_loop)
+        # Measure starting angles in world XY around thigh center (zero basis sign ambiguity!)
+        th_c0 = th.point(0.05, 0.0, 0.0)
         raw_angs = []
         start_coords = []
         for v in start_loop:
             p0 = v.co.copy()
             start_coords.append(p0)
-            _, rxl, fyl = th.world_to_local(p0)
-            raw_angs.append(math.atan2(rxl, fyl))
+            # phi = 0 is FRONT (-Y), phi = +pi/2 is RIGHT (+X) — matches trunk_rings convention 100%!
+            raw_angs.append(math.atan2(p0.x - th_c0.x, -(p0.y - th_c0.y)))
 
         angs = [raw_angs[0]]
         for k in range(1, n_loop):
@@ -1304,31 +1422,38 @@ def _build_hulk_tattered_shorts(statue_obj, skel, s, b, mat_purple):
             angs.append(a)
 
         leg_rings = [start_loop]
-        n_leg_rows = 6
+        n_leg_rows = 7
         for jr in range(1, n_leg_rows + 1):
-            frac = jr / float(n_leg_rows)  # 0 -> 1 down to jagged torn hem!
+            frac = jr / float(n_leg_rows)
             ring = []
             for k in range(n_loop):
                 ang = angs[k]
+                # Dramatic shredded comic-book ragged denim hem reaching mid-thigh!
                 t_hem = (
                     0.56
-                    + 0.085 * math.sin(ang * 5.0 + phase)
-                    + 0.045 * math.cos(ang * 8.0 - phase)
-                    + 0.025 * math.sin(ang * 3.0 + 1.2)
+                    + 0.125 * math.sin(ang * 5.0 + phase)
+                    + 0.065 * math.cos(ang * 9.0 - phase)
+                    + 0.040 * math.sin(ang * 3.0 + 1.4)
                 )
-                t_cur = 0.08 + (t_hem - 0.08) * frac
-                base_r = (0.094 * (1.0 - 0.16 * t_cur) + 0.011 * (frac ** 2.0)) * b * s
-                pleat = 0.004 * s * math.cos(ang * 6.0 + phase) * frac
-                target_pt = th.point(t_cur, math.sin(ang) * (base_r + pleat), math.cos(ang) * (base_r * 0.98 + pleat))
-                blend = min(1.0, frac / 0.34)
+                t_cur = 0.06 + (t_hem - 0.06) * frac
+                c_th = th.point(t_cur, 0.0, 0.0)
+                r_dir = Vector((math.sin(ang), -math.cos(ang), 0.0)).normalized()
+                ro = c_th + r_dir * (0.28 * s)
+                ps, _ = _project_to_statue(statue_obj, ro, -r_dir, normal_offset=(0.0055 + 0.0055 * frac) * s, max_dist=0.26 * s)
+                dist_th = (ps - c_th).dot(r_dir)
+                # Guard inner-thigh rays from hitting the opposite leg
+                if dist_th < 0.072 * s or dist_th > 0.140 * s:
+                    dist_th = (0.106 * (1.0 - 0.14 * t_cur) + 0.008 * frac) * s
+                wrinkle = 0.0025 * s * math.cos(ang * 7.0 + phase + frac * 2.2) * frac
+                target_pt = c_th + r_dir * (dist_th + wrinkle)
+                blend = min(1.0, frac / 0.25)
                 blend_s = blend * blend * (3.0 - 2.0 * blend)
-                pt = start_coords[k].lerp(target_pt, blend_s) if frac < 0.34 else target_pt
+                pt = start_coords[k].lerp(target_pt, blend_s) if frac < 0.25 else target_pt
                 ring.append(bm.verts.new(pt))
             leg_rings.append(ring)
 
         _bm_add_quad_grid(bm, leg_rings, closed_u=True)
 
-    # Finalize BEFORE solidify so Subsurf + BVH clearance run cleanly on the single-wall cloth shell!
     _ensure_outward_normals(bm, pelv.point(0.35, 0.0, 0.0))
     mesh = bpy.data.meshes.new("HulkTatteredPurpleShorts")
     bm.to_mesh(mesh)
@@ -1338,23 +1463,15 @@ def _build_hulk_tattered_shorts(statue_obj, skel, s, b, mat_purple):
     link_obj(shorts)
     shorts.data.materials.append(mat_purple)
 
-    # 1. Subdivide smoothly for organic cloth folds & sculpted torn-hem curves
     sub = shorts.modifiers.new("ShortsSubsurf", 'SUBSURF')
     sub.levels = 1
     sub.render_levels = 1
     apply_modifiers(shorts)
 
-    # 2. Enforce guaranteed ZERO clipping against Hulk's sculpted body BEFORE solidifying outward!
-    enforce_body_clearance(shorts, [statue_obj], min_gap=0.013, smooth_iters=5)
-
-    # 3. Solidify strictly OUTWARD so inner surface stays >= 0.013 clear and outer hem reads thick & crisp!
-    sol = shorts.modifiers.new("ShortsThick", 'SOLIDIFY')
-    sol.thickness = 0.011 * s
-    sol.offset = 1.0
-    apply_modifiers(shorts)
+    # Keep as clean single-wall cloth shell during Armature posing; BVH clearance & outward Solidify
+    # run AFTER posing so ZERO skin ever pokes through the posed waistband or hips!
+    enforce_body_clearance(shorts, [statue_obj], min_gap=0.006, smooth_iters=3)
     set_smooth(shorts)
-
-    _paint_solid_cavity(shorts, "#7c3aed", cavity_strength=0.46, rim_hex="#a78bfa")
     return shorts
 
 
@@ -1590,151 +1707,209 @@ def _build_hulk_gamma_rubble_plinth(foot_L, foot_R, s, mat_asphalt, mat_concrete
 
 def build_hero_hulk(models_dir, mobile_dir):
     """
-    Build & dual-export THE INCREDIBLE HULK — collector-grade cohesive Gamma Titan sculpt:
-      - ONE unified, massively powerful, smoothly-sculpted Gamma Titan physique built cleanly via
-        `build_anatomical_statue(scale=1.22, bulk=1.34, musculature=1.18, smooth_iters=18,
-        voxel_size=0.0068, decimate_ratio=0.42)` — ZERO protruding balloon spheres!
-      - Vivid green gamma skin (`#22c55e` / `#16a34a` with natural deep-forest cavity wash)
-      - ONE cohesive manifold sculpted tattered purple shorts garment (`enforce_body_clearance`,
-        `min_gap=0.014`) with organic sculpted jagged torn hem (NO bulbous balls or flat spikes!)
-      - Cohesive voxel-remeshed tousled dark-emerald/black comic Hulk hair volume, fierce shadowed
-        brows, glowing gamma eyes, and crisp sculpted white gritted teeth
-      - Both massive bare feet firmly grounded into cracked gamma-glowing earth rubble (`r <= 0.35`)!
+    Build & dual-export THE INCREDIBLE HULK — true production-grade Gamma Titan collectible:
+      - Built via `build_rigged_superhero_statue(archetype='brute')`: real A-pose anatomical ecorche
+        (broad squared pecs, 6-pack abs, serratus anterior, towering traps, flaring lats, 3-head deltoids,
+        bicep/tricep/forearm muscles, MASSIVE 5-fingered knuckled smashing fists, sweeping teardrop quads,
+        real patella, diamond calves, 5 sculpted toes, and a fierce roaring comic-book head with recessed
+        eyes & curved individual teeth!) posed cleanly with Blender Armature Dual-Quaternion skinning!
+      - Sharp layered shaggy jet-black comic hair blades (`add_layered_comic_hair`) — ZERO bowl-cut wig!
+      - Tight, tension-wrinkled shredded dark-plum denim shorts hugging hips & bulging thighs!
+      - Multi-ray BVH Ambient Occlusion + earthy Marvel collectible olive-emerald paint shading!
     """
     clear_scene()
     all_objs = []
 
-    s = 1.22
-    b = 1.34
-    pose = {
-        "pelvis_offset": (0.00, 0.00, -0.05),
-        "pelvis_rot": (6, -2, 8),
-        "spine_rot": (7, 2, -5),
-        "chest_rot": (8, 2, -8),
-        "neck_rot": (-12, 0, 4),
-        "head_rot": (-10, -2, 4),
-        # Grounded level Gamma-Stomp stance centered solidly inside r <= 0.35 crater plinth!
-        "hip_L": (-22, 4, -5),
-        "knee_L": 30,
-        "ankle_L": (-18, 0, 0),
-        "hip_R": (-10, -4, 5),
-        "knee_R": 20,
-        "ankle_R": (-20, 0, 0),
-        # Towering colossal right smash fist cocked high overhead-outward!
-        "shoulder_R": (-155, 22, -16),
-        "elbow_R": 48,
-        "elbow_twist_R": -16,
-        # Powerful left smash fist driving aggressively forward-low!
-        "shoulder_L": (-52, 26, -14),
-        "elbow_L": 58,
-        "elbow_twist_L": 16,
+    # Iconic ferocious crouched HULK SMASH power-roar pose using exact world aim vectors!
+    # Head looking straight ahead roaring fiercely, BOTH huge knuckled smash fists coiled forward/raised!
+    pose_cfg = {
+        "pelvis_offset": (0.0, 0.0, -0.06),
+        "pelvis": (4, 0, 8),
+        "spine": (6, 0, -5),
+        "chest": (5, 0, -5),
+        "neck": (-8, 0, 3),
+        "head": (-7, 0, 3),
+        # Grounded wide crouched Gamma-Stomp stance (both 5-toed bare feet planted solidly on crater rubble!)
+        "thigh_L_dir": (-0.22, -0.44, -0.87),
+        "shin_L_dir": (-0.12,  0.14, -0.98),
+        "foot_L_dir": (-0.14, -0.98, -0.10),
+        "thigh_R_dir": ( 0.24, -0.20, -0.95),
+        "shin_R_dir": ( 0.16,  0.16, -0.97),
+        "foot_R_dir": ( 0.16, -0.98, -0.10),
+        # Right smash arm cocked powerfully out-forward, elbow bent fiercely up with massive fist raised!
+        "uarm_R_dir": ( 0.78, -0.44,  0.22),
+        "uarm_R_roll": 18.0,
+        "farm_R_dir": (-0.12, -0.48,  0.86),
+        "farm_R_roll": -28.0,
+        # Left smash arm braced muscularly down-outward, elbow coiled fiercely forward-inward!
+        "uarm_L_dir": (-0.66, -0.34, -0.64),
+        "uarm_L_roll": -18.0,
+        "farm_L_dir": ( 0.24, -0.90, -0.30),
+        "farm_L_roll": 36.0,
     }
-    skel = HeroSkeleton(scale=s, bulk=b, pose=pose)
 
-    # PBR Materials (vivid comic gamma green, rich violet shorts, dark-emerald/black hair)
+    # Earthy Sideshow-Collectible PBR Materials (low specular on hair/denim -> NO grey plastic glare!)
     mat_body = make_pbr_mat(
-        "HulkGammaBody", color_hex="#16a34a", metallic=0.03, roughness=0.44,
-        coat=0.14, coat_roughness=0.30, use_vertex_color=True, mobile_mat_type=0,
+        "HulkGammaSkin", color_hex="#337d24", metallic=0.0, roughness=0.56,
+        coat=0.05, coat_roughness=0.45, specular=0.24, use_vertex_color=True, mobile_mat_type=0,
     )
-    mat_purple_cloth = make_pbr_mat(
-        "HulkTatteredPurple", color_hex="#7c3aed", metallic=0.02, roughness=0.70,
-        sheen=0.34, use_vertex_color=True, mobile_mat_type=0,
+    mat_purple_denim = make_pbr_mat(
+        "HulkTornDenim", color_hex="#472669", metallic=0.0, roughness=0.92,
+        coat=0.0, sheen=0.16, specular=0.06, use_vertex_color=True, mobile_mat_type=0,
     )
     mat_hair = make_pbr_mat(
-        "HulkTousledHair", color_hex="#0f1f18", metallic=0.04, roughness=0.58,
-        sheen=0.18, use_vertex_color=True, mobile_mat_type=0,
+        "HulkShaggyHair", color_hex="#070a08", metallic=0.0, roughness=0.96,
+        coat=0.0, sheen=0.0, specular=0.0, use_vertex_color=True, mobile_mat_type=0,
+    )
+    mat_eye_white = make_pbr_mat(
+        "HulkEyeSclera", color_hex="#cfd9cf", metallic=0.0, roughness=0.22,
+        coat=0.35, specular=0.35, mobile_mat_type=2,
+    )
+    mat_iris = make_pbr_mat(
+        "HulkGammaIris", color_hex="#16a34a", metallic=0.0, roughness=0.14,
+        coat=0.45, emission_hex="#16a34a", emission_strength=0.38, mobile_mat_type=3,
     )
     mat_teeth = make_pbr_mat(
-        "HulkGrittedTeeth", color_hex="#f8fafc", metallic=0.02, roughness=0.22,
-        coat=0.52, mobile_mat_type=2,
+        "HulkIvoryTeeth", color_hex="#f0ede4", metallic=0.0, roughness=0.28,
+        coat=0.35, mobile_mat_type=2,
     )
-    mat_eye = make_pbr_mat(
-        "HulkGammaEye", color_hex="#dcfce7", metallic=0.0, roughness=0.12,
-        emission_hex="#4ade80", emission_strength=2.2, mobile_mat_type=3,
+    mat_maw = make_pbr_mat(
+        "HulkMawDark", color_hex="#21090e", metallic=0.0, roughness=0.72, mobile_mat_type=0,
     )
     mat_asphalt = make_pbr_mat(
-        "HulkCraterEarth", color_hex="#282e38", metallic=0.04, roughness=0.86,
+        "HulkCraterEarth", color_hex="#282e38", metallic=0.04, roughness=0.88,
         use_vertex_color=True, mobile_mat_type=0,
     )
     mat_concrete = make_pbr_mat(
-        "HulkCraterConcrete", color_hex="#606a78", metallic=0.02, roughness=0.88,
+        "HulkCraterConcrete", color_hex="#5c6674", metallic=0.02, roughness=0.90,
         use_vertex_color=True, mobile_mat_type=0,
     )
     mat_gamma_core = make_pbr_mat(
-        "HulkGammaFissure", color_hex="#86efac", metallic=0.0, roughness=0.12,
-        emission_hex="#22c55e", emission_strength=4.2, mobile_mat_type=3,
+        "HulkGammaFissure", color_hex="#86efac", metallic=0.0, roughness=0.14,
+        emission_hex="#22c55e", emission_strength=3.6, mobile_mat_type=3,
     )
 
-    # 1. ONE Cohesive, Massively Powerful, Smoothly-Sculpted Gamma Titan Physique!
-    statue = build_anatomical_statue(
+    # 1. Production-Grade Rigged & Posed Anatomical Hulk Statue + A-Pose Fitted Shredded Shorts + Face Inserts!
+    statue, face_inserts, rigged_garments, skel = build_rigged_superhero_statue(
         "HulkBodySculpt",
-        skel,
-        cfg={
-            "musculature": 1.18,
-            "lean": 1.06,
-            "include_head": True,
-            "include_boots": True,
-            "voxel_size": 0.0068,
-            "smooth_iters": 18,
-            "decimate_ratio": 0.42,
-            "hands": {"L": "fist", "R": "fist"},
-        },
-        mat=mat_body,
+        archetype="brute",
+        pose_cfg=pose_cfg,
+        hand_styles={"L": "fist", "R": "fist"},
+        mat_body=mat_body,
+        mat_eye_white=mat_eye_white,
+        mat_iris=mat_iris,
+        mat_teeth=mat_teeth,
+        mat_maw=mat_maw,
+        include_head=True,
+        extra_rigged_objs_fn=lambda apose_statue, apose_skel: [
+            _build_hulk_tattered_shorts(apose_statue, apose_skel, apose_skel.scale, apose_skel.bulk, mat_purple_denim),
+        ],
     )
     all_objs.append(statue)
-
-    # 2. Vivid Green Gamma Skin (`#22c55e` / `#16a34a`) with Natural Cavity Wash & Fierce Face Shading!
-    GAMMA_HI = hex_to_srgb("#22c55e")
-    GAMMA_BASE = hex_to_srgb("#16a34a")
-    GAMMA_DEEP = hex_to_srgb("#14532d")
-    GAMMA_SHORTS_SHADOW = hex_to_srgb("#114226")
-    MAW_DARK = hex_to_srgb("#240b12")
-    HAIR_ROOT = hex_to_srgb("#0d1c15")
-
+    all_objs.extend(face_inserts)
+    shorts_obj = rigged_garments[0]
+    s = skel.scale
+    b = skel.bulk
     head = skel.b("head")
 
-    def paint_hulk(wpos, wnorm):
-        bname, bt, _ = skel.closest_bone(wpos)
+    # Enforce strict post-pose clearance BEFORE outward Solidify -> ZERO green skin poke-through anywhere!
+    enforce_body_clearance(shorts_obj, [statue], min_gap=0.0105, smooth_iters=3)
+    sol_sh = shorts_obj.modifiers.new("ShortsThick", 'SOLIDIFY')
+    sol_sh.thickness = 0.0065 * s
+    sol_sh.offset = 1.0
+    apply_modifiers(shorts_obj)
+    set_smooth(shorts_obj)
+    all_objs.append(shorts_obj)
 
-        if bname == "head":
-            th, rxh, fyh = head.world_to_local(wpos)
-            # Dark snarling mouth interior recessed behind sculpted white gritted teeth
-            if fyh > 0.042 * s and 0.14 < th < 0.27 and abs(rxh) < 0.042 * s:
-                return MAW_DARK
-            # Dark-emerald/black scalp beneath cohesive tousled hair volume
-            if th > 0.70 or (fyh < -0.012 * s and th > 0.34):
-                return HAIR_ROOT
-            # Deep fierce shadowed eye-sockets & angry brow crease
-            if fyh > 0.046 * s and 0.42 < th < 0.54 and abs(rxh) < 0.044 * s:
-                return GAMMA_DEEP
+    # Fierce Sculpted Dark Eyebrows hugging Hulk's furrowed brow ridge so his angry glare pops!
+    bm_brows = bmesh.new()
+    for sign in (-1.0, 1.0):
+        b_pts = []
+        for tz_b, rx_b in [(0.538, sign * 0.009), (0.578, sign * 0.032), (0.562, sign * 0.056)]:
+            ro = head.point(tz_b, rx_b * (head.length / 0.180), 0.18 * s)
+            tgt = head.point(tz_b, 0.0, 0.0)
+            ps, _ = _project_to_statue(statue, ro, (tgt - ro).normalized(), normal_offset=0.003 * s)
+            b_pts.append(ps)
+        _bm_add_swept_tube(bm_brows, b_pts, [0.0075 * s, 0.0082 * s, 0.0055 * s], segs=7)
+    brows_obj = _finalize_bmesh("HulkFurrowedBrows", bm_brows, mat_hair, smooth=True)
+    _paint_solid_cavity(brows_obj, "#070b09", cavity_strength=0.40)
+    all_objs.append(brows_obj)
 
-        # Subtle natural ambient shadow on inner pelvis/upper-thigh skin tucked inside hollow purple shorts
-        if bname == "pelvis":
-            return GAMMA_SHORTS_SHADOW
-        if bname in ("thigh_L", "thigh_R"):
-            tt, _, _ = skel.b(bname).world_to_local(wpos)
-            if tt < 0.35:
-                return GAMMA_SHORTS_SHADOW
+    # 2. Sharp Layered Shaggy Jet-Black Comic Hair Blades (ZERO Mushroom Afro, ZERO Eye Obstruction!)
+    hair_obj = add_layered_comic_hair(
+        "HulkShaggyHairBlades",
+        head,
+        mat_hair,
+        statue_obj=statue,
+        style="shaggy_wild",
+        scale_mult=1.04,
+    )
+    all_objs.append(hair_obj)
 
-        # Vivid comic green gamma skin with natural top-lit emerald ridges & deep forest shadow valleys
-        sun = max(0.0, min(1.0, wnorm.z * 0.55 - wnorm.y * 0.25 + 0.36))
-        if sun > 0.52:
-            return lerp_rgb(GAMMA_BASE, GAMMA_HI, (sun - 0.52) / 0.48 * 0.85)
-        return lerp_rgb(GAMMA_DEEP, GAMMA_BASE, sun / 0.52)
-
-    paint_statue_vertex_colors(statue, paint_hulk, cavity_strength=0.46)
-
-    # 3. ONE Cohesive Smooth Sculpted Tattered Purple Shorts Garment (`enforce_body_clearance`)!
-    all_objs.append(_build_hulk_tattered_shorts(statue, skel, s, b, mat_purple_cloth))
-
-    # 4. Cohesive Voxel-Remeshed Tousled Dark-Emerald/Black Hair + Furrowed Brows + Eyes + Gritted Teeth!
-    all_objs.extend(_build_hulk_head_hair_and_face(statue, head, s, mat_hair, mat_teeth, mat_eye))
-
-    # 5. Grounded Cracked Gamma-Glowing Earth & Shattered Concrete Rubble Plinth (`r <= 0.35`, `Z = 0.0`)!
-    all_objs.extend(_build_hulk_gamma_rubble_plinth(
+    # 4. Grounded Cracked Gamma-Glowing Earth & Shattered Concrete Rubble Plinth (`r <= 0.35`)!
+    plinth_objs = _build_hulk_gamma_rubble_plinth(
         skel.b("foot_L"), skel.b("foot_R"), s,
         mat_asphalt, mat_concrete, mat_gamma_core,
-    ))
+    )
+    all_objs.extend(plinth_objs)
+
+    # 5. Multi-Ray BVH Ambient Occlusion + Collectible Paint Master Shading across Body, Shorts & Hair!
+    occluders = [statue, shorts_obj, hair_obj]
+
+    GAMMA_HI = hex_to_srgb("#4da336")    # Sunlit olive-emerald muscle ridge
+    GAMMA_BASE = hex_to_srgb("#337d24")  # Rich classic Marvel comic Hulk midtone
+    GAMMA_DEEP = hex_to_srgb("#184515")  # Deep organic muscle shadow
+    HAIR_ROOT = hex_to_srgb("#0b120d")
+    LIP_DARK = hex_to_srgb("#21521a")
+
+    def paint_hulk(wpos, wnorm, ao):
+        bname, bt, _ = skel.closest_bone(wpos)
+        if bname == "head":
+            th, rxh, fyh = head.world_to_local(wpos)
+            # Dark hair root blend strictly under scalp/nape
+            if th > 0.72 or (fyh < -0.025 * s and th > 0.32):
+                return HAIR_ROOT
+            # Subtle brow & lip richness
+            if fyh > 0.055 * s and 0.14 < th < 0.29 and abs(rxh) < 0.055 * s:
+                return LIP_DARK
+
+        sun = max(0.0, min(1.0, wnorm.z * 0.50 - wnorm.y * 0.22 + 0.42))
+        if sun > 0.55:
+            return lerp_rgb(GAMMA_BASE, GAMMA_HI, ((sun - 0.55) / 0.45) * 0.85)
+        return lerp_rgb(GAMMA_DEEP, GAMMA_BASE, sun / 0.55)
+
+    bake_bvh_ao_and_paint(
+        statue, occluders, paint_hulk,
+        shadow_tint_hex="#0e2610", ao_strength=0.68, cavity_strength=0.45, ao_dist=0.28 * s, n_rays=16,
+    )
+
+    DENIM_HI = hex_to_srgb("#552b7d")
+    DENIM_BASE = hex_to_srgb("#3b1c59")
+    DENIM_FRAY = hex_to_srgb("#6d4496")  # Subtle worn frayed torn denim hem edges!
+    min_sh_z = min(v.co.z for v in shorts_obj.data.vertices)
+
+    def paint_shorts(wpos, wnorm, ao):
+        if wpos.z < min_sh_z + 0.028 * s:
+            return DENIM_FRAY
+        up = max(0.0, min(1.0, wnorm.z * 0.5 + 0.5))
+        return lerp_rgb(DENIM_BASE, DENIM_HI, up * 0.45)
+
+    bake_bvh_ao_and_paint(
+        shorts_obj, occluders, paint_shorts,
+        shadow_tint_hex="#180828", ao_strength=0.76, cavity_strength=0.55, ao_dist=0.22 * s, n_rays=14,
+    )
+
+    HAIR_DARK = hex_to_srgb("#0b0f0d")
+    HAIR_SHEEN = hex_to_srgb("#18241d")
+
+    def paint_hair(wpos, wnorm, ao):
+        up = max(0.0, min(1.0, wnorm.z * 0.5 + 0.5))
+        return lerp_rgb(HAIR_DARK, HAIR_SHEEN, up * 0.35)
+
+    bake_bvh_ao_and_paint(
+        hair_obj, occluders, paint_hair,
+        shadow_tint_hex="#050706", ao_strength=0.75, cavity_strength=0.48, ao_dist=0.16 * s, n_rays=12,
+    )
 
     ground_scene_objects(all_objs, target_min_z=0.0)
-    export_hero_dual("hero_hulk", all_objs, models_dir, mobile_dir, mobile_target_tris=2200)
+    export_hero_dual("hero_hulk", all_objs, models_dir, mobile_dir, mobile_target_tris=4200)

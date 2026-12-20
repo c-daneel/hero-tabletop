@@ -22,7 +22,6 @@ from sculpt_core import (
     add_fitted_bone_collar,
     add_tapered_curve_mesh,
     apply_modifiers,
-    build_anatomical_statue,
     clear_scene,
     enforce_body_clearance,
     export_hero_dual,
@@ -34,6 +33,14 @@ from sculpt_core import (
     paint_statue_vertex_colors,
     rot_deg,
     set_smooth,
+)
+from anatomy_sculpt import (
+    add_apose_fitted_belt,
+    add_apose_fitted_sleeve_or_cuff,
+    add_sculpted_eyebrows,
+    bake_bvh_ao_and_paint,
+    build_rigged_superhero_statue,
+    hand_axes,
 )
 
 
@@ -369,17 +376,18 @@ def _add_curved_armor_shell(
 # 1. VILLAIN GREEN GOBLIN — CACKLING AERIAL SWOOP ON BAT-WINGED GLIDER
 # ===========================================================================
 
-def _build_goblin_head_and_hood(head, neck, body_obj, s, m_skin, m_purple_cloth, m_eye_yellow, m_maw_dark, m_teeth):
+def _build_goblin_head_and_hood(head, neck, body_obj, s, m_skin, m_purple_cloth, m_eye_yellow):
     """
-    Sculpt Green Goblin's unmistakable maniacal cackling head & organically draped purple cap:
+    Sculpt Green Goblin's unmistakable maniacal cackling head & organically draped purple cap
+    scaled strictly by `head.length / 0.180` (real sculpted open roaring mouth & curved teeth are
+    now built directly by `anatomy_sculpt`!):
       - Long razor-pointed emerald Goblin ears piercing cleanly out the sides of his cap
       - Wicked steeply arched eyebrows, hooked Goblin nose, gaunt cheeks & sharp chin
       - Glowing demonic yellow slanted almond eyes (`mobile_mat_type=3`)
-      - Wide ear-to-ear toothy maniacal grin with 10 sculpted ivory-white teeth
-      - Resculpted royal-purple Goblin cap hugging his skull snugly and curving organically
-        backward & downward into a soft draped pointed cloth tail (NO stiff banana-cone!).
+      - Organic royal-purple Goblin cap hugging skull with widow's peak & drooping cloth tail!
     """
     objs = []
+    s = head.length / 0.180
 
     # A) Pointed Goblin Ears + Wicked Arched Brows + Hooked Nose + Gaunt Chin (clean smooth emerald!)
     bm_feat = bmesh.new()
@@ -452,65 +460,21 @@ def _build_goblin_head_and_hood(head, neck, body_obj, s, m_skin, m_purple_cloth,
     bm_eyes = bmesh.new()
     for sign in (-1.0, 1.0):
         e_pts = [
-            head.point(0.470, sign * 0.012 * s, 0.073 * s),
-            head.point(0.505, sign * 0.028 * s, 0.073 * s),
-            head.point(0.555, sign * 0.047 * s, 0.060 * s),
+            head.point(0.475, sign * 0.012 * s, 0.075 * s),
+            head.point(0.512, sign * 0.029 * s, 0.075 * s),
+            head.point(0.562, sign * 0.049 * s, 0.062 * s),
         ]
         _bm_add_swept_tube(bm_eyes, e_pts, [0.0040 * s, 0.0102 * s, 0.0035 * s], segs=6, cap_ends=True)
     objs.append(_finalize_bmesh("GoblinDemonicEyes", bm_eyes, m_eye_yellow, smooth=True))
 
-    # C) Wide Maniacal Dark Grinning Maw Cavity + 10 Gleaming Ivory-White Grinning Teeth
-    bm_maw = bmesh.new()
-    maw_pts = []
-    maw_rads = []
-    for k in range(9):
-        u = (k / 8.0) * 2.0 - 1.0
-        ang = u * math.radians(64)
-        t_m = 0.175 + 0.120 * (u * u)
-        rx_m = math.sin(ang) * 0.055 * s
-        fy_m = math.cos(ang) * 0.073 * s + 0.006 * s
-        maw_pts.append(head.point(t_m, rx_m, fy_m))
-        maw_rads.append((0.019 * (1.0 - 0.55 * (u * u))) * s)
-    _bm_add_swept_tube(bm_maw, maw_pts, maw_rads, segs=6, cap_ends=True)
-    objs.append(_finalize_bmesh("GoblinGrinCavity", bm_maw, m_maw_dark, smooth=True))
-
-    bm_teeth = bmesh.new()
-    for ang_d in (-46, -28, -10, 10, 28, 46):
-        u = ang_d / 64.0
-        ang = math.radians(ang_d)
-        ca, sa = math.cos(ang), math.sin(ang)
-        t_top = 0.244 + 0.102 * (u * u)
-        rx_t = sa * 0.056 * s
-        fy_t = ca * 0.079 * s + 0.007 * s
-        flen = 0.021 if abs(ang_d) in (28, 46) else 0.017
-        p0 = head.point(t_top, rx_t, fy_t)
-        p1 = head.point(t_top - flen / 0.16, rx_t * 0.96, fy_t + 0.003 * s)
-        _bm_add_swept_tube(bm_teeth, [p0, p1], [0.0054 * s, 0.0018 * s], segs=5, cap_ends=True)
-
-    for ang_d in (-32, -11, 11, 32):
-        u = ang_d / 64.0
-        ang = math.radians(ang_d)
-        ca, sa = math.cos(ang), math.sin(ang)
-        t_bot = 0.114 + 0.102 * (u * u)
-        rx_t = sa * 0.053 * s
-        fy_t = ca * 0.079 * s + 0.007 * s
-        p0 = head.point(t_bot, rx_t, fy_t)
-        p1 = head.point(t_bot + 0.016 / 0.16, rx_t * 0.96, fy_t + 0.002 * s)
-        _bm_add_swept_tube(bm_teeth, [p0, p1], [0.0050 * s, 0.0018 * s], segs=5, cap_ends=True)
-    objs.append(_finalize_bmesh("GoblinGrinTeeth", bm_teeth, m_teeth, smooth=True))
-
-    # D) Resculpted Iconic Purple Goblin Cap — Snug Skull-Hugging Cowl + Organic Drooping Cloth Tail!
-    # Hugs forehead/temples with a sinister widow's peak (clearing pointed ears cleanly!), wraps
-    # smoothly around the cranium, and drapes organically BACKWARD & DOWNWARD over his upper back
-    # with natural soft cloth folds and a gently curled cloth tip (NO stiff sticking-up banana-cone!).
+    # C) Resculpted Iconic Purple Goblin Cap — Snug Skull-Hugging Cowl + Organic Drooping Cloth Tail!
     bm_hood = bmesh.new()
     u_segs = 20
-    # Cross-section stations from snug hairline brow -> skull dome -> gathered cloth fold -> drooping tail
     hood_rings_def = [
         # (t_center, t_half, rx_rad, fy_top, fy_side, fy_bot, x_drape, fold_amp)
-        (0.58, 0.28, 0.072,  0.072,  0.012, -0.058,  0.000, 0.002),  # Snug brow hairline -> temples -> nape
-        (0.66, 0.45, 0.078,  0.036, -0.022, -0.078, -0.004, 0.004),  # High skull-hugging cranium crown
-        (0.62, 0.45, 0.075, -0.024, -0.068, -0.098, -0.010, 0.006),  # Rear occiput crown dome
+        (0.62, 0.27, 0.073,  0.072,  0.012, -0.058,  0.000, 0.002),  # Snug brow hairline cleanly above eyes!
+        (0.69, 0.44, 0.078,  0.036, -0.022, -0.078, -0.004, 0.004),  # High skull-hugging cranium crown
+        (0.64, 0.44, 0.075, -0.024, -0.068, -0.098, -0.010, 0.006),  # Rear occiput crown dome
         (0.52, 0.30, 0.058, -0.090, -0.114, -0.126, -0.018, 0.008),  # Softly gathered cloth fold behind head
         (0.30, 0.20, 0.044, -0.148, -0.162, -0.170, -0.028, 0.007),  # Naturally curving downward over upper back
         (0.04, 0.13, 0.030, -0.198, -0.206, -0.212, -0.036, 0.005),  # Draped drooping cloth mid-tail
@@ -741,16 +705,18 @@ def _build_goblin_costume_props(skel, body_obj, s, b, m_purple_cloth, m_leather,
     bm_toes = bmesh.new()
     for side in ("L", "R"):
         ft = skel.b(f"foot_{side}")
-        ft_fwd = ft.basis @ Vector((0.0, -1.0, 0.0))
-        ft_up = ft.basis @ Vector((0.0, 0.0, 1.0))
-        toe_anchor = ft.point(0.84, 0.0, 0.0)
+        ft_fwd = (ft.end - ft.start)
+        ft_fwd.z = 0.0
+        ft_fwd = ft_fwd.normalized() if ft_fwd.length > 1e-5 else Vector((0.0, -1.0, 0.0))
+        ft_up = Vector((0.0, 0.0, 1.0))
+        toe_anchor = ft.point(0.92, 0.0, 0.0)
         toe_pts = [
             toe_anchor,
-            toe_anchor + ft_fwd * (0.026 * s) + ft_up * (0.005 * s),
-            toe_anchor + ft_fwd * (0.048 * s) + ft_up * (0.022 * s),
-            toe_anchor + ft_fwd * (0.058 * s) + ft_up * (0.044 * s),
+            toe_anchor + ft_fwd * (0.026 * s) + ft_up * (0.006 * s),
+            toe_anchor + ft_fwd * (0.048 * s) + ft_up * (0.024 * s),
+            toe_anchor + ft_fwd * (0.058 * s) + ft_up * (0.046 * s),
         ]
-        _bm_add_swept_tube(bm_toes, toe_pts, [0.028 * s, 0.021 * s, 0.012 * s, 0.0038 * s], segs=8, cap_ends=True)
+        _bm_add_swept_tube(bm_toes, toe_pts, [0.026 * s, 0.020 * s, 0.012 * s, 0.0038 * s], segs=8, cap_ends=True)
     toes_obj = _finalize_bmesh("GoblinPointedBootToes", bm_toes, m_purple_cloth, smooth=True)
     _paint_solid_cavity(toes_obj, "#7e22ce", cavity_strength=0.45, rim_hex="#a855f7")
     objs.append(toes_obj)
@@ -872,30 +838,29 @@ def _build_goblin_costume_props(skel, body_obj, s, b, m_purple_cloth, m_leather,
     _shift_clear_of_blockers([strap_clasp], [body_obj, tunic_obj, collar_obj], chest.basis @ Vector((0.0, -1.0, 0.0)), min_gap=0.007)
     objs.append(strap_clasp)
 
-    # 7) Sculpted Rounded Brown Leather Pumpkin-Bomb Satchel Pouch at Right Hip (BVH-cleared!)
-    pouch_center = pelv.point(0.28, 0.195 * b * s, -0.012 * s)
-    pouch_rot = pelv.basis @ rot_deg(10.0, -16.0, -10.0)
+    # 7) Sculpted Rounded Brown Leather Pumpkin-Bomb Satchel Pouch anchored snugly at hip & bandolier!
+    pouch_center = pelv.point(0.24, 0.156 * b * s, 0.008 * s)
+    pouch_rot = pelv.basis @ rot_deg(8.0, -14.0, -8.0)
     satchel_parts = []
 
     # Contoured rounded saddle-bag pouch body (smooth organic leather curve, NOT a harsh cube!)
     bm_bag = bmesh.new()
     ret_bg = bmesh.ops.create_uvsphere(bm_bag, u_segments=14, v_segments=10, radius=1.0)
     for v in ret_bg["verts"]:
-        # Flatten back slightly against hip, round outer saddle-bag belly, slightly squashed rectangular saddle silhouette
         vx, vy, vz = v.co.x, v.co.y, v.co.z
         vx = math.copysign(abs(vx) ** 0.80, vx) * (0.044 * s)
-        vy = math.copysign(abs(vy) ** 0.72, vy) * (0.072 * s)
-        vz = math.copysign(abs(vz) ** 0.74, vz) * (0.068 * s)
+        vy = math.copysign(abs(vy) ** 0.72, vy) * (0.070 * s)
+        vz = math.copysign(abs(vz) ** 0.74, vz) * (0.066 * s)
         v.co = pouch_center + pouch_rot @ Vector((vx, vy, vz))
     bag_body = _finalize_bmesh("GoblinBombSatchelBody", bm_bag, m_leather, smooth=True)
     satchel_parts.append(bag_body)
 
     # Folded curved leather satchel flap
-    flap_pos = pouch_center + pouch_rot @ Vector((0.014 * s, 0.0, 0.042 * s))
+    flap_pos = pouch_center + pouch_rot @ Vector((0.014 * s, 0.0, 0.040 * s))
     bag_flap = add_faceted_box(
         "GoblinBombSatchelFlap",
         flap_pos,
-        (0.066 * s, 0.136 * s, 0.046 * s),
+        (0.064 * s, 0.132 * s, 0.044 * s),
         pouch_rot @ rot_deg(0.0, 18.0, 0.0),
         m_leather,
         bevel=0.012 * s,
@@ -904,11 +869,11 @@ def _build_goblin_costume_props(skel, body_obj, s, b, m_purple_cloth, m_leather,
     satchel_parts.append(bag_flap)
 
     # Gleaming brass latch clasp on satchel flap
-    clasp_pos = pouch_center + pouch_rot @ Vector((0.045 * s, 0.0, 0.008 * s))
+    clasp_pos = pouch_center + pouch_rot @ Vector((0.044 * s, 0.0, 0.008 * s))
     bag_clasp = add_faceted_box(
         "GoblinBombSatchelClasp",
         clasp_pos,
-        (0.013 * s, 0.026 * s, 0.030 * s),
+        (0.013 * s, 0.026 * s, 0.028 * s),
         pouch_rot,
         m_brass,
         bevel=0.003 * s,
@@ -918,23 +883,24 @@ def _build_goblin_costume_props(skel, body_obj, s, b, m_purple_cloth, m_leather,
 
     # Spare glowing orange pumpkin bomb peeking out from under the leather flap!
     bm_spare = bmesh.new()
-    ret_sp = bmesh.ops.create_icosphere(bm_spare, subdivisions=1, radius=0.028 * s)
-    spare_pos = pouch_center + pouch_rot @ Vector((0.010 * s, -0.036 * s, 0.056 * s))
+    ret_sp = bmesh.ops.create_icosphere(bm_spare, subdivisions=1, radius=0.026 * s)
+    spare_pos = pouch_center + pouch_rot @ Vector((0.010 * s, -0.034 * s, 0.054 * s))
     bmesh.ops.transform(bm_spare, matrix=Matrix.Translation(spare_pos), verts=ret_sp["verts"])
     bag_spare = _finalize_bmesh("GoblinSparePumpkin", bm_spare, m_pumpkin_spare, smooth=True)
     satchel_parts.append(bag_spare)
 
-    # Rigidly clear entire satchel assembly from body & purple tunic hem (ZERO clipping!)
+    # Gently clear satchel against body_obj only (keep it seated snug against hip tunic & bandolier — NEVER floating!)
     hip_out_dir = (pouch_center - pelv_origin).normalized()
-    _shift_clear_of_blockers(satchel_parts, [body_obj, tunic_obj], hip_out_dir, min_gap=0.012)
+    _shift_clear_of_blockers(satchel_parts, [body_obj], hip_out_dir, min_gap=0.006, max_steps=6)
     objs.extend(satchel_parts)
 
     return objs
 
 
-def _build_goblin_glider(skel, s, m_gunmetal, m_purple_steel, m_chrome, m_thruster_glow):
+def _build_goblin_glider(body_obj, skel, s, m_gunmetal, m_purple_steel, m_chrome, m_thruster_glow):
     """
-    Build the sleek metallic Bat-Winged Goblin Glider locked directly underneath BOTH elf-boots:
+    Build the sleek metallic Bat-Winged Goblin Glider locked directly underneath BOTH elf-boots
+    by measuring the actual lowest sole vertices of `body_obj`:
       - Calibrated bright metallic slate-steel airfoil bat-wings (`#64748b, metallic=0.62, roughness=0.28`)
       - Central beveled armored spine, menacing bat-prow cowling & glowing amber sensor slits
       - Twin serrated gleaming chrome-steel nose fangs jutting boldly forward
@@ -946,9 +912,21 @@ def _build_goblin_glider(skel, s, m_gunmetal, m_purple_steel, m_chrome, m_thrust
     foot_L = skel.b("foot_L")
     foot_R = skel.b("foot_R")
 
-    # Exact sole positions beneath both level crouching boots!
-    sole_L = foot_L.point(0.48, 0.0, 0.0) - Vector((0.0, 0.0, 0.030 * s))
-    sole_R = foot_R.point(0.48, 0.0, 0.0) - Vector((0.0, 0.0, 0.030 * s))
+    mw = body_obj.matrix_world
+    def _sole_z(ft_b):
+        mid = ft_b.point(0.50, 0.0, 0.0)
+        best = None
+        for v in body_obj.data.vertices:
+            wp = mw @ v.co
+            if (wp.x - mid.x) ** 2 + (wp.y - mid.y) ** 2 < (0.14 * s) ** 2:
+                if best is None or wp.z < best:
+                    best = wp.z
+        return best if best is not None else (mid.z - 0.030 * s)
+
+    zL = _sole_z(foot_L)
+    zR = _sole_z(foot_R)
+    sole_L = Vector((foot_L.point(0.48, 0.0, 0.0).x, foot_L.point(0.48, 0.0, 0.0).y, zL))
+    sole_R = Vector((foot_R.point(0.48, 0.0, 0.0).x, foot_R.point(0.48, 0.0, 0.0).y, zR))
 
     # Build orthonormal glider basis: X = wing span (L->R), Y = rear (+Y), Z = deck normal (+Z)
     g_right = sole_R - sole_L
@@ -1051,7 +1029,7 @@ def _build_goblin_glider(skel, s, m_gunmetal, m_purple_steel, m_chrome, m_thrust
     # 4) Armored Foot Deck Plates & Curved Chrome Foot Stirrups Locking BOTH Boots Squarely Onto Glider!
     bm_stir = bmesh.new()
     for side, sole_pt, ft_bone in [("L", sole_L, foot_L), ("R", sole_R, foot_R)]:
-        ft_fwd = (ft_bone.basis @ Vector((0.0, -1.0, 0.0)))
+        ft_fwd = (ft_bone.end - ft_bone.start)
         ft_fwd_flat = (ft_fwd - g_up * ft_fwd.dot(g_up)).normalized()
         ft_r_flat = ft_fwd_flat.cross(g_up).normalized()
         pad_basis = Matrix((ft_r_flat, -ft_fwd_flat, g_up)).transposed()
@@ -1106,17 +1084,16 @@ def _build_goblin_glider(skel, s, m_gunmetal, m_purple_steel, m_chrome, m_thrust
     return objs, thruster_anchors, center
 
 
-def _build_pumpkin_bomb(hand_R, s, m_pumpkin_shell, m_stem_metal, m_bomb_glow, m_flame_trans):
+def _build_pumpkin_bomb(skel, s, m_pumpkin_shell, m_stem_metal, m_bomb_glow, m_flame_trans):
     """
-    Build Green Goblin's signature Glowing Flaming Pumpkin Bomb cradled high in his raised right hand:
-      - 8-lobed sculpted ridged orange pumpkin sphere with incandescent seams
-      - Metallic green-steel top stem collar & fuse
-      - Blazing carved jack-o'-lantern eyes & jagged grin (`mobile_mat_type=3`)
-      - Sleek swirling translucent orange-gold flame tongues licking upward (`mobile_mat_type=4`).
+    Build Green Goblin's signature Glowing Flaming Pumpkin Bomb cradled high in his raised right hand
+    via exact `hand_axes(skel, "R")` palm framing!
     """
     objs = []
-    bomb_center = hand_R.point(0.56, 0.0, 0.068 * s)
-    bomb_r = 0.058 * s
+    hand_R = skel.b("hand_R")
+    fwd_h, _thumb_h, _back_h, palm_h = hand_axes(skel, "R")
+    bomb_r = 0.056 * s
+    bomb_center = hand_R.point(0.55, 0.0, 0.0) + palm_h * (0.056 * s) + Vector((0.0, 0.0, 0.016 * s))
 
     # 1) Sculpted 8-Lobed Ridged Pumpkin Bomb Sphere
     bm_p = bmesh.new()
@@ -1398,66 +1375,58 @@ def _build_goblin_exhaust_stand(thruster_anchors, glider_center, m_exhaust_plume
 
 def build_villain_goblin(models_dir, mobile_dir):
     """
-    Build & dual-export GREEN GOBLIN (`villain_goblin`):
-      - Wiry, cackling athletic build (`scale=0.98, bulk=0.92, lean=0.90, smooth_iters=16, decimate_ratio=0.44`)
-        with clean smooth emerald-green limbs (`#16a34a`, zero noisy camo mottling!)
-      - Naturally contoured royal-purple tunic with layered jagged medieval hem cleared via BVH
-        (`enforce_body_clearance(..., min_gap=0.018)`), plus brown leather pumpkin-bomb satchel &
-        flat-ribbon diagonal bandolier strap draped cleanly over his torso with BVH clearance
-      - Resculpted organic drooping purple Goblin cap hugging his pointed-eared green skull
-      - Crisp 3D purple cuffed gloves & curved elf-boots locked squarely onto the foot stirrups
-        of his sleek metallic bat-winged Goblin Glider (`#64748b, metallic=0.62, roughness=0.28`)
-      - Glowing fiery carved Pumpkin Bomb raised high in his right hand
-      - Sleek sculpted twin-jet translucent orange-gold exhaust plume tapering cleanly from the
-        glider's dual rear thrusters to Z = 0.0 (footprint radius <= 0.315).
+    Build & dual-export GREEN GOBLIN (`villain_goblin` — Production Rigged Sculpt):
+      - Wiry acrobatic build built on `anatomy_sculpt` DQ-skinned `agile` rig with 5-fingered
+        clawed hands & real sculpted maniacal open grinning mouth + curved ivory teeth!
+      - Deep vibrant emerald-green limbs & face (`#15803d`, zero sheen glare!) + royal-purple
+        tunic, scalloped collar, organic drooping purple cap, flared glove & pirate boot cuffs!
+      - Sleek metallic bat-winged Goblin Glider locked directly under both boot soles + flaming
+        carved Pumpkin Bomb cradled high in his raised right palm via `hand_axes()` + twin-jet
+        translucent amber-orange exhaust plume!
     """
     clear_scene()
     all_objs = []
 
-    s = 0.98
-    b = 0.92
-    pose = {
-        "pelvis_offset": (0.0, 0.02, 0.35),
-        "pelvis_rot": (14, -3, 6),
-        "spine_rot": (24, 2, -5),
-        "chest_rot": (20, 2, -5),
-        "neck_rot": (-20, 0, 2),
-        "head_rot": (-32, -2, 4),
-        # Agile athletic surfer crouch with BOTH boot soles planted flat & square onto the glider deck!
-        "hip_L": (-40, 13, -10),
-        "knee_L": 70,
-        "ankle_L": (-46, -5, 0),
-        "hip_R": (-36, -13, 10),
-        "knee_R": 68,
-        "ankle_R": (-46, 5, 0),
-        # Left arm flung wide for aerial balance; Right arm cocked HIGH cradling flaming Pumpkin Bomb!
-        "shoulder_L": (-18, 58, -22),
-        "elbow_L": 24,
-        "elbow_twist_L": -12,
-        "wrist_L": (16, 0, 0),
-        "shoulder_R": (-194, 44, -12),
-        "elbow_R": 42,
-        "elbow_twist_R": -14,
-        "wrist_R": (30, 0, -15),
+    pose_cfg = {
+        "pelvis_offset": (0.0, 0.02, 0.34),
+        "pelvis": (10, -2, 6),
+        "spine": (14, 2, -4),
+        "chest": (12, 2, -4),
+        "neck": (-10, 0, 2),
+        "head": (-12, -2, 4),
+        # Athletic surfer crouch planting BOTH elf-boots flat & square onto the glider deck!
+        "thigh_L_dir": (-0.34, -0.58, -0.74),
+        "shin_L_dir": (-0.18, 0.36, -0.92),
+        "foot_L_dir": (-0.12, -0.99, 0.0),
+        "thigh_R_dir": (0.32, -0.54, -0.78),
+        "shin_R_dir": (0.18, 0.36, -0.92),
+        "foot_R_dir": (0.12, -0.99, 0.0),
+        # Left arm flung wide for aerial balance; Right arm hoisted HIGH & outward cradling Pumpkin Bomb!
+        "uarm_L_dir": (-0.82, -0.34, -0.46),
+        "farm_L_dir": (-0.76, -0.58, -0.28),
+        "hand_L_dir": (-0.70, -0.66, -0.26),
+        "uarm_R_dir": (0.72, -0.36, 0.59),
+        "uarm_R_roll": 28.0,
+        "farm_R_dir": (0.38, -0.46, 0.80),
+        "hand_R_dir": (0.24, -0.42, 0.88),
     }
-    skel = HeroSkeleton(scale=s, bulk=b, pose=pose)
 
-    # Calibrated PBR Materials (metallic <= 0.68 so Three.js directional + hemisphere lighting gleams!)
+    # Deep saturated PBR Materials (sheen=0.0 prevents studio IBL pastel glare!)
     m_body = make_pbr_mat(
-        "GoblinBodySuit", "#16a34a", metallic=0.10, roughness=0.34, coat=0.26,
-        use_vertex_color=True, mobile_mat_type=0,
+        "GoblinBodySuit", "#15803d", metallic=0.04, roughness=0.44, coat=0.14,
+        sheen=0.0, specular=0.16, use_vertex_color=True, mobile_mat_type=0,
     )
     m_skin = make_pbr_mat(
-        "GoblinEmeraldSkin", "#16a34a", metallic=0.04, roughness=0.38, coat=0.22,
-        use_vertex_color=True, mobile_mat_type=0,
+        "GoblinEmeraldSkin", "#15803d", metallic=0.02, roughness=0.44, coat=0.14,
+        sheen=0.0, specular=0.16, use_vertex_color=True, mobile_mat_type=0,
     )
     m_purple_cloth = make_pbr_mat(
-        "GoblinRoyalPurple", "#7e22ce", metallic=0.05, roughness=0.46, coat=0.10, sheen=0.42,
-        use_vertex_color=True, mobile_mat_type=0,
+        "GoblinRoyalPurple", "#6b21a8", metallic=0.04, roughness=0.52, coat=0.06,
+        sheen=0.0, specular=0.14, use_vertex_color=True, mobile_mat_type=0,
     )
     m_leather = make_pbr_mat(
-        "GoblinSatchelLeather", "#7c3f1d", metallic=0.06, roughness=0.56, coat=0.14,
-        mobile_mat_type=0,
+        "GoblinSatchelLeather", "#6c3618", metallic=0.04, roughness=0.58, coat=0.10,
+        sheen=0.0, specular=0.14, mobile_mat_type=0,
     )
     m_brass = make_pbr_mat(
         "GoblinBrassBuckle", "#f59e0b", metallic=0.64, roughness=0.24, coat=0.38,
@@ -1465,7 +1434,7 @@ def build_villain_goblin(models_dir, mobile_dir):
     )
     m_eye_yellow = make_pbr_mat(
         "GoblinDemonicYellowEyes", "#fef08a", metallic=0.0, roughness=0.10, coat=0.75,
-        emission_hex="#facc15", emission_strength=3.8, mobile_mat_type=3,
+        emission_hex="#facc15", emission_strength=3.0, mobile_mat_type=3,
     )
     m_maw_dark = make_pbr_mat(
         "GoblinMawDark", "#240a16", metallic=0.02, roughness=0.22, coat=0.65,
@@ -1489,99 +1458,125 @@ def build_villain_goblin(models_dir, mobile_dir):
     )
     m_thruster_glow = make_pbr_mat(
         "GliderAmberThrusterGlow", "#fde047", metallic=0.0, roughness=0.10, coat=0.55,
-        emission_hex="#f59e0b", emission_strength=4.2, mobile_mat_type=3,
+        emission_hex="#f59e0b", emission_strength=3.2, mobile_mat_type=3,
     )
     m_pumpkin_shell = make_pbr_mat(
-        "PumpkinBombShell", "#f97316", metallic=0.14, roughness=0.24, coat=0.50,
-        emission_hex="#ea580c", emission_strength=0.40,
+        "PumpkinBombShell", "#f97316", metallic=0.12, roughness=0.26, coat=0.46,
+        emission_hex="#ea580c", emission_strength=0.35,
         use_vertex_color=True, mobile_mat_type=2,
     )
     m_pumpkin_spare = make_pbr_mat(
         "PumpkinBombSpare", "#f97316", metallic=0.10, roughness=0.28, coat=0.42,
-        emission_hex="#f59e0b", emission_strength=1.0, mobile_mat_type=3,
+        emission_hex="#f59e0b", emission_strength=0.9, mobile_mat_type=3,
     )
     m_stem_metal = make_pbr_mat(
         "PumpkinBombStem", "#2f6f44", metallic=0.52, roughness=0.32, mobile_mat_type=1,
     )
     m_bomb_glow = make_pbr_mat(
         "PumpkinBombGlowCore", "#fef08a", metallic=0.0, roughness=0.08, coat=0.70,
-        emission_hex="#f59e0b", emission_strength=4.6, mobile_mat_type=3,
+        emission_hex="#f59e0b", emission_strength=3.4, mobile_mat_type=3,
     )
     m_flame_trans = make_pbr_mat(
         "PumpkinBombFlamesMat", "#f97316", metallic=0.0, roughness=0.16, coat=0.30,
-        emission_hex="#f59e0b", emission_strength=2.2, alpha=0.60, mobile_mat_type=4,
+        emission_hex="#f59e0b", emission_strength=1.8, alpha=0.60, mobile_mat_type=4,
     )
     m_exhaust_plume = make_pbr_mat(
-        "GoblinExhaustPlumeMat", "#f97316", metallic=0.0, roughness=0.22, coat=0.35,
-        emission_hex="#f59e0b", emission_strength=0.85, alpha=0.58,
+        "GoblinExhaustPlumeMat", "#f97316", metallic=0.0, roughness=0.22, coat=0.32,
+        emission_hex="#f59e0b", emission_strength=0.65, alpha=0.62,
         use_vertex_color=True, mobile_mat_type=4,
     )
 
-    # 1) Seamless Voxel-Remeshed Wiry Athletic 8-Head Goblin Anatomy
-    body_obj = build_anatomical_statue(
+    # 1) Production Rigged Agile Goblin Anatomy with Real Sculpted Grinning Mouth & 16 Curved Teeth!
+    body_obj, face_inserts, skel = build_rigged_superhero_statue(
         "GoblinBody",
-        skel,
-        cfg={
-            "musculature": 1.02,
-            "lean": 0.90,
-            "include_head": True,
-            "include_boots": True,
-            "voxel_size": 0.0060 * s,
-            "smooth_iters": 16,
-            "decimate_ratio": 0.44,
-            "hands": {"L": "claw", "R": "claw"},
-        },
-        mat=m_body,
+        archetype="agile",
+        pose_cfg=pose_cfg,
+        hand_styles={"L": "claw", "R": "claw"},
+        mat_body=m_body,
+        mat_teeth=m_teeth,
+        mat_maw=m_maw_dark,
+        include_head=True,
+        include_eyes=False,
+        profile_overrides={"mouth_style": "roar", "brow_scowl": 0.95},
     )
+    s = skel.scale
+    b = skel.bulk
     all_objs.append(body_obj)
-
-    # 2) Clean Smooth Emerald-Green Limbs (`#16a34a`, NO noisy camo mottling!) + Royal-Purple Tunic/Gloves/Boots
-    c_emerald = hex_to_srgb("#16a34a")
-    c_emerald_hi = hex_to_srgb("#22c55e")
-    c_socket = hex_to_srgb("#0d3b1e")
-    c_maw = hex_to_srgb("#240a16")
-    c_purple = hex_to_srgb("#7e22ce")
-    c_purple_dark = hex_to_srgb("#581c87")
-    c_sole = hex_to_srgb("#261838")
+    all_objs.extend(face_inserts)
 
     chest_b = skel.b("chest")
     head_b = skel.b("head")
+    hs = head_b.length / 0.180
+
+    # 2) Sculpted Goblin Head (Pointed Ears, Demonic Yellow Eyes & Organic Drooping Purple Cap!)
+    head_objs = _build_goblin_head_and_hood(
+        head_b, skel.b("neck"), body_obj, s, m_skin, m_purple_cloth, m_eye_yellow,
+    )
+    all_objs.extend(head_objs)
+
+    # 3) Contoured Purple Tunic, Scalloped Collar, Crisp 3D Cuffs, Elf Toes & BVH-Cleared Leather Satchel/Strap!
+    costume_objs = _build_goblin_costume_props(
+        skel, body_obj, s, b, m_purple_cloth, m_leather, m_brass, m_pumpkin_spare,
+    )
+    all_objs.extend(costume_objs)
+
+    # 4) Sleek Metallic Bat-Winged Goblin Glider Locked Directly Beneath Both Elf-Boots!
+    glider_objs, thruster_anchors, glider_center = _build_goblin_glider(
+        body_obj, skel, s, m_gunmetal, m_purple_steel, m_chrome, m_thruster_glow,
+    )
+    all_objs.extend(glider_objs)
+
+    # 5) Glowing Flaming Carved Orange Pumpkin Bomb Cradled High in His Raised Right Hand!
+    bomb_objs = _build_pumpkin_bomb(
+        skel, s, m_pumpkin_shell, m_stem_metal, m_bomb_glow, m_flame_trans,
+    )
+    all_objs.extend(bomb_objs)
+
+    # 6) Sleek Sculpted Twin-Jet Translucent Orange-Gold Exhaust Plume Stand (Z = 0.0, r <= 0.315!)
+    plume_objs = _build_goblin_exhaust_stand(
+        thruster_anchors, glider_center, m_exhaust_plume, m_thruster_glow,
+    )
+    all_objs.extend(plume_objs)
+
+    # 7) Rich Vibrant Emerald-Green Limbs & Face + Royal-Purple Costume Paint + Multi-Ray BVH AO!
+    c_emerald = hex_to_srgb("#15803d")
+    c_emerald_hi = hex_to_srgb("#1ea84f")
+    c_socket = hex_to_srgb("#0b3018")
+    c_maw = hex_to_srgb("#240a16")
+    c_purple = hex_to_srgb("#6b21a8")
+    c_purple_dark = hex_to_srgb("#4c1d95")
+    c_sole = hex_to_srgb("#261838")
 
     def _clean_emerald(wnorm):
-        """Clean smooth emerald-green limb & skin tone with subtle zenithal highlight (zero blotches!)."""
         up_t = max(0.0, min(1.0, wnorm.z * 0.5 + 0.5))
         return lerp_rgb(c_emerald, c_emerald_hi, up_t * 0.24)
 
-    def paint_goblin(wpos, wnorm):
+    def paint_goblin(wpos, wnorm, ao=1.0):
         bname, bt, _ = skel.closest_bone(wpos)
         if bname == "head":
             th, rxh, fyh = head_b.world_to_local(wpos)
-            # Crown/back under purple cap painted purple so zero green peeks through hairline
-            if th > 0.72 or fyh < -0.020 * s:
+            if th > 0.72 or fyh < -0.020 * hs:
                 return c_purple
-            # Dark shadowed demonic eye sockets
-            if fyh > 0.036 * s and 0.44 < th < 0.56 and 0.010 * s < abs(rxh) < 0.048 * s:
+            if fyh > 0.036 * hs and 0.44 < th < 0.56 and 0.010 * hs < abs(rxh) < 0.048 * hs:
                 return c_socket
-            # Dark cavernous laughing mouth shadow
-            if fyh > 0.036 * s and 0.12 < th < 0.30 and abs(rxh) < 0.048 * s:
+            if fyh > 0.036 * hs and 0.14 < th < 0.28 and abs(rxh) < 0.044 * hs:
                 return c_maw
             return _clean_emerald(wnorm)
 
         if bname == "neck":
-            return _clean_emerald(wnorm) if bt > 0.34 else c_purple_dark
+            return _clean_emerald(wnorm) if bt > 0.36 else c_purple_dark
 
-        if bname in ("chest", "abdomen", "pelvis"):
+        if bname in ("chest", "spine", "abdomen", "pelvis"):
             return lerp_rgb(c_purple_dark, c_purple, 0.55 + 0.45 * max(0.0, wnorm.z * 0.5 + 0.5))
 
         if bname.startswith("uarm"):
             _tc, rx_c, _ = chest_b.world_to_local(wpos)
-            if abs(rx_c) < 0.160 * b * s and bt < 0.18:
+            if abs(rx_c) < 0.175 * b * s and bt < 0.16:
                 return c_purple
             return _clean_emerald(wnorm)
 
         if bname.startswith("farm"):
-            # Purple glove begins cleanly INSIDE the 3D flared purple glove cuff (t = 0.48)!
-            return c_purple if bt >= 0.48 else _clean_emerald(wnorm)
+            return c_purple if bt >= 0.46 else _clean_emerald(wnorm)
 
         if bname.startswith("hand"):
             return c_purple
@@ -1590,7 +1585,6 @@ def build_villain_goblin(models_dir, mobile_dir):
             return c_purple_dark if bt < 0.10 else _clean_emerald(wnorm)
 
         if bname.startswith("shin"):
-            # Purple elf-boot begins cleanly INSIDE the 3D flared purple boot cuff (t = 0.38)!
             return c_purple if bt >= 0.38 else _clean_emerald(wnorm)
 
         if bname.startswith("foot"):
@@ -1598,55 +1592,38 @@ def build_villain_goblin(models_dir, mobile_dir):
 
         return c_purple
 
-    paint_statue_vertex_colors(body_obj, paint_goblin, cavity_strength=0.38)
-
-    # 3) Sculpted Goblin Head (Pointed Ears, Demonic Yellow Eyes, Maniacal Toothy Grin & Organic Drooping Purple Cap!)
-    all_objs.extend(_build_goblin_head_and_hood(
-        head_b, skel.b("neck"), body_obj, s, m_skin, m_purple_cloth, m_eye_yellow, m_maw_dark, m_teeth,
-    ))
-
-    # 4) Contoured Purple Tunic, Scalloped Collar, Crisp 3D Cuffs, Elf Toes & BVH-Cleared Leather Satchel/Strap!
-    all_objs.extend(_build_goblin_costume_props(
-        skel, body_obj, s, b, m_purple_cloth, m_leather, m_brass, m_pumpkin_spare,
-    ))
-
-    # 5) Sleek Metallic Bat-Winged Goblin Glider Locked Directly Beneath Both Elf-Boots!
-    glider_objs, thruster_anchors, glider_center = _build_goblin_glider(
-        skel, s, m_gunmetal, m_purple_steel, m_chrome, m_thruster_glow,
+    bake_bvh_ao_and_paint(
+        body_obj,
+        [body_obj] + head_objs + costume_objs + glider_objs,
+        paint_goblin,
+        shadow_tint_hex="#0a2414",
+        ao_strength=0.46,
+        cavity_strength=0.36,
+        ao_dist=0.22,
     )
-    all_objs.extend(glider_objs)
-
-    # 6) Glowing Flaming Carved Orange Pumpkin Bomb Cradled High in His Raised Right Hand!
-    all_objs.extend(_build_pumpkin_bomb(
-        skel.b("hand_R"), s, m_pumpkin_shell, m_stem_metal, m_bomb_glow, m_flame_trans,
-    ))
-
-    # 7) Sleek Sculpted Twin-Jet Translucent Orange-Gold Exhaust Plume Stand (Z = 0.0, r <= 0.315!)
-    all_objs.extend(_build_goblin_exhaust_stand(
-        thruster_anchors, glider_center, m_exhaust_plume, m_thruster_glow,
-    ))
 
     bpy.context.view_layer.update()
     ground_scene_objects(all_objs, target_min_z=0.0)
-    export_hero_dual("villain_goblin", all_objs, models_dir, mobile_dir, mobile_target_tris=2250)
+    export_hero_dual("villain_goblin", all_objs, models_dir, mobile_dir, mobile_target_tris=4000)
 
 
 # ===========================================================================
 # 2. VILLAIN THANOS — REGAL MAD TITAN WITH THE 6-STONE INFINITY GAUNTLET
 # ===========================================================================
 
-def _build_thanos_head_and_helmet(head, body_obj, s, m_titan_skin, m_gold, m_cobalt_armor, m_eye_glow):
+def _build_thanos_head_and_helmet(head, body_obj, s, m_titan_skin, m_gold, m_cobalt_armor):
     """
-    Sculpt Thanos's regal chiseled Mad Titan face & sleek fitted Golden Warlord Helmet:
-      - Chiseled square lavender-violet Titan jaw with 5 sharp sculpted vertical chin furrows
-      - Stern overhanging brow ridge, grim mouth & broad Titan nose seamlessly integrated with face
-      - Glowing pale-blue/white cosmic eyes (`mobile_mat_type=3`)
-      - Sleek fitted radiant-gold warlord helmet (`#f59e0b, metallic=0.64`) with regal forehead
-        crest fin, swept cheek guards, gold ear bosses & royal-cobalt temple stripes!
+    Sculpt Thanos's regal chiseled Mad Titan ribbed chin & sleek fitted Golden Warlord Helmet
+    scaled strictly by `head.length / 0.180` so `anatomy_sculpt`'s real recessed glowing cosmic eyes,
+    grim lips, and Titan nose shine cleanly:
+      - Unmistakable 5-furrow vertical ridged lavender-violet Titan chin hugging his sculpted jaw
+      - Sleek fitted radiant-gold warlord helmet lifted cleanly above his scowling brows with
+        regal forehead crest fin, swept cheek guards, gold ear bosses & royal-cobalt temple stripes!
     """
     objs = []
+    s = head.length / 0.180
 
-    # A) Chiseled Ribbed Lavender-Violet Titan Chin, Square Jaw & Heavy Stern Brow
+    # A) Unmistakable 5-Furrow Vertical Ridged Lavender-Violet Titan Chin Plate hugging jaw cleanly!
     bm_face = bmesh.new()
 
     n_u = 19
@@ -1657,73 +1634,38 @@ def _build_thanos_head_and_helmet(head, body_obj, s, m_titan_skin, m_gold, m_cob
         row = []
         for iu in range(n_u):
             u = (iu / float(n_u - 1)) * 2.0 - 1.0
-            ang = u * math.radians(70)
+            ang = u * math.radians(66)
             # 5 crisp vertical Thanos chin furrows across front chin center
             furrow_env = max(0.0, 1.0 - (abs(u) / 0.74) ** 2.2) * math.sin(v * math.pi)
-            furrow = -0.0058 * s * (0.5 - 0.5 * math.cos(u * math.pi * 5.0)) * furrow_env
+            furrow = -0.0056 * s * (0.5 - 0.5 * math.cos(u * math.pi * 5.0)) * furrow_env
             jaw_bulge = 0.009 * s * math.sin(v * math.pi)
-            t_val = -0.01 + 0.240 * v + 0.042 * (u * u) * (1.0 - v)
-            rx = math.sin(ang) * (0.052 + 0.006 * v) * s
-            fy = math.cos(ang) * (0.064 * s + jaw_bulge) + 0.009 * s + furrow
+            t_val = -0.01 + 0.215 * v + 0.040 * (u * u) * (1.0 - v)
+            rx = math.sin(ang) * (0.052 + 0.005 * v) * s
+            fy = math.cos(ang) * (0.068 * s + jaw_bulge) + 0.008 * s + furrow
             row.append(bm_face.verts.new(head.point(t_val, rx, fy)))
         chin_grid.append(row)
     _bm_add_quad_grid(bm_face, chin_grid, closed_u=False)
-    chin_bot_c = bm_face.verts.new(head.point(0.0, 0.0, 0.028 * s))
+    chin_bot_c = bm_face.verts.new(head.point(0.0, 0.0, 0.030 * s))
     for iu in range(n_u - 1):
         bm_face.faces.new((chin_grid[0][iu + 1], chin_grid[0][iu], chin_bot_c))
 
-    # Stern scowling overhanging Titan brow ridge
-    brow_pts = [
-        head.point(0.56, -0.051 * s, 0.052 * s),
-        head.point(0.54, -0.025 * s, 0.074 * s),
-        head.point(0.505, 0.000,     0.077 * s),
-        head.point(0.54,  0.025 * s, 0.074 * s),
-        head.point(0.56,  0.051 * s, 0.052 * s),
-    ]
-    _bm_add_swept_tube(bm_face, brow_pts, [0.009 * s, 0.0125 * s, 0.0115 * s, 0.0125 * s, 0.009 * s], segs=6, cap_ends=True)
-
-    # Grim clenched Titan lip ridge
-    lip_pts = [
-        head.point(0.245, -0.032 * s, 0.064 * s),
-        head.point(0.266,  0.000,     0.074 * s),
-        head.point(0.245,  0.032 * s, 0.064 * s),
-    ]
-    _bm_add_swept_tube(bm_face, lip_pts, [0.007 * s, 0.0095 * s, 0.007 * s], segs=6, cap_ends=True)
-
-    # Broad stern Titan nose
-    nose_pts = [
-        head.point(0.50, 0.0, 0.070 * s),
-        head.point(0.36, 0.0, 0.083 * s),
-    ]
-    _bm_add_swept_tube(bm_face, nose_pts, [0.0115 * s, 0.0145 * s], segs=6, cap_ends=True)
-
-    face_obj = _finalize_bmesh("ThanosRibbedChinAndFace", bm_face, m_titan_skin, smooth=True, solidify=0.007 * s)
-    c_skin = hex_to_srgb("#8b5cf6")
-    c_furrow = hex_to_srgb("#5b21b6")
-    c_hi = hex_to_srgb("#a78bfa")
+    face_obj = _finalize_bmesh("ThanosRibbedChin", bm_face, m_titan_skin, smooth=True, solidify=0.0065 * s)
+    c_skin = hex_to_srgb("#7c4fe0")
+    c_furrow = hex_to_srgb("#4c1d95")
+    c_hi = hex_to_srgb("#9b78f5")
 
     def paint_thanos_face(wpos, wnorm):
         th, rxh, fyh = head.world_to_local(wpos)
-        if th < 0.24 and fyh > 0.044 * s and abs(rxh) < 0.042 * s:
+        if th < 0.22 and fyh > 0.044 * s and abs(rxh) < 0.044 * s:
             u_c = rxh / (0.052 * s)
             groove = 0.5 - 0.5 * math.cos(u_c * math.pi * 5.0)
             return lerp_rgb(c_skin, c_furrow, 0.65 * groove)
-        return lerp_rgb(c_skin, c_hi, max(0.0, wnorm.z) * 0.26)
+        return lerp_rgb(c_skin, c_hi, max(0.0, wnorm.z) * 0.24)
 
     paint_statue_vertex_colors(face_obj, paint_thanos_face, cavity_strength=0.46)
     objs.append(face_obj)
 
-    # B) Glowing Pale-Blue/White Cosmic Titan Eyes (`mobile_mat_type=3`)
-    bm_eyes = bmesh.new()
-    for sign in (-1.0, 1.0):
-        ec = head.point(0.465, sign * 0.025 * s, 0.070 * s)
-        ret = bmesh.ops.create_uvsphere(bm_eyes, u_segments=8, v_segments=6, radius=1.0)
-        er = head.basis @ rot_deg(4.0, sign * -12.0, sign * 18.0)
-        xf = Matrix.Translation(ec) @ er.to_4x4() @ Matrix.Diagonal((0.0138 * s, 0.0064 * s, 0.0052 * s, 1.0))
-        bmesh.ops.transform(bm_eyes, matrix=xf, verts=ret["verts"])
-    objs.append(_finalize_bmesh("ThanosCosmicEyes", bm_eyes, m_eye_glow, smooth=True))
-
-    # C) Sleek Fitted Radiant-Gold Warlord Helmet (`#f59e0b, metallic=0.64`)
+    # B) Sleek Fitted Radiant-Gold Warlord Helmet lifted cleanly above scowling brows & glowing eyes!
     bm_helm = bmesh.new()
     n_phi = 24
     n_vh = 8
@@ -1731,16 +1673,16 @@ def _build_thanos_head_and_helmet(head, body_obj, s, m_titan_skin, m_gold, m_cob
     def _helm_rim_t(abs_phi):
         if abs_phi < 0.42:
             u = abs_phi / 0.42
-            return 0.530 + 0.110 * (u ** 0.90)
+            return 0.585 + 0.095 * (u ** 0.90)
         elif abs_phi < 1.08:
             u = (abs_phi - 0.42) / 0.66
-            return 0.640 - 0.425 * (u * u * (3.0 - 2.0 * u))
+            return 0.680 - 0.440 * (u * u * (3.0 - 2.0 * u))
         elif abs_phi < 1.55:
             u = (abs_phi - 1.08) / 0.47
-            return 0.215 + 0.075 * u
+            return 0.240 + 0.070 * u
         else:
             u = (abs_phi - 1.55) / (math.pi - 1.55)
-            return 0.290 - 0.095 * math.sin(u * math.pi * 0.5)
+            return 0.310 - 0.095 * math.sin(u * math.pi * 0.5)
 
     def _helm_pt(phi, v):
         abs_phi = abs(phi)
@@ -1860,7 +1802,12 @@ def _build_contoured_sabaton(side, foot_bone, s, b, m_gold, m_cobalt_armor):
     ft_fwd = ft.basis @ Vector((0.0, -1.0, 0.0))
     ft_up = ft.basis @ Vector((0.0, 0.0, 1.0))
 
-    # 1) Main Smooth Contoured Domed Armored Sabaton Shell (sleek golden vamp & clean flat armored sole!)
+    # 1) Main Smooth Contoured Domed Armored Sabaton Shell wrapping posed foot_bone cleanly!
+    ft_fwd = (ft.end - ft.start)
+    ft_fwd.z = 0.0
+    ft_fwd = ft_fwd.normalized() if ft_fwd.length > 1e-5 else Vector((0.0, -1.0, 0.0))
+    ft_up = Vector((0.0, 0.0, 1.0))
+    ft_right = ft_fwd.cross(ft_up).normalized()
     bm_sab = bmesh.new()
     # 7 cross-section stations from heel -> ankle instep -> mid-foot arch -> tapered armored toe apex
     sab_stations = [
@@ -1876,7 +1823,7 @@ def _build_contoured_sabaton(side, foot_bone, s, b, m_gold, m_cobalt_armor):
     u_segs = 14
     s_rings = []
     for tf, zb, zt, hw, _ in sab_stations:
-        c_base = ft.start + ft_fwd * (tf * 0.145 * s)
+        c_base = ft.start + ft_fwd * (tf * 0.126 * s)
         z_mid = (zb + zt) * 0.5
         z_rad = (zt - zb) * 0.5
         ring = []
@@ -1895,7 +1842,7 @@ def _build_contoured_sabaton(side, foot_bone, s, b, m_gold, m_cobalt_armor):
     _bm_add_quad_grid(bm_sab, s_rings, closed_u=True)
     # Close heel & sleek tapered armored toe cap
     bm_sab.faces.new(list(reversed(s_rings[0])))
-    toe_tip = bm_sab.verts.new(ft.start + ft_fwd * (1.14 * 0.145 * s) + ft_up * (-0.036 * s))
+    toe_tip = bm_sab.verts.new(ft.start + ft_fwd * (1.12 * 0.126 * s) + ft_up * (-0.036 * s))
     for k in range(u_segs):
         nk = (k + 1) % u_segs
         bm_sab.faces.new((s_rings[-1][k], s_rings[-1][nk], toe_tip))
@@ -1909,7 +1856,7 @@ def _build_contoured_sabaton(side, foot_bone, s, b, m_gold, m_cobalt_armor):
         (0.50, 0.054 * b, 0.022),
         (0.74, 0.050 * b, 0.011),
     ]:
-        c_arc = ft.start + ft_fwd * (tf_b * 0.145 * s)
+        c_arc = ft.start + ft_fwd * (tf_b * 0.126 * s)
         band_pts = []
         for k in range(9):
             a = (k / 8.0) * math.pi  # 0=right sole -> pi/2=instep crest -> pi=left sole
@@ -2164,19 +2111,11 @@ def _build_thanos_armor(skel, body_obj, s, b, m_gold, m_gold_trim, m_cobalt_armo
     objs.append(_build_curved_tasset("RearGoldTrim", 180.0, 72.0, 0.140, 0.120, 0.052, 0.222, 0.048, m_gold, rib_n=0, min_gap=0.018, thickness=0.009))
     objs.append(_build_curved_tasset("RearCobalt",   180.0, 60.0, 0.147, 0.130, 0.058, 0.208, 0.038, m_cobalt_armor, rib_n=0, min_gap=0.025, thickness=0.009))
 
-    # 5) Sleek Contoured Radiant-Gold Right Forearm Bracer (`add_fitted_bone_collar`)
+    # 5) Sleek Right Forearm Bracer Cobalt Accent Band (main golden bracer is T-pose rigged!)
     farm_R = skel.b("farm_R")
     objs.append(add_fitted_bone_collar(
-        "ThanosRightGoldBracer", farm_R, 0.44, 0.94,
-        0.042 * b * s, 0.032 * b * s, m_gold, segs=18, thickness=0.009 * s,
-    ))
-    objs.append(add_fitted_bone_collar(
-        "ThanosRightBracerCuff", farm_R, 0.40, 0.50,
-        0.047 * b * s, 0.045 * b * s, m_gold_trim, segs=18, thickness=0.008 * s,
-    ))
-    objs.append(add_fitted_bone_collar(
         "ThanosRightBracerCobaltBand", farm_R, 0.64, 0.76,
-        0.041 * b * s, 0.039 * b * s, m_cobalt_armor, segs=18, thickness=0.006 * s,
+        0.047 * b * s, 0.045 * b * s, m_cobalt_armor, segs=18, thickness=0.006 * s,
     ))
 
     # 6) Sleek Contoured Armored Thigh Trim + Curved Golden Knee Poleyns + Anatomically Tapered Shin Greaves + Armored Sabatons!
@@ -2267,15 +2206,17 @@ def _build_thanos_armor(skel, body_obj, s, b, m_gold, m_gold_trim, m_cobalt_armo
     return objs
 
 
-def _build_infinity_gauntlet(skel, s, b, m_gauntlet_gold, m_gauntlet_trim, stone_mats):
+def _build_infinity_gauntlet(body_obj, skel, s, b, m_gauntlet_gold, m_gauntlet_trim, stone_mats):
     """
-    Build the iconic, PROPORTIONAL gleaming golden INFINITY GAUNTLET on Thanos's raised left forearm & hand:
-      - Smooth anatomically tapered golden forearm sleeve (`r = 0.053*b*s -> 0.038*b*s`, NOT swollen!)
-        with crisp longitudinal armor flutes, flared elbow collar & stepped wrist articulation rings
-      - Sculpted contoured metallic gold hand casing & dorsal knuckle ridge (proportional heroic hand!)
-      - 4 individually sculpted smooth-shaded armored golden fingers + opposing golden thumb
-      - ALL 6 GLOWING VIVID INFINITY STONES (`mobile_mat_type=3`) seated in chamfered golden bezels:
-          1. Mind (Yellow)   — prominent central oval in center of back of hand
+    Build the iconic, PROPORTIONAL gleaming golden INFINITY GAUNTLET mounted directly on Thanos's
+    REAL sculpted 5-fingered `hand_L` using exact `hand_axes(skel, "L")` + surface raycast:
+      - T-pose rigged golden forearm sleeve already encases `farm_L` cleanly; here we add crisp
+        longitudinal golden flutes, chamfered elbow collar, and stepped wrist ring
+      - Sleek contoured golden dorsal hand armor crest & knuckle bar hugging the back of his
+        REAL sculpted 5-fingered golden Titan hand (ZERO weird detached crab-claw mitten!)
+      - ALL 6 GLOWING VIVID INFINITY STONES (`mobile_mat_type=3`) seated in chamfered golden bezels
+        directly on his sculpted back-of-hand, 4 knuckles, and raised thumb:
+          1. Mind (Yellow)   — large central oval gem on dorsal center
           2. Power (Purple)  — index knuckle
           3. Space (Blue)    — middle knuckle
           4. Reality (Red)   — ring knuckle
@@ -2286,184 +2227,77 @@ def _build_infinity_gauntlet(skel, s, b, m_gauntlet_gold, m_gauntlet_trim, stone
     objs = []
     fa = skel.b("farm_L")
     ha = skel.b("hand_L")
+    fwd_h, thumb_h, back_h, palm_h = hand_axes(skel, "L")
+    hs = 1.28 * s  # Titan hand_scale * scale
 
-    # 1) Smooth Anatomically Tapered Golden Forearm Gauntlet Sleeve (proportional, sleek & fluted!)
-    bm_fa = bmesh.new()
-    fa_segs = 20
-    # 6 smooth stations from flared elbow guard -> muscular tapered forearm -> trim articulated wrist!
-    fa_stations = [
-        # (t_f, r_x, r_y)
-        (0.10, 0.054 * b * s, 0.053 * b * s),  # Flared chamfered elbow lip
-        (0.24, 0.052 * b * s, 0.051 * b * s),
-        (0.45, 0.048 * b * s, 0.047 * b * s),
-        (0.68, 0.043 * b * s, 0.042 * b * s),
-        (0.86, 0.039 * b * s, 0.038 * b * s),  # Sleek articulated wrist taper
-        (0.97, 0.041 * b * s, 0.039 * b * s),  # Wrist cuff flare into hand housing
-    ]
-    fa_rings = []
-    for tf, rx_r, ry_r in fa_stations:
-        ring = []
-        for k in range(fa_segs):
-            a = 2.0 * math.pi * k / fa_segs
-            # Crisp subtle 8-flute architectural gauntlet facets
-            flute = 1.0 + 0.028 * math.cos(a * 8.0)
-            ring.append(bm_fa.verts.new(fa.point(tf, math.cos(a) * rx_r * flute, math.sin(a) * ry_r * flute)))
-        fa_rings.append(ring)
-    _bm_add_quad_grid(bm_fa, fa_rings, closed_u=True)
-    bm_fa.faces.new(list(reversed(fa_rings[0])))
-    bm_fa.faces.new(fa_rings[-1])
-    objs.append(_finalize_bmesh("InfinityGauntletForearm", bm_fa, m_gauntlet_gold, smooth=True))
+    mw = body_obj.matrix_world
+    mw_inv = mw.inverted()
+    rot_norm = mw.to_3x3().inverted_safe().transposed()
 
-    # Crisp Stepped Golden Elbow Guard Collar & Wrist Articulation Rings (`add_fitted_bone_collar`)
-    objs.append(add_fitted_bone_collar(
-        "InfinityGauntletElbowCollar", fa, 0.08, 0.20,
-        0.056 * b * s, 0.053 * b * s, m_gauntlet_trim, segs=20, thickness=0.006 * s,
-    ))
-    objs.append(add_fitted_bone_collar(
-        "InfinityGauntletWristRing", fa, 0.88, 0.98,
-        0.041 * b * s, 0.043 * b * s, m_gauntlet_trim, segs=20, thickness=0.006 * s,
-    ))
-    # 4 Sleek Raised Longitudinal Forearm Flutes
+    def _surf_on_hand(origin_center, ray_out, lift=0.002 * s):
+        ro = origin_center + ray_out * (0.14 * s)
+        ol = mw_inv @ ro
+        dl = (mw_inv.to_3x3() @ (-ray_out)).normalized()
+        hit, loc, norm, _ = body_obj.ray_cast(ol, dl, distance=0.22 * s)
+        if hit:
+            return (mw @ loc) + (rot_norm @ norm).normalized() * lift, (rot_norm @ norm).normalized()
+        return origin_center + ray_out * (0.024 * s + lift), ray_out
+
+    # 1) Crisp longitudinal golden forearm flutes along the T-pose rigged golden gauntlet sleeve
     bm_ribs = bmesh.new()
     for ri in range(4):
         ang = ri * (math.pi * 0.5) + 0.4
-        r0 = 0.053 * b * s
-        r1 = 0.040 * b * s
+        r0 = 0.056 * b * s
+        r1 = 0.044 * b * s
         p0 = fa.point(0.18, math.cos(ang) * r0, math.sin(ang) * r0)
         p1 = fa.point(0.88, math.cos(ang) * r1, math.sin(ang) * r1)
-        _bm_add_swept_tube(bm_ribs, [p0, p1], [0.0065 * s, 0.0050 * s], segs=6, cap_ends=True)
+        _bm_add_swept_tube(bm_ribs, [p0, p1], [0.0062 * s, 0.0048 * s], segs=6, cap_ends=True)
     objs.append(_finalize_bmesh("InfinityGauntletFlutes", bm_ribs, m_gauntlet_trim, smooth=True))
 
-    # 2) Sculpted Proportional Contoured Golden Gauntlet Hand Housing (Dorsal Plate + Armored Palm!)
-    # In HeroSkeleton hand_L frame: +rx is thumb/inward (+X), -fy is DORSAL (facing viewer -Y!), +fy is PALM!
-    bm_hand = bmesh.new()
-    ret_h = bmesh.ops.create_uvsphere(bm_hand, u_segments=16, v_segments=12, radius=1.0)
-    h_center = ha.point(0.38, 0.0, 0.0)
-    for v in ret_h["verts"]:
-        # Contoured armored super-ellipsoid hand plate (tapered at wrist, fuller across knuckles!)
-        vx, vy, vz = v.co.x, v.co.y, v.co.z
-        # In hand_L basis: local -Z is toward fingertips (t increasing), local +Y is dorsal (-fy)!
-        knuckle_taper = 1.0 - 0.14 * vz  # slightly wider toward -Z (knuckles), narrower toward +Z (wrist)
-        sx = math.copysign(abs(vx) ** 0.72, vx) * (0.046 * b * s) * knuckle_taper
-        sy = math.copysign(abs(vy) ** 0.74, vy) * (0.027 * s)
-        sz = math.copysign(abs(vz) ** 0.76, vz) * (0.052 * s)
-        v.co = h_center + ha.basis @ Vector((sx, sy, sz))
-    objs.append(_finalize_bmesh("InfinityGauntletHandCore", bm_hand, m_gauntlet_gold, smooth=True))
-
-    # Sleek Sculpted Dorsal Knuckle Armor Bar framing the 4 knuckle Infinity Stones!
+    # 2) Sculpted Heroic Golden Gauntlet Metacarpal Casing & Dorsal Knuckle Bar on REAL 5-Fingered Hand!
+    dorsal_c, _ = _surf_on_hand(ha.point(0.38, 0.0, 0.0), back_h, lift=0.0020 * s)
+    dorsal_basis = _basis_from_z(back_h, fwd_h)
     objs.append(add_faceted_box(
-        "InfinityGauntletKnuckleBar", ha.point(0.76, 0.0, -0.022 * s),
-        (0.098 * b * s, 0.024 * s, 0.026 * s),
-        ha.basis @ rot_deg(-8.0, 0.0, 0.0), m_gauntlet_trim, bevel=0.006 * s, smooth=True,
+        "InfinityGauntletDorsalCrest",
+        dorsal_c - back_h * (0.006 * s),
+        (0.074 * hs, 0.072 * hs, 0.022 * s),
+        dorsal_basis, m_gauntlet_gold, bevel=0.006 * s, smooth=True,
+    ))
+    knuck_c, _ = _surf_on_hand(ha.point(0.68, 0.0, 0.0), back_h, lift=0.0035 * s)
+    objs.append(add_faceted_box(
+        "InfinityGauntletKnuckleBar",
+        knuck_c,
+        (0.090 * hs, 0.024 * hs, 0.018 * s),
+        dorsal_basis, m_gauntlet_trim, bevel=0.005 * s, smooth=True,
     ))
 
-    # 3) 4 Individually Sculpted Smooth-Shaded Articulated Armored Golden Fingers + Opposing Thumb!
-    finger_specs = [
-        # (rx_base, splay_x, len_mult, curl_mult, rad_base)
-        ( 0.036,  0.012, 0.98, 0.84, 0.0118),  # Index
-        ( 0.012,  0.004, 1.06, 0.94, 0.0124),  # Middle
-        (-0.012, -0.004, 1.00, 1.02, 0.0118),  # Ring
-        (-0.035, -0.012, 0.84, 1.10, 0.0104),  # Pinky
-    ]
-    bm_fingers = bmesh.new()
-    for rxb, spl, lm, cm, rb in finger_specs:
-        p0 = ha.point(0.76, rxb * b * s, 0.0)
-        p1 = ha.point(0.76 + 0.30 * lm, (rxb + spl * 0.45) * b * s, 0.014 * cm * s)
-        p2 = ha.point(0.76 + 0.56 * lm, (rxb + spl * 0.78) * b * s, 0.038 * cm * s)
-        p3 = ha.point(0.76 + 0.74 * lm, (rxb + spl * 0.95) * b * s, 0.062 * cm * s)
-        _bm_add_swept_tube(
-            bm_fingers, [p0, p1, p2, p3],
-            [rb * b * s, rb * 0.90 * b * s, rb * 0.78 * b * s, rb * 0.60 * b * s],
-            segs=8, cap_ends=True,
-        )
-        # Sculpted armored knuckle joint rings
-        for pj, rj in [(p1, rb * 0.96 * b * s), (p2, rb * 0.84 * b * s)]:
-            ret_k = bmesh.ops.create_uvsphere(bm_fingers, u_segments=8, v_segments=6, radius=rj)
-            bmesh.ops.transform(bm_fingers, matrix=Matrix.Translation(pj), verts=ret_k["verts"])
-
-    # Opposing Sculpted Armored Golden Thumb showcasing the Green Time Stone!
-    th_p0 = ha.point(0.24, 0.044 * b * s, 0.004 * s)
-    th_p1 = ha.point(0.45, 0.068 * b * s, 0.016 * s)
-    th_p2 = ha.point(0.65, 0.080 * b * s, 0.034 * s)
-    th_p3 = ha.point(0.80, 0.078 * b * s, 0.054 * s)
-    _bm_add_swept_tube(
-        bm_fingers, [th_p0, th_p1, th_p2, th_p3],
-        [0.0155 * b * s, 0.0138 * b * s, 0.0118 * b * s, 0.0092 * b * s],
-        segs=8, cap_ends=True,
-    )
-    objs.append(_finalize_bmesh("InfinityGauntletFingers", bm_fingers, m_gauntlet_gold, smooth=True))
-
-    # 4) ALL 6 GLOWING VIVID INFINITY STONES (`mobile_mat_type=3`) IN CHAMFERED GOLD BEZELS!
-    dorsal_n = (ha.basis @ Vector((0.0, 1.0, 0.0))).normalized()        # -fy = dorsal facing viewer!
-    thumb_out = (ha.basis @ Vector((0.40, 0.91, 0.08))).normalized()  # proud toward front-3/4 viewer!
+    # 3) ALL 6 GLOWING VIVID INFINITY STONES IN CHAMFERED GOLDEN BEZELS FACING OUTWARD PROUDLY!
+    thumb_out = (back_h * 0.60 + thumb_h * 0.80).normalized()
+    mind_p, _ = _surf_on_hand(ha.point(0.36, 0.0, 0.0), back_h, lift=0.0100 * s)
+    pow_p, _ = _surf_on_hand(ha.point(0.68, 0.0, 0.0) + thumb_h * (0.030 * hs), back_h, lift=0.0105 * s)
+    spc_p, _ = _surf_on_hand(ha.point(0.71, 0.0, 0.0) + thumb_h * (0.010 * hs), back_h, lift=0.0105 * s)
+    rea_p, _ = _surf_on_hand(ha.point(0.70, 0.0, 0.0) - thumb_h * (0.010 * hs), back_h, lift=0.0105 * s)
+    sou_p, _ = _surf_on_hand(ha.point(0.66, 0.0, 0.0) - thumb_h * (0.030 * hs), back_h, lift=0.0105 * s)
+    tim_p, _ = _surf_on_hand(ha.point(0.46, 0.0, 0.0) + thumb_h * (0.050 * hs), thumb_out, lift=0.0070 * s)
 
     stone_defs = [
-        # (name, pos_world, out_normal, bezel_r, gem_radii_xyz, mat_key)
-        # 1. MIND STONE (Yellow) — large oval central gem on back of hand!
-        (
-            "MindStone_Yellow",
-            ha.point(0.36, 0.0, -0.029 * s),
-            dorsal_n,
-            0.020 * s,
-            (0.0155 * s, 0.0200 * s, 0.0120 * s),
-            "mind_yellow",
-        ),
-        # 2. POWER STONE (Purple) — index knuckle!
-        (
-            "PowerStone_Purple",
-            ha.point(0.75, 0.036 * b * s, -0.033 * s),
-            dorsal_n,
-            0.0138 * s,
-            (0.0108 * s, 0.0134 * s, 0.0100 * s),
-            "power_purple",
-        ),
-        # 3. SPACE STONE (Blue) — middle knuckle!
-        (
-            "SpaceStone_Blue",
-            ha.point(0.78, 0.012 * b * s, -0.034 * s),
-            dorsal_n,
-            0.0138 * s,
-            (0.0108 * s, 0.0134 * s, 0.0100 * s),
-            "space_blue",
-        ),
-        # 4. REALITY STONE (Red) — ring knuckle!
-        (
-            "RealityStone_Red",
-            ha.point(0.77, -0.012 * b * s, -0.034 * s),
-            dorsal_n,
-            0.0138 * s,
-            (0.0108 * s, 0.0134 * s, 0.0100 * s),
-            "reality_red",
-        ),
-        # 5. SOUL STONE (Orange) — pinky knuckle!
-        (
-            "SoulStone_Orange",
-            ha.point(0.73, -0.035 * b * s, -0.032 * s),
-            dorsal_n,
-            0.0132 * s,
-            (0.0102 * s, 0.0128 * s, 0.0096 * s),
-            "soul_orange",
-        ),
-        # 6. TIME STONE (Green) — prominently on the raised golden thumb!
-        (
-            "TimeStone_Green",
-            ha.point(0.46, 0.075 * b * s, 0.002 * s),
-            thumb_out,
-            0.0155 * s,
-            (0.0120 * s, 0.0152 * s, 0.0112 * s),
-            "time_green",
-        ),
+        ("MindStone_Yellow",   mind_p, back_h,    0.023 * s, (0.0180 * s, 0.0230 * s, 0.0140 * s), "mind_yellow"),
+        ("PowerStone_Purple",  pow_p,  back_h,    0.0155 * s, (0.0122 * s, 0.0150 * s, 0.0112 * s), "power_purple"),
+        ("SpaceStone_Blue",    spc_p,  back_h,    0.0155 * s, (0.0122 * s, 0.0150 * s, 0.0112 * s), "space_blue"),
+        ("RealityStone_Red",   rea_p,  back_h,    0.0155 * s, (0.0122 * s, 0.0150 * s, 0.0112 * s), "reality_red"),
+        ("SoulStone_Orange",   sou_p,  back_h,    0.0148 * s, (0.0116 * s, 0.0144 * s, 0.0108 * s), "soul_orange"),
+        ("TimeStone_Green",    tim_p,  thumb_out, 0.0170 * s, (0.0132 * s, 0.0164 * s, 0.0122 * s), "time_green"),
     ]
 
     for sname, spos, snorm, bez_r, g_rad, mkey in stone_defs:
-        s_basis = _basis_from_z(snorm, ha.vec)
+        s_basis = _basis_from_z(snorm, fwd_h)
         objs.append(add_faceted_cylinder(
-            f"Bezel_{sname}", spos, bez_r, bez_r * 0.85, 0.011 * s,
+            f"Bezel_{sname}", spos, bez_r, bez_r * 0.85, 0.010 * s,
             s_basis, m_gauntlet_trim, segs=8, bevel=0.0018 * s, smooth=False,
         ))
         bm_gem = bmesh.new()
         ret_g = bmesh.ops.create_icosphere(bm_gem, subdivisions=1, radius=1.0)
-        gem_center = spos + snorm * (0.0078 * s)
+        gem_center = spos + snorm * (0.0072 * s)
         xf_g = (
             Matrix.Translation(gem_center)
             @ s_basis.to_4x4()
@@ -2519,19 +2353,22 @@ def _build_thanos_cosmic_halo(gauntlet_center, arm_axis, s, m_aura_violet, m_aur
     return objs
 
 
-def _build_thanos_cosmic_plinth(foot_L, foot_R, s, m_obsidian, m_gold, m_crack_glow):
+def _build_thanos_cosmic_plinth(body_obj, foot_L, foot_R, s, m_obsidian, m_gold, m_crack_glow):
     """
-    Sculpt Thanos's Shattered Cosmic Slate-Obsidian & Gold Temple Ruin Plinth:
+    Sculpt Thanos's Shattered Cosmic Slate-Obsidian & Gold Temple Ruin Plinth matched to the
+    exact lowest sole vertices of `body_obj`:
       - Flat-bottomed octagonal cosmic obsidian foundation slab (strict footprint radius <= 0.345!)
       - Stepped fractured obsidian flagstones solidly supporting BOTH armored Titan sabatons
       - Radiant metallic gold temple floor trim ring & broken gilded obsidian column chunk
       - Subtle glowing cosmic violet hairline energy fissures between shattered stones!
     """
     objs = []
-    sole_L = Vector((foot_L.point(0.50).x, foot_L.point(0.50).y, foot_L.start.z - 0.056 * s))
-    sole_R = Vector((foot_R.point(0.50).x, foot_R.point(0.50).y, foot_R.start.z - 0.056 * s))
-    z_floor = min(sole_L.z, sole_R.z) - 0.100
-    dais_top = min(sole_L.z, sole_R.z) + 0.004
+    mw = body_obj.matrix_world
+    min_sole_z = min((mw @ v.co).z for v in body_obj.data.vertices) - 0.012
+    sole_L = Vector((foot_L.point(0.50).x, foot_L.point(0.50).y, min_sole_z))
+    sole_R = Vector((foot_R.point(0.50).x, foot_R.point(0.50).y, min_sole_z))
+    z_floor = min_sole_z - 0.100
+    dais_top = min_sole_z + 0.004
     plinth_h = dais_top - z_floor
 
     # 1) Main Stepped Octagonal Cosmic Obsidian Foundation Plinth
@@ -2631,57 +2468,57 @@ def _build_thanos_cosmic_plinth(foot_L, foot_R, s, m_obsidian, m_gold, m_crack_g
 
 def build_villain_thanos(models_dir, mobile_dir):
     """
-    Build & dual-export THANOS (The Mad Titan, `villain_thanos`):
-      - Imposing, regal, monumentally proportioned Mad Titan (`scale=1.18, bulk=1.24, musculature=1.12,
-        smooth_iters=18, decimate_ratio=0.42`) in rich lavender-violet Titan skin (`#8b5cf6` / `#7c3aed`)
-      - Vibrant Royal Cobalt (`#1d4ed8`, `metallic=0.52, roughness=0.30, coat=0.42`) & Radiant Titan
-        Gold (`#f59e0b`, `metallic=0.64, roughness=0.22, coat=0.48`) Warlord Armor
-      - Sleek contoured muscular armored thighs, curved golden knee poleyns, anatomically tapered
-        royal-cobalt & gold shin greaves (`add_fitted_bone_collar`), and contoured armored Titan sabatons!
-      - 6 sleek curved royal-cobalt & gold armored tassets/faulds flaring cleanly clear of his thighs
-        via `enforce_body_clearance` + smooth curved golden pauldrons & snug chestplate harness
-      - Proportional gleaming golden Infinity Gauntlet with sculpted armored fingers & all 6 vivid
-        glowing Infinity Stones + sleek restrained translucent violet-gold cosmic energy halo ring!
+    Build & dual-export THANOS (The Mad Titan, `villain_thanos` — Production Rigged Sculpt):
+      - Monumental Mad Titan build on `anatomy_sculpt` DQ-skinned `titan` rig with real sculpted
+        grim Titan face, 5-furrow ribbed chin, recessed glowing cosmic eyes, and REAL 5-fingered
+        golden Infinity Gauntlet hand!
+      - T-pose rigged golden Infinity Gauntlet forearm sleeve, golden right forearm bracer,
+        golden Titan war-belt, and royal-cobalt/gold shin greaves + regal chest harness,
+        curved ribbed pauldrons, 6 overlapping curved royal-cobalt/gold tassets, and sabatons!
+      - ALL 6 vivid glowing Infinity Stones mounted cleanly on his real 5-fingered golden hand
+        via `hand_axes(skel, "L")` + subtle violet-gold cosmic halo & shattered obsidian temple plinth!
     """
     clear_scene()
     all_objs = []
 
-    s = 1.18
-    b = 1.24
-    pose = {
+    pose_cfg = {
         "pelvis_offset": (0.0, 0.0, -0.02),
-        "pelvis_rot": (2, -2, -8),
-        "spine_rot": (-4, 2, 6),
-        "chest_rot": (-4, 1, 6),
-        "neck_rot": (5, 0, -2),
-        "head_rot": (5, 1, -4),
+        "pelvis": (2, -2, -8),
+        "spine": (-3, 2, 5),
+        "chest": (-3, 1, 5),
+        "neck": (4, 0, -2),
+        "head": (4, 1, -4),
         # Grounded regal Mad Titan warlord stance well inside r <= 0.345 plinth!
-        "hip_L": (-14, 4, 5),
-        "knee_L": 16,
-        "ankle_L": (-4, -2, 0),
-        "hip_R": (6, -4, -5),
-        "knee_R": 10,
-        "ankle_R": (-16, 2, 0),
+        "thigh_L_dir": (-0.16, -0.24, -0.96),
+        "shin_L_dir": (-0.10, 0.08, -0.99),
+        "foot_L_dir": (-0.14, -0.99, 0.0),
+        "thigh_R_dir": (0.16, 0.12, -0.98),
+        "shin_R_dir": (0.12, 0.18, -0.98),
+        "foot_R_dir": (0.16, -0.99, 0.0),
         # Right fist clenched heavily at side
-        "shoulder_R": (6, -16, -6),
-        "elbow_R": 24,
-        "elbow_twist_R": 10,
-        # Left arm raised powerfully forward/upward showcasing the 6-Stone Infinity Gauntlet toward viewer!
-        "shoulder_L": (-68, 22, -26),
-        "elbow_L": 82,
-        "elbow_twist_L": -12,
-        "wrist_L": (-26, 0, -10),
+        "uarm_R_dir": (0.36, 0.06, -0.93),
+        "farm_R_dir": (0.24, -0.34, -0.91),
+        "hand_R_dir": (0.18, -0.42, -0.89),
+        # Left arm raised triumphantly forward-outward rotating dorsal 6-Stone Infinity Gauntlet squarely toward viewer!
+        "uarm_L_dir": (-0.64, -0.54, -0.54),
+        "uarm_L_roll": -76.0,
+        "farm_L_dir": (-0.28, -0.62, 0.73),
+        "farm_L_roll": -72.0,
+        "hand_L_dir": (-0.18, -0.46, 0.87),
     }
-    skel = HeroSkeleton(scale=s, bulk=b, pose=pose)
 
-    # Calibrated Regal PBR Materials (metallic <= 0.68 so Three.js directional + hemisphere lighting gleams!)
+    # Deep saturated Regal PBR Materials (sheen=0.0 prevents studio IBL washout!)
     m_body = make_pbr_mat(
-        "ThanosTitanBody", "#8b5cf6", metallic=0.14, roughness=0.36, coat=0.26,
-        use_vertex_color=True, mobile_mat_type=0,
+        "ThanosTitanBody", "#7c4fe0", metallic=0.08, roughness=0.42, coat=0.14,
+        sheen=0.0, specular=0.18, use_vertex_color=True, mobile_mat_type=0,
     )
     m_titan_skin = make_pbr_mat(
-        "ThanosTitanSkin", "#8b5cf6", metallic=0.04, roughness=0.38, coat=0.20,
-        use_vertex_color=True, mobile_mat_type=0,
+        "ThanosTitanSkin", "#7c4fe0", metallic=0.04, roughness=0.44, coat=0.12,
+        sheen=0.0, specular=0.16, use_vertex_color=True, mobile_mat_type=0,
+    )
+    m_brow_titan = make_pbr_mat(
+        "ThanosTitanBrowsMat", "#4c1d95", metallic=0.02, roughness=0.58, coat=0.0, specular=0.10,
+        mobile_mat_type=0,
     )
     m_gold = make_pbr_mat(
         "ThanosTitanGoldArmor", "#f59e0b", metallic=0.64, roughness=0.22, coat=0.48, coat_roughness=0.14,
@@ -2700,127 +2537,180 @@ def build_villain_thanos(models_dir, mobile_dir):
         mobile_mat_type=1,
     )
     m_cobalt_armor = make_pbr_mat(
-        "ThanosRoyalCobaltArmor", "#1d4ed8", metallic=0.52, roughness=0.30, coat=0.42,
+        "ThanosRoyalCobaltArmor", "#1d4ed8", metallic=0.52, roughness=0.28, coat=0.42,
         mobile_mat_type=1,
     )
     m_obsidian = make_pbr_mat(
         "ThanosCosmicObsidian", "#27223d", metallic=0.14, roughness=0.54, coat=0.20,
         use_vertex_color=True, mobile_mat_type=0,
     )
+    m_eye_white = make_pbr_mat(
+        "ThanosEyeWhite", "#e0f2fe", metallic=0.0, roughness=0.10, coat=0.75,
+        emission_hex="#bae6fd", emission_strength=0.65, mobile_mat_type=3,
+    )
     m_eye_glow = make_pbr_mat(
-        "ThanosCosmicEyesMat", "#e0f2fe", metallic=0.0, roughness=0.08, coat=0.75,
-        emission_hex="#7dd3fc", emission_strength=3.6, mobile_mat_type=3,
+        "ThanosCosmicEyesMat", "#38bdf8", metallic=0.0, roughness=0.08, coat=0.75,
+        emission_hex="#0ea5e9", emission_strength=2.6, mobile_mat_type=3,
+    )
+    m_pupil = make_pbr_mat(
+        "ThanosPupil", "#0c1b33", metallic=0.0, roughness=0.14, coat=0.65, mobile_mat_type=0,
     )
     m_crack_glow = make_pbr_mat(
         "ThanosPlinthCrackGlow", "#d8b4fe", metallic=0.0, roughness=0.14,
-        emission_hex="#a855f7", emission_strength=2.4, mobile_mat_type=3,
+        emission_hex="#a855f7", emission_strength=2.2, mobile_mat_type=3,
     )
 
-    # ALL 6 VIVID GLOWING EMISSIVE INFINITY STONE MATERIALS (rich saturated jewel glow without whiteout!)
     stone_mats = {
         "power_purple": make_pbr_mat(
             "InfinityStone_Power", "#d8b4fe", metallic=0.0, roughness=0.08, coat=0.80,
-            emission_hex="#a855f7", emission_strength=3.8, mobile_mat_type=3,
+            emission_hex="#a855f7", emission_strength=3.2, mobile_mat_type=3,
         ),
         "space_blue": make_pbr_mat(
             "InfinityStone_Space", "#7dd3fc", metallic=0.0, roughness=0.08, coat=0.80,
-            emission_hex="#0ea5e9", emission_strength=3.8, mobile_mat_type=3,
+            emission_hex="#0ea5e9", emission_strength=3.2, mobile_mat_type=3,
         ),
         "reality_red": make_pbr_mat(
             "InfinityStone_Reality", "#fca5a5", metallic=0.0, roughness=0.08, coat=0.80,
-            emission_hex="#ef4444", emission_strength=3.8, mobile_mat_type=3,
+            emission_hex="#ef4444", emission_strength=3.2, mobile_mat_type=3,
         ),
         "soul_orange": make_pbr_mat(
             "InfinityStone_Soul", "#fdba74", metallic=0.0, roughness=0.08, coat=0.80,
-            emission_hex="#f97316", emission_strength=3.8, mobile_mat_type=3,
+            emission_hex="#f97316", emission_strength=3.2, mobile_mat_type=3,
         ),
         "time_green": make_pbr_mat(
             "InfinityStone_Time", "#86efac", metallic=0.0, roughness=0.08, coat=0.80,
-            emission_hex="#22c55e", emission_strength=3.8, mobile_mat_type=3,
+            emission_hex="#22c55e", emission_strength=3.2, mobile_mat_type=3,
         ),
         "mind_yellow": make_pbr_mat(
             "InfinityStone_Mind", "#fef08a", metallic=0.0, roughness=0.08, coat=0.80,
-            emission_hex="#facc15", emission_strength=4.0, mobile_mat_type=3,
+            emission_hex="#facc15", emission_strength=3.4, mobile_mat_type=3,
         ),
     }
 
-    # Sleek Restrained Translucent Violet-Gold Cosmic Halo Materials (NO whiteout!)
     m_aura_violet = make_pbr_mat(
         "ThanosCosmicAuraViolet", "#a855f7", metallic=0.0, roughness=0.14, coat=0.45,
-        emission_hex="#9333ea", emission_strength=1.35, alpha=0.48, mobile_mat_type=4,
+        emission_hex="#9333ea", emission_strength=1.2, alpha=0.46, mobile_mat_type=4,
     )
     m_aura_gold = make_pbr_mat(
         "ThanosCosmicAuraGold", "#fbbf24", metallic=0.0, roughness=0.14, coat=0.45,
-        emission_hex="#f59e0b", emission_strength=1.25, alpha=0.46, mobile_mat_type=4,
+        emission_hex="#f59e0b", emission_strength=1.1, alpha=0.44, mobile_mat_type=4,
     )
 
-    # 1) Seamless Monumental Regal Voxel-Remeshed Mad Titan Statue
-    body_obj = build_anatomical_statue(
+    def _build_thanos_apose_sleeves(apose_statue, apose_skel):
+        sleeves = []
+        # Snug T-pose Infinity Gauntlet forearm sleeve on left arm!
+        sleeves.append(add_apose_fitted_sleeve_or_cuff(
+            "InfinityGauntletForearm", apose_statue, apose_skel, "farm_L",
+            [0.10, 0.22, 0.45, 0.70, 0.88, 0.99], m_gauntlet_gold, segs=22,
+            radial_lifts=[0.011, 0.008, 0.006, 0.0055, 0.0055, 0.0075],
+        ))
+        # Snug T-pose golden right forearm bracer!
+        sleeves.append(add_apose_fitted_sleeve_or_cuff(
+            "ThanosRightGoldBracerRigged", apose_statue, apose_skel, "farm_R",
+            [0.42, 0.52, 0.74, 0.96], m_gold, segs=20,
+            radial_lifts=[0.009, 0.0065, 0.0055, 0.0050],
+        ))
+        return sleeves
+
+    # 1) Production Rigged Monumental Mad Titan Body + Recessed Cosmic Eyes + T-Pose Gauntlet Sleeve!
+    body_obj, face_inserts, rigged_sleeves, skel = build_rigged_superhero_statue(
         "ThanosBody",
-        skel,
-        cfg={
-            "musculature": 1.12,
-            "lean": 1.04,
-            "include_head": True,
-            "include_boots": True,
-            "voxel_size": 0.0062 * s,
-            "smooth_iters": 18,
-            "decimate_ratio": 0.42,
-            "hands": {"L": "fist", "R": "fist"},
-        },
-        mat=m_body,
+        archetype="titan",
+        pose_cfg=pose_cfg,
+        hand_styles={"L": "claw", "R": "fist"},
+        mat_body=m_body,
+        mat_eye_white=m_eye_white,
+        mat_iris=m_eye_glow,
+        mat_maw=m_pupil,
+        include_head=True,
+        include_eyes=True,
+        profile_overrides={"mouth_style": "grim", "brow_scowl": 0.82},
+        extra_rigged_objs_fn=_build_thanos_apose_sleeves,
     )
+    s = skel.scale
+    b = skel.bulk
     all_objs.append(body_obj)
+    all_objs.extend(face_inserts)
 
-    # Tuck left forearm (above elbow cuff) & left hand vertices cleanly inside the sleek proportional
-    # Infinity Gauntlet so zero purple skin can ever poke out between the golden armor plates or fingers!
-    farm_L = skel.b("farm_L")
-    hand_L = skel.b("hand_L")
-    palm_anchor = hand_L.point(0.34, 0.0, 0.0)
-    for v in body_obj.data.vertices:
-        bname, bt, _ = skel.closest_bone(v.co)
-        if bname == "hand_L":
-            v.co = palm_anchor.lerp(v.co, 0.40)
-        elif bname == "farm_L" and bt > 0.16:
-            axis_pt = farm_L.start.lerp(farm_L.end, max(0.0, min(1.0, bt)))
-            shrink = 0.86 - 0.14 * max(0.0, min(1.0, (bt - 0.16) / 0.84))
-            v.co = axis_pt.lerp(v.co, shrink)
-    body_obj.data.update()
+    for sl_obj in rigged_sleeves:
+        enforce_body_clearance(sl_obj, [body_obj], min_gap=0.0035 * s, smooth_iters=1)
+        sol = sl_obj.modifiers.new("GauntletSolid", 'SOLIDIFY')
+        sol.thickness = 0.0075 * s
+        sol.offset = 1.0
+        sol.use_rim = True
+        apply_modifiers(sl_obj)
+        set_smooth(sl_obj)
+        all_objs.append(sl_obj)
 
-    # 2) Regal Cavity-Wash Vertex Paint: Rich Lavender-Violet Titan Skin + Vibrant Royal Cobalt Undersuit!
-    c_skin = hex_to_srgb("#8b5cf6")
-    c_skin_deep = hex_to_srgb("#6d28d9")
-    c_skin_hi = hex_to_srgb("#a78bfa")
-    c_cobalt = hex_to_srgb("#1d4ed8")
-    c_cobalt_deep = hex_to_srgb("#1e3a8a")
-    c_cobalt_hi = hex_to_srgb("#3b82f6")
+    chest_b = skel.b("chest")
+    head_b = skel.b("head")
+    hs = head_b.length / 0.180
+
+    # 2) Sculpted Brows + Chiseled Ribbed Chin + Sleek Fitted Golden Warlord Helmet!
+    brows_obj = add_sculpted_eyebrows(
+        "ThanosTitanBrows", body_obj, head_b, m_brow_titan, scowl=0.82, thick_mult=1.22,
+    )
+    all_objs.append(brows_obj)
+    head_objs = _build_thanos_head_and_helmet(
+        head_b, body_obj, s, m_titan_skin, m_gold, m_cobalt_armor,
+    )
+    all_objs.extend(head_objs)
+
+    # 3) Vibrant Royal-Cobalt & Radiant-Gold Warlord Armor (Curved Tassets, Pauldrons, Contoured Greaves & Sabatons!)
+    armor_objs = _build_thanos_armor(
+        skel, body_obj, s, b, m_gold, m_gold_trim, m_cobalt_armor,
+    )
+    all_objs.extend(armor_objs)
+
+    # 4) Gleaming Golden INFINITY GAUNTLET with ALL 6 Vivid Glowing Infinity Stones on REAL 5-Fingered Hand!
+    gauntlet_objs, gauntlet_center, arm_axis = _build_infinity_gauntlet(
+        body_obj, skel, s, b, m_gauntlet_gold, m_gauntlet_trim, stone_mats,
+    )
+    all_objs.extend(gauntlet_objs)
+
+    # 5) Shattered Cosmic Obsidian & Gold Temple Ruin Plinth matched to exact boot soles!
+    plinth_objs, _dais_top = _build_thanos_cosmic_plinth(
+        body_obj, skel.b("foot_L"), skel.b("foot_R"), s, m_obsidian, m_gold, m_crack_glow,
+    )
+    all_objs.extend(plinth_objs)
+
+    # 6) Sleek Restrained Translucent Violet-Gold Cosmic Energy Halo Ring around Raised Gauntlet!
+    halo_objs = _build_thanos_cosmic_halo(
+        gauntlet_center, arm_axis, s, m_aura_violet, m_aura_gold,
+    )
+    all_objs.extend(halo_objs)
+
+    # 7) Rich Lavender-Violet Titan Skin + Royal-Cobalt Armor Undersuit + Golden Left Hand + Multi-Ray BVH AO!
+    c_skin = hex_to_srgb("#7c4fe0")
+    c_skin_deep = hex_to_srgb("#5526b8")
+    c_skin_hi = hex_to_srgb("#9b78f5")
+    c_cobalt = hex_to_srgb("#1a45c4")
+    c_cobalt_deep = hex_to_srgb("#142f80")
+    c_cobalt_hi = hex_to_srgb("#3268e8")
     c_gold_v = hex_to_srgb("#f59e0b")
     c_sole = hex_to_srgb("#1e293b")
     c_eye_sock = hex_to_srgb("#4c1d95")
 
-    chest_b = skel.b("chest")
-    head_b = skel.b("head")
-
-    def paint_thanos(wpos, wnorm):
+    def paint_thanos(wpos, wnorm, ao=1.0):
         bname, bt, _ = skel.closest_bone(wpos)
         up_t = max(0.0, min(1.0, wnorm.z * 0.5 + 0.5))
 
         if bname == "head":
             th, rxh, fyh = head_b.world_to_local(wpos)
-            if th > 0.64 or fyh < -0.006 * s:
+            if th > 0.66 or fyh < -0.008 * hs:
                 return c_gold_v
-            if fyh > 0.040 * s and 0.42 < th < 0.52 and 0.012 * s < abs(rxh) < 0.042 * s:
+            if fyh > 0.040 * hs and 0.42 < th < 0.52 and 0.012 * hs < abs(rxh) < 0.042 * hs:
                 return c_eye_sock
-            if th < 0.24 and fyh > 0.042 * s and abs(rxh) < 0.042 * s:
-                u_c = rxh / (0.052 * s)
+            if th < 0.22 and fyh > 0.042 * hs and abs(rxh) < 0.044 * hs:
+                u_c = rxh / (0.052 * hs)
                 groove = 0.5 - 0.5 * math.cos(u_c * math.pi * 5.0)
                 return lerp_rgb(c_skin, c_skin_deep, 0.62 * groove)
-            return lerp_rgb(c_skin, c_skin_hi, up_t * 0.22)
+            return lerp_rgb(c_skin, c_skin_hi, up_t * 0.20)
 
         if bname == "neck":
-            return lerp_rgb(c_skin, c_skin_hi, up_t * 0.22) if bt > 0.28 else c_gold_v
+            return lerp_rgb(c_skin, c_skin_hi, up_t * 0.20) if bt > 0.30 else c_gold_v
 
-        if bname in ("chest", "abdomen", "pelvis"):
+        if bname in ("chest", "spine", "abdomen", "pelvis"):
             t_c, _rx_c, _ = chest_b.world_to_local(wpos)
             if bname == "chest" and t_c > 0.80:
                 return c_gold_v
@@ -2828,59 +2718,40 @@ def build_villain_thanos(models_dir, mobile_dir):
 
         if bname.startswith("uarm"):
             _tc, rx_c, _ = chest_b.world_to_local(wpos)
-            if abs(rx_c) < 0.195 * b * s and bt < 0.20:
+            if abs(rx_c) < 0.215 * b * s or bt < 0.14:
                 return c_cobalt
-            return lerp_rgb(c_skin, c_skin_hi, up_t * 0.26)
+            return lerp_rgb(c_skin, c_skin_hi, up_t * 0.24)
 
         if bname in ("farm_L", "hand_L"):
             return c_gold_v if (bname == "hand_L" or bt > 0.12) else lerp_rgb(c_skin, c_skin_hi, up_t * 0.22)
 
         if bname == "farm_R":
-            return c_gold_v if bt > 0.46 else lerp_rgb(c_skin, c_skin_hi, up_t * 0.24)
+            return c_gold_v if bt > 0.44 else lerp_rgb(c_skin, c_skin_hi, up_t * 0.24)
 
         if bname == "hand_R":
             return lerp_rgb(c_skin, c_skin_deep, 0.14 if bt > 0.65 else 0.0)
 
         if bname.startswith("thigh"):
-            return lerp_rgb(c_cobalt, c_cobalt_hi, up_t * 0.34)
+            return lerp_rgb(c_cobalt, c_cobalt_hi, up_t * 0.30)
 
         if bname.startswith("shin"):
-            return lerp_rgb(c_cobalt, c_cobalt_hi, up_t * 0.30)
+            return lerp_rgb(c_cobalt, c_cobalt_hi, up_t * 0.28)
 
         if bname.startswith("foot"):
             return c_sole if wnorm.z < -0.45 else c_gold_v
 
         return c_cobalt
 
-    paint_statue_vertex_colors(body_obj, paint_thanos, cavity_strength=0.38)
-
-    # 3) Chiseled Ribbed-Chin Face, Glowing Cosmic Eyes & Sleek Fitted Golden Warlord Helmet!
-    all_objs.extend(_build_thanos_head_and_helmet(
-        head_b, body_obj, s, m_titan_skin, m_gold, m_cobalt_armor, m_eye_glow,
-    ))
-
-    # 4) Vibrant Royal-Cobalt & Radiant-Gold Warlord Armor (Curved Tassets, Pauldrons, Contoured Greaves & Sabatons!)
-    all_objs.extend(_build_thanos_armor(
-        skel, body_obj, s, b, m_gold, m_gold_trim, m_cobalt_armor,
-    ))
-
-    # 5) Proportional Gleaming Golden INFINITY GAUNTLET with ALL 6 Vivid Glowing Infinity Stones!
-    gauntlet_objs, gauntlet_center, arm_axis = _build_infinity_gauntlet(
-        skel, s, b, m_gauntlet_gold, m_gauntlet_trim, stone_mats,
+    bake_bvh_ao_and_paint(
+        body_obj,
+        [body_obj, brows_obj] + rigged_sleeves + head_objs + armor_objs + gauntlet_objs,
+        paint_thanos,
+        shadow_tint_hex="#231042",
+        ao_strength=0.46,
+        cavity_strength=0.36,
+        ao_dist=0.25,
     )
-    all_objs.extend(gauntlet_objs)
-
-    # 6) Shattered Cosmic Obsidian & Gold Temple Ruin Plinth (Z = 0.0, footprint radius <= 0.345!)
-    plinth_objs, _dais_top = _build_thanos_cosmic_plinth(
-        skel.b("foot_L"), skel.b("foot_R"), s, m_obsidian, m_gold, m_crack_glow,
-    )
-    all_objs.extend(plinth_objs)
-
-    # 7) Sleek Restrained Translucent Violet-Gold Cosmic Energy Halo Ring around Raised Gauntlet!
-    all_objs.extend(_build_thanos_cosmic_halo(
-        gauntlet_center, arm_axis, s, m_aura_violet, m_aura_gold,
-    ))
 
     bpy.context.view_layer.update()
     ground_scene_objects(all_objs, target_min_z=0.0)
-    export_hero_dual("villain_thanos", all_objs, models_dir, mobile_dir, mobile_target_tris=2250)
+    export_hero_dual("villain_thanos", all_objs, models_dir, mobile_dir, mobile_target_tris=4000)

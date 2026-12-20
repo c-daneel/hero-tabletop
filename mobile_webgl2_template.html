@@ -1706,20 +1706,34 @@
       vec3 N = normalize(vNormal);
       if (!gl_FrontFacing) N = -N;
       vec3 V = normalize(uCamPos - vWorldPos);
-      vec3 Lkey = normalize(vec3(-0.38, 0.85, 0.42));
-      vec3 Lrim = normalize(vec3(0.45, 0.55, -0.70));
+      vec3 R = reflect(-V, N);
+      vec3 Lkey = normalize(vec3(-0.36, 0.84, 0.44));
+      vec3 Lfill = normalize(vec3(0.68, 0.36, 0.62));
+      vec3 Lrim = normalize(vec3(0.32, 0.56, -0.76));
       vec3 Hkey = normalize(Lkey + V);
+      vec3 Hfill = normalize(Lfill + V);
       vec3 Hrim = normalize(Lrim + V);
 
       float ndv = max(dot(N, V), 0.0);
       float ndlKey = max(dot(N, Lkey), 0.0);
+      float wrapKey = clamp((dot(N, Lkey) + 0.18) / 1.18, 0.0, 1.0);
+      float wrapFill = clamp((dot(N, Lfill) + 0.25) / 1.25, 0.0, 1.0);
       float ndlRim = max(dot(N, Lrim), 0.0);
       float ndhKey = max(dot(N, Hkey), 0.0);
+      float ndhFill = max(dot(N, Hfill), 0.0);
       float ndhRim = max(dot(N, Hrim), 0.0);
-      float fresnel = pow(1.0 - ndv, 2.8);
+      float fresnel = pow(1.0 - ndv, 3.0);
+
+      // Virtual Studio RoomEnvironment Softbox Reflection along R
+      float skyT = clamp(R.y * 0.5 + 0.5, 0.0, 1.0);
+      vec3 envRefl = mix(vec3(0.14, 0.13, 0.16), vec3(0.46, 0.54, 0.68), smoothstep(0.12, 0.92, skyT));
+      float softbox = smoothstep(0.55, 0.92, max(dot(R, Lkey), 0.0)) * 0.72
+                    + smoothstep(0.62, 0.94, max(dot(R, Lfill), 0.0)) * 0.34;
+      envRefl += vec3(1.0, 0.97, 0.92) * softbox;
 
       vec3 keyCol = vec3(1.0, 0.96, 0.90);
-      vec3 rimCol = vec3(0.55, 0.78, 1.0);
+      vec3 fillCol = vec3(0.72, 0.84, 1.0);
+      vec3 rimCol = vec3(0.58, 0.80, 1.0);
       vec3 baseCol = vColor * uTint;
 
       // Smart Hero-Tabletop base TeamRing & FrontArrow recoloring without darkening charcoal plastic
@@ -1734,44 +1748,44 @@
 
       if (uPass == 1 || matId == 4) {
         // 4: Translucent Hero-Tabletop Effect Stand (Jet Plume, Magneto Vortex, Web-line, Doom Magic)
-        float shimmer = 0.93 + 0.07 * sin(uTime * 6.5 + vWorldPos.y * 10.0);
+        float shimmer = 0.94 + 0.06 * sin(uTime * 6.5 + vWorldPos.y * 10.0);
         float edgeGlow = pow(1.0 - ndv, 1.85);
-        col = baseCol * (0.96 + ndlKey * 0.42) * shimmer + mix(baseCol, vec3(1.0), 0.55) * edgeGlow * 0.90;
+        col = baseCol * (0.90 + wrapKey * 0.38) * shimmer + mix(baseCol, vec3(1.0), 0.42) * edgeGlow * 0.72;
         col = mix(col, vec3(1.0), uFlash * 0.85);
-        float outA = clamp((0.50 + edgeGlow * 0.34) * uAlpha, 0.14, 0.92);
+        float outA = clamp((0.50 + edgeGlow * 0.32) * uAlpha, 0.14, 0.90);
         fragColor = vec4(col, outA);
         return;
       } else if (matId == 3) {
-        // 3: Glowing Emissive (Eyes, Arc Reactor, Mjolnir Lightning, Mystic Energy, Base Team Ring)
+        // 3: Glowing Emissive (Eyes, Arc Reactor, Infinity Stones, Mjolnir Lightning, Mystic Energy)
         float pulse = 0.96 + 0.04 * sin(uTime * 5.2 + vWorldPos.y * 4.5);
-        col = baseCol * 1.35 * pulse + vec3(0.08) * fresnel;
+        col = baseCol * 1.24 * pulse + mix(baseCol, vec3(1.0), 0.45) * fresnel * 0.20;
       } else if (matId == 1) {
-        // 1: Metallic Armor (Iron Man, Thor discs/helm/Mjolnir, Doom steel, Magneto steel)
-        vec3 hemi = mix(vec3(0.16, 0.14, 0.15), vec3(0.38, 0.44, 0.54), N.y * 0.5 + 0.5) * uAmbientBoost;
-        vec3 diff = baseCol * (hemi * 0.72 + keyCol * ndlKey * 0.88 + rimCol * ndlRim * 0.36);
-        vec3 specTint = mix(baseCol, vec3(1.0, 0.98, 0.94), 0.42);
-        vec3 spec = specTint * pow(ndhKey, 36.0) * 0.95 + vec3(0.68, 0.86, 1.0) * pow(ndhRim, 22.0) * 0.34;
-        vec3 metalRim = mix(baseCol * 1.25, vec3(0.82, 0.92, 1.0), 0.55) * fresnel * 0.52;
-        col = diff + spec + metalRim;
+        // 1: Metallic Armor (Iron Man, Thor helm/Mjolnir, Doom steel, Thanos Gauntlet, Magneto steel)
+        vec3 hemi = mix(vec3(0.18, 0.16, 0.18), vec3(0.42, 0.48, 0.58), N.y * 0.5 + 0.5) * uAmbientBoost;
+        vec3 diff = baseCol * (hemi * 0.62 + keyCol * wrapKey * 0.78 + fillCol * wrapFill * 0.24 + rimCol * ndlRim * 0.28);
+        vec3 metalTint = mix(baseCol, vec3(1.0, 0.98, 0.94), 0.34);
+        vec3 spec = metalTint * pow(ndhKey, 38.0) * 0.92 + fillCol * pow(ndhFill, 20.0) * 0.22 + rimCol * pow(ndhRim, 22.0) * 0.32;
+        vec3 ibl = envRefl * mix(baseCol * 1.15, vec3(0.88, 0.93, 1.0), fresnel * 0.55) * 0.46;
+        col = diff + spec + ibl;
       } else if (matId == 2) {
-        // 2: Wet Glossy Symbiote (Venom — dramatic clearcoat + cool blue-white wet Fresnel rim!)
-        vec3 hemi = mix(vec3(0.10, 0.12, 0.18), vec3(0.30, 0.38, 0.52), N.y * 0.5 + 0.5) * uAmbientBoost;
-        vec3 diff = baseCol * (hemi * 0.85 + keyCol * ndlKey * 0.92 + rimCol * ndlRim * 0.42);
-        vec3 spec = vec3(0.92, 0.96, 1.0) * pow(ndhKey, 48.0) * 1.15 + vec3(0.60, 0.82, 1.0) * pow(ndhRim, 28.0) * 0.45;
-        vec3 wetRim = vec3(0.62, 0.82, 1.0) * pow(1.0 - ndv, 2.8) * 0.65;
-        col = diff + spec + wetRim;
+        // 2: Wet Glossy Symbiote & Enamel (Venom obsidian-indigo + clearcoat studio speculars)
+        vec3 hemi = mix(vec3(0.10, 0.12, 0.18), vec3(0.28, 0.36, 0.50), N.y * 0.5 + 0.5) * uAmbientBoost;
+        vec3 diff = baseCol * (hemi * 0.80 + keyCol * wrapKey * 0.86 + fillCol * wrapFill * 0.24 + rimCol * ndlRim * 0.34);
+        vec3 spec = vec3(0.92, 0.96, 1.0) * pow(ndhKey, 52.0) * 0.88 + fillCol * pow(ndhFill, 28.0) * 0.20 + rimCol * pow(ndhRim, 28.0) * 0.36;
+        vec3 wetIbl = envRefl * (0.14 + 0.38 * fresnel) * vec3(0.66, 0.82, 1.0);
+        col = diff + spec + wetIbl;
       } else {
-        // 0: Satin Painted Hero-Tabletop Resin (crisp Lambert + soft clearcoat + comic rim)
-        vec3 hemi = mix(vec3(0.22, 0.19, 0.18), vec3(0.42, 0.46, 0.54), N.y * 0.5 + 0.5) * uAmbientBoost;
-        vec3 diff = baseCol * (hemi * 0.78 + keyCol * ndlKey * 0.90 + rimCol * ndlRim * 0.28);
-        vec3 spec = vec3(1.0, 0.98, 0.95) * pow(ndhKey, 24.0) * 0.28;
-        vec3 comicRim = vec3(0.60, 0.80, 1.0) * fresnel * 0.22;
+        // 0: Satin Painted Collectible Resin (soft wrap-diffuse + warm/cool studio bounce + crisp rim)
+        vec3 hemi = mix(vec3(0.24, 0.20, 0.20), vec3(0.46, 0.50, 0.58), N.y * 0.5 + 0.5) * uAmbientBoost;
+        vec3 diff = baseCol * (hemi * 0.76 + keyCol * wrapKey * 0.84 + fillCol * wrapFill * 0.24 + rimCol * ndlRim * 0.22);
+        vec3 spec = vec3(1.0, 0.98, 0.94) * pow(ndhKey, 26.0) * 0.18;
+        vec3 comicRim = vec3(0.62, 0.80, 1.0) * fresnel * 0.16;
         col = diff + spec + comicRim;
       }
 
       col = mix(col, vec3(1.0, 0.98, 0.95), uFlash * 0.82);
-      // Soft shoulder highlight roll-off so comic colors stay vivid while speculars gleam cleanly
-      col = col / (vec3(1.0) + max(col - vec3(0.88), vec3(0.0)) * 0.45);
+      // Gentle filmic shoulder roll-off preserves deep comic saturation without blowing out brights
+      col = col / (vec3(1.0) + max(col - vec3(0.84), vec3(0.0)) * 0.52);
       fragColor = vec4(col, uAlpha);
     }`
   );

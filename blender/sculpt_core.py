@@ -64,6 +64,7 @@ def make_pbr_mat(
     alpha=1.0,
     use_vertex_color=False,
     mobile_mat_type=0,  # 0=satin, 1=metallic, 2=glossy, 3=emissive, 4=translucent
+    specular=0.5,
 ):
     mat = bpy.data.materials.new(name=name)
     if not mat.node_tree:
@@ -80,6 +81,8 @@ def make_pbr_mat(
 
     bsdf.inputs["Metallic"].default_value = metallic
     bsdf.inputs["Roughness"].default_value = roughness
+    if "Specular IOR Level" in bsdf.inputs:
+        bsdf.inputs["Specular IOR Level"].default_value = specular
     if "Coat Weight" in bsdf.inputs:
         bsdf.inputs["Coat Weight"].default_value = coat
     if "Coat Roughness" in bsdf.inputs:

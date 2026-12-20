@@ -41,6 +41,15 @@ from sculpt_core import (
     rot_deg,
     set_smooth,
 )
+from anatomy_sculpt import (
+    add_apose_fitted_belt,
+    add_apose_fitted_sleeve_or_cuff,
+    add_layered_comic_hair,
+    add_sculpted_eyebrows,
+    bake_bvh_ao_and_paint,
+    build_rigged_superhero_statue,
+    hand_axes,
+)
 
 
 # ---------------------------------------------------------------------------
@@ -426,27 +435,70 @@ def _clamp_plinth_xy(objs, max_radius=0.334, z_floor=None):
 # 1. HERO WOLVERINE — BERSERKER X-MEN TIGER-STRIPE MINIATURE
 # ===========================================================================
 
-def _build_wolverine_cowl_and_snarl(statue_obj, head, s, mat_cowl_black, mat_eye_glow, mat_teeth, mat_mouth_dark):
+def _build_wolverine_cowl_and_snarl(statue_obj, head, s, mat_yellow_cowl, mat_cowl_black, mat_eye_glow):
     """
-    Sculpt Wolverine's unmistakable iconic X-Men Cowl features snugly fitted to `statue_obj`:
-      - Surface-projected sculpted black cowl eye-mask wings hugging brows, cheeks & temples
-      - TWO bold, sharply swept-back curved black cowl ear-fins flaring cleanly behind temples
-      - Fierce glowing pure-white eye slits seated proud on the black mask wings
-      - Ferocious snarling bared white teeth & corner fangs recessed into his stubbled lower jaw
+    Sculpt Wolverine's unmistakable iconic Jim Lee / Tiger-Stripe X-Men Cowl snugly fitted to his
+    sculpted roaring anatomical head (NO rabbit ears on an egg, NO blurry yellow/skin bleed!):
+      - Contoured 3D Yellow Cowl Hood hugging cranium, forehead, temples, cheeks & nape with a clean
+        sculpted jaw cutout exposing his stubbled chin, nose tip & real curved roaring teeth!
+      - Sweeping 3D Black Cowl Eye-Mask flaring seamlessly across brow/cheeks into BOLD, SWEPT-BACK
+        sculptural comic cowl wings (wide curved airfoil fins framing his head!)
+      - Fierce glowing pure-white comic eye slits inset crisply inside the black cowl wings!
     """
     objs = []
-    head_core = head.point(0.52, 0.0, 0.0)
+    head_core = head.point(0.54, 0.0, 0.0)
+    hs = head.length / 0.180
 
-    # A) Surface-Projected Black Cowl Mask Wings (snug against brow/cheeks, zero floating gap!)
+    # A) Contoured 3D Yellow Cowl Hood Shell (razor-sharp cowl-to-jaw cutout edge!)
+    bm_hood = bmesh.new()
+    n_az = 28
+    n_el = 8
+    grid_h = []
+    for ie in range(n_el):
+        v = ie / float(n_el - 1)
+        row = []
+        for ia in range(n_az):
+            ang = 2.0 * math.pi * ia / n_az  # 0 = front (+fy), pi = back (-fy)
+            ang_s = ang if ang <= math.pi else ang - 2.0 * math.pi
+            front_w = max(0.0, math.cos(ang))
+            # Cutout rises cleanly over nose/mouth/chin in front (t_bot ~ 0.365 over nose, 0.30 cheeks)
+            # and hugs down to nape/jawline in back & sides (0.04)!
+            jaw_cut = math.exp(-((ang_s / 0.72) ** 2))
+            nose_peak = math.exp(-((ang_s / 0.22) ** 2))
+            t_bot = 0.05 + 0.30 * jaw_cut + 0.055 * nose_peak
+            t_cur = t_bot + (0.985 - t_bot) * (v ** 0.85)
+            r_probe = 0.16 * hs * (1.0 - 0.56 * (v ** 2.2))
+            ro = head.point(t_cur, math.sin(ang) * r_probe, math.cos(ang) * r_probe)
+            tgt = head.point(min(0.68, t_cur), 0.0, -0.005 * hs)
+            if v > 0.96:
+                ro = head.point(1.18, math.sin(ang) * 0.020 * hs, math.cos(ang) * 0.020 * hs)
+                tgt = head.point(0.62, 0.0, 0.0)
+            ps, _ = _project_to_statue(statue_obj, ro, (tgt - ro).normalized(), normal_offset=0.0036 * s)
+            row.append(bm_hood.verts.new(ps))
+        grid_h.append(row)
+    _bm_add_quad_grid(bm_hood, grid_h, closed_u=True)
+    ro_top = head.point(1.24, 0.0, 0.0)
+    p_top, _ = _project_to_statue(statue_obj, ro_top, (head.point(0.55, 0, 0) - ro_top).normalized(), normal_offset=0.0038 * s)
+    v_top = bm_hood.verts.new(p_top)
+    for ia in range(n_az):
+        ni = (ia + 1) % n_az
+        bm_hood.faces.new((grid_h[-1][ia], grid_h[-1][ni], v_top))
+
+    objs.append(_finalize_bmesh(
+        "WolverineYellowCowl", bm_hood, mat_yellow_cowl,
+        smooth=True, solidify=0.0038 * s, solidify_offset=1.0,
+        outward_fn=lambda p: p - head_core,
+    ))
+
+    # B) Surface-Projected Sweeping Black Cowl Eye-Mask Wings (hugging brows, cheeks & temples!)
     bm_mask = bmesh.new()
     for sign in (-1.0, 1.0):
-        # (t_top, t_bot, rx_probe, fy_probe)
         mask_cols = [
-            (0.555, 0.405, 0.012,  0.115),  # inner nose-bridge notch
-            (0.615, 0.365, 0.044,  0.112),  # across eye socket
-            (0.665, 0.350, 0.088,  0.085),  # outer brow/cheekbone wrap
-            (0.695, 0.375, 0.115,  0.025),  # temple root where ear-fin emerges
-            (0.680, 0.430, 0.110, -0.032),  # rear temple anchor
+            (0.555, 0.395, 0.010,  0.125),  # crisp inner nosebridge notch
+            (0.625, 0.355, 0.046,  0.120),  # across furrowed brow & upper cheek
+            (0.685, 0.335, 0.095,  0.088),  # sweeping outer cheekbone wrap
+            (0.720, 0.365, 0.125,  0.024),  # wide temple root where comic wing flares!
+            (0.695, 0.435, 0.118, -0.036),  # rear temple anchor
         ]
         mask_grid = []
         for tt, tb, rxp, fyp in mask_cols:
@@ -454,9 +506,9 @@ def _build_wolverine_cowl_and_snarl(statue_obj, head, s, mat_cowl_black, mat_eye
             for iv in range(4):
                 v = iv / 3.0
                 tv = tb + (tt - tb) * v
-                ro = head.point(tv, sign * rxp * s, fyp * s)
-                tgt = head.point(tv, 0.0, -0.005 * s)
-                ps, _ = _project_to_statue(statue_obj, ro, (tgt - ro).normalized(), normal_offset=0.0032 * s)
+                ro = head.point(tv, sign * rxp * hs, fyp * hs)
+                tgt = head.point(tv, 0.0, -0.005 * hs)
+                ps, _ = _project_to_statue(statue_obj, ro, (tgt - ro).normalized(), normal_offset=0.0085 * s)
                 row.append(bm_mask.verts.new(ps))
             mask_grid.append(row)
         _bm_add_quad_grid(bm_mask, mask_grid, closed_u=False)
@@ -466,34 +518,31 @@ def _build_wolverine_cowl_and_snarl(statue_obj, head, s, mat_cowl_black, mat_eye
         bm_mask,
         mat_cowl_black,
         smooth=True,
-        solidify=0.0042 * s,
+        solidify=0.0046 * s,
         solidify_offset=1.0,
         outward_fn=lambda p: p - head_core,
-        clearance_objs=[statue_obj],
-        clearance_gap=0.0030 * s,
-        clearance_smooth=1,
     ))
 
-    # B) Twin Iconic Swept-Back Curved Black Cowl Ear-Fins (solid thick sculptural airfoil crescents!)
+    # C) Twin Iconic Jim Lee Swept-Back Curved Black Cowl Wings (broad graceful comic crescent fins,
+    #    sweeping smoothly back & slightly outward — NEVER skinny vertical rabbit ears!)
     bm_fins = bmesh.new()
     for sign in (-1.0, 1.0):
-        # Anchor fin root tightly against projected temple surface so there is ZERO gap!
-        ro_lo = head.point(0.38, sign * 0.12 * s, 0.020 * s)
-        ro_hi = head.point(0.70, sign * 0.12 * s, 0.015 * s)
-        root_lo, _ = _project_to_statue(statue_obj, ro_lo, (head.point(0.38, 0, 0) - ro_lo).normalized(), normal_offset=-0.002 * s)
-        root_hi, _ = _project_to_statue(statue_obj, ro_hi, (head.point(0.70, 0, 0) - ro_hi).normalized(), normal_offset=-0.002 * s)
+        ro_lo = head.point(0.36, sign * 0.13 * hs, 0.022 * hs)
+        ro_hi = head.point(0.71, sign * 0.13 * hs, 0.018 * hs)
+        root_lo, _ = _project_to_statue(statue_obj, ro_lo, (head.point(0.36, 0, 0) - ro_lo).normalized(), normal_offset=0.004 * s)
+        root_hi, _ = _project_to_statue(statue_obj, ro_hi, (head.point(0.71, 0, 0) - ro_hi).normalized(), normal_offset=0.004 * s)
 
+        # Swept back-and-up BROAD Jim Lee comic crescent cowl wings (classic wide bat-wing flare!)
         fin_stations = [
             # (t_lo, t_hi, rx_lo, rx_hi, fy_lo, fy_hi, half_thick)
-            (0.47, 0.88, 0.090, 0.096, -0.022, -0.032, 0.0125),
-            (0.65, 1.06, 0.120, 0.132, -0.074, -0.082, 0.0100),
-            (0.89, 1.24, 0.148, 0.160, -0.122, -0.128, 0.0072),
-            (1.16, 1.38, 0.165, 0.170, -0.155, -0.158, 0.0042),
-            (1.36, 1.44, 0.164, 0.166, -0.172, -0.174, 0.0018),
+            (0.38, 0.82, 0.090, 0.100, -0.020, -0.032, 0.0145),
+            (0.50, 0.98, 0.122, 0.138, -0.072, -0.088, 0.0120),
+            (0.68, 1.12, 0.146, 0.160, -0.126, -0.140, 0.0088),
+            (0.88, 1.22, 0.158, 0.166, -0.172, -0.180, 0.0052),
+            (1.08, 1.24, 0.158, 0.160, -0.206, -0.208, 0.0020),
         ]
-        blade_norm = (head.basis @ Vector((sign * 0.72, 0.64, -0.26))).normalized()
+        blade_norm = (head.basis @ Vector((sign * 0.78, 0.56, -0.24))).normalized()
 
-        # First station seated squarely inside temple mask wrap
         p_mid0 = (root_lo + root_hi) * 0.5
         fin_rings = [[
             bm_fins.verts.new(root_hi),
@@ -502,8 +551,8 @@ def _build_wolverine_cowl_and_snarl(statue_obj, head, s, mat_cowl_black, mat_eye
             bm_fins.verts.new(p_mid0 - blade_norm * (0.010 * s)),
         ]]
         for t_lo, t_hi, rx_lo, rx_hi, fy_lo, fy_hi, ht in fin_stations:
-            p_lo = head.point(t_lo, sign * rx_lo * s, fy_lo * s)
-            p_hi = head.point(t_hi, sign * rx_hi * s, fy_hi * s)
+            p_lo = head.point(t_lo, sign * rx_lo * hs, fy_lo * hs)
+            p_hi = head.point(t_hi, sign * rx_hi * hs, fy_hi * hs)
             p_mid = (p_lo + p_hi) * 0.5
             fin_rings.append([
                 bm_fins.verts.new(p_hi),
@@ -522,25 +571,25 @@ def _build_wolverine_cowl_and_snarl(statue_obj, head, s, mat_cowl_black, mat_eye
 
     objs.append(_finalize_bmesh("WolverineCowlEarFins", bm_fins, mat_cowl_black, smooth=True))
 
-    # C) Fierce Pure-White Glowing Eye Slits seated proudly on the black eye-mask wings!
+    # D) Fierce Pure-White Glowing Eye Slits seated proudly on the black eye-mask wings!
     bm_eyes = bmesh.new()
     for sign in (-1.0, 1.0):
         raw_pts = [
-            (0.462, sign * 0.016, 0.115),
-            (0.550, sign * 0.046, 0.105),
-            (0.518, sign * 0.053, 0.095),
-            (0.456, sign * 0.034, 0.110),
+            (0.468, sign * 0.016, 0.125),
+            (0.556, sign * 0.049, 0.112),
+            (0.520, sign * 0.056, 0.100),
+            (0.458, sign * 0.036, 0.118),
         ]
         proj_pts = []
         proj_norms = []
         for tv, rxv, fyv in raw_pts:
-            ro = head.point(tv, rxv * s, fyv * s)
+            ro = head.point(tv, rxv * hs, fyv * hs)
             tgt = head.point(tv, 0.0, 0.0)
-            ps, wn = _project_to_statue(statue_obj, ro, (tgt - ro).normalized(), normal_offset=0.0085 * s)
+            ps, wn = _project_to_statue(statue_obj, ro, (tgt - ro).normalized(), normal_offset=0.0138 * s)
             proj_pts.append(ps)
             proj_norms.append(wn)
         pts_f = [p + n * (0.0028 * s) for p, n in zip(proj_pts, proj_norms)]
-        pts_b = [p - n * (0.0038 * s) for p, n in zip(proj_pts, proj_norms)]
+        pts_b = [p - n * (0.0042 * s) for p, n in zip(proj_pts, proj_norms)]
         if sign < 0.0:
             pts_f.reverse()
             pts_b.reverse()
@@ -553,42 +602,111 @@ def _build_wolverine_cowl_and_snarl(statue_obj, head, s, mat_cowl_black, mat_eye
             bm_eyes.faces.new((vf[k], vb[k], vb[nk], vf[nk]))
     objs.append(_finalize_bmesh("WolverineEyeSlits", bm_eyes, mat_eye_glow, smooth=False))
 
-    # D) Ferocious Snarling Lower-Jaw Grimace projected cleanly onto jaw surface!
-    mouth_ro = head.point(0.215, 0.0, 0.120 * s)
-    mouth_tgt = head.point(0.215, 0.0, 0.0)
-    mouth_surf, mouth_n = _project_to_statue(statue_obj, mouth_ro, (mouth_tgt - mouth_ro).normalized(), normal_offset=0.0010 * s)
-
-    bm_mouth = bmesh.new()
-    ret = bmesh.ops.create_uvsphere(bm_mouth, u_segments=10, v_segments=6, radius=1.0)
-    xf_m = (
-        Matrix.Translation(mouth_surf - mouth_n * (0.0035 * s))
-        @ head.basis.to_4x4()
-        @ Matrix.Diagonal((0.028 * s, 0.011 * s, 0.012 * s, 1.0))
-    )
-    bmesh.ops.transform(bm_mouth, matrix=xf_m, verts=ret["verts"])
-    objs.append(_finalize_bmesh("WolverineMouthCavity", bm_mouth, mat_mouth_dark, smooth=True))
-
-    bm_teeth = bmesh.new()
-    for row_sign, t_row in ((1.0, 0.244), (-1.0, 0.186)):
-        for rx_t in (-0.018, -0.0105, -0.0035, 0.0035, 0.0105, 0.018):
-            is_fang = abs(rx_t) > 0.014
-            h_tooth = (0.0105 if is_fang else 0.0076) * s
-            w_tooth = (0.0050 if is_fang else 0.0060) * s
-            tv = t_row - row_sign * (0.010 if is_fang else 0.0)
-            ro_t = head.point(tv, rx_t * s, 0.120 * s)
-            tgt_t = head.point(tv, 0.0, 0.0)
-            t_pos, _ = _project_to_statue(statue_obj, ro_t, (tgt_t - ro_t).normalized(), normal_offset=0.0038 * s)
-            ret_t = bmesh.ops.create_cube(bm_teeth, size=1.0)
-            t_rot = head.basis @ rot_deg(0.0, 0.0, -rx_t * 320.0)
-            xf_t = (
-                Matrix.Translation(t_pos)
-                @ t_rot.to_4x4()
-                @ Matrix.Diagonal((w_tooth, 0.0062 * s, h_tooth, 1.0))
-            )
-            bmesh.ops.transform(bm_teeth, matrix=xf_t, verts=ret_t["verts"])
-    objs.append(_finalize_bmesh("WolverineSnarlingTeeth", bm_teeth, mat_teeth, smooth=False, bevel=0.0007 * s))
-
     return objs
+
+
+def _build_wolverine_apose_tiger_stripes(apose_statue, apose_skel, mat_black):
+    """
+    Sculpt 6 crisp 3D black flank tiger-stripe chevrons directly on the symmetrical T-pose ribcage
+    & obliques (arms are straight out sideways -> ZERO chance of ray-hitting bare arms!!).
+    Deformed cleanly by the Armature so stripes hug his flexing lats & ribs seamlessly!
+    """
+    s = apose_skel.scale
+    b = apose_skel.bulk
+    chest = apose_skel.b("chest")
+    abd = apose_skel.b("spine")
+    bm = bmesh.new()
+    stripe_defs = [
+        (chest, 0.60, 0.44, -0.068, 0.074, 0.0170),
+        (chest, 0.28, 0.10, -0.064, 0.070, 0.0160),
+        (abd,   0.76, 0.54, -0.056, 0.064, 0.0150),
+    ]
+    for sign in (-1.0, 1.0):
+        for bn, t_b, t_f, fy_b, fy_f, peak_hw in stripe_defs:
+            pts, norms = [], []
+            n_steps = 11
+            for k in range(n_steps):
+                f = k / float(n_steps - 1)
+                t_cur = t_b + (t_f - t_b) * f
+                fy_cur = (fy_b + (fy_f - fy_b) * f) * s
+                ro = bn.point(t_cur, sign * 0.26 * b * s, fy_cur)
+                tgt = bn.point(t_cur, 0.0, fy_cur * 0.35)
+                ps, wn = _project_to_statue(apose_statue, ro, (tgt - ro).normalized(), normal_offset=0.0048 * s)
+                pts.append(ps)
+                norms.append(wn)
+            w_dirs, hws, hts = [], [], []
+            for k in range(n_steps):
+                f = k / float(n_steps - 1)
+                tan = pts[min(k + 1, n_steps - 1)] - pts[max(k - 1, 0)]
+                tan = tan.normalized() if tan.length > 1e-6 else Vector((0.0, -1.0, 0.0))
+                hd = norms[k].cross(tan)
+                hd = hd.normalized() if hd.length > 1e-6 else Vector((0.0, 0.0, 1.0))
+                w_dirs.append(hd)
+                env = math.sin(f * math.pi) ** 0.65
+                hws.append((0.0022 + peak_hw * env) * s)
+                hts.append((0.0020 + 0.0032 * env) * s)
+            _bm_add_blade_ribbon(bm, pts, w_dirs, norms, hws, hts, cap_ends=True)
+    return _finalize_bmesh("WolverineTigerStripes", bm, mat_black, smooth=False)
+
+
+def _build_wolverine_apose_shoulder_pad(name, apose_statue, apose_skel, side, mat_blue):
+    """
+    Sculpt a crisp contoured cobalt-blue comic shoulder fin-pad directly on the clean symmetrical
+    T-pose shoulder seam so it rides naturally over the deltoid & armhole seam with ZERO gap or bleed!
+    """
+    s = apose_skel.scale
+    sign = 1.0 if side == "R" else -1.0
+    chest = apose_skel.b("chest")
+    ua = apose_skel.b(f"uarm_{side}")
+    chest_up = Vector((0.0, 0.0, 1.0))
+    chest_fwd = Vector((0.0, -1.0, 0.0))
+    chest_out = Vector((sign, 0.0, 0.0))
+
+    anchors = [
+        chest.point(0.76, sign * 0.115 * s, 0.0),
+        ua.start.lerp(chest.point(0.78, sign * 0.165 * s, 0.0), 0.35),
+        ua.point(0.14, 0.0, 0.0),
+    ]
+    bm_pad = bmesh.new()
+    pad_pts = []
+    n_arc = 9
+    for s_idx, c_anc in enumerate(anchors):
+        row_pts = []
+        for ic in range(n_arc):
+            v = (ic / float(n_arc - 1)) * 2.0 - 1.0  # -1=back .. +1=front
+            phi = v * math.radians(74.0)
+            out_dir = (
+                chest_up * math.cos(phi)
+                + chest_fwd * math.sin(phi)
+                + chest_out * (0.18 + 0.28 * s_idx)
+            ).normalized()
+            ro = c_anc + out_dir * (0.18 * s)
+            ps, _ = _project_to_statue(apose_statue, ro, -out_dir, normal_offset=0.0055 * s)
+            row_pts.append(ps)
+        pad_pts.append(row_pts)
+
+    # Upturned pointed classic Jim Lee comic shoulder wing-fin flaring smoothly off deltoid crest!
+    p2_mid = pad_pts[2][n_arc // 2]
+    wing_row = []
+    for ic in range(n_arc):
+        v = (ic / float(n_arc - 1)) * 2.0 - 1.0
+        p1 = pad_pts[1][ic]
+        p2 = pad_pts[2][ic]
+        tang = p2 - p1
+        tang_n = tang.normalized() if tang.length > 1e-5 else chest_out
+        wing_dir = (tang_n * 0.55 + chest_out * 0.50 + chest_up * 0.56).normalized()
+        flare_len = (0.048 * (1.0 - 0.42 * abs(v))) * s
+        p3 = p2.lerp(p2_mid, 0.42 * (abs(v) ** 1.25)) + wing_dir * flare_len
+        wing_row.append(p3)
+    pad_pts.append(wing_row)
+
+    grid = [[bm_pad.verts.new(pt) for pt in row] for row in pad_pts]
+    _bm_add_quad_grid(bm_pad, grid, closed_u=False)
+    delt_ref = ua.point(0.12, 0.0, 0.0)
+    return _finalize_bmesh(
+        name, bm_pad, mat_blue,
+        smooth=True, solidify=0.0, outward_fn=lambda p, ref=delt_ref: p - ref,
+    )
 
 
 def _build_wolverine_tiger_stripes_and_costume(
@@ -886,37 +1004,37 @@ def _build_wolverine_tiger_stripes_and_costume(
     return objs
 
 
-def _build_wolverine_adamantium_claws(skel, s, b, mat_adamantium, mat_tip_glint):
+def _build_wolverine_adamantium_claws(skel, s, hand_scale, mat_adamantium, mat_tip_glint):
     """
     Sculpt 6 razor-sharp gleaming silver Adamantium claws (3 long curved diamond blades per fist)
-    emerging cleanly from 6 cylindrical silver knuckle housing ports on BOTH fists, with only
-    subtle razor-tight specular tip glints aligned directly along the striking right claw tips
-    (ZERO giant stray arcs or lower swooshes!).
+    emerging DIRECTLY BETWEEN HIS SCULPTED KNUCKLES on the dorsal back of each fist using exact
+    `hand_axes(skel, side)` (NEVER underneath his palm!!), with subtle razor-tight specular tip glints!
     """
     objs = []
     bm_claws = bmesh.new()
     bm_glints = bmesh.new()
+    hs = hand_scale * s
 
-    for side, sign in [("L", -1.0), ("R", 1.0)]:
+    for side in ("L", "R"):
         ha = skel.b(f"hand_{side}")
-        punch_dir = (ha.end - ha.start).normalized()
-        across_dir = (ha.basis @ Vector((1.0, 0.0, 0.0))).normalized()
-        palm_dir = (ha.basis @ Vector((0.0, -1.0, 0.0))).normalized()
+        fwd_dir, thumb_dir, back_dir, palm_dir = hand_axes(skel, side)
+        wrist = ha.start
 
+        # Exact inter-knuckle gaps matching `_sculpt_5finger_hand` (fingers at +0.028, +0.010, -0.009, -0.027)
         claw_specs = [
-            (-0.022 * b, 0.255, -0.052),
-            ( 0.000,     0.285,  0.000),
-            ( 0.022 * b, 0.255,  0.052),
+            ( 0.019, 0.275,  0.045),  # Between Index & Middle knuckles
+            ( 0.000, 0.305,  0.000),  # Between Middle & Ring knuckles
+            (-0.018, 0.275, -0.045),  # Between Ring & Pinky knuckles
         ]
-        for ci, (rx_off, c_len, splay_rad) in enumerate(claw_specs):
-            # 1. Silver Adamantium knuckle housing port embedded cleanly on back of clenched fist!
-            port_pos = ha.point(0.70, rx_off * s, -0.019 * s)
-            port_basis = _basis_from_z(punch_dir, palm_dir)
+        for ci, (th_off, c_len, splay_rad) in enumerate(claw_specs):
+            # 1. Silver Adamantium knuckle housing port seated squarely on dorsal back of clenched fist!
+            port_pos = wrist + fwd_dir * (0.068 * hs) + thumb_dir * (th_off * hs) + back_dir * (0.014 * hs)
+            port_basis = _basis_from_z(fwd_dir, back_dir)
             objs.append(add_faceted_cylinder(
                 f"WolverineClawPort_{side}_{ci}",
                 port_pos,
-                0.0082 * s,
-                0.0070 * s,
+                0.0076 * s,
+                0.0066 * s,
                 0.022 * s,
                 port_basis,
                 mat_adamantium,
@@ -925,20 +1043,21 @@ def _build_wolverine_adamantium_claws(skel, s, b, mat_adamantium, mat_tip_glint)
                 smooth=True,
             ))
 
-            # 2. Razor-sharp curved diamond-section gleaming Adamantium blade!
-            blade_dir = (punch_dir + across_dir * splay_rad).normalized()
+            # 2. Razor-sharp curved diamond-section gleaming Adamantium blade extending cleanly along fwd!
+            blade_dir = (fwd_dir + thumb_dir * splay_rad).normalized()
             n_stations = 8
             pts, w_dirs, t_dirs, h_ws, h_ts = [], [], [], [], []
             for k in range(n_stations):
                 f = k / float(n_stations - 1)
                 dist = (0.008 + f * c_len) * s
-                curve_off = (f ** 1.85) * 0.034 * s
+                # Subtle graceful downward katana curve toward palm
+                curve_off = (f ** 1.9) * 0.030 * s
                 p = port_pos + blade_dir * dist + palm_dir * curve_off
                 pts.append(p)
-                w_dirs.append(palm_dir)
-                t_dirs.append(across_dir)
-                hw = (0.0080 * (1.0 - 0.86 * (f ** 1.45)) + 0.0009) * s
-                ht = (0.0042 * (1.0 - 0.84 * (f ** 1.35)) + 0.0007) * s
+                w_dirs.append(back_dir)
+                t_dirs.append(thumb_dir)
+                hw = (0.0078 * (1.0 - 0.86 * (f ** 1.45)) + 0.0009) * s
+                ht = (0.0038 * (1.0 - 0.84 * (f ** 1.35)) + 0.0007) * s
                 h_ws.append(hw)
                 h_ts.append(ht)
 
@@ -948,19 +1067,19 @@ def _build_wolverine_adamantium_claws(skel, s, b, mat_adamantium, mat_tip_glint)
             if side == "R":
                 tip_dir = (pts[-1] - pts[-2]).normalized()
                 g_pts = [
-                    pts[-3] + palm_dir * (0.004 * s),
-                    pts[-2] + palm_dir * (0.005 * s),
-                    pts[-1] + palm_dir * (0.004 * s),
-                    pts[-1] + tip_dir * (0.032 * s) + palm_dir * (0.002 * s),
-                    pts[-1] + tip_dir * (0.058 * s),
+                    pts[-3] + back_dir * (0.003 * s),
+                    pts[-2] + back_dir * (0.004 * s),
+                    pts[-1] + back_dir * (0.003 * s),
+                    pts[-1] + tip_dir * (0.030 * s) + back_dir * (0.002 * s),
+                    pts[-1] + tip_dir * (0.052 * s),
                 ]
                 _bm_add_blade_ribbon(
                     bm_glints,
                     g_pts,
-                    [palm_dir] * 5,
-                    [across_dir] * 5,
-                    [0.0022 * s, 0.0068 * s, 0.0085 * s, 0.0052 * s, 0.0010 * s],
-                    [0.0010 * s, 0.0020 * s, 0.0024 * s, 0.0016 * s, 0.0006 * s],
+                    [back_dir] * 5,
+                    [thumb_dir] * 5,
+                    [0.0020 * s, 0.0062 * s, 0.0076 * s, 0.0046 * s, 0.0010 * s],
+                    [0.0010 * s, 0.0018 * s, 0.0022 * s, 0.0014 * s, 0.0006 * s],
                     cap_ends=True,
                 )
 
@@ -1074,102 +1193,99 @@ def _build_wolverine_ibeam_rock_plinth(skel, s, mat_rock, mat_steel, mat_slash_g
 
 def build_hero_wolverine(models_dir, mobile_dir):
     """
-    Build & dual-export Hero-Tabletop WOLVERINE (Berserker Tiger-Stripe):
-      - Compact, fierce, coiled athletic-stocky brawler build (scale=0.88, bulk=1.08, musc=1.06)
-      - Vibrant tiger-stripe yellow (#facc15) & rich blue (#1d4ed8) suit + bare muscular arms
-      - Flush-fitted comic blue shoulder fin-pads (ZERO floating gap!), crisp 3D black flank
-        tiger-stripe chevrons, tailored 3D red X-belt & buckle, cuffed blue gloves & finned boots
-      - Flared black-winged yellow cowl with fierce white eye slits & snarling stubbled jaw
-      - 6 gleaming silver Adamantium claws (#e2e8f0, metallic=0.68, roughness=0.18) with tight
-        claw-tip glints (ZERO lower ankle swoosh!)
-      - Slashed industrial steel I-beam & cracked rock diorama plinth (Z = 0.0, r <= 0.34)
+    Build & dual-export Hero-Tabletop WOLVERINE (Berserker Tiger-Stripe) — production-grade rigged sculpt:
+      - Built via `build_rigged_superhero_statue(archetype='stocky')`: compact muscular anatomical
+        ecorche (ZERO boxy chest shelf!), real 5-fingered knuckled fists, sculpted snarling stubbled
+        lower face with curved individual teeth & fangs, posed cleanly via Dual-Quaternion Armature!
+      - Contoured 3D Yellow Cowl Hood + sweeping Jim Lee Black Cowl Wing-Mask + glowing white eye slits
+      - T-pose rigged snug Red X-Belt (ZERO floating arm-hit loops!), T-pose rigged Cobalt Shoulder
+        Fin-Pads, Cuffed Blue Gloves & Finned Blue Boots (ZERO blurry blue/yellow/skin vertex bleed!)
+      - Crisp 3D Black Tiger-Stripe Flank Chevrons & raised Round X-Buckle
+      - 6 gleaming Adamantium claws emerging DIRECTLY BETWEEN HIS SCULPTED KNUCKLES!
+      - Multi-ray BVH Ambient Occlusion + collector paint shading!
     """
     clear_scene()
     all_objs = []
 
-    # Compact, fierce, coiled athletic-stocky brawler proportions
-    s = 0.88
-    b = 1.08
-    pose = {
-        "pelvis_offset": (0.0, 0.0, -0.14),
-        "pelvis_rot": (8, -2, 12),
-        "spine_rot": (10, 2, -6),
-        "chest_rot": (8, 2, -14),
-        "neck_rot": (-10, 0, 4),
-        "head_rot": (-14, -3, 6),
-        # Coiled athletic predator stance: left boot braced high on I-beam, right boot ready to spring!
-        "hip_L": (-48, 12, -10),
-        "knee_L": 72,
-        "ankle_L": (-30, 0, 0),
-        "hip_R": (-14, -14, 10),
-        "knee_R": 40,
-        "ankle_R": (-34, 0, 0),
-        # Right fist slashing boldly forward at upper-torso height; Left fist coiled outward low!
-        "shoulder_R": (-74, -28, 18),
-        "elbow_R": 58,
-        "elbow_twist_R": -18,
-        "wrist_R": (6, 0, -6),
-        "shoulder_L": (-18, 28, -16),
-        "elbow_L": 82,
-        "elbow_twist_L": 14,
-        "wrist_L": (-6, 0, 8),
+    # Ferocious coiled berserker claw-slash pose using exact world aim vectors!
+    pose_cfg = {
+        "pelvis_offset": (0.0, 0.0, -0.10),
+        "pelvis": (6, 0, 12),
+        "spine": (8, 0, -6),
+        "chest": (7, 0, -8),
+        "neck": (-10, 0, 4),
+        "head": (-11, 0, 4),
+        # Coiled athletic predator stance: left boot braced forward on I-beam, right boot ready to spring!
+        "thigh_L_dir": (-0.22, -0.56, -0.80),
+        "shin_L_dir": (-0.10,  0.22, -0.97),
+        "foot_L_dir": (-0.12, -0.98, -0.10),
+        "thigh_R_dir": ( 0.26, -0.10, -0.96),
+        "shin_R_dir": ( 0.16,  0.30, -0.94),
+        "foot_R_dir": ( 0.16, -0.98, -0.10),
+        # Right claw arm slashing boldly forward-outward with 3 gleaming claws aimed straight at enemy!
+        "uarm_R_dir": ( 0.62, -0.66, -0.34),
+        "uarm_R_roll": 18.0,
+        "farm_R_dir": ( 0.14, -0.94,  0.26),
+        "farm_R_roll": -16.0,
+        # Left claw arm fanned aggressively out-forward (ZERO claws crossing chest!)
+        "uarm_L_dir": (-0.78, -0.44, -0.40),
+        "uarm_L_roll": -14.0,
+        "farm_L_dir": (-0.44, -0.88,  0.14),
+        "farm_L_roll": 20.0,
     }
-    skel = HeroSkeleton(scale=s, bulk=b, pose=pose)
 
-    # Calibrated PBR Materials (Three.js directional + hemisphere safe, metallic <= 0.68)
+    # Calibrated Comic Collectible PBR Materials
     mat_body = make_pbr_mat(
-        "WolvStatueBody", color_hex="#facc15",
-        metallic=0.05, roughness=0.40, coat=0.18, coat_roughness=0.24,
-        sheen=0.14, use_vertex_color=True, mobile_mat_type=0,
+        "WolvStatueBody", color_hex="#f4c41c",
+        metallic=0.02, roughness=0.48, coat=0.10, coat_roughness=0.34,
+        specular=0.26, use_vertex_color=True, mobile_mat_type=0,
+    )
+    mat_yellow_cowl = make_pbr_mat(
+        "WolvYellowCowl", color_hex="#f4c41c",
+        metallic=0.04, roughness=0.40, coat=0.18, specular=0.30, mobile_mat_type=0,
     )
     mat_blue_armor = make_pbr_mat(
         "WolvCobaltArmor", color_hex="#1d4ed8",
-        metallic=0.14, roughness=0.34, coat=0.30, coat_roughness=0.22,
-        mobile_mat_type=0,
+        metallic=0.10, roughness=0.38, coat=0.24, specular=0.34, mobile_mat_type=0,
     )
     mat_cowl_black = make_pbr_mat(
-        "WolvCowlBlack", color_hex="#161b26",
-        metallic=0.10, roughness=0.28, coat=0.42, coat_roughness=0.18,
-        mobile_mat_type=2,
+        "WolvCowlBlack", color_hex="#121620",
+        metallic=0.06, roughness=0.38, coat=0.22, specular=0.20, mobile_mat_type=2,
     )
     mat_crimson = make_pbr_mat(
-        "WolvCrimsonBelt", color_hex="#dc2626",
-        metallic=0.10, roughness=0.34, coat=0.28,
-        mobile_mat_type=0,
+        "WolvCrimsonBelt", color_hex="#d42026",
+        metallic=0.06, roughness=0.42, coat=0.18, specular=0.26, mobile_mat_type=0,
     )
     mat_adamantium = make_pbr_mat(
-        "WolvAdamantiumChrome", color_hex="#e2e8f0",
-        metallic=0.68, roughness=0.18, coat=0.45, coat_roughness=0.10,
-        mobile_mat_type=1,
+        "WolvAdamantiumChrome", color_hex="#e6edf5",
+        metallic=0.72, roughness=0.16, coat=0.48, coat_roughness=0.08, mobile_mat_type=1,
     )
     mat_steel = make_pbr_mat(
         "WolvIndustrialSteel", color_hex="#7c8a9b",
-        metallic=0.58, roughness=0.34, coat=0.16,
-        mobile_mat_type=1,
+        metallic=0.58, roughness=0.34, coat=0.16, mobile_mat_type=1,
     )
     mat_rock = make_pbr_mat(
         "WolvCrackedRock", color_hex="#525a66",
-        metallic=0.04, roughness=0.84, coat=0.04,
+        metallic=0.04, roughness=0.88, coat=0.0, specular=0.12,
         use_vertex_color=True, mobile_mat_type=0,
     )
     mat_eye_glow = make_pbr_mat(
         "WolvWhiteEyeSlits", color_hex="#f8fbff",
-        metallic=0.0, roughness=0.10, coat=0.70,
-        emission_hex="#e6f2ff", emission_strength=2.2, mobile_mat_type=3,
+        metallic=0.0, roughness=0.10, coat=0.65,
+        emission_hex="#e6f2ff", emission_strength=2.0, mobile_mat_type=3,
     )
     mat_teeth = make_pbr_mat(
-        "WolvSnarlTeeth", color_hex="#f8f6ec",
-        metallic=0.02, roughness=0.22, coat=0.45, mobile_mat_type=0,
+        "WolvSnarlTeeth", color_hex="#f5f2e8",
+        metallic=0.0, roughness=0.26, coat=0.38, mobile_mat_type=2,
     )
     mat_mouth_dark = make_pbr_mat(
-        "WolvMouthDark", color_hex="#26080c",
-        metallic=0.0, roughness=0.65, mobile_mat_type=0,
+        "WolvMouthDark", color_hex="#24080d",
+        metallic=0.0, roughness=0.72, mobile_mat_type=0,
     )
     mat_tip_glint = make_pbr_mat(
         "WolvClawTipGlint", color_hex="#f0f9ff",
         metallic=0.12, roughness=0.10, coat=0.65,
-        emission_hex="#bae6fd", emission_strength=2.4, alpha=0.55,
-        mobile_mat_type=4,
+        emission_hex="#bae6fd", emission_strength=2.2, alpha=0.52, mobile_mat_type=4,
     )
     mat_slash_glow = make_pbr_mat(
         "WolvBeamHotGouge", color_hex="#ffd080",
@@ -1177,107 +1293,240 @@ def build_hero_wolverine(models_dir, mobile_dir):
         emission_hex="#ff7b24", emission_strength=3.6, mobile_mat_type=3,
     )
 
-    # 1. Silky-Smooth Coiled Athletic-Stocky Voxel-Remeshed Brawler Statue
-    statue = build_anatomical_statue(
+    # T-Pose Rigged Costume Pieces: Red X-Belt + Cobalt Shoulder Pads + Cuffed Gloves/Boots + Tiger Stripes!
+    def _build_wolv_apose_garments(apose_statue, apose_skel):
+        g = []
+        # 0: Snug Red Utility Belt (sculpted in T-pose -> ZERO floating loop behind arms!)
+        g.append(add_apose_fitted_belt(
+            "WolverineCrimsonBelt", apose_statue, apose_skel,
+            t_vals=[-0.06, 0.06, 0.19], mat=mat_crimson,
+            bone_name="spine", segs=28, front_dip=0.04, normal_offset=0.0055,
+        ))
+        # 1, 2: Contoured Cobalt-Blue Shoulder Fin-Pads (hug deltoid & armhole seam cleanly!)
+        for side in ("L", "R"):
+            g.append(_build_wolverine_apose_shoulder_pad(
+                f"WolverineShoulderPad_{side}", apose_statue, apose_skel, side, mat_blue_armor,
+            ))
+        # 3, 4: Cuffed Cobalt-Blue Gloves + 5, 6: Cobalt-Blue Boot Shafts & Cuffs!
+        for side in ("L", "R"):
+            g.append(add_apose_fitted_sleeve_or_cuff(
+                f"WolverineGloveSleeve_{side}", apose_statue, apose_skel, f"farm_{side}",
+                t_stations=[0.42, 0.50, 0.57, 0.78, 1.00],
+                mat=mat_blue_armor, segs=20,
+                radial_lifts=[0.014, 0.011, 0.005, 0.0040, 0.0028],
+            ))
+            g.append(add_apose_fitted_sleeve_or_cuff(
+                f"WolverineBootShaft_{side}", apose_statue, apose_skel, f"shin_{side}",
+                t_stations=[0.26, 0.35, 0.43, 0.70, 0.99],
+                mat=mat_blue_armor, segs=22,
+                radial_lifts=[0.015, 0.011, 0.005, 0.0045, 0.0030],
+            ))
+        # 7: 6 Crisp 3D Black Tiger-Stripe Chevrons sculpted cleanly on T-pose ribs (NEVER hits bare arms!)
+        g.append(_build_wolverine_apose_tiger_stripes(apose_statue, apose_skel, mat_cowl_black))
+        return g
+
+    # 1. Production-Grade Rigged & Posed Anatomical Wolverine Statue + Roaring Teeth + Rigged Costume!
+    statue, face_inserts, rigged_garments, skel = build_rigged_superhero_statue(
         "WolverineBodySculpt",
-        skel,
-        cfg={
-            "musculature": 1.06,
-            "lean": 0.94,
-            "include_head": True,
-            "include_boots": True,
-            "voxel_size": 0.0058 * s,
-            "smooth_iters": 16,
-            "decimate_ratio": 0.44,
-            "hands": {"L": "fist", "R": "fist"},
-        },
-        mat=mat_body,
+        archetype="stocky",
+        pose_cfg=pose_cfg,
+        hand_styles={"L": "fist", "R": "fist"},
+        mat_body=mat_body,
+        mat_teeth=mat_teeth,
+        mat_maw=mat_mouth_dark,
+        include_head=True,
+        include_eyes=False,
+        extra_rigged_objs_fn=_build_wolv_apose_garments,
     )
     all_objs.append(statue)
-    bpy.context.view_layer.update()
+    all_objs.extend(face_inserts)
+    s = skel.scale
+    b = skel.bulk
 
-    # 2. Clean Vibrant Comic X-Men Yellow & Rich Blue Tampo Paint (NO blotchy vertex-painted stripes!)
-    YELLOW = hex_to_srgb("#facc15")
-    YELLOW_HI = hex_to_srgb("#fde047")
-    COBALT = hex_to_srgb("#1d4ed8")
-    COBALT_DARK = hex_to_srgb("#133496")
-    BLACK = hex_to_srgb("#161b26")
-    CRIMSON = hex_to_srgb("#dc2626")
-    SKIN = hex_to_srgb("#d8986c")
-    SKIN_HAIR = hex_to_srgb("#8c5f42")
-    STUBBLE = hex_to_srgb("#784f37")
+    # Post-pose clearance BEFORE outward Solidify on belt, shoulder pads, gloves & boots!
+    belt_obj = rigged_garments[0]
+    enforce_body_clearance(belt_obj, [statue], min_gap=0.0062 * s, smooth_iters=2)
+    sol_b = belt_obj.modifiers.new("BeltThick", 'SOLIDIFY')
+    sol_b.thickness = 0.011 * s
+    sol_b.offset = 1.0
+    apply_modifiers(belt_obj)
+    set_smooth(belt_obj)
+    all_objs.append(belt_obj)
+
+    pad_objs = rigged_garments[1:3]
+    for po in pad_objs:
+        enforce_body_clearance(po, [statue], min_gap=0.0052 * s, smooth_iters=2)
+        sol_p = po.modifiers.new("PadThick", 'SOLIDIFY')
+        sol_p.thickness = 0.010 * s
+        sol_p.offset = 1.0
+        apply_modifiers(po)
+        set_smooth(po)
+        all_objs.append(po)
+
+    sleeve_objs = rigged_garments[3:7]
+    for so in sleeve_objs:
+        enforce_body_clearance(so, [statue], min_gap=0.0046 * s, smooth_iters=2)
+        sol_s = so.modifiers.new("SleeveThick", 'SOLIDIFY')
+        sol_s.thickness = 0.0072 * s
+        sol_s.offset = 1.0
+        apply_modifiers(so)
+        set_smooth(so)
+        all_objs.append(so)
+
+    stripes_obj = rigged_garments[7]
+    all_objs.append(stripes_obj)
 
     chest = skel.b("chest")
     abd = skel.b("abdomen")
     pelv = skel.b("pelvis")
     head = skel.b("head")
 
-    def paint_wolverine(wpos, wnorm):
+    # 2. Contoured 3D Yellow Cowl + Sweeping Black Wing-Mask + Glowing White Eye Slits!
+    cowl_objs = _build_wolverine_cowl_and_snarl(statue, head, s, mat_yellow_cowl, mat_cowl_black, mat_eye_glow)
+    all_objs.extend(cowl_objs)
+
+    # 3. Crisp 3D Black Tiger-Stripe Flank Chevrons + Pointed Boot Side-Fins + Belt Pouches + Round X-Buckle!
+    # Boot side-fins & front V-peaks
+    for side in ("L", "R"):
+        sh = skel.b(f"shin_{side}")
+        bm_bfin = bmesh.new()
+        sh_up = (sh.start - sh.end).normalized()
+        sh_fwd = (sh.basis @ Vector((0.0, -1.0, 0.0))).normalized()
+        for f_sign in (-1.0, 1.0):
+            sh_side = (sh.basis @ Vector((f_sign, 0.0, 0.0))).normalized()
+            ro_base = sh.point(0.34, f_sign * 0.14 * s, 0.0)
+            p_base, _ = _project_to_statue(statue, ro_base, -sh_side, normal_offset=0.008 * s)
+            ro_hi = sh.point(0.26, f_sign * 0.14 * s, 0.0)
+            p_hi, _ = _project_to_statue(statue, ro_hi, -sh_side, normal_offset=0.009 * s)
+            p_tip = p_hi + sh_up * (0.048 * s) + sh_side * (0.032 * s) - sh_fwd * (0.010 * s)
+            _bm_add_blade_ribbon(
+                bm_bfin, [p_base, p_hi + sh_side * (0.010 * s), p_tip],
+                [sh_fwd] * 3, [sh_side] * 3,
+                [0.022 * s, 0.018 * s, 0.003 * s], [0.006 * s, 0.005 * s, 0.002 * s], cap_ends=True,
+            )
+        ro_v0 = sh.point(0.35, 0.0, 0.14 * s)
+        p_v0, vn0 = _project_to_statue(statue, ro_v0, -sh_fwd, normal_offset=0.009 * s)
+        ro_v1 = sh.point(0.22, 0.0, 0.14 * s)
+        p_v1, vn1 = _project_to_statue(statue, ro_v1, -sh_fwd, normal_offset=0.010 * s)
+        sh_rx = (sh.basis @ Vector((1.0, 0.0, 0.0))).normalized()
+        _bm_add_blade_ribbon(
+            bm_bfin, [p_v0, p_v0.lerp(p_v1, 0.55), p_v1 + sh_up * (0.020 * s) + sh_fwd * (0.006 * s)],
+            [sh_rx] * 3, [vn0, vn0, vn1],
+            [0.030 * s, 0.020 * s, 0.003 * s], [0.006 * s, 0.0055 * s, 0.002 * s], cap_ends=True,
+        )
+        all_objs.append(_finalize_bmesh(f"WolverineBootFins_{side}", bm_bfin, mat_blue_armor, smooth=False))
+
+    # Belt Pouches & Iconic Round Raised Red/Black "X" Buckle seated cleanly proud on front waist!
+    for sign in (-1.0, 1.0):
+        for pi, (ang_deg, pw) in enumerate([(44, 0.034), (82, 0.036)]):
+            a = math.radians(sign * ang_deg)
+            ro_p = abd.point(0.06, math.sin(a) * 0.22 * b * s, math.cos(a) * 0.22 * b * s)
+            tgt_p = abd.point(0.06, 0.0, 0.0)
+            p_pos, _ = _project_to_statue(statue, ro_p, (tgt_p - ro_p).normalized(), normal_offset=0.018 * s)
+            p_rot = abd.basis @ rot_deg(0.0, 0.0, -sign * ang_deg)
+            all_objs.append(add_faceted_box(
+                f"WolverinePouch_{'L' if sign < 0 else 'R'}_{pi}", p_pos,
+                (pw * s, 0.020 * s, 0.040 * s), p_rot, mat_crimson, bevel=0.0035 * s, smooth=False,
+            ))
+
+    ro_bk = abd.point(0.05, 0.0, 0.24 * b * s)
+    tgt_bk = abd.point(0.05, 0.0, 0.0)
+    buckle_center, buck_fwd = _project_to_statue(statue, ro_bk, (tgt_bk - ro_bk).normalized(), normal_offset=0.021 * s)
+    buckle_basis = _basis_from_z(buck_fwd, abd.basis @ Vector((0.0, 0.0, 1.0)))
+    all_objs.append(add_faceted_cylinder(
+        "WolverineXBuckleRing", buckle_center - buck_fwd * (0.002 * s),
+        0.048 * s, 0.046 * s, 0.012 * s, buckle_basis, mat_adamantium, segs=20, bevel=0.002 * s, smooth=True,
+    ))
+    all_objs.append(add_faceted_cylinder(
+        "WolverineXBuckleRim", buckle_center,
+        0.044 * s, 0.042 * s, 0.018 * s, buckle_basis, mat_crimson, segs=20, bevel=0.003 * s, smooth=True,
+    ))
+    all_objs.append(add_faceted_cylinder(
+        "WolverineXBuckleDisc", buckle_center + buck_fwd * (0.004 * s),
+        0.034 * s, 0.034 * s, 0.015 * s, buckle_basis, mat_cowl_black, segs=18, bevel=0.0015 * s, smooth=True,
+    ))
+    # Align red 'X' bars cleanly in buckle plane (+Z = buck_fwd -> rotate around local Z by +/-45 deg!)
+    for xi, z_deg in enumerate([45.0, -45.0]):
+        x_rot = buckle_basis @ rot_deg(0.0, 0.0, z_deg)
+        all_objs.append(add_faceted_box(
+            f"WolverineXBuckleBar_{xi}", buckle_center + buck_fwd * (0.013 * s),
+            (0.062 * s, 0.012 * s, 0.011 * s), x_rot, mat_crimson, bevel=0.002 * s, smooth=False,
+        ))
+
+    # 4. 6 Gleaming Silver Adamantium Claws emerging DIRECTLY BETWEEN HIS SCULPTED KNUCKLES!
+    claw_objs = _build_wolverine_adamantium_claws(skel, s, 1.22, mat_adamantium, mat_tip_glint)
+    all_objs.extend(claw_objs)
+
+    # 5. Slashed Industrial Steel I-Beam & Cracked Rock Diorama Plinth (r <= 0.34, Z = 0.0)
+    plinth_objs, _ = _build_wolverine_ibeam_rock_plinth(skel, s, mat_rock, mat_steel, mat_slash_glow)
+    all_objs.extend(plinth_objs)
+
+    # 6. Multi-Ray BVH Ambient Occlusion + Classic X-Men Collector Paint Shading!
+    YELLOW = hex_to_srgb("#f4c41c")
+    YELLOW_HI = hex_to_srgb("#fde047")
+    COBALT = hex_to_srgb("#1d4ed8")
+    COBALT_DARK = hex_to_srgb("#133496")
+    CRIMSON = hex_to_srgb("#d42026")
+    SKIN = hex_to_srgb("#d99a70")
+    SKIN_HAIR = hex_to_srgb("#8c5e40")
+    STUBBLE = hex_to_srgb("#78523e")
+
+    def paint_wolverine(wpos, wnorm, ao):
         bname, bt, _ = skel.closest_bone(wpos)
         t_c, rx_c, fy_c = chest.world_to_local(wpos)
         t_a, rx_a, fy_a = abd.world_to_local(wpos)
         t_h, rx_h, fy_h = head.world_to_local(wpos)
 
-        # Wolverine Cowl: vibrant yellow crown/nape, sleek black mask base, exposed stubbled jaw!
+        # Exposed stubbled lower face under the 3D yellow/black cowl shell!
         if bname == "head":
-            if fy_h > 0.018 * s and t_h < 0.34 and abs(rx_h) < 0.048 * s:
-                if t_h < 0.17 or abs(rx_h) > 0.028 * s:
-                    return lerp_rgb(SKIN, STUBBLE, 0.52)
+            if fy_h > 0.010 * s and t_h < 0.42 and abs(rx_h) < 0.056 * s:
+                if t_h < 0.22 or abs(rx_h) > 0.028 * s:
+                    return lerp_rgb(SKIN, STUBBLE, 0.46)
                 return SKIN
-            if 0.35 < t_h < 0.67 and abs(rx_h) > 0.012 * s and fy_h > -0.020 * s:
-                return BLACK
             return YELLOW
 
         if bname == "neck":
-            if fy_h > 0.028 * s and t_h > -0.08:
-                return SKIN
-            return YELLOW
+            return SKIN if (fy_h > 0.022 * s and t_h > -0.10) else YELLOW
 
-        # Bare muscular tan-flesh arms with crisp cobalt shoulder seam tucked directly under blue pads
+        # Bare muscular arms (keep outer pec/lat chest wall strictly YELLOW so ZERO pink patches bleed onto chest!)
         if bname.startswith("uarm"):
-            if bt < 0.15 and t_c > 0.72:
-                return COBALT
+            if abs(rx_c) < 0.195 * s or bt < 0.08:
+                return lerp_rgb(YELLOW, YELLOW_HI, max(0.0, wnorm.z) * 0.24)
             return SKIN
 
-        # Bare muscular forearms transitioning crisply into cuffed cobalt-blue gauntlets
         if bname.startswith("farm"):
-            if bt >= 0.45:
-                return COBALT_DARK if bt < 0.51 else COBALT
+            if bt >= 0.48:
+                return COBALT
             hair_n = 0.5 + 0.5 * math.sin(wpos.x * 95.0) * math.cos(wpos.y * 88.0 + wpos.z * 92.0)
             return lerp_rgb(SKIN, SKIN_HAIR, 0.20 * hair_n)
 
         if bname.startswith("hand"):
             return COBALT
 
-        # Clean vibrant tiger-stripe yellow torso (physical 3D black chevrons sit cleanly on top!)
         if bname == "chest":
-            if t_c > 0.80 and abs(rx_c) > 0.132 * b * s:
-                return COBALT
             return lerp_rgb(YELLOW, YELLOW_HI, max(0.0, wnorm.z) * 0.26)
 
-        if bname == "abdomen":
-            if -0.06 < t_a < 0.17:
+        if bname in ("spine", "abdomen"):
+            if -0.06 < t_a < 0.18:
                 return CRIMSON
             return lerp_rgb(YELLOW, YELLOW_HI, max(0.0, wnorm.z) * 0.22)
 
-        # Bold rich cobalt-blue comic superhero trunks
         if bname == "pelvis":
-            if 0.01 < t_a < 0.18:
+            if 0.00 < t_a < 0.18:
                 return CRIMSON
             return COBALT
 
         if bname.startswith("thigh"):
             t_p, rx_p, fy_p = pelv.world_to_local(wpos)
-            if bt < 0.18 - 0.06 * abs(fy_p / (0.08 * s)):
+            if bt < 0.19 - 0.06 * abs(fy_p / (0.08 * s)):
                 return COBALT
             return lerp_rgb(YELLOW, YELLOW_HI, max(0.0, wnorm.z) * 0.24)
 
         if bname.startswith("shin"):
             sh_b = skel.b(bname)
             ts, rxs, fys = sh_b.world_to_local(wpos)
-            boot_line = 0.30 - 0.07 * max(0.0, fys / (0.055 * s))
-            if ts >= boot_line:
-                return COBALT_DARK if ts < boot_line + 0.05 else COBALT
+            if ts >= 0.34:
+                return COBALT
             return YELLOW
 
         if bname.startswith("foot"):
@@ -1285,45 +1534,32 @@ def build_hero_wolverine(models_dir, mobile_dir):
 
         return YELLOW
 
-    paint_statue_vertex_colors(statue, paint_wolverine, cavity_strength=0.46)
-
-    # 3. Flared Black-Winged Cowl, Fierce White Eyes & Snarling Stubbled Jaw
-    all_objs.extend(_build_wolverine_cowl_and_snarl(
-        statue, head, s, mat_cowl_black, mat_eye_glow, mat_teeth, mat_mouth_dark,
-    ))
-
-    # 4. Flush Blue Shoulder Fin-Pads, Cuffed Gloves, Finned Boots, 3D Tiger Stripes & Red X-Belt
-    all_objs.extend(_build_wolverine_tiger_stripes_and_costume(
-        statue, skel, s, b, mat_blue_armor, mat_cowl_black, mat_crimson, mat_adamantium,
-    ))
-
-    # 5. 6 Gleaming Silver Adamantium Claws + Subtle Tight Claw-Tip Glints (NO ankle swoosh!)
-    all_objs.extend(_build_wolverine_adamantium_claws(
-        skel, s, b, mat_adamantium, mat_tip_glint,
-    ))
-
-    # 6. Slashed Industrial Steel I-Beam & Cracked Rock Diorama Plinth (r <= 0.34, Z = 0.0)
-    plinth_objs, _ = _build_wolverine_ibeam_rock_plinth(skel, s, mat_rock, mat_steel, mat_slash_glow)
-    all_objs.extend(plinth_objs)
+    occluders = [statue, belt_obj, stripes_obj] + pad_objs + sleeve_objs + cowl_objs
+    bake_bvh_ao_and_paint(
+        statue, occluders, paint_wolverine,
+        shadow_tint_hex="#69420d", ao_strength=0.60, cavity_strength=0.42, ao_dist=0.22 * s, n_rays=14,
+    )
 
     bpy.context.view_layer.update()
     ground_scene_objects(all_objs, target_min_z=0.0)
-    export_hero_dual("hero_wolverine", all_objs, models_dir, mobile_dir, mobile_target_tris=2200)
+    export_hero_dual("hero_wolverine", all_objs, models_dir, mobile_dir, mobile_target_tris=4000)
 
 
 # ===========================================================================
 # 2. VILLAIN LOKI — ASGARDIAN SORCERER-TRICKSTER MINIATURE
 # ===========================================================================
 
-def _build_loki_horned_helmet_and_face(statue_obj, hair_obj, head, s, mat_gold, mat_hair, mat_eye_emerald, mat_lip_smirk):
+def _build_loki_horned_helmet_and_face(statue_obj, hair_obj, head, s_in, mat_gold, mat_hair, mat_lip_smirk):
     """
-    Sculpt Loki's iconic regal Asgardian horned crown helmet & aristocratic face details:
+    Sculpt Loki's iconic regal Asgardian horned crown helmet & aristocratic face details
+    (real recessed emerald eyes + pupils come cleanly from the rigged anatomical face!):
       - Sleek metallic gold open-face Asgardian brow tiara-helm with sharp brow V-peak & cheek guards,
-        cleared cleanly over BOTH `statue_obj` AND `hair_obj` so raven hair never pokes through gold!
+        scaled directly to `head.length / 0.180` and cleared over BOTH `statue_obj` AND `hair_obj`!
       - TWO UNMISTAKABLE LONG SWEEPING GRACEFULLY CURVED GOLDEN HORNS seated into sculpted temple bosses
-      - Piercing glowing emerald-green sorcerer eyes, mischievously arched dark brows & sly smirk
+      - Mischievously arched dark brows & aristocratic sly smirk!
     """
     objs = []
+    s = head.length / 0.180
     head_core = head.point(0.56, 0.0, -0.008 * s)
 
     # A) Metallic Gold Open-Face Asgardian Tiara-Helm & Cheek/Temple Guards
@@ -1342,13 +1578,14 @@ def _build_loki_horned_helmet_and_face(statue_obj, hair_obj, head, s, mat_gold, 
 
             if abs_th < 0.42:
                 u = abs_th / 0.42
-                t_rim = 0.495 + 0.115 * (u ** 0.90)
+                # Clean golden brow V-peak ABOVE Loki's sculpted emerald eyes & arched brows!
+                t_rim = 0.565 + 0.105 * (u ** 0.90)
             elif abs_th < 1.25:
                 u = (abs_th - 0.42) / (1.25 - 0.42)
-                t_rim = 0.610 - 0.265 * math.sin(u * math.pi)
+                t_rim = 0.670 - 0.260 * math.sin(u * math.pi)
             else:
                 u = (abs_th - 1.25) / (math.pi - 1.25)
-                t_rim = 0.580 - 0.060 * u
+                t_rim = 0.600 - 0.060 * u
 
             t_top = 1.095 - 0.045 * (abs_th / math.pi)
             t_val = t_rim + (t_top - t_rim) * (vf ** 0.88)
@@ -1428,45 +1665,35 @@ def _build_loki_horned_helmet_and_face(statue_obj, hair_obj, head, s, mat_gold, 
 
     objs.append(_finalize_bmesh("LokiGoldenHorns", bm_horns, mat_gold, smooth=True))
 
-    # B) Piercing Emerald Eyes + Surface-Projected Arched Dark Brows + Aristocratic Sly Smirk!
-    bm_eyes = bmesh.new()
-    for sign in (-1.0, 1.0):
-        ro_e = head.point(0.462, sign * 0.0245 * s, 0.115 * s)
-        ec, _ = _project_to_statue(statue_obj, ro_e, (head.point(0.462, 0.0, 0.0) - ro_e).normalized(), normal_offset=0.0018 * s)
-        ret = bmesh.ops.create_uvsphere(bm_eyes, u_segments=8, v_segments=6, radius=1.0)
-        e_rot = head.basis @ rot_deg(2, sign * -8, sign * 18)
-        xf = Matrix.Translation(ec) @ e_rot.to_4x4() @ Matrix.Diagonal((0.0112 * s, 0.0058 * s, 0.0050 * s, 1.0))
-        bmesh.ops.transform(bm_eyes, matrix=xf, verts=ret["verts"])
-    objs.append(_finalize_bmesh("LokiEmeraldEyes", bm_eyes, mat_eye_emerald, smooth=True))
-
+    # B) Surface-Projected Arched Dark Brows + Aristocratic Sly Smirk (recessed emerald eyes already rigged!)
     bm_brows = bmesh.new()
-    for sign, arch in [(-1.0, 0.0), (1.0, 0.016)]:
+    for sign, arch in [(-1.0, 0.0), (1.0, 0.018)]:
         raw_b = [
-            (0.506, sign * 0.008),
-            (0.538 + arch, sign * 0.026),
-            (0.525 + arch * 0.6, sign * 0.042),
+            (0.532, sign * 0.009),
+            (0.568 + arch, sign * 0.028),
+            (0.550 + arch * 0.6, sign * 0.046),
         ]
         b_pts = []
         for tv, rxv in raw_b:
-            ro_b = head.point(tv, rxv * s, 0.120 * s)
-            ps, _ = _project_to_statue(statue_obj, ro_b, (head.point(tv, 0.0, 0.0) - ro_b).normalized(), normal_offset=0.0030 * s)
+            ro_b = head.point(tv, rxv * s, 0.140 * s)
+            ps, _ = _project_to_statue(statue_obj, ro_b, (head.point(tv, 0.0, 0.0) - ro_b).normalized(), normal_offset=0.0028 * s)
             b_pts.append(ps)
-        _bm_add_swept_tube(bm_brows, b_pts, [0.0036 * s, 0.0042 * s, 0.0028 * s], segs=5)
+        _bm_add_swept_tube(bm_brows, b_pts, [0.0038 * s, 0.0044 * s, 0.0028 * s], segs=5)
     objs.append(_finalize_bmesh("LokiArchedBrows", bm_brows, mat_hair, smooth=True))
 
     bm_smirk = bmesh.new()
     raw_smirk = [
         (0.222, -0.020),
         (0.218, -0.006),
-        (0.224,  0.008),
-        (0.244,  0.023),
+        (0.226,  0.009),
+        (0.246,  0.024),
     ]
     smirk_pts = []
     for tv, rxv in raw_smirk:
-        ro_s = head.point(tv, rxv * s, 0.120 * s)
-        ps, _ = _project_to_statue(statue_obj, ro_s, (head.point(tv, 0.0, 0.0) - ro_s).normalized(), normal_offset=0.0024 * s)
+        ro_s = head.point(tv, rxv * s, 0.140 * s)
+        ps, _ = _project_to_statue(statue_obj, ro_s, (head.point(tv, 0.0, 0.0) - ro_s).normalized(), normal_offset=0.0020 * s)
         smirk_pts.append(ps)
-    _bm_add_swept_tube(bm_smirk, smirk_pts, [0.0024 * s, 0.0032 * s, 0.0030 * s, 0.0022 * s], segs=5)
+    _bm_add_swept_tube(bm_smirk, smirk_pts, [0.0022 * s, 0.0028 * s, 0.0026 * s, 0.0020 * s], segs=5)
     objs.append(_finalize_bmesh("LokiSlySmirk", bm_smirk, mat_lip_smirk, smooth=True))
 
     return objs
@@ -2175,88 +2402,88 @@ def _build_loki_cloak_gold_hem_trim(cloak_obj, s, mat_gold):
 
 def build_villain_loki(models_dir, mobile_dir):
     """
-    Build & dual-export Hero-Tabletop LOKI (Asgardian God of Mischief):
-      - Sleek, tall, regal Asgardian physique (scale=1.04, bulk=0.92, lean=0.92, musc=0.92)
-      - Tailored emerald-green & dark-forest royal coat with snugly surface-projected golden
-        collar/chest filigree, pauldrons & belt (ZERO floating collar bib gap!)
-      - Emerald-green cape with golden lining trim passed through `add_draped_cape(..., body_objs=...)`
-        for ZERO back, coat, or leg clipping!
-      - Glossy raven-black sculpted hair mane via `add_sculpted_hair_mane(..., body_objs=[body, cape])`
-        resting naturally over his shoulders & emerald cloak (ZERO spaghetti sticks!)
-      - Gleaming sweeping curved golden horned crown helmet (#f59e0b, metallic=0.64, roughness=0.22),
-        sleek golden scepter with glowing cyan jewel held securely in his right hand,
-        and graceful emerald illusion swirl cleanly framing his boots!
+    Build & dual-export Hero-Tabletop LOKI (Asgardian God of Mischief) — production-grade rigged sculpt:
+      - Built via `build_rigged_superhero_statue(archetype='agile')`: tall regal sculpted sorcerer
+        anatomy (ZERO boxy chest shelf!), real 5-fingered casting claw & scepter-gripping fist,
+        sculpted pale aristocratic face with recessed emerald eyes & pupils!
+      - Sleek layered raven-black comic hair blades (`add_layered_comic_hair(..., style='sleek_villain')`)
+        — matte/low-specular obsidian, ZERO grey dome or spaghetti sticks!
+      - T-pose rigged golden waist belt, gold filigree collar/chest V-trim, 2-tier gold pauldrons,
+        split gold-trimmed emerald coat-tails, BVH-cleared emerald cloak with gold hem trim,
+        sweeping curved golden horned crown, golden Tesseract scepter & glowing emerald illusion swirl!
     """
     clear_scene()
     all_objs = []
 
-    # Sleek, tall, regal Asgardian sorcerer proportions
-    s = 1.04
-    b = 0.92
-    pose = {
-        "pelvis_offset": (0.0, 0.02, 0.0),
-        "pelvis_rot": (-2, 3, -10),
-        "spine_rot": (-3, -2, 6),
-        "chest_rot": (-3, -2, 8),
-        "neck_rot": (5, 2, -4),
-        "head_rot": (2, 4, -8),
-        # Graceful contrapposto stance poised atop the carved rune stone plinth (r <= 0.29)
-        "hip_L": (-15, 4, -6),
-        "knee_L": 19,
-        "ankle_L": (-6, 0, 0),
-        "hip_R": (6, -8, 10),
-        "knee_R": 12,
-        "ankle_R": (-18, 0, 0),
-        # Right hand gripping sleek Golden Scepter; Left hand raised conjuring emerald illusion!
-        "shoulder_R": (-14, -18, 8),
-        "elbow_R": 48,
-        "elbow_twist_R": -14,
-        "wrist_R": (-8, 0, 0),
-        "shoulder_L": (-64, 34, -30),
-        "elbow_L": 44,
-        "elbow_twist_L": 16,
-        "wrist_L": (-20, 8, -12),
+    pose_cfg = {
+        "pelvis_offset": (0.0, 0.01, 0.0),
+        "pelvis": (-2, 2, -10),
+        "spine": (-2, -2, 6),
+        "chest": (-2, -1, 6),
+        "neck": (3, 1, -4),
+        "head": (2, 2, -5),
+        # Graceful contrapposto stance poised atop the carved rune stone plinth!
+        "thigh_L_dir": (-0.14, -0.26, -0.95),
+        "shin_L_dir": (-0.06,  0.04, -0.99),
+        "foot_L_dir": (-0.10, -0.99, -0.04),
+        "thigh_R_dir": ( 0.16,  0.10, -0.98),
+        "shin_R_dir": ( 0.12,  0.20, -0.97),
+        "foot_R_dir": ( 0.14, -0.99, -0.04),
+        # Right hand gripping tall sleek Golden Tesseract Scepter planted on plinth!
+        "uarm_R_dir": ( 0.44, -0.34, -0.82),
+        "uarm_R_roll": 12.0,
+        "farm_R_dir": ( 0.18, -0.76, -0.60),
+        "farm_R_roll": -14.0,
+        # Left claw hand raised regally conjuring glowing emerald illusion orb & arcane rings!
+        "uarm_L_dir": (-0.64, -0.64,  0.38),
+        "uarm_L_roll": -14.0,
+        "farm_L_dir": (-0.32, -0.74,  0.58),
+        "farm_L_roll": 20.0,
     }
-    skel = HeroSkeleton(scale=s, bulk=b, pose=pose)
 
-    # Calibrated PBR Materials (Three.js directional + hemisphere safe, metallic <= 0.68)
     mat_body = make_pbr_mat(
         "LokiStatueBody", color_hex="#146c3a",
-        metallic=0.06, roughness=0.40, coat=0.18, coat_roughness=0.24,
-        sheen=0.24, use_vertex_color=True, mobile_mat_type=0,
+        metallic=0.04, roughness=0.50, coat=0.10, coat_roughness=0.32,
+        specular=0.22, use_vertex_color=True, mobile_mat_type=0,
     )
     mat_gold = make_pbr_mat(
-        "LokiAsgardGold", color_hex="#f59e0b",
-        metallic=0.64, roughness=0.22, coat=0.35, coat_roughness=0.14,
-        mobile_mat_type=1,
+        "LokiAsgardGold", color_hex="#f5a512",
+        metallic=0.66, roughness=0.22, coat=0.36, coat_roughness=0.14, mobile_mat_type=1,
     )
     mat_emerald_cloth = make_pbr_mat(
         "LokiEmeraldCloth", color_hex="#126b39",
-        metallic=0.04, roughness=0.48, coat=0.08, sheen=0.46,
+        metallic=0.0, roughness=0.68, coat=0.0, sheen=0.38, specular=0.10,
         use_vertex_color=True, mobile_mat_type=0,
     )
     mat_hair = make_pbr_mat(
-        "LokiDarkHairMat", color_hex="#1b2030",
-        metallic=0.08, roughness=0.28, coat=0.55, coat_roughness=0.18,
-        sheen=0.18, mobile_mat_type=2,
+        "LokiDarkHairMat", color_hex="#06080d",
+        metallic=0.0, roughness=0.90, coat=0.0, sheen=0.0, specular=0.02, mobile_mat_type=0,
     )
     mat_leather = make_pbr_mat(
         "LokiDarkEmeraldLeather", color_hex="#0d3320",
-        metallic=0.06, roughness=0.52, mobile_mat_type=0,
+        metallic=0.02, roughness=0.62, coat=0.04, specular=0.12, mobile_mat_type=0,
     )
     mat_stone = make_pbr_mat(
         "LokiRuneStone", color_hex="#334155",
-        metallic=0.06, roughness=0.78,
+        metallic=0.04, roughness=0.84, specular=0.12,
         use_vertex_color=True, mobile_mat_type=0,
     )
+    mat_eye_white = make_pbr_mat(
+        "LokiEyeSclera", color_hex="#edf5f0",
+        metallic=0.0, roughness=0.20, coat=0.35, specular=0.35, mobile_mat_type=2,
+    )
     mat_eye_emerald = make_pbr_mat(
-        "LokiEmeraldEyeGlow", color_hex="#3df588",
-        metallic=0.0, roughness=0.10, coat=0.65,
-        emission_hex="#1de06c", emission_strength=2.6, mobile_mat_type=3,
+        "LokiEmeraldEyeGlow", color_hex="#22c55e",
+        metallic=0.0, roughness=0.14, coat=0.45,
+        emission_hex="#16d464", emission_strength=0.65, mobile_mat_type=3,
+    )
+    mat_pupil = make_pbr_mat(
+        "LokiEyePupil", color_hex="#08100c",
+        metallic=0.0, roughness=0.25, coat=0.35, mobile_mat_type=0,
     )
     mat_lip_smirk = make_pbr_mat(
         "LokiSmirkTone", color_hex="#b57a6c",
-        metallic=0.0, roughness=0.46, mobile_mat_type=0,
+        metallic=0.0, roughness=0.48, mobile_mat_type=0,
     )
     mat_emerald_gem = make_pbr_mat(
         "LokiBeltEmeraldGem", color_hex="#22e874",
@@ -2266,143 +2493,90 @@ def build_villain_loki(models_dir, mobile_dir):
     mat_tesseract_core = make_pbr_mat(
         "LokiTesseractGemCore", color_hex="#68f2ff",
         metallic=0.05, roughness=0.08, coat=0.80,
-        emission_hex="#1cd8ff", emission_strength=5.4, mobile_mat_type=3,
+        emission_hex="#1cd8ff", emission_strength=5.0, mobile_mat_type=3,
     )
     mat_tesseract_aura = make_pbr_mat(
         "LokiTesseractAuraMat", color_hex="#3ce4ff",
         metallic=0.0, roughness=0.14,
-        emission_hex="#18c8ff", emission_strength=2.8, alpha=0.46,
-        mobile_mat_type=4,
+        emission_hex="#18c8ff", emission_strength=2.4, alpha=0.44, mobile_mat_type=4,
     )
     mat_rune_glow = make_pbr_mat(
         "LokiRuneGlowMat", color_hex="#72ffa8",
         metallic=0.0, roughness=0.14,
-        emission_hex="#2cf07c", emission_strength=3.6, mobile_mat_type=3,
+        emission_hex="#2cf07c", emission_strength=3.4, mobile_mat_type=3,
     )
     mat_magic_core = make_pbr_mat(
         "LokiIllusionCoreMat", color_hex="#b8ffd4",
         metallic=0.0, roughness=0.10,
-        emission_hex="#26f57e", emission_strength=4.6, mobile_mat_type=3,
+        emission_hex="#26f57e", emission_strength=4.2, mobile_mat_type=3,
     )
     mat_mist_trans = make_pbr_mat(
         "LokiIllusionMistMat", color_hex="#28e878",
-        metallic=0.04, roughness=0.16, coat=0.55,
-        emission_hex="#28d868", emission_strength=2.0, alpha=0.50,
-        mobile_mat_type=4,
+        metallic=0.02, roughness=0.16, coat=0.50,
+        emission_hex="#28d868", emission_strength=1.8, alpha=0.46, mobile_mat_type=4,
     )
 
-    # 1. Silky-Smooth Tall Regal Asgardian Voxel-Remeshed Statue
-    statue = build_anatomical_statue(
+    # T-Pose Rigged Gold Waist Belt (zero floating loop!)
+    def _build_loki_apose_garments(apose_statue, apose_skel):
+        return [
+            add_apose_fitted_belt(
+                "LokiGoldBeltRigged", apose_statue, apose_skel,
+                t_vals=[-0.05, 0.06, 0.18], mat=mat_gold,
+                bone_name="spine", segs=26, front_dip=0.08, normal_offset=0.0050,
+            ),
+        ]
+
+    # 1. Production-Grade Rigged & Posed Tall Regal Asgardian Statue + Sculpted Face & Emerald Eyes!
+    statue, face_inserts, rigged_garments, skel = build_rigged_superhero_statue(
         "LokiBodySculpt",
-        skel,
-        cfg={
-            "musculature": 0.92,
-            "lean": 0.92,
-            "include_head": True,
-            "include_boots": True,
-            "voxel_size": 0.0060 * s,
-            "smooth_iters": 16,
-            "decimate_ratio": 0.42,
-            "hands": {"L": "claw", "R": "fist"},
-        },
-        mat=mat_body,
+        archetype="agile",
+        pose_cfg=pose_cfg,
+        hand_styles={"L": "claw", "R": "fist"},
+        mat_body=mat_body,
+        mat_eye_white=mat_eye_white,
+        mat_iris=mat_eye_emerald,
+        mat_maw=mat_pupil,
+        include_head=True,
+        include_eyes=True,
+        extra_rigged_objs_fn=_build_loki_apose_garments,
     )
     all_objs.append(statue)
-    bpy.context.view_layer.update()
+    all_objs.extend(face_inserts)
+    s = skel.scale
+    b = skel.bulk
 
-    # 2. Tailored Emerald-Green & Dark-Forest Royal Coat + Pale Aristocratic Face Paint
-    SKIN_PALE = hex_to_srgb("#edd7c6")
-    SKIN_SHADE = hex_to_srgb("#cca994")
-    HAIR_DARK = hex_to_srgb("#1b2030")
-    EMERALD = hex_to_srgb("#126b39")
-    EMERALD_HI = hex_to_srgb("#1e8c4e")
-    EMERALD_DARK = hex_to_srgb("#0b3d22")
-    LEATHER_DARK = hex_to_srgb("#12261c")
-    GOLD_PAINT = hex_to_srgb("#eab32a")
-    GOLD_DARK = hex_to_srgb("#b8861e")
+    rig_belt = rigged_garments[0]
+    enforce_body_clearance(rig_belt, [statue], min_gap=0.0055 * s, smooth_iters=2)
+    sol_b = rig_belt.modifiers.new("BeltThick", 'SOLIDIFY')
+    sol_b.thickness = 0.0095 * s
+    sol_b.offset = 1.0
+    apply_modifiers(rig_belt)
+    set_smooth(rig_belt)
+    all_objs.append(rig_belt)
 
     chest = skel.b("chest")
     abd = skel.b("abdomen")
     head = skel.b("head")
 
-    def paint_loki(wpos, wnorm):
-        bname, bt, _ = skel.closest_bone(wpos)
-        t_c, rx_c, fy_c = chest.world_to_local(wpos)
-        t_a, rx_a, fy_a = abd.world_to_local(wpos)
-        t_h, rx_h, fy_h = head.world_to_local(wpos)
-
-        if bname == "head":
-            if t_h > 0.66 or fy_h < 0.004 * s:
-                return HAIR_DARK
-            if 0.24 < t_h < 0.42 and abs(rx_h) > 0.036 * s:
-                return lerp_rgb(SKIN_PALE, SKIN_SHADE, 0.42)
-            return SKIN_PALE
-
-        if bname == "neck":
-            if t_c < 0.92:
-                return EMERALD_DARK
-            return SKIN_PALE
-
-        if bname.startswith("uarm"):
-            rib = 0.5 + 0.5 * math.sin(bt * 24.0)
-            return lerp_rgb(EMERALD_DARK, EMERALD, 0.45 + 0.35 * rib)
-
-        if bname.startswith("farm"):
-            if bt > 0.38:
-                if bt < 0.48 or bt > 0.86:
-                    return GOLD_PAINT
-                return EMERALD_DARK
-            return EMERALD
-
-        if bname.startswith("hand"):
-            if bt < 0.14:
-                return LEATHER_DARK
-            return SKIN_PALE
-
-        if bname == "chest":
-            panel = 0.5 + 0.5 * math.sin(t_c * 20.0 + abs(rx_c) * 24.0)
-            return lerp_rgb(EMERALD, EMERALD_HI, panel * 0.26)
-
-        if bname in ("abdomen", "pelvis"):
-            if -0.06 < t_a < 0.18:
-                return GOLD_PAINT if (t_a > 0.11 or t_a < -0.01) else GOLD_DARK
-            return EMERALD if bname == "abdomen" else EMERALD_DARK
-
-        if bname.startswith("thigh"):
-            rib = 0.5 + 0.5 * math.sin(bt * 26.0)
-            return lerp_rgb(LEATHER_DARK, EMERALD_DARK, 0.45 + 0.38 * rib)
-
-        if bname.startswith("shin"):
-            sh_b = skel.b(bname)
-            ts, rxs, fys = sh_b.world_to_local(wpos)
-            if ts < 0.15:
-                return EMERALD_DARK
-            if ts < 0.27:
-                return GOLD_PAINT
-            return LEATHER_DARK
-
-        if bname.startswith("foot"):
-            if bt > 0.74:
-                return GOLD_PAINT
-            return LEATHER_DARK
-
-        return EMERALD
-
-    paint_statue_vertex_colors(statue, paint_loki, cavity_strength=0.44)
-
-    # 3. Snug Tailored Gold Collar/Chest Filigree, Pauldrons, Belt, Bracers, Boots & Cleared Coat-Tails
-    armor_objs, coat_obj, pauldron_obj, belt_obj = _build_loki_royal_armor_and_coat(
+    # 2. Snug Tailored Gold Collar/Chest Filigree, Pauldrons, Bracers, Boots & Cleared Coat-Tails
+    armor_objs, coat_obj, pauldron_obj, belt_obj_old = _build_loki_royal_armor_and_coat(
         statue, skel, s, b, mat_gold, mat_emerald_cloth, mat_emerald_gem,
     )
-    all_objs.extend(armor_objs)
+    # Use the T-pose rigged belt instead of the posed belt so there is ZERO risk of arm ray-hit!
+    for ao in armor_objs:
+        if ao is belt_obj_old:
+            bpy.data.objects.remove(ao, do_unlink=True)
+        else:
+            all_objs.append(ao)
+    belt_obj = rig_belt
 
-    # 4. Carved Rune Stone Plinth + Graceful Emerald Illusion Swirl Framing Boots & Left-Hand Orb
+    # 3. Carved Rune Stone Plinth + Graceful Emerald Illusion Swirl Framing Boots & Left-Hand Orb
     fx_objs, plinth_top_z, z_floor = _build_loki_rune_plinth_and_illusion_fx(
         skel, s, mat_stone, mat_rune_glow, mat_mist_trans, mat_magic_core, mat_gold,
     )
     all_objs.extend(fx_objs)
 
-    # 5. Emerald-Green Cape with Golden Lining Trim (`add_draped_cape(..., body_objs=...)` -> ZERO clipping!)
+    # 4. Emerald-Green Cape with Golden Lining Trim (`add_draped_cape(..., body_objs=...)` -> ZERO clipping!)
     cloak_sh_L = chest.point(0.90, -0.156 * b * s, -0.030 * s)
     cloak_sh_R = chest.point(0.90,  0.156 * b * s, -0.030 * s)
     cloak_top_z = (cloak_sh_L.z + cloak_sh_R.z) * 0.5
@@ -2422,7 +2596,6 @@ def build_villain_loki(models_dir, mobile_dir):
         collar_lift=0.032,
         body_objs=[statue, coat_obj, pauldron_obj, belt_obj],
     )
-    # Sweep lower hem gracefully above rune stone plinth!
     hem_floor = plinth_top_z + 0.020
     for v in cloak_obj.data.vertices:
         if v.co.z < hem_floor:
@@ -2440,7 +2613,6 @@ def build_villain_loki(models_dir, mobile_dir):
     def paint_loki_cloak(wpos, wnorm):
         if wpos.z < min_cz + 0.036:
             return c_cloak_gold
-        # Warm golden royal inner lining sheen on the forward-facing interior of the pleated cape!
         if wnorm.y < -0.35:
             return lerp_rgb(c_cloak_base, c_cloak_lining, min(1.0, (-wnorm.y - 0.35) * 1.35))
         up_f = max(0.0, min(1.0, wnorm.z * 0.5 + 0.5))
@@ -2453,30 +2625,109 @@ def build_villain_loki(models_dir, mobile_dir):
     if cloak_trim is not None:
         all_objs.append(cloak_trim)
 
-    # 6. Glossy Raven-Black Sculpted Hair Mane resting cleanly OVER shoulders & emerald cloak!
-    hair_obj = add_sculpted_hair_mane(
+    # 5. Sleek Layered Raven-Black Sculpted Hair Blades resting cleanly OVER shoulders & cloak!
+    hair_obj = add_layered_comic_hair(
         "LokiDarkHair",
         head,
         mat_hair,
-        length=0.34,
-        width=0.15,
-        sweep_x=-0.04,
-        sweep_back=0.11,
-        layers=7,
-        body_objs=[statue, cloak_obj],
+        statue_obj=statue,
+        style="sleek_villain",
+        scale_mult=1.02,
+    )
+    enforce_body_clearance(
+        hair_obj, [statue, cloak_obj, pauldron_obj],
+        min_gap=0.008, push_bias=Vector((0.0, 0.85, 0.25)), smooth_iters=3,
     )
     all_objs.append(hair_obj)
 
-    # 7. Sweeping Curved Golden Horned Crown Helmet (cleared over statue & hair!) + Eyes/Brows/Smirk
-    all_objs.extend(_build_loki_horned_helmet_and_face(
-        statue, hair_obj, head, s, mat_gold, mat_hair, mat_eye_emerald, mat_lip_smirk,
-    ))
+    # 6. Sweeping Curved Golden Horned Crown Helmet (cleared over statue & hair!) + Arched Brows & Smirk!
+    helm_objs = _build_loki_horned_helmet_and_face(
+        statue, hair_obj, head, s, mat_gold, mat_hair, mat_lip_smirk,
+    )
+    all_objs.extend(helm_objs)
 
-    # 8. Sleek Ornate Golden Asgardian Scepter with Glowing Cyan Jewel held securely in right hand!
+    # 7. Sleek Ornate Golden Asgardian Scepter with Glowing Cyan Jewel held securely in right hand!
     all_objs.extend(_build_loki_golden_scepter(
         skel.b("hand_R"), plinth_top_z, s, mat_gold, mat_leather, mat_tesseract_core, mat_tesseract_aura,
     ))
 
+    # 8. Multi-Ray BVH Ambient Occlusion + Royal Emerald & Pale Aristocratic Paint!
+    SKIN_PALE = hex_to_srgb("#f0d8c6")
+    SKIN_SHADE = hex_to_srgb("#d2b09c")
+    HAIR_DARK = hex_to_srgb("#0d111a")
+    EMERALD = hex_to_srgb("#126b39")
+    EMERALD_HI = hex_to_srgb("#1e8c4e")
+    EMERALD_DARK = hex_to_srgb("#0b3d22")
+    LEATHER_DARK = hex_to_srgb("#12261c")
+    GOLD_PAINT = hex_to_srgb("#eab32a")
+    GOLD_DARK = hex_to_srgb("#b8861e")
+
+    def paint_loki(wpos, wnorm, ao):
+        bname, bt, _ = skel.closest_bone(wpos)
+        t_c, rx_c, fy_c = chest.world_to_local(wpos)
+        t_a, rx_a, fy_a = abd.world_to_local(wpos)
+        t_h, rx_h, fy_h = head.world_to_local(wpos)
+
+        if bname == "head":
+            if t_h > 0.66 or fy_h < 0.004 * s:
+                return HAIR_DARK
+            if 0.24 < t_h < 0.42 and abs(rx_h) > 0.036 * s:
+                return lerp_rgb(SKIN_PALE, SKIN_SHADE, 0.35)
+            return SKIN_PALE
+
+        if bname == "neck":
+            # Strictly keep pale skin on inner upper throat only — ZERO white peeking outside gold collar!
+            if bt > 0.36 and abs(rx_c) < 0.052 * s and fy_c > -0.015 * s:
+                return SKIN_PALE
+            return EMERALD_DARK
+
+        if bname.startswith("uarm"):
+            rib = 0.5 + 0.5 * math.sin(bt * 24.0)
+            return lerp_rgb(EMERALD_DARK, EMERALD, 0.45 + 0.35 * rib)
+
+        if bname.startswith("farm"):
+            if bt > 0.38:
+                if bt < 0.48 or bt > 0.86:
+                    return GOLD_PAINT
+                return EMERALD_DARK
+            return EMERALD
+
+        if bname.startswith("hand"):
+            return LEATHER_DARK if bt < 0.14 else SKIN_PALE
+
+        if bname == "chest":
+            panel = 0.5 + 0.5 * math.sin(t_c * 20.0 + abs(rx_c) * 24.0)
+            return lerp_rgb(EMERALD, EMERALD_HI, panel * 0.26)
+
+        if bname in ("spine", "abdomen", "pelvis"):
+            if -0.06 < t_a < 0.18:
+                return GOLD_PAINT if (t_a > 0.11 or t_a < -0.01) else GOLD_DARK
+            return EMERALD if bname in ("spine", "abdomen") else EMERALD_DARK
+
+        if bname.startswith("thigh"):
+            rib = 0.5 + 0.5 * math.sin(bt * 26.0)
+            return lerp_rgb(LEATHER_DARK, EMERALD_DARK, 0.45 + 0.38 * rib)
+
+        if bname.startswith("shin"):
+            sh_b = skel.b(bname)
+            ts, _, _ = sh_b.world_to_local(wpos)
+            if ts < 0.15:
+                return EMERALD_DARK
+            if ts < 0.27:
+                return GOLD_PAINT
+            return LEATHER_DARK
+
+        if bname.startswith("foot"):
+            return GOLD_PAINT if bt > 0.74 else LEATHER_DARK
+
+        return EMERALD
+
+    occluders = [statue, belt_obj, coat_obj, pauldron_obj, cloak_obj, hair_obj] + helm_objs[:1]
+    bake_bvh_ao_and_paint(
+        statue, occluders, paint_loki,
+        shadow_tint_hex="#081c14", ao_strength=0.58, cavity_strength=0.40, ao_dist=0.22 * s, n_rays=14,
+    )
+
     bpy.context.view_layer.update()
     ground_scene_objects(all_objs, target_min_z=0.0)
-    export_hero_dual("villain_loki", all_objs, models_dir, mobile_dir, mobile_target_tris=2200)
+    export_hero_dual("villain_loki", all_objs, models_dir, mobile_dir, mobile_target_tris=4000)

@@ -2026,6 +2026,8 @@ window.addEventListener('keydown', (e) => {
   tileToClient: (gx: number, gy: number, part: 'top' | 'frontWall' | 'innerWall' = 'top') =>
     tabletop.projectTileToClient({ x: gx, y: gy }, part),
   figureToClient: (figId: string) => tabletop.projectFigureToClient(figId),
+  setShowcaseView: (yaw: number, pitch: number, dist: number, pivotY = 1.05, centerYRatio?: number) =>
+    tabletop.setShowcaseView(yaw, pitch, dist, pivotY, centerYRatio),
 };
 
 btnPresetClassic.onclick = () => {
