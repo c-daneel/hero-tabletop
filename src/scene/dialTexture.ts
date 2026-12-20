@@ -330,6 +330,62 @@ export class BaseDialWindow {
       ctx.lineTo(r * 0.08, 0.02);
       ctx.lineTo(r * 0.22, r * 0.14);
       ctx.fill();
+    } else if (faction === 'guardians') {
+      // Cosmic Star-Crest & Winged Guardians Emblem
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4 - Math.PI / 2;
+        const rad = i % 2 === 0 ? r * 0.62 : r * 0.24;
+        if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.68, -Math.PI * 0.8, Math.PI * 0.2);
+      ctx.stroke();
+    } else if (faction === 'wakanda') {
+      // Wakandan Obsidian Panther Mask & Violet Vibranium Arc
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.42, -r * 0.56);
+      ctx.lineTo(-r * 0.14, -r * 0.26);
+      ctx.lineTo(r * 0.14, -r * 0.26);
+      ctx.lineTo(r * 0.42, -r * 0.56);
+      ctx.lineTo(r * 0.46, r * 0.12);
+      ctx.lineTo(0, r * 0.58);
+      ctx.lineTo(-r * 0.46, r * 0.12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#a855f7';
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.30, -r * 0.04);
+      ctx.lineTo(-r * 0.08, r * 0.04);
+      ctx.lineTo(-r * 0.26, r * 0.12);
+      ctx.moveTo(r * 0.30, -r * 0.04);
+      ctx.lineTo(r * 0.08, r * 0.04);
+      ctx.lineTo(r * 0.26, r * 0.12);
+      ctx.fill();
+    } else if (faction === 'xforce') {
+      // Iconic Split Crimson-and-Black Merc Medallion
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.64, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-r * 0.10, -r * 0.64, r * 0.20, r * 1.28);
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.46, -r * 0.10);
+      ctx.lineTo(-r * 0.18, r * 0.04);
+      ctx.lineTo(-r * 0.44, r * 0.14);
+      ctx.moveTo(r * 0.46, -r * 0.10);
+      ctx.lineTo(r * 0.18, r * 0.04);
+      ctx.lineTo(r * 0.44, r * 0.14);
+      ctx.fill();
     } else {
       // Cosmic 6-Stone Infinity Star
       const stoneCols = ['#a855f7', '#3b82f6', '#ef4444', '#f97316', '#22c55e', '#facc15'];

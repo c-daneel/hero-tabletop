@@ -158,6 +158,48 @@ ARCHETYPE_SPECS = {
         "trap_boost": 0.018,
         "jaw_boost": 0.010,
     },
+    "female_heroic": {
+        "gender": "female",
+        "height_scale": 1.01,
+        "bones": {
+            "pelvis":   (1.00, 1.00, 1.00),
+            "spine":    (0.95, 1.02, 0.96),
+            "chest":    (1.03, 1.02, 1.03),
+            "neck":     (0.96, 1.03, 0.96),
+            "head":     (0.96, 0.96, 0.96),
+            "clavicle": (1.02, 1.00, 1.00),
+            "uarm":     (1.00, 1.02, 1.00),
+            "farm":     (0.98, 1.02, 0.98),
+            "hand":     (0.98, 0.98, 0.98),
+            "thigh":    (1.02, 1.04, 1.02),
+            "shin":     (1.00, 1.04, 1.00),
+            "foot":     (0.98, 0.98, 0.98),
+        },
+        "clav_dx": 0.002,
+        "trap_boost": 0.0,
+        "jaw_boost": 0.0,
+    },
+    "female_agile": {
+        "gender": "female",
+        "height_scale": 0.99,
+        "bones": {
+            "pelvis":   (0.96, 1.00, 0.96),
+            "spine":    (0.92, 1.04, 0.93),
+            "chest":    (0.98, 1.02, 0.98),
+            "neck":     (0.94, 1.04, 0.94),
+            "head":     (0.96, 0.96, 0.96),
+            "clavicle": (0.99, 1.00, 0.98),
+            "uarm":     (0.95, 1.03, 0.95),
+            "farm":     (0.94, 1.03, 0.94),
+            "hand":     (0.97, 0.97, 0.97),
+            "thigh":    (0.97, 1.05, 0.98),
+            "shin":     (0.96, 1.05, 0.97),
+            "foot":     (0.97, 0.98, 0.97),
+        },
+        "clav_dx": 0.0,
+        "trap_boost": 0.0,
+        "jaw_boost": 0.0,
+    },
 }
 
 # Exact Measured Rest Landmarks of GEO-body_male_realistic (centered X=0, soles Z=0)
@@ -177,6 +219,25 @@ REST_JOINTS = {
     "knee_L":   Vector((0.139,  0.017, 0.453)),
     "ankle_L":  Vector((0.172,  0.059, 0.070)),
     "foot_t_L": Vector((0.214, -0.088, 0.018)),
+}
+
+# Exact Measured Rest Landmarks of GEO-body_female_realistic (centered X=0, soles Z=0, H=1.6417)
+REST_JOINTS_FEMALE = {
+    "pelvis_h": Vector((0.000, -0.014, 0.815)),
+    "pelvis_t": Vector((0.000, -0.027, 0.947)),
+    "spine_t":  Vector((0.000, -0.036, 1.060)),
+    "chest_t":  Vector((0.000, -0.012, 1.365)),
+    "neck_t":   Vector((0.000, -0.024, 1.448)),
+    "head_t":   Vector((0.000, -0.034, 1.642)),
+    "clav_h_L": Vector((0.032, -0.012, 1.318)),
+    "sh_L":     Vector((0.134,  0.009, 1.296)),
+    "el_L":     Vector((0.237,  0.028, 1.063)),
+    "wr_L":     Vector((0.343, -0.025, 0.864)),
+    "hand_t_L": Vector((0.412, -0.090, 0.735)),
+    "hip_L":    Vector((0.095, -0.005, 0.797)),
+    "knee_L":   Vector((0.108,  0.006, 0.452)),
+    "ankle_L":  Vector((0.121,  0.043, 0.076)),
+    "foot_t_L": Vector((0.141, -0.133, 0.014)),
 }
 
 # Exact Studio Finger Face Sets (proximal -> mid -> distal -> nail)
@@ -235,7 +296,7 @@ def hex_rgb01(h):
     return np.array([r, g, b], dtype=np.float32)
 
 
-def _create_armature(name="StudioHeroRig"):
+def _create_armature(name="StudioHeroRig", gender="male"):
     arm_data = bpy.data.armatures.new(name)
     arm_obj = bpy.data.objects.new(name, arm_data)
     bpy.context.scene.collection.objects.link(arm_obj)
@@ -243,7 +304,7 @@ def _create_armature(name="StudioHeroRig"):
     bpy.ops.object.mode_set(mode='EDIT')
 
     eb = arm_data.edit_bones
-    J = REST_JOINTS
+    J = REST_JOINTS_FEMALE if gender == "female" else REST_JOINTS
 
     def add_bone(bname, head, tail, parent=None, connect=False):
         b = eb.new(bname)
@@ -285,11 +346,12 @@ def _create_armature(name="StudioHeroRig"):
     return arm_obj
 
 
-def _rasterize_rest_uv_maps(body, rest_coords, poly_fs, res=1024):
+def _rasterize_rest_uv_maps(body, rest_coords, poly_fs, res=1024, cache_key="male"):
     """Vectorized NumPy UV rasterizer: maps every pixel of a res x res UV image to its exact
     rest-pose 3D coordinates (X, Y, Z), surface normal NY, face-set ID FS, and coverage mask!"""
-    if res in _UV_MAP_CACHE:
-        return _UV_MAP_CACHE[res]
+    ckey = (cache_key, res)
+    if ckey in _UV_MAP_CACHE:
+        return _UV_MAP_CACHE[ckey]
 
     me = body.data
     uv_data = me.uv_layers.active.data
@@ -374,7 +436,7 @@ def _rasterize_rest_uv_maps(body, rest_coords, poly_fs, res=1024):
         MASK[sub_y, sub_x][inside] = True
 
     result = (X, Y, Z, NY, FS, MASK)
-    _UV_MAP_CACHE[res] = result
+    _UV_MAP_CACHE[ckey] = result
     return result
 
 
@@ -403,10 +465,12 @@ def _dilate_rgba(rgb, mask, iters=5):
 class StudioHero:
     """Complete rigged, UV-paintable, shell-extractable Studio superhero character."""
 
-    def __init__(self, archetype="heroic", height_mult=1.0, hand_styles=None, expression=None):
+    def __init__(self, archetype="heroic", height_mult=1.0, hand_styles=None, expression=None, gender=None):
         clear_scene()
         self.archetype = archetype
         self.spec = ARCHETYPE_SPECS[archetype]
+        self.gender = gender or self.spec.get("gender", "male")
+        self.z_shift_head = -0.0435 if self.gender == "female" else 0.0
         self.height_mult = height_mult
         self.extra_objs = []       # Shells & accessories rigged to self.arm
         self.unrigged_objs = []    # Post-pose props / capes / diorama bases
@@ -414,11 +478,12 @@ class StudioHero:
         self.body_texture_rgb = None
         self.body_texture_res = 0
 
-        # 1. Load official CC0 Blender Studio realistic male + eyeballs
+        # 1. Load official CC0 Blender Studio realistic male or female + eyeballs
+        base_prefix = "GEO-body_female_realistic" if self.gender == "female" else "GEO-body_male_realistic"
         names = [
-            "GEO-body_male_realistic",
-            "GEO-body_male_realistic.eye.L",
-            "GEO-body_male_realistic.eye.R",
+            base_prefix,
+            f"{base_prefix}.eye.L",
+            f"{base_prefix}.eye.R",
         ]
         with bpy.data.libraries.load(BUNDLE_BLEND, link=False) as (data_from, data_to):
             data_to.objects = [n for n in names if n in data_from.objects]
@@ -495,7 +560,7 @@ class StudioHero:
             self._apply_expression(expression)
 
         # 7. Create anatomical Armature + native Blender Bone-Heat Automatic Weights + DQ skinning!
-        self.arm = _create_armature("StudioHeroRig")
+        self.arm = _create_armature("StudioHeroRig", gender=self.gender)
         self._bind_bone_heat()
 
         # 8. Morph smoothly into approved Archetype proportions (Athletic/Agile/Heroic/Stocky/Brute)
@@ -610,14 +675,16 @@ class StudioHero:
 
         me = self.body.data
         verts = me.vertices
+        dz = self.z_shift_head
 
         # 1. Fierce brow furrow (lowers inner eyebrows & subtly advances brow ridge!)
         if brow_amt > 1e-4:
             for v in verts:
                 p = v.co
-                if 1.560 < p.z < 1.638 and p.y < -0.090:
+                pz = p.z - dz
+                if 1.560 < pz < 1.638 and p.y < -0.090:
                     wx = math.exp(-((abs(p.x) - 0.017) / 0.030) ** 2)
-                    wz = math.exp(-((p.z - 1.598) / 0.017) ** 2)
+                    wz = math.exp(-((pz - 1.598) / 0.017) ** 2)
                     wy = max(0.0, min(1.0, (-p.y - 0.100) / 0.035))
                     w = wx * wz * wy
                     if w > 0.01:
@@ -628,8 +695,9 @@ class StudioHero:
         if chin_ridges:
             for v in verts:
                 p = v.co
-                if 1.452 < p.z < 1.494 and p.y < -0.105 and abs(p.x) < 0.046:
-                    wz = math.exp(-((p.z - 1.472) / 0.014) ** 2)
+                pz = p.z - dz
+                if 1.452 < pz < 1.494 and p.y < -0.105 and abs(p.x) < 0.046:
+                    wz = math.exp(-((pz - 1.472) / 0.014) ** 2)
                     wx = math.exp(-(p.x / 0.032) ** 2)
                     wy = max(0.0, min(1.0, (-p.y - 0.112) / 0.028))
                     groove = math.cos(p.x * 460.0)
@@ -637,26 +705,27 @@ class StudioHero:
 
         # 3. TRUE Anatomical Jaw-Open Roar cleanly parting FS_LIPS (8 = lower lip/mouth) from FS_NOSE (7 = upper lip)!
         if jaw_open_deg > 1.0:
-            tmj = Vector((0.0, -0.050, 1.548))
+            tmj = Vector((0.0, -0.050, 1.548 + dz))
             for vi, v in enumerate(verts):
                 p = v.co
+                pz = p.z - dz
                 vfs = self.vert_fs[vi]
                 # Upper lip snarl lift (strictly FS 7, NOT FS 8)
-                if (7 in vfs) and (8 not in vfs) and p.z < 1.526 and p.y < -0.100:
-                    snarl_w = max(0.0, min(1.0, (1.526 - p.z) / 0.018)) * math.exp(-(p.x / 0.032) ** 2)
+                if (7 in vfs) and (8 not in vfs) and pz < 1.526 and p.y < -0.100:
+                    snarl_w = max(0.0, min(1.0, (1.526 - pz) / 0.018)) * math.exp(-(p.x / 0.032) ** 2)
                     v.co.z += 0.0062 * min(1.8, jaw_open_deg / 16.0) * snarl_w
                     v.co.y -= 0.0038 * min(1.8, jaw_open_deg / 16.0) * snarl_w
                     continue
 
                 # Lower lip (FS 8 without FS 7) + lower jaw/chin (FS 22 below mouth corner line)
                 is_lower_lip = (8 in vfs) and (7 not in vfs)
-                is_lower_jaw = (22 in vfs or 17 in vfs) and (7 not in vfs) and (1.425 < p.z < 1.518) and (p.y < -0.048) and (abs(p.x) < 0.075)
+                is_lower_jaw = (22 in vfs or 17 in vfs) and (7 not in vfs) and (1.425 < pz < 1.518) and (p.y < -0.048) and (abs(p.x) < 0.075)
                 if is_lower_lip or is_lower_jaw:
                     if is_lower_lip:
                         tx = max(0.45, min(1.0, (0.044 - abs(p.x)) / 0.018))
                         w = tx
                     else:
-                        tz = max(0.0, min(1.0, (1.516 - p.z) / 0.016))
+                        tz = max(0.0, min(1.0, (1.516 - pz) / 0.016))
                         tz = tz * tz * (3.0 - 2.0 * tz)
                         ty = max(0.0, min(1.0, (-p.y - 0.048) / 0.032))
                         tx = max(0.0, min(1.0, (0.075 - abs(p.x)) / 0.025))
@@ -1019,14 +1088,15 @@ class StudioHero:
         hb = self.get_head_bounds()
         hc = hb["center"]
         sc = self.total_scale
+        dz = self.z_shift_head
         for vi, v in enumerate(self.body.data.vertices):
             vfs = self.vert_fs[vi]
             if not (vfs & FS_HEAD_ALL):
                 continue
             rc = self.rest_coords[vi]
-            if rc.z < 1.445:
+            if rc.z - dz < 1.445:
                 continue
-            is_front_face = (rc.y < -0.055) and (abs(rc.x) < 0.068) and (1.455 < rc.z < 1.605)
+            is_front_face = (rc.y < -0.055) and (abs(rc.x) < 0.068) and (1.455 < rc.z - dz < 1.605)
             if (not include_face) and is_front_face:
                 continue
             d = v.co - hc
@@ -1243,9 +1313,10 @@ class StudioHero:
 
     def get_head_bounds(self):
         """Measure exact morphed Studio skull bounds directly from head vertices + eyeballs!"""
+        z_cut = 1.445 + self.z_shift_head
         pts = [
             v.co for vi, v in enumerate(self.body.data.vertices)
-            if (self.vert_fs[vi] & FS_HEAD_ALL) and self.rest_coords[vi].z > 1.445
+            if (self.vert_fs[vi] & FS_HEAD_ALL) and self.rest_coords[vi].z > z_cut
         ]
         xs = [p.x for p in pts]
         ys = [p.y for p in pts]
@@ -1423,7 +1494,7 @@ class StudioHero:
     ):
         """Paint a razor-sharp 1024x1024 UV texture directly onto the Studio body using vectorized
         NumPy coordinates (X, Y, Z, NY, FS) in exact rest space (height=1.69)!"""
-        X, Y, Z, NY, FS, MASK = _rasterize_rest_uv_maps(self.body, self.rest_coords, self.poly_fs, res=res)
+        X, Y, Z, NY, FS, MASK = _rasterize_rest_uv_maps(self.body, self.rest_coords, self.poly_fs, res=res, cache_key=self.gender)
         rgb = paint_fn(X, Y, Z, NY, FS)  # float32 (res, res, 3) in sRGB [0..1]
         rgb = np.clip(rgb, 0.0, 1.0).astype(np.float32)
         rgb = _dilate_rgba(rgb, MASK, iters=6)
@@ -2155,6 +2226,110 @@ def build_sculpted_hair_shell(hero, style, mat_hair):
             p1 = Vector((math.sin(ang) * hw * 1.08, back_y + hd * 0.16, hc.z - hh * 0.24))
             p2 = Vector((math.sin(ang) * hw * 1.16, back_y + hd * 0.30, hb["min_z"] - hh * 0.28))
             _add_lock([p0, p1, p2], [hw * 0.19, hw * 0.21, hw * 0.06], flat_ratio=0.52)
+    elif style in ("female_long_flowing", "female_swept_back"):
+        # Cohesive sculpted comic superheroine hair: snug crown cap + flowing volumetric S-curved
+        # hair curtain + sculpted side temple framing locks (ZERO separate spaghetti tubes!)
+        dz = hero.z_shift_head
+        hero.extract_shell(
+            f"HairCap_{style}",
+            lambda rx, ry, rz, fs: (fs in FS_HEAD_ALL) and (
+                ((rz - dz) > 1.602 and ry > -0.118)
+                or ((rz - dz) > 1.545 and ry > -0.048)
+                or ((rz - dz) > 1.490 and ry > 0.005)
+            ),
+            mat_hair, offset=0.0055, thickness=0.015, smooth_iters=3,
+        )
+        is_long = (style == "female_long_flowing")
+        u_s, v_s = 18, 14
+        hgrid = []
+        drop_mult = 1.68 if is_long else 1.08
+        sweep_mult = 0.56 if is_long else 0.72
+        wind_mult = 0.34 if is_long else 0.24
+        for iv in range(v_s + 1):
+            tv = iv / float(v_s)
+            row = []
+            z_h = (crown_z - hh * 0.04) - (hh * drop_mult) * (tv ** 0.94)
+            y_curve = (hc.y + hd * 0.32) + hd * (0.58 * tv + sweep_mult * (tv ** 1.45)) + hd * 0.14 * math.sin(tv * math.pi * 1.5)
+            x_wind = hw * wind_mult * (tv ** 1.35)
+            arc_span = 1.38 + (0.20 if is_long else 0.08) * tv
+            rad_x = hw * (1.06 + (0.52 if is_long else 0.28) * (tv ** 0.85))
+            for iu in range(u_s + 1):
+                tu = (iu / float(u_s)) * 2.0 - 1.0
+                ang = tu * arc_span
+                wave = 0.011 * hw * 8.0 * math.sin(tu * math.pi * 4.5 + tv * 2.6) * (0.22 + 0.78 * tv)
+                taper_z = -hh * (0.18 if is_long else 0.12) * (1.0 - tu * tu) * (tv ** 1.5)
+                px = math.sin(ang) * rad_x + x_wind
+                py = hc.y + math.cos(ang) * hd * (0.64 + 0.34 * tv) + (y_curve - (hc.y + hd * 0.64)) + wave
+                row.append(bm.verts.new(Vector((px, py, z_h + taper_z))))
+            hgrid.append(row)
+        for iv in range(v_s):
+            for iu in range(u_s):
+                bm.faces.new((hgrid[iv][iu], hgrid[iv][iu + 1], hgrid[iv + 1][iu + 1], hgrid[iv + 1][iu]))
+        # Sweeping front temple framing locks (2 per side) blending smoothly from part into back curtain
+        for sgn in (-1.0, 1.0):
+            p0 = Vector((sgn * hw * 0.16, front_y + hd * 0.24, crown_z + hh * 0.01))
+            p1 = Vector((sgn * hw * 0.88, front_y + hd * 0.20, brow_z + hh * 0.06))
+            p2 = Vector((sgn * hw * 1.12, hc.y + hd * 0.12, hc.z - hh * 0.18))
+            p3 = Vector((sgn * hw * 1.16, back_y + hd * 0.24, hb["min_z"] - hh * (0.36 if is_long else 0.10)))
+            _add_lock([p0, p1, p2, p3], [hw * 0.22, hw * 0.28, hw * 0.26, hw * 0.09], flat_ratio=0.52)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        md_tmp = bpy.data.meshes.new(f"Hair_{style}")
+        bm.to_mesh(md_tmp)
+        bm.free()
+        obj = bpy.data.objects.new(f"Hair_{style}", md_tmp)
+        link_obj(obj)
+        obj.data.materials.append(mat_hair)
+        sol = obj.modifiers.new("Solidify", 'SOLIDIFY')
+        sol.thickness = 0.020 * hero.total_scale
+        sol.offset = 0.0
+        sol.use_even_offset = False
+        apply_modifiers(obj)
+        set_smooth(obj)
+        hero.attach_rigid_to_bone(obj, "head")
+        return obj
+    elif style == "male_tousled_short":
+        # Clean comic sculpted short-to-medium windswept male hair (Cyclops, Gambit, Star-Lord crest)
+        dz = hero.z_shift_head
+        hero.extract_shell(
+            "HairCap_Short",
+            lambda rx, ry, rz, fs: (fs in FS_HEAD_ALL) and (
+                ((rz - dz) > 1.606 and ry > -0.132)
+                or ((rz - dz) > 1.545 and ry > -0.042)
+                or ((rz - dz) > 1.500 and ry > 0.008)
+            ),
+            mat_hair, offset=0.0055, thickness=0.015, smooth_iters=2,
+        )
+        tufts = [
+            (-0.70, -0.82,  0.04, 0.24),
+            (-0.40, -0.52,  0.09, 0.28),
+            (-0.10, -0.22,  0.11, 0.30),
+            ( 0.18,  0.04,  0.08, 0.29),
+            ( 0.46,  0.34,  0.06, 0.26),
+            ( 0.72,  0.66,  0.02, 0.23),
+        ]
+        for u0, u1, dz_v, rm in tufts:
+            p0 = Vector((u0 * hw * 0.78, hc.y + hd * 0.15, crown_z + hh * 0.03))
+            p1 = Vector(((u0 + u1) * 0.5 * hw * 0.92, front_y + hd * (0.20 + 0.35 * u0 * u0), crown_z - hh * 0.02 + hh * dz_v))
+            p2 = Vector((u1 * hw * 0.96, front_y + hd * (0.10 + 0.44 * u1 * u1), brow_z + hh * (0.08 + dz_v)))
+            _add_lock([p0, p1, p2], [hw * rm, hw * rm * 0.92, hw * 0.08], flat_ratio=0.52)
+    elif style == "male_bowl_cut":
+        # Classic Doctor Octopus thick sculpted bowl-cut hair hugging temples, forehead & nape!
+        dz = hero.z_shift_head
+        hero.extract_shell(
+            "HairCap_Bowl",
+            lambda rx, ry, rz, fs: (fs in FS_HEAD_ALL) and (
+                ((rz - dz) > 1.594 and ry > -0.145)
+                or ((rz - dz) > 1.520 and ry > -0.065)
+                or ((rz - dz) > 1.495 and ry > -0.010)
+            ),
+            mat_hair, offset=0.007, thickness=0.020, smooth_iters=3,
+        )
+        for i in range(9):
+            u = (i / 8.0) * 2.0 - 1.0
+            p0 = Vector((u * hw * 0.85, hc.y - hd * 0.05, crown_z - hh * 0.02))
+            p1 = Vector((u * hw * 0.96, front_y + hd * (0.12 + 0.45 * u * u), brow_z + hh * 0.12))
+            p2 = Vector((u * hw * 0.98, front_y + hd * (0.08 + 0.50 * u * u), brow_z + hh * 0.01))
+            _add_lock([p0, p1, p2], [hw * 0.25, hw * 0.24, hw * 0.10], flat_ratio=0.55)
 
     if len(bm.verts) == 0:
         bm.free()

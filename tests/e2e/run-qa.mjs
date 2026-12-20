@@ -265,7 +265,7 @@ async function runMobileSuite(browser, baseUrl) {
     await page.waitForFunction(() => Boolean(window.__CLIX_QA__), null, { timeout: 10000 });
     await waitFrames(page, 10);
     const vp = await page.evaluate(() => window.__CLIX_QA__.getViewport());
-    assert(vp.meshCount === 54, `Expected 54 baked Blender meshes (12 heroes + 2 tabletop + 40 bespoke map terrain props), got ${vp.meshCount}`);
+    assert(vp.meshCount === 73, `Expected 73 baked Blender meshes (31 heroes + 2 tabletop + 40 bespoke map terrain props), got ${vp.meshCount}`);
     assert(vp.glError === 0, `WebGL2 error on boot: ${vp.glError}`);
 
     // Verify 3D Hero-Tabletop showcase model is displayed above the center card and squad bar sits BELOW the cards!
@@ -437,8 +437,9 @@ async function runMobileSuite(browser, baseUrl) {
 
     const stAfter = await page.evaluate(() => window.__CLIX_QA__.getState());
     const thor = stAfter.figures.find((f) => f.id === 'hero_thor_1');
+    const aliveHeroes = stAfter.figures.filter((f) => f.team === 'heroes' && !f.ko).length;
     assert(thor.x === 4 && thor.y === 6, `Thor failed to move to (4,6) behind silhouette; pos=(${thor.x},${thor.y})`);
-    assert(stAfter.turn === 2 && stAfter.activeTeam === 'heroes' && stAfter.actions === 3, `Auto-end-turn did not advance cleanly to Turn 2: ${JSON.stringify(stAfter)}`);
+    assert(stAfter.turn === 2 && stAfter.activeTeam === 'heroes' && stAfter.actions === Math.min(3, aliveHeroes), `Auto-end-turn did not advance cleanly to Turn 2: ${JSON.stringify(stAfter)}`);
     const shot = await capture(page, '08_mobile_after_auto_end_ai_turn.png', 'Auto-End-Turn -> Turn 2 After AI');
     return { movedTo: `(${thor.x},${thor.y})`, autoEndedToTurn: stAfter.turn, ...shot };
   });
@@ -784,7 +785,7 @@ async function runDesktopSuite(browser, baseUrl) {
     );
     await waitFrames(page, 10);
     const vp = await page.evaluate(() => window.__CLIX_QA__.getViewport());
-    assert(vp.loadedModelCount === 54, `Expected 54 loaded GLB models (12 heroes + 2 tabletop + 40 bespoke map terrain props), got ${vp.loadedModelCount}`);
+    assert(vp.loadedModelCount === 73, `Expected 73 loaded GLB models (31 heroes + 2 tabletop + 40 bespoke map terrain props), got ${vp.loadedModelCount}`);
     assert(vp.glError === 0, `WebGL error on desktop boot: ${vp.glError}`);
 
     // Verify Screen 1: 3D rotating showcase above cards + squad bar moved BELOW cards at the bottom!

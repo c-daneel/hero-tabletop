@@ -251,14 +251,24 @@ class TabletopSoundEngine {
       return;
     }
 
-    if (style === 'mjolnir_lightning' || style === 'gamma_smash') {
+    if (style === 'mjolnir_lightning' || style === 'gamma_smash' || style === 'lightning_tempest' || style === 'vine_smash') {
       this.playThunderStrike();
       return;
     }
 
-    if (style === 'shield_ricochet' || style === 'adamantium_claws') {
-      // Metallic Vibranium ring or Adamantium *SNIKT!* high harmonic chime
-      const freqs = style === 'shield_ricochet' ? [880, 1320, 2180] : [2200, 3450, 4800];
+    if (
+      style === 'shield_ricochet' ||
+      style === 'adamantium_claws' ||
+      style === 'vibranium_claws' ||
+      style === 'katana_barrage' ||
+      style === 'bamf_slash' ||
+      style === 'beast_pounce'
+    ) {
+      // Metallic Vibranium / Adamantium / Katana *SNIKT!* high harmonic chime
+      const freqs =
+        style === 'shield_ricochet' || style === 'vibranium_claws'
+          ? [880, 1320, 2180]
+          : [2200, 3450, 4800];
       freqs.forEach((f, idx) => {
         const osc = ctx.createOscillator();
         osc.type = 'triangle';
@@ -274,11 +284,11 @@ class TabletopSoundEngine {
       return;
     }
 
-    if (style === 'pumpkin_bomb') {
-      // Whistle + fiery pumpkin bomb detonation
+    if (style === 'pumpkin_bomb' || style === 'heavy_cannon' || style === 'kinetic_cards' || style === 'phoenix_fire') {
+      // Whistle / kinetic charge + fiery plasma detonation
       const osc = ctx.createOscillator();
       osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(780, now);
+      osc.frequency.setValueAtTime(style === 'kinetic_cards' ? 1180 : 780, now);
       osc.frequency.exponentialRampToValueAtTime(62, now + 0.34);
       const g = ctx.createGain();
       g.gain.setValueAtTime(0.24, now);
@@ -289,11 +299,18 @@ class TabletopSoundEngine {
       return;
     }
 
-    if (style === 'infinity_beam') {
-      // Cosmic 6-stone harmonic chord + deep sub-bass surge
-      [110, 220, 330, 554, 880].forEach((f) => {
+    if (
+      style === 'infinity_beam' ||
+      style === 'cosmic_surf' ||
+      style === 'photon_blast' ||
+      style === 'solar_beam' ||
+      style === 'optic_blast'
+    ) {
+      // Cosmic / optic / solar harmonic chord + sub-bass surge
+      const chord = style === 'optic_blast' ? [180, 360, 720, 1080] : [110, 220, 330, 554, 880];
+      chord.forEach((f) => {
         const osc = ctx.createOscillator();
-        osc.type = f < 200 ? 'sawtooth' : 'sine';
+        osc.type = f < 240 ? 'sawtooth' : 'sine';
         osc.frequency.setValueAtTime(f, now);
         osc.frequency.exponentialRampToValueAtTime(f * 1.12, now + 0.36);
         const g = ctx.createGain();
@@ -306,12 +323,12 @@ class TabletopSoundEngine {
       return;
     }
 
-    if (style === 'magnetic_storm') {
-      // Deep electromagnetic warble + metallic harmonic pulse
+    if (style === 'magnetic_storm' || style === 'psychic_wave' || style === 'hex_chaos') {
+      // Deep electromagnetic / psychic / hex warble + harmonic pulse
       const osc = ctx.createOscillator();
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(260, now);
-      osc.frequency.exponentialRampToValueAtTime(92, now + 0.30);
+      osc.type = style === 'psychic_wave' ? 'sine' : 'sawtooth';
+      osc.frequency.setValueAtTime(style === 'psychic_wave' ? 540 : 260, now);
+      osc.frequency.exponentialRampToValueAtTime(style === 'psychic_wave' ? 280 : 92, now + 0.30);
       const lfo = ctx.createOscillator();
       lfo.frequency.setValueAtTime(28, now);
       const lfoGain = ctx.createGain();
@@ -335,7 +352,7 @@ class TabletopSoundEngine {
       return;
     }
 
-    if (style === 'symbiote_slash') {
+    if (style === 'symbiote_slash' || style === 'tentacle_crush') {
       // Savage rapid claw rip + guttural symbiote sweep
       const noise = ctx.createBufferSource();
       noise.buffer = this.createNoiseBuffer(ctx, 0.20);

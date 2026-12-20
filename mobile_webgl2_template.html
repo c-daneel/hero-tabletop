@@ -119,7 +119,8 @@
         <button id="btn-m-autorotate" class="px-1.5 py-0.5 rounded-full text-xs font-bold bg-[var(--secondary)] text-[var(--warning)] border border-[var(--warning)] active:scale-95" title="Toggle Auto-Rotate">⟳ Auto</button>
         <div id="m-hero-presets" class="flex items-center gap-1">
           <button id="btn-m-classic" class="px-1.5 py-0.5 rounded-full text-xs font-bold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] active:scale-95">Classic</button>
-          <button id="btn-m-wave2" class="px-1.5 py-0.5 rounded-full text-xs font-bold bg-[var(--secondary)] text-[var(--warning)] border border-[var(--border)] active:scale-95">New 6</button>
+          <button id="btn-m-wave2" class="px-1.5 py-0.5 rounded-full text-xs font-bold bg-[var(--secondary)] text-[var(--warning)] border border-[var(--border)] active:scale-95">Wave 2</button>
+          <button id="btn-m-xmen" class="px-1.5 py-0.5 rounded-full text-xs font-bold bg-[var(--secondary)] text-[#60a5fa] border border-[var(--border)] active:scale-95">X-Men</button>
           <button id="btn-m-random" class="px-1 py-0.5 rounded-full text-xs font-bold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] active:scale-95" title="Random Squads">🎲</button>
         </div>
         <button id="btn-m-back-heroes" class="hidden px-2 py-0.5 rounded-full text-xs font-extrabold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] active:scale-95">← Heroes</button>
@@ -691,10 +692,300 @@
         { n:7, s:7, a:10, d:16, g:2, sp:'running_shot', ap:'psychic_blast', dp:'impervious', gp:'perplex' },
       ],
     },
+    hero_professor_x: {
+      id: 'hero_professor_x', collectorNumber: '013', setCode: 'HT02', rarity: 'rare', faction: 'xmen', factionName: 'X-MEN', moveSymbol: 'wing', defenseSymbol: 'shield', damageSymbol: 'starburst', targets: 2,
+      name: 'Professor X', shortName: 'Prof. X', title: 'Founder of the X-Men',
+      team: 'heroes', points: 80, range: 8, brawler: false,
+      style: 'psychic_wave', ring: '#eab308', primary: '#1e293b', secondary: '#eab308', accent: '#38bdf8', glow: '#38bdf8', cape: null,
+      scale: 1.00, bulk: 1.00, hover: 0, visual: 'professor_x',
+      dial: [
+        { n:1, s:8, a:11, d:17, g:2, sp:'running_shot', ap:'psychic_blast', dp:'energy_shield', gp:'outwit' },
+        { n:2, s:8, a:10, d:17, g:2, sp:'phasing', ap:'psychic_blast', dp:'super_senses', gp:'perplex' },
+        { n:3, s:7, a:10, d:16, g:2, sp:'running_shot', ap:'psychic_blast', dp:'energy_shield', gp:'outwit' },
+        { n:4, s:7, a:9,  d:16, g:2, sp:'phasing', ap:'psychic_blast', dp:'super_senses', gp:'perplex' },
+        { n:5, s:6, a:9,  d:15, g:2, ap:'psychic_blast', dp:'energy_shield', gp:'outwit' },
+      ],
+    },
+    hero_cyclops: {
+      id: 'hero_cyclops', collectorNumber: '014', setCode: 'HT02', rarity: 'uncommon', faction: 'xmen', factionName: 'X-MEN', moveSymbol: 'boot', defenseSymbol: 'shield', damageSymbol: 'starburst', targets: 2,
+      name: 'Cyclops', shortName: 'Cyclops', title: 'X-Men Field Commander',
+      team: 'heroes', points: 85, range: 8, brawler: false,
+      style: 'optic_blast', ring: '#1d4ed8', primary: '#1d4ed8', secondary: '#eab308', accent: '#ef4444', glow: '#ef4444', cape: null,
+      scale: 1.02, bulk: 1.05, hover: 0, visual: 'cyclops',
+      dial: [
+        { n:1, s:8, a:11, d:17, g:3, sp:'running_shot', ap:'energy_explosion', dp:'energy_shield', gp:'ranged_expert' },
+        { n:2, s:8, a:11, d:17, g:3, sp:'running_shot', ap:'psychic_blast', dp:'toughness', gp:'perplex' },
+        { n:3, s:7, a:10, d:16, g:3, sp:'running_shot', ap:'energy_explosion', dp:'energy_shield', gp:'ranged_expert' },
+        { n:4, s:7, a:10, d:16, g:2, sp:'running_shot', dp:'toughness', gp:'perplex' },
+        { n:5, s:6, a:10, d:16, g:2, ap:'energy_explosion', dp:'energy_shield', gp:'ranged_expert' },
+        { n:6, s:6, a:9,  d:15, g:2, ap:'psychic_blast', dp:'combat_reflexes', gp:'perplex' },
+      ],
+    },
+    hero_jean_grey: {
+      id: 'hero_jean_grey', collectorNumber: '015', setCode: 'HT02', rarity: 'super_rare', faction: 'xmen', factionName: 'X-MEN', moveSymbol: 'wing', defenseSymbol: 'indomitable', damageSymbol: 'starburst', targets: 2,
+      name: 'Jean Grey', shortName: 'Jean Grey', title: 'Avatar of the Phoenix',
+      team: 'heroes', points: 110, range: 7, brawler: false,
+      style: 'phoenix_fire', ring: '#16a34a', primary: '#16a34a', secondary: '#eab308', accent: '#f97316', glow: '#f97316', cape: null,
+      scale: 1.00, bulk: 0.94, hover: 0, visual: 'jean_grey',
+      dial: [
+        { n:1, s:9, a:11, d:18, g:3, sp:'running_shot', ap:'psychic_blast', dp:'impervious', gp:'ranged_expert' },
+        { n:2, s:9, a:11, d:18, g:3, sp:'phasing', ap:'energy_explosion', dp:'invulnerability', gp:'perplex' },
+        { n:3, s:8, a:10, d:17, g:3, sp:'running_shot', ap:'psychic_blast', dp:'invulnerability', gp:'ranged_expert' },
+        { n:4, s:8, a:10, d:17, g:3, sp:'phasing', ap:'energy_explosion', dp:'energy_shield', gp:'perplex' },
+        { n:5, s:7, a:10, d:16, g:2, sp:'running_shot', ap:'psychic_blast', dp:'toughness', gp:'perplex' },
+        { n:6, s:7, a:10, d:16, g:3, sp:'phasing', ap:'energy_explosion', dp:'impervious', gp:'ranged_expert' },
+      ],
+    },
+    hero_nightcrawler: {
+      id: 'hero_nightcrawler', collectorNumber: '016', setCode: 'HT02', rarity: 'rare', faction: 'xmen', factionName: 'X-MEN', moveSymbol: 'boot', defenseSymbol: 'shield', damageSymbol: 'starburst', targets: 1,
+      name: 'Nightcrawler', shortName: 'Nightcrawler', title: 'BAMF! Teleporter',
+      team: 'heroes', points: 80, range: 0, brawler: true,
+      style: 'bamf_slash', ring: '#7e22ce', primary: '#1e1b4b', secondary: '#dc2626', accent: '#a855f7', glow: '#a855f7', cape: null,
+      scale: 0.98, bulk: 0.92, hover: 0, visual: 'nightcrawler',
+      dial: [
+        { n:1, s:10, a:11, d:18, g:2, sp:'phasing', ap:'blades', dp:'super_senses', gp:'exploit_weakness' },
+        { n:2, s:10, a:10, d:18, g:2, sp:'charge', ap:'blades', dp:'super_senses', gp:'close_expert' },
+        { n:3, s:9,  a:10, d:17, g:2, sp:'phasing', dp:'combat_reflexes', gp:'exploit_weakness' },
+        { n:4, s:9,  a:9,  d:17, g:2, sp:'leap_climb', ap:'blades', dp:'super_senses' },
+        { n:5, s:8,  a:9,  d:16, g:2, sp:'phasing', dp:'combat_reflexes', gp:'exploit_weakness' },
+      ],
+    },
+    hero_gambit: {
+      id: 'hero_gambit', collectorNumber: '017', setCode: 'HT02', rarity: 'rare', faction: 'xmen', factionName: 'X-MEN', moveSymbol: 'boot', defenseSymbol: 'shield', damageSymbol: 'starburst', targets: 2,
+      name: 'Gambit', shortName: 'Gambit', title: 'Ragin’ Cajun Card-Slinger',
+      team: 'heroes', points: 85, range: 6, brawler: false,
+      style: 'kinetic_cards', ring: '#ec4899', primary: '#7c5335', secondary: '#ec4899', accent: '#f472b6', glow: '#ec4899', cape: null,
+      scale: 1.02, bulk: 1.00, hover: 0, visual: 'gambit',
+      dial: [
+        { n:1, s:9, a:11, d:17, g:3, sp:'running_shot', ap:'energy_explosion', dp:'combat_reflexes', gp:'ranged_expert' },
+        { n:2, s:9, a:10, d:17, g:3, sp:'running_shot', ap:'energy_explosion', dp:'super_senses', gp:'exploit_weakness' },
+        { n:3, s:8, a:10, d:16, g:2, sp:'charge', ap:'blades', dp:'combat_reflexes', gp:'ranged_expert' },
+        { n:4, s:8, a:10, d:16, g:2, sp:'running_shot', ap:'energy_explosion', dp:'super_senses' },
+        { n:5, s:7, a:9,  d:16, g:2, sp:'charge', dp:'combat_reflexes', gp:'exploit_weakness' },
+        { n:6, s:7, a:9,  d:15, g:2, sp:'running_shot', ap:'energy_explosion', dp:'super_senses' },
+      ],
+    },
+    hero_beast: {
+      id: 'hero_beast', collectorNumber: '018', setCode: 'HT02', rarity: 'uncommon', faction: 'xmen', factionName: 'X-MEN', moveSymbol: 'boot', defenseSymbol: 'shield', damageSymbol: 'starburst', targets: 1,
+      name: 'Beast', shortName: 'Beast', title: 'Mutant Genius Acrobat',
+      team: 'heroes', points: 85, range: 0, brawler: true,
+      style: 'beast_pounce', ring: '#1d4ed8', primary: '#1e40af', secondary: '#eab308', accent: '#3b82f6', glow: '#3b82f6', cape: null,
+      scale: 0.98, bulk: 1.24, hover: 0, visual: 'beast',
+      dial: [
+        { n:1, s:10, a:11, d:17, g:3, sp:'leap_climb', ap:'super_strength', dp:'combat_reflexes', gp:'perplex' },
+        { n:2, s:9,  a:11, d:17, g:3, sp:'charge', ap:'blades', dp:'toughness', gp:'outwit' },
+        { n:3, s:9,  a:10, d:16, g:3, sp:'leap_climb', ap:'super_strength', dp:'combat_reflexes', gp:'perplex' },
+        { n:4, s:8,  a:10, d:16, g:2, sp:'charge', ap:'blades', dp:'toughness', gp:'outwit' },
+        { n:5, s:8,  a:9,  d:16, g:2, sp:'leap_climb', dp:'combat_reflexes', gp:'perplex' },
+        { n:6, s:7,  a:9,  d:15, g:2, sp:'charge', ap:'super_strength', dp:'toughness' },
+      ],
+    },
+    villain_doc_ock: {
+      id: 'villain_doc_ock', collectorNumber: '019', setCode: 'HT02', rarity: 'rare', faction: 'sinister', factionName: 'SINISTER', moveSymbol: 'boot', defenseSymbol: 'indomitable', damageSymbol: 'starburst', targets: 2,
+      name: 'Doctor Octopus', shortName: 'Doc Ock', title: 'Master of Four Titanium Arms',
+      team: 'villains', points: 95, range: 2, brawler: true,
+      style: 'tentacle_crush', ring: '#15803d', primary: '#15803d', secondary: '#eab308', accent: '#94a3b8', glow: '#22c55e', cape: null,
+      scale: 1.04, bulk: 1.12, hover: 0, visual: 'doc_ock',
+      dial: [
+        { n:1, s:8, a:11, d:18, g:3, sp:'leap_climb', ap:'super_strength', dp:'toughness', gp:'outwit' },
+        { n:2, s:8, a:11, d:17, g:3, sp:'charge', ap:'quake', dp:'combat_reflexes', gp:'close_expert' },
+        { n:3, s:7, a:10, d:17, g:3, sp:'leap_climb', ap:'super_strength', dp:'toughness', gp:'outwit' },
+        { n:4, s:7, a:10, d:16, g:2, sp:'charge', ap:'quake', dp:'combat_reflexes', gp:'close_expert' },
+        { n:5, s:6, a:10, d:16, g:2, sp:'leap_climb', ap:'super_strength', dp:'toughness', gp:'outwit' },
+        { n:6, s:6, a:9,  d:15, g:2, ap:'quake', dp:'toughness' },
+      ],
+    },
+    villain_mystique: {
+      id: 'villain_mystique', collectorNumber: '020', setCode: 'HT02', rarity: 'uncommon', faction: 'brotherhood', factionName: 'BROTHERHOOD', moveSymbol: 'boot', defenseSymbol: 'shield', damageSymbol: 'starburst', targets: 1,
+      name: 'Mystique', shortName: 'Mystique', title: 'Shapeshifting Infiltrator',
+      team: 'villains', points: 75, range: 6, brawler: false,
+      style: 'spy_shot', ring: '#2563eb', primary: '#f8fafc', secondary: '#2563eb', accent: '#dc2626', glow: '#38bdf8', cape: null,
+      scale: 0.99, bulk: 0.92, hover: 0, visual: 'mystique',
+      dial: [
+        { n:1, s:9, a:10, d:17, g:2, sp:'stealth', ap:'poison', dp:'super_senses', gp:'outwit' },
+        { n:2, s:9, a:10, d:17, g:2, sp:'running_shot', dp:'combat_reflexes', gp:'perplex' },
+        { n:3, s:8, a:10, d:16, g:2, sp:'stealth', ap:'blades', dp:'super_senses', gp:'outwit' },
+        { n:4, s:8, a:9,  d:16, g:2, sp:'running_shot', dp:'combat_reflexes', gp:'exploit_weakness' },
+        { n:5, s:7, a:9,  d:15, g:2, sp:'stealth', dp:'super_senses', gp:'perplex' },
+      ],
+    },
+    hero_storm: {
+      id: 'hero_storm', collectorNumber: '021', setCode: 'HT02', rarity: 'super_rare', faction: 'xmen', factionName: 'X-MEN', moveSymbol: 'wing', defenseSymbol: 'shield', damageSymbol: 'starburst', targets: 2,
+      name: 'Storm', shortName: 'Storm', title: 'Weather Goddess',
+      team: 'heroes', points: 105, range: 7, brawler: false,
+      style: 'lightning_tempest', ring: '#38bdf8', primary: '#111827', secondary: '#eab308', accent: '#38bdf8', glow: '#38bdf8', cape: '#111827',
+      scale: 1.02, bulk: 0.94, hover: 0, visual: 'storm',
+      dial: [
+        { n:1, s:10, a:11, d:18, g:3, sp:'running_shot', ap:'energy_explosion', dp:'energy_shield', gp:'perplex' },
+        { n:2, s:9,  a:11, d:17, g:3, sp:'running_shot', ap:'psychic_blast', dp:'super_senses', gp:'ranged_expert' },
+        { n:3, s:9,  a:10, d:17, g:3, sp:'phasing', ap:'energy_explosion', dp:'energy_shield', gp:'perplex' },
+        { n:4, s:8,  a:10, d:16, g:2, sp:'running_shot', ap:'psychic_blast', dp:'energy_shield', gp:'ranged_expert' },
+        { n:5, s:8,  a:10, d:16, g:2, sp:'phasing', ap:'energy_explosion', dp:'super_senses', gp:'perplex' },
+        { n:6, s:7,  a:9,  d:15, g:2, sp:'running_shot', ap:'psychic_blast', dp:'energy_shield' },
+      ],
+    },
+    hero_hawkeye: {
+      id: 'hero_hawkeye', collectorNumber: '022', setCode: 'HT02', rarity: 'uncommon', faction: 'avengers', factionName: 'AVENGERS', moveSymbol: 'boot', defenseSymbol: 'shield', damageSymbol: 'starburst', targets: 2,
+      name: 'Hawkeye', shortName: 'Hawkeye', title: 'Master Marksman',
+      team: 'heroes', points: 75, range: 8, brawler: false,
+      style: 'trick_arrow', ring: '#7c3aed', primary: '#6d28d9', secondary: '#1e3a8a', accent: '#a855f7', glow: '#a855f7', cape: null,
+      scale: 1.00, bulk: 1.00, hover: 0, visual: 'hawkeye',
+      dial: [
+        { n:1, s:8, a:11, d:17, g:2, sp:'running_shot', ap:'energy_explosion', dp:'combat_reflexes', gp:'ranged_expert' },
+        { n:2, s:8, a:11, d:17, g:2, sp:'running_shot', ap:'psychic_blast', dp:'energy_shield', gp:'ranged_expert' },
+        { n:3, s:7, a:10, d:16, g:2, sp:'running_shot', ap:'energy_explosion', dp:'combat_reflexes', gp:'outwit' },
+        { n:4, s:7, a:10, d:16, g:2, sp:'running_shot', ap:'psychic_blast', dp:'energy_shield', gp:'ranged_expert' },
+        { n:5, s:6, a:9,  d:15, g:2, ap:'energy_explosion', dp:'combat_reflexes', gp:'outwit' },
+      ],
+    },
+    hero_scarlet_witch: {
+      id: 'hero_scarlet_witch', collectorNumber: '023', setCode: 'HT02', rarity: 'super_rare', faction: 'avengers', factionName: 'AVENGERS', moveSymbol: 'wing', defenseSymbol: 'shield', damageSymbol: 'starburst', targets: 2,
+      name: 'Scarlet Witch', shortName: 'Scarlet Witch', title: 'Chaos Hex Weaver',
+      team: 'heroes', points: 100, range: 7, brawler: false,
+      style: 'hex_chaos', ring: '#dc2626', primary: '#b91c1c', secondary: '#ec4899', accent: '#f43f5e', glow: '#ec4899', cape: '#b91c1c',
+      scale: 1.00, bulk: 0.94, hover: 0, visual: 'scarlet_witch',
+      dial: [
+        { n:1, s:8, a:11, d:18, g:3, sp:'phasing', ap:'psychic_blast', dp:'super_senses', gp:'perplex' },
+        { n:2, s:8, a:11, d:17, g:3, sp:'running_shot', ap:'energy_explosion', dp:'energy_shield', gp:'outwit' },
+        { n:3, s:8, a:10, d:17, g:3, sp:'phasing', ap:'psychic_blast', dp:'super_senses', gp:'perplex' },
+        { n:4, s:7, a:10, d:16, g:2, sp:'running_shot', ap:'psychic_blast', dp:'energy_shield', gp:'outwit' },
+        { n:5, s:7, a:10, d:16, g:2, sp:'phasing', ap:'energy_explosion', dp:'super_senses', gp:'perplex' },
+        { n:6, s:6, a:9,  d:15, g:2, ap:'psychic_blast', dp:'energy_shield', gp:'outwit' },
+      ],
+    },
+    hero_vision: {
+      id: 'hero_vision', collectorNumber: '024', setCode: 'HT02', rarity: 'rare', faction: 'avengers', factionName: 'AVENGERS', moveSymbol: 'wing', defenseSymbol: 'indomitable', damageSymbol: 'starburst', targets: 1,
+      name: 'Vision', shortName: 'Vision', title: 'Density-Shifting Synthezoid',
+      team: 'heroes', points: 105, range: 6, brawler: false,
+      style: 'solar_beam', ring: '#16a34a', primary: '#15803d', secondary: '#eab308', accent: '#ef4444', glow: '#facc15', cape: '#eab308',
+      scale: 1.03, bulk: 1.06, hover: 0, visual: 'vision',
+      dial: [
+        { n:1, s:9, a:11, d:18, g:3, sp:'phasing', ap:'psychic_blast', dp:'impervious', gp:'outwit' },
+        { n:2, s:9, a:11, d:18, g:3, sp:'charge', ap:'super_strength', dp:'invulnerability', gp:'exploit_weakness' },
+        { n:3, s:8, a:10, d:17, g:3, sp:'running_shot', ap:'psychic_blast', dp:'invulnerability', gp:'outwit' },
+        { n:4, s:8, a:10, d:17, g:3, sp:'phasing', ap:'super_strength', dp:'impervious', gp:'exploit_weakness' },
+        { n:5, s:7, a:10, d:16, g:2, sp:'running_shot', ap:'psychic_blast', dp:'toughness', gp:'outwit' },
+        { n:6, s:7, a:9,  d:16, g:2, sp:'phasing', dp:'invulnerability', gp:'exploit_weakness' },
+      ],
+    },
+    hero_starlord: {
+      id: 'hero_starlord', collectorNumber: '025', setCode: 'HT02', rarity: 'rare', faction: 'guardians', factionName: 'GUARDIANS', moveSymbol: 'wing', defenseSymbol: 'shield', damageSymbol: 'starburst', targets: 2,
+      name: 'Star-Lord', shortName: 'Star-Lord', title: 'Legendary Outlaw Captain',
+      team: 'heroes', points: 85, range: 6, brawler: false,
+      style: 'quad_blasters', ring: '#b91c1c', primary: '#8b1d2c', secondary: '#94a3b8', accent: '#38bdf8', glow: '#38bdf8', cape: null,
+      scale: 1.01, bulk: 1.00, hover: 0, visual: 'starlord',
+      dial: [
+        { n:1, s:9, a:11, d:17, g:3, sp:'running_shot', ap:'energy_explosion', dp:'energy_shield', gp:'perplex' },
+        { n:2, s:9, a:10, d:17, g:3, sp:'running_shot', ap:'energy_explosion', dp:'super_senses', gp:'ranged_expert' },
+        { n:3, s:8, a:10, d:16, g:2, sp:'leap_climb', ap:'energy_explosion', dp:'energy_shield', gp:'perplex' },
+        { n:4, s:8, a:10, d:16, g:2, sp:'running_shot', dp:'super_senses', gp:'ranged_expert' },
+        { n:5, s:7, a:9,  d:16, g:2, sp:'running_shot', ap:'energy_explosion', dp:'toughness', gp:'perplex' },
+        { n:6, s:7, a:9,  d:15, g:2, sp:'leap_climb', dp:'combat_reflexes', gp:'perplex' },
+      ],
+    },
+    hero_rocket: {
+      id: 'hero_rocket', collectorNumber: '026', setCode: 'HT02', rarity: 'uncommon', faction: 'guardians', factionName: 'GUARDIANS', moveSymbol: 'boot', defenseSymbol: 'shield', damageSymbol: 'starburst', targets: 2,
+      name: 'Rocket', shortName: 'Rocket', title: 'Heavy-Ordnance Tactician',
+      team: 'heroes', points: 70, range: 7, brawler: false,
+      style: 'heavy_cannon', ring: '#f97316', primary: '#1e3a8a', secondary: '#f97316', accent: '#fb923c', glow: '#f97316', cape: null,
+      scale: 0.94, bulk: 0.96, hover: 0, visual: 'rocket',
+      dial: [
+        { n:1, s:8, a:11, d:17, g:3, sp:'running_shot', ap:'energy_explosion', dp:'super_senses', gp:'ranged_expert' },
+        { n:2, s:8, a:10, d:17, g:3, sp:'stealth', ap:'psychic_blast', dp:'super_senses', gp:'outwit' },
+        { n:3, s:7, a:10, d:16, g:2, sp:'running_shot', ap:'energy_explosion', dp:'combat_reflexes', gp:'ranged_expert' },
+        { n:4, s:7, a:10, d:16, g:2, sp:'stealth', ap:'energy_explosion', dp:'super_senses', gp:'outwit' },
+        { n:5, s:6, a:9,  d:15, g:2, sp:'running_shot', ap:'psychic_blast', dp:'combat_reflexes' },
+      ],
+    },
+    hero_groot: {
+      id: 'hero_groot', collectorNumber: '027', setCode: 'HT02', rarity: 'rare', faction: 'guardians', factionName: 'GUARDIANS', moveSymbol: 'boot', defenseSymbol: 'indomitable', damageSymbol: 'giant', targets: 2,
+      name: 'Groot', shortName: 'Groot', title: 'Flora Colossus',
+      team: 'heroes', points: 100, range: 2, brawler: true,
+      style: 'vine_smash', ring: '#92400e', primary: '#78350f', secondary: '#22c55e', accent: '#a16207', glow: '#22c55e', cape: null,
+      scale: 1.12, bulk: 1.32, hover: 0, visual: 'groot',
+      dial: [
+        { n:1, s:8, a:11, d:18, g:3, sp:'charge', ap:'super_strength', dp:'invulnerability', gp:'close_expert' },
+        { n:2, s:8, a:11, d:18, g:3, sp:'charge', ap:'quake', dp:'impervious' },
+        { n:3, s:7, a:10, d:17, g:3, sp:'charge', ap:'super_strength', dp:'invulnerability' },
+        { n:4, s:7, a:10, d:17, g:3, ap:'quake', dp:'toughness', gp:'close_expert' },
+        { n:5, s:7, a:10, d:16, g:3, sp:'charge', ap:'super_strength', dp:'invulnerability' },
+        { n:6, s:6, a:9,  d:16, g:2, ap:'quake', dp:'toughness' },
+        { n:7, s:6, a:9,  d:15, g:2, sp:'charge', ap:'super_strength', dp:'toughness' },
+      ],
+    },
+    hero_silver_surfer: {
+      id: 'hero_silver_surfer', collectorNumber: '028', setCode: 'HT02', rarity: 'chase', faction: 'cosmic', factionName: 'COSMIC', moveSymbol: 'wing', defenseSymbol: 'indomitable', damageSymbol: 'starburst', targets: 2,
+      name: 'Silver Surfer', shortName: 'Surfer', title: 'Sentinel of the Spaceways',
+      team: 'heroes', points: 130, range: 8, brawler: false,
+      style: 'cosmic_surf', ring: '#cbd5e1', primary: '#cbd5e1', secondary: '#38bdf8', accent: '#e0f2fe', glow: '#38bdf8', cape: null,
+      scale: 1.04, bulk: 1.06, hover: 0, visual: 'silver_surfer',
+      dial: [
+        { n:1, s:12, a:12, d:18, g:4, sp:'running_shot', ap:'psychic_blast', dp:'impervious', gp:'outwit' },
+        { n:2, s:11, a:11, d:18, g:3, sp:'phasing', ap:'energy_explosion', dp:'impervious', gp:'perplex' },
+        { n:3, s:11, a:11, d:18, g:3, sp:'running_shot', ap:'psychic_blast', dp:'invulnerability', gp:'ranged_expert' },
+        { n:4, s:10, a:11, d:17, g:3, sp:'phasing', ap:'energy_explosion', dp:'invulnerability', gp:'outwit' },
+        { n:5, s:10, a:10, d:17, g:3, sp:'running_shot', ap:'psychic_blast', dp:'impervious', gp:'perplex' },
+        { n:6, s:9,  a:10, d:16, g:3, sp:'phasing', ap:'energy_explosion', dp:'toughness' },
+        { n:7, s:9,  a:10, d:16, g:2, sp:'running_shot', ap:'psychic_blast', dp:'invulnerability', gp:'outwit' },
+      ],
+    },
+    hero_captain_marvel: {
+      id: 'hero_captain_marvel', collectorNumber: '029', setCode: 'HT02', rarity: 'super_rare', faction: 'avengers', factionName: 'AVENGERS', moveSymbol: 'wing', defenseSymbol: 'indomitable', damageSymbol: 'starburst', targets: 1,
+      name: 'Captain Marvel', shortName: 'Cpt. Marvel', title: 'Cosmic Binary Avenger',
+      team: 'heroes', points: 115, range: 7, brawler: false,
+      style: 'photon_blast', ring: '#dc2626', primary: '#1e3a8a', secondary: '#dc2626', accent: '#eab308', glow: '#facc15', cape: null,
+      scale: 1.02, bulk: 0.96, hover: 0, visual: 'captain_marvel',
+      dial: [
+        { n:1, s:10, a:11, d:18, g:4, sp:'running_shot', ap:'energy_explosion', dp:'impervious', gp:'ranged_expert' },
+        { n:2, s:10, a:11, d:18, g:3, sp:'charge', ap:'super_strength', dp:'impervious', gp:'close_expert' },
+        { n:3, s:9,  a:11, d:17, g:3, sp:'running_shot', ap:'energy_explosion', dp:'invulnerability', gp:'ranged_expert' },
+        { n:4, s:9,  a:10, d:17, g:3, sp:'charge', ap:'super_strength', dp:'invulnerability', gp:'close_expert' },
+        { n:5, s:8,  a:10, d:16, g:3, sp:'running_shot', ap:'energy_explosion', dp:'toughness' },
+        { n:6, s:8,  a:10, d:16, g:3, sp:'charge', ap:'super_strength', dp:'invulnerability', gp:'close_expert' },
+      ],
+    },
+    hero_black_panther: {
+      id: 'hero_black_panther', collectorNumber: '030', setCode: 'HT02', rarity: 'super_rare', faction: 'wakanda', factionName: 'WAKANDA', moveSymbol: 'boot', defenseSymbol: 'indomitable', damageSymbol: 'starburst', targets: 1,
+      name: 'Black Panther', shortName: 'Panther', title: 'King of Wakanda',
+      team: 'heroes', points: 95, range: 0, brawler: true,
+      style: 'vibranium_claws', ring: '#9333ea', primary: '#18181b', secondary: '#e2e8f0', accent: '#a855f7', glow: '#a855f7', cape: null,
+      scale: 1.02, bulk: 1.06, hover: 0, visual: 'black_panther',
+      dial: [
+        { n:1, s:10, a:11, d:18, g:3, sp:'charge', ap:'blades', dp:'invulnerability', gp:'outwit' },
+        { n:2, s:9,  a:11, d:18, g:3, sp:'stealth', ap:'blades', dp:'super_senses', gp:'exploit_weakness' },
+        { n:3, s:9,  a:11, d:17, g:3, sp:'leap_climb', ap:'blades', dp:'combat_reflexes', gp:'outwit' },
+        { n:4, s:8,  a:10, d:17, g:3, sp:'charge', ap:'blades', dp:'invulnerability', gp:'close_expert' },
+        { n:5, s:8,  a:10, d:16, g:2, sp:'stealth', ap:'blades', dp:'super_senses', gp:'exploit_weakness' },
+        { n:6, s:7,  a:10, d:16, g:2, sp:'charge', ap:'blades', dp:'combat_reflexes', gp:'outwit' },
+      ],
+    },
+    hero_deadpool: {
+      id: 'hero_deadpool', collectorNumber: '031', setCode: 'HT02', rarity: 'super_rare', faction: 'xforce', factionName: 'MERC', moveSymbol: 'boot', defenseSymbol: 'shield', damageSymbol: 'starburst', targets: 2,
+      name: 'Deadpool', shortName: 'Deadpool', title: 'Merc with a Mouth',
+      team: 'heroes', points: 90, range: 5, brawler: true,
+      style: 'katana_barrage', ring: '#dc2626', primary: '#dc2626', secondary: '#18181b', accent: '#ef4444', glow: '#ef4444', cape: null,
+      scale: 1.00, bulk: 1.02, hover: 0, visual: 'deadpool',
+      dial: [
+        { n:1, s:9, a:11, d:17, g:3, sp:'charge', ap:'blades', dp:'super_senses', gp:'exploit_weakness' },
+        { n:2, s:9, a:11, d:17, g:3, sp:'running_shot', ap:'poison', dp:'toughness', gp:'perplex' },
+        { n:3, s:8, a:10, d:17, g:3, sp:'charge', ap:'blades', dp:'combat_reflexes', gp:'exploit_weakness' },
+        { n:4, s:8, a:10, d:16, g:2, sp:'running_shot', ap:'poison', dp:'super_senses', gp:'perplex' },
+        { n:5, s:8, a:11, d:16, g:3, sp:'charge', ap:'blades', dp:'toughness', gp:'close_expert' },
+        { n:6, s:7, a:10, d:16, g:2, sp:'leap_climb', ap:'blades', dp:'super_senses', gp:'perplex' },
+      ],
+    },
   };
 
-  const ALL_HERO_IDS = ['hero_thor', 'hero_ironman', 'hero_spiderman', 'hero_captain_america', 'hero_wolverine', 'hero_hulk'];
-  const ALL_VILLAIN_IDS = ['villain_doom', 'villain_magneto', 'villain_venom', 'villain_loki', 'villain_goblin', 'villain_thanos'];
+  const ALL_HERO_IDS = [
+    'hero_thor', 'hero_ironman', 'hero_spiderman', 'hero_captain_america', 'hero_wolverine', 'hero_hulk',
+    'hero_professor_x', 'hero_cyclops', 'hero_jean_grey', 'hero_nightcrawler', 'hero_gambit', 'hero_beast',
+    'hero_storm', 'hero_hawkeye', 'hero_scarlet_witch', 'hero_vision', 'hero_starlord', 'hero_rocket',
+    'hero_groot', 'hero_silver_surfer', 'hero_captain_marvel', 'hero_black_panther', 'hero_deadpool',
+  ];
+  const ALL_VILLAIN_IDS = [
+    'villain_doom', 'villain_magneto', 'villain_venom', 'villain_loki', 'villain_goblin', 'villain_thanos',
+    'villain_doc_ock', 'villain_mystique',
+  ];
   const ALL_ROSTER_IDS = [...ALL_HERO_IDS, ...ALL_VILLAIN_IDS];
   const FLAVOR = {
     hero_thor: 'Asgardian thunderer who charges into the fray with Mjolnir, calling lightning from the sky and smashing foes through walls.',
@@ -709,6 +1000,25 @@
     villain_loki: 'Cunning Asgardian illusionist who phases through terrain, stripping enemy defenses with Outwit and twisting fate with Perplex.',
     villain_goblin: 'Aerial maniac swooping across rooftops on his Goblin Glider, bombarding squads with explosive Pumpkin Bombs and Poison gas.',
     villain_thanos: 'Cosmic conqueror wielding all six Infinity Stones to unleash penetrating cosmic blasts, crushing blows, and absolute dominion.',
+    hero_professor_x: 'World-renowned telepath commanding the battlefield from his golden Hoverchair with piercing psychic bolts, Outwit, and Perplex.',
+    hero_cyclops: 'Master mutant tactician unleashing ruby-quartz optic blasts from long range while rallying his squad with Perplex.',
+    hero_jean_grey: 'Omega-level telekinetic empowered by cosmic Phoenix fire, soaring above obstacles to unleash penetrating flames.',
+    hero_nightcrawler: 'Acrobatic mutant who vanishes in a puff of purple brimstone smoke, teleporting behind enemy lines with precision strikes.',
+    hero_gambit: 'Charming mutant thief who charges playing cards with explosive kinetic energy and spars effortlessly with his silver bo staff.',
+    hero_beast: 'Brilliant biochemist and feral acrobat who vaults rooftops with Leap/Climb, supporting allies with Perplex and Outwit.',
+    villain_doc_ock: 'Sinister Six mastermind towering on four articulated steel tentacles that scale walls, shatter terrain, and outwit defenses.',
+    villain_mystique: 'Lethal Brotherhood spy who slips unseen through hindering cover, stripping enemy powers with Outwit before striking.',
+    hero_storm: 'Regal mutant goddess borne aloft by swirling cyclones, calling down blistering lightning strikes and shielding allies in gale winds.',
+    hero_hawkeye: 'Unerring archer with a quiver full of explosive and armor-piercing trick arrows that punish exposed foes from across the board.',
+    hero_scarlet_witch: 'Reality-bending Avenger who warps probability with crimson Hex bolts, dismantling foes with relentless Perplex and Outwit.',
+    hero_vision: 'Synthetic Avenger who phases ghost-like through solid walls before hardening to diamond density or firing his Mind Stone solar beam.',
+    hero_starlord: 'Jet-booted Guardians leader strafing enemy lines with twin Quad Blasters while improvising bold plays with Perplex.',
+    hero_rocket: 'Trigger-happy cybernetic raccoon hauling an oversized plasma cannon that delivers devastating splash blasts far above his weight class.',
+    hero_groot: 'Towering living tree guardian who shrugs off heavy gunfire and lashes out with far-reaching vine whips and earth-shaking Quake.',
+    hero_silver_surfer: 'Wielder of the Power Cosmic streaking across the arena at unmatched speed on his chrome board, piercing defenses at will.',
+    hero_captain_marvel: 'Supersonic cosmic powerhouse switching seamlessly between devastating long-range photon blasts and supersonic flying haymakers.',
+    hero_black_panther: 'Apex warrior-king clad in kinetic Vibranium armor who stalks from Stealth, Outwits foes, and rends armor with razor claws.',
+    hero_deadpool: 'Unpredictable regenerating mercenary dual-wielding katanas and relentless trash-talk Perplex while slicing straight through enemy lines.',
   };
   function getCardPowers(bp) {
     const map = new Map();
@@ -2651,6 +2961,18 @@
       ctx.fillStyle = '#fef08a';
       ctx.beginPath(); ctx.moveTo(-r * 0.28, -r * 0.04); ctx.lineTo(-r * 0.08, 0.02); ctx.lineTo(-r * 0.22, r * 0.14);
       ctx.moveTo(r * 0.28, -r * 0.04); ctx.lineTo(r * 0.08, 0.02); ctx.lineTo(r * 0.22, r * 0.14); ctx.fill();
+    } else if (faction === 'guardians') {
+      ctx.fillStyle = '#f59e0b'; ctx.beginPath();
+      for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4 - Math.PI / 2, rad = i % 2 === 0 ? r * 0.62 : r * 0.24; if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad); else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad); }
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, r * 0.68, -Math.PI * 0.8, Math.PI * 0.2); ctx.stroke();
+    } else if (faction === 'wakanda') {
+      ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(-r * 0.42, -r * 0.56); ctx.lineTo(-r * 0.14, -r * 0.26); ctx.lineTo(r * 0.14, -r * 0.26); ctx.lineTo(r * 0.42, -r * 0.56); ctx.lineTo(r * 0.46, r * 0.12); ctx.lineTo(0, r * 0.58); ctx.lineTo(-r * 0.46, r * 0.12); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#a855f7'; ctx.beginPath(); ctx.moveTo(-r * 0.30, -r * 0.04); ctx.lineTo(-r * 0.08, r * 0.04); ctx.lineTo(-r * 0.26, r * 0.12); ctx.moveTo(r * 0.30, -r * 0.04); ctx.lineTo(r * 0.08, r * 0.04); ctx.lineTo(r * 0.26, r * 0.12); ctx.fill();
+    } else if (faction === 'xforce') {
+      ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(0, 0, r * 0.64, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(-r * 0.10, -r * 0.64, r * 0.20, r * 1.28);
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(-r * 0.46, -r * 0.10); ctx.lineTo(-r * 0.18, r * 0.04); ctx.lineTo(-r * 0.44, r * 0.14); ctx.moveTo(r * 0.46, -r * 0.10); ctx.lineTo(r * 0.18, r * 0.04); ctx.lineTo(r * 0.44, r * 0.14); ctx.fill();
     } else {
       const stoneCols = ['#a855f7', '#3b82f6', '#ef4444', '#f97316', '#22c55e', '#facc15'];
       for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 3 - Math.PI / 2; ctx.fillStyle = stoneCols[i]; ctx.beginPath(); ctx.arc(Math.cos(a) * r * 0.46, Math.sin(a) * r * 0.46, r * 0.18, 0, Math.PI * 2); ctx.fill(); }
@@ -5415,7 +5737,7 @@
       <div class="rounded-xl overflow-hidden border" style="border-color:${bp.ring}">
         <div class="px-3 py-2 flex items-center justify-between gap-2" style="background:linear-gradient(135deg, ${bp.ring}dd, ${bp.secondary}aa)">
           <div class="min-w-0">
-            <div class="text-xs font-extrabold text-white/90">#${String(cardNum).padStart(3, '0')} • ${isOwned ? 'YOUR TEAM' : 'ENEMY CARD'}</div>
+            <div class="text-xs font-extrabold text-white/90">#${bp.collectorNumber} • ${isOwned ? 'YOUR TEAM' : 'ENEMY CARD'}</div>
             <div class="text-base font-black text-white leading-tight truncate">${bp.name}</div>
             <div class="text-xs text-white/85 truncate">${bp.title}</div>
           </div>
@@ -5899,6 +6221,15 @@
     selectedHeroes = ['hero_hulk', 'hero_captain_america', 'hero_wolverine'];
     selectedVillains = ['villain_thanos', 'villain_goblin', 'villain_loki'];
     aiDynamicEnemy = false;
+    sound.select(); renderSquadDraft(); if (mStageMode === 'arena') updateMobileStudioStage();
+  };
+  document.getElementById('btn-m-xmen').onclick = () => {
+    heroPointLimit = Math.max(300, heroPointLimit);
+    villainPointLimit = Math.max(300, villainPointLimit);
+    selectedHeroes = ['hero_cyclops', 'hero_jean_grey', 'hero_storm'];
+    selectedVillains = ['villain_magneto', 'villain_mystique', 'villain_doc_ock'];
+    aiDynamicEnemy = false;
+    mFocusedIdx = ALL_ROSTER_IDS.indexOf('hero_cyclops');
     sound.select(); renderSquadDraft(); if (mStageMode === 'arena') updateMobileStudioStage();
   };
   document.getElementById('btn-m-random').onclick = () => {

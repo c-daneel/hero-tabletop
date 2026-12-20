@@ -702,7 +702,11 @@ export class MiniatureRig {
         // Explosive follow-through punch / Mjolnir slam / Venom dual-claw slash!
         const isDualBlade =
           this.blueprint.attackStyle === 'symbiote_slash' ||
-          this.blueprint.attackStyle === 'web_strike';
+          this.blueprint.attackStyle === 'web_strike' ||
+          this.blueprint.attackStyle === 'adamantium_claws' ||
+          this.blueprint.attackStyle === 'vibranium_claws' ||
+          this.blueprint.attackStyle === 'katana_barrage' ||
+          this.blueprint.attackStyle === 'bamf_slash';
         this.setJointDelta('Pelvis', 0.18, 0.44, 0, 0, -0.03, 0.08, 0.55);
         this.setJointDelta('Torso', 0.34, 0.62, 0, 0, 0, 0, 0.55);
         this.setJointDelta('Head', -0.18, -0.46, 0, 0, 0, 0, 0.55);

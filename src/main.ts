@@ -37,11 +37,13 @@ import {
   ALL_ROSTER_IDS,
   ALL_VILLAIN_IDS,
   getCardPowers,
+  GUARDIANS_HERO_IDS,
   HERO_SQUAD_IDS,
   ROSTER,
   VILLAIN_SQUAD_IDS,
   WAVE2_HERO_IDS,
   WAVE2_VILLAIN_IDS,
+  XMEN_HERO_IDS,
 } from './game/roster';
 import {
   clampTeamPoints,
@@ -138,6 +140,8 @@ const btnHandNext = document.getElementById('btn-hand-next') as HTMLButtonElemen
 const aiLaunchSub = document.getElementById('ai-launch-sub')!;
 const btnPresetClassic = document.getElementById('btn-preset-classic') as HTMLButtonElement;
 const btnPresetWave2 = document.getElementById('btn-preset-wave2') as HTMLButtonElement;
+const btnPresetXmen = document.getElementById('btn-preset-xmen') as HTMLButtonElement | null;
+const btnPresetGuardians = document.getElementById('btn-preset-guardians') as HTMLButtonElement | null;
 const btnPresetRandom = document.getElementById('btn-preset-random') as HTMLButtonElement;
 const btnStartAi = document.getElementById('btn-start-ai') as HTMLButtonElement;
 const btnStartHotseat = document.getElementById('btn-start-hotseat') as HTMLButtonElement;
@@ -1197,7 +1201,6 @@ function renderHeroCardModal(): void {
          <strong>ENEMY DIAL (READ-ONLY):</strong> Currently on <strong>${fig.ko ? 'KO' : `Click #${fig.clickIndex + 1}`}</strong> • ${fig.actionTokens}/2 Action Tokens. All card abilities are shown above; future dial clicks remain hidden like tabletop Hero-Tabletop.
        </div>`;
 
-  const cardIndex = ALL_ROSTER_IDS.indexOf(bp.id as (typeof ALL_ROSTER_IDS)[number]) + 1;
   const ownerBadge = isOwned ? 'YOUR TEAM' : 'ENEMY CARD • READ-ONLY';
   const ownerColor = fig.team === 'heroes' ? '#3b82f6' : '#ef4444';
 
@@ -1205,7 +1208,7 @@ function renderHeroCardModal(): void {
     <div style="border-radius:14px;overflow:hidden;border:1.5px solid ${bp.accentColor}">
       <div class="hc-card-banner" style="background:linear-gradient(135deg, ${bp.accentColor}dd, ${bp.secondaryColor}99)">
         <div class="hc-card-title-group">
-          <div class="hc-card-num">#${String(cardIndex).padStart(3, '0')} • ${ownerBadge}</div>
+          <div class="hc-card-num">#${bp.collectorNumber} • ${ownerBadge}</div>
           <div class="hc-card-name">${bp.name}</div>
           <div class="hc-card-sub">${bp.title}</div>
         </div>
@@ -1449,7 +1452,7 @@ function updateStudio3DStage(resetArenaDist = false): void {
     const bpId = ALL_ROSTER_IDS[focusedCardIdx];
     const bp = ROSTER[bpId];
     tabletop.setShowcaseModel(bpId);
-    studioStagePill.textContent = `${autoOn ? '⟳' : '✋'} ${bp.name} (#${String(focusedCardIdx + 1).padStart(3, '0')}) • Drag freely in 3D • Scroll to zoom`;
+    studioStagePill.textContent = `${autoOn ? '⟳' : '✋'} ${bp.name} (#${bp.collectorNumber}) • Drag freely in 3D • Scroll to zoom`;
     requestAnimationFrame(() => syncStudioViewportFraming(false));
   } else {
     tabletop.setShowcaseModel(null);
@@ -1604,7 +1607,7 @@ function renderCardHand(): void {
         ${badge}
         <div>
           <div class="hc-fan-top">
-            <span>#${String(idx + 1).padStart(3, '0')}</span>
+            <span>#${wBp.collectorNumber}</span>
             <span style="color:#fde047">${wBp.points}pt</span>
           </div>
           <div class="hc-fan-name">${wBp.name}</div>
@@ -1620,7 +1623,7 @@ function renderCardHand(): void {
     <article class="hc-spotlight-card" id="hc-spotlight-card" data-card-id="${bp.id}">
       <div class="hc-card-banner" style="background:linear-gradient(135deg, ${bp.accentColor}dd, ${bp.secondaryColor}88)">
         <div class="hc-card-title-group">
-          <div class="hc-card-num">#${String(focusedCardIdx + 1).padStart(3, '0')} • ${bp.team === 'heroes' ? 'HERO' : 'VILLAIN'}${spotlightBadge}</div>
+          <div class="hc-card-num">#${bp.collectorNumber} • ${bp.team === 'heroes' ? 'HERO' : 'VILLAIN'}${spotlightBadge}</div>
           <div class="hc-card-name">${bp.name}</div>
           <div class="hc-card-sub">${bp.title}</div>
         </div>
@@ -2219,6 +2222,32 @@ btnPresetWave2.onclick = () => {
   renderSquadDraft();
   if (studioStep === 'arena') refreshPreviewDiorama();
 };
+if (btnPresetXmen) {
+  btnPresetXmen.onclick = () => {
+    heroPointLimit = Math.max(300, heroPointLimit);
+    villainPointLimit = Math.max(300, villainPointLimit);
+    selectedHeroes = [...XMEN_HERO_IDS];
+    selectedVillains = ['villain_magneto', 'villain_mystique', 'villain_doc_ock'];
+    aiDynamicEnemy = false;
+    focusedCardIdx = ALL_ROSTER_IDS.indexOf('hero_cyclops');
+    sound.playUiSelect();
+    renderSquadDraft();
+    if (studioStep === 'arena') refreshPreviewDiorama();
+  };
+}
+if (btnPresetGuardians) {
+  btnPresetGuardians.onclick = () => {
+    heroPointLimit = Math.max(300, heroPointLimit);
+    villainPointLimit = Math.max(300, villainPointLimit);
+    selectedHeroes = [...GUARDIANS_HERO_IDS];
+    selectedVillains = ['villain_thanos', 'villain_loki', 'villain_mystique'];
+    aiDynamicEnemy = false;
+    focusedCardIdx = ALL_ROSTER_IDS.indexOf('hero_starlord');
+    sound.playUiSelect();
+    renderSquadDraft();
+    if (studioStep === 'arena') refreshPreviewDiorama();
+  };
+}
 btnPresetRandom.onclick = () => {
   selectedHeroes = buildRandomSquad(heroPointLimit);
   const aiPick = chooseAiSquad(selectedHeroes, {

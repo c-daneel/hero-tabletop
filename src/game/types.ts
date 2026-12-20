@@ -62,7 +62,26 @@ export type AttackStyle =
   | 'adamantium_claws'
   | 'illusion_bolt'
   | 'pumpkin_bomb'
-  | 'infinity_beam';
+  | 'infinity_beam'
+  | 'psychic_wave'
+  | 'optic_blast'
+  | 'phoenix_fire'
+  | 'bamf_slash'
+  | 'kinetic_cards'
+  | 'beast_pounce'
+  | 'tentacle_crush'
+  | 'spy_shot'
+  | 'lightning_tempest'
+  | 'trick_arrow'
+  | 'hex_chaos'
+  | 'solar_beam'
+  | 'quad_blasters'
+  | 'heavy_cannon'
+  | 'vine_smash'
+  | 'cosmic_surf'
+  | 'photon_blast'
+  | 'vibranium_claws'
+  | 'katana_barrage';
 
 export type FigureRarity = 'common' | 'uncommon' | 'rare' | 'super_rare' | 'chase';
 
@@ -75,7 +94,10 @@ export type FactionId =
   | 'symbiote'
   | 'asgard'
   | 'sinister'
-  | 'cosmic';
+  | 'cosmic'
+  | 'guardians'
+  | 'wakanda'
+  | 'xforce';
 
 export interface CharacterBlueprint {
   id: string;

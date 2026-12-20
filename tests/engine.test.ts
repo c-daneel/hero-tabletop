@@ -346,12 +346,15 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
     expect(hasRemainingCostedActions(st)).toBe(false);
   });
 
-  it('validates all 12 heroes & villains dials and Wave 2 3v3 squad drafting', () => {
-    expect(ALL_HERO_IDS).toHaveLength(6);
-    expect(ALL_VILLAIN_IDS).toHaveLength(6);
-    expect(Object.keys(ROSTER)).toHaveLength(12);
+  it('validates all 31 heroes & villains dials, collector numbers, and Wave 2/3 squad drafting', () => {
+    expect(ALL_HERO_IDS).toHaveLength(23);
+    expect(ALL_VILLAIN_IDS).toHaveLength(8);
+    expect(Object.keys(ROSTER)).toHaveLength(31);
 
+    const seenCollectors = new Set<string>();
     for (const bp of Object.values(ROSTER)) {
+      expect(seenCollectors.has(bp.collectorNumber)).toBe(false);
+      seenCollectors.add(bp.collectorNumber);
       expect(bp.dial.length).toBeGreaterThanOrEqual(5);
       for (const click of bp.dial) {
         if (click.speedPower) expect(POWERS[click.speedPower].slot).toBe('speed');
@@ -373,6 +376,19 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
     ]);
     for (const f of wave2.figures) {
       expect(getReachableTiles(wave2, f).paths.size).toBeGreaterThan(4);
+    }
+
+    // Verify new Wave 3 heroes & villains spawn and navigate cleanly on Danger Room
+    const wave3 = createInitialGameState(
+      'vs_ai',
+      'danger_room',
+      ['hero_professor_x', 'hero_cyclops', 'hero_jean_grey', 'hero_nightcrawler', 'hero_deadpool'],
+      ['villain_doc_ock', 'villain_mystique', 'hero_silver_surfer', 'hero_rocket', 'hero_groot'],
+      { heroPointLimit: 500, villainPointLimit: 500 },
+    );
+    expect(wave3.figures).toHaveLength(10);
+    for (const f of wave3.figures) {
+      expect(getReachableTiles(wave3, f).paths.size).toBeGreaterThan(4);
     }
   });
 
