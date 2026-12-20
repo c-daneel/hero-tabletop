@@ -2328,6 +2328,39 @@
     return mb.build(name);
   }
 
+  const MAP_TERRAIN_PROPS = {
+    alley:          { elev: 'terrain_alley_elev',          blockA: 'terrain_alley_block_a',          blockB: 'terrain_alley_block_b',          hind: 'terrain_alley_hind',          blockAYaw: 0.14 },
+    manhattan:      { elev: 'terrain_manhattan_elev',      blockA: 'terrain_manhattan_block_a',      blockB: 'terrain_manhattan_block_b',      hind: 'terrain_manhattan_hind',      blockAYaw: 0.22 },
+    helicarrier:    { elev: 'terrain_helicarrier_elev',    blockA: 'terrain_helicarrier_block_a',    blockB: 'terrain_helicarrier_block_b',    hind: 'terrain_helicarrier_hind',    blockAYaw: 0.18 },
+    latveria:       { elev: 'terrain_latveria_elev',       blockA: 'terrain_latveria_block_a',       blockB: 'terrain_latveria_block_b',       hind: 'terrain_latveria_hind',       alternatePillars: true },
+    nexus:          { elev: 'terrain_nexus_elev',          blockA: 'terrain_nexus_block_a',          blockB: 'terrain_nexus_block_b',          hind: 'terrain_nexus_hind',          alternatePillars: true },
+    stark_plaza:    { elev: 'terrain_stark_elev',          blockA: 'terrain_stark_block_a',          blockB: 'terrain_stark_block_b',          hind: 'terrain_stark_hind',          blockAYaw: 0.20 },
+    asgard_bifrost: { elev: 'terrain_asgard_elev',         blockA: 'terrain_asgard_block_a',         blockB: 'terrain_asgard_block_b',         hind: 'terrain_asgard_hind',         alternatePillars: true },
+    wakanda_basin:  { elev: 'terrain_wakanda_elev',        blockA: 'terrain_wakanda_block_b',        blockB: 'terrain_wakanda_block_a',        hind: 'terrain_wakanda_hind',        blockAYaw: 0.16 },
+    danger_room:    { elev: 'terrain_danger_elev',         blockA: 'terrain_danger_block_a',         blockB: 'terrain_danger_block_b',         hind: 'terrain_danger_hind',         blockAYaw: 0.00 },
+    titan_crater:   { elev: 'terrain_titan_elev',          blockA: 'terrain_titan_block_a',          blockB: 'terrain_titan_block_b',          hind: 'terrain_titan_hind',          blockAYaw: 0.28 },
+  };
+  const ALL_TERRAIN_MESHES = Array.from(new Set(Object.values(MAP_TERRAIN_PROPS).flatMap(p => [p.elev, p.blockA, p.blockB, p.hind])));
+  function resolveTilePropMesh(mapId, propVariant, x, y) {
+    if (!propVariant) return null;
+    const theme = MAP_TERRAIN_PROPS[mapId] || MAP_TERRAIN_PROPS.manhattan;
+    if (propVariant === 'elevated') return { meshId: theme.elev, rotY: 0 };
+    if (propVariant === 'rubble') return { meshId: theme.hind, rotY: ((x * 7 + y * 13) % 4) * (Math.PI * 0.5) };
+    if (propVariant === 'van') {
+      const sign = (x + y) % 2 === 0 ? 1 : -1;
+      return { meshId: theme.blockA, rotY: (theme.blockAYaw || 0) * sign };
+    }
+    if (propVariant === 'pillar') {
+      if (theme.alternatePillars) {
+        const useA = (x * 3 + y) % 2 === 0;
+        return { meshId: useA ? theme.blockA : theme.blockB, rotY: useA ? 0 : ((x + y) % 4) * (Math.PI * 0.5) };
+      }
+      const rot = (mapId === 'manhattan' || mapId === 'alley') ? ((x + y) % 2 === 0 ? 0 : Math.PI * 0.5) : ((x * 5 + y * 3) % 4) * (Math.PI * 0.5);
+      return { meshId: theme.blockB, rotY: rot };
+    }
+    return null;
+  }
+
   // Decode baked Blender meshes OR gracefully build fallback placeholders!
   const meshes = new Map();
   const REQUIRED_MESHES = [
@@ -2336,8 +2369,7 @@
     'villain_doom', 'villain_magneto', 'villain_venom',
     'villain_loki', 'villain_goblin', 'villain_thanos',
     'clix_base', 'action_token',
-    'terrain_elevated', 'terrain_blocking_pillar',
-    'terrain_blocking_van', 'terrain_hindering_rubble',
+    ...ALL_TERRAIN_MESHES,
   ];
   const hasBaked = typeof BAKED_MESHES_B64 === 'string' && BAKED_MESHES_B64.length > 32 && !BAKED_MESHES_B64.startsWith('__BAKED_');
   if (hasBaked) {
@@ -3881,37 +3913,22 @@
       }
     };
 
-    // 3D Sculpted City Terrain Props!
-    const mElev = meshes.get('terrain_elevated');
-    const mPillar = meshes.get('terrain_blocking_pillar');
-    const mVan = meshes.get('terrain_blocking_van');
-    const mRubble = meshes.get('terrain_hindering_rubble');
-
+    // 3D Sculpted Bespoke Map-Tailored Terrain Props!
     for (let y = 0; y < H; y++) {
       for (let x = 0; x < W; x++) {
         const t = state.tiles[y][x];
         if (!t.prop) continue;
+        const resolved = resolveTilePropMesh(state.mapId, t.prop, x, y);
+        if (!resolved) continue;
+        const propMesh = meshes.get(resolved.meshId);
+        if (!propMesh) continue;
         const p = gridToWorld({ x, y }, 0);
-        if (t.prop === 'elevated') {
-          const hl = !inspectMode && reachablePaths.has(`${x},${y}`);
-          const tint = hl ? (mode === 'charge_move' ? ELEV_GOLD_TINT : ELEV_CYAN_TINT) : WHITE_TINT;
-          mat4TRS(tmpMat4A, p.x, 0, p.z, 0, 0, 0, 1, 1, 1);
-          drawMeshInstance(mElev, tmpMat4A, tint, NO_TEAM, 0, 0);
-          queueIfTrans(mElev, tmpMat4A, tint, NO_TEAM, 0);
-        } else if (t.prop === 'pillar') {
-          mat4TRS(tmpMat4A, p.x, 0, p.z, 0, 0, 0, 1, 1, 1);
-          drawMeshInstance(mPillar, tmpMat4A, WHITE_TINT, NO_TEAM, 0, 0);
-          queueIfTrans(mPillar, tmpMat4A, WHITE_TINT, NO_TEAM, 0);
-        } else if (t.prop === 'van') {
-          mat4TRS(tmpMat4A, p.x, 0, p.z, 0, Math.PI * 0.12, 0, 1, 1, 1);
-          drawMeshInstance(mVan, tmpMat4A, WHITE_TINT, NO_TEAM, 0, 0);
-          queueIfTrans(mVan, tmpMat4A, WHITE_TINT, NO_TEAM, 0);
-        } else if (t.prop === 'rubble') {
-          const ry = ((x * 7 + y * 13) % 4) * (Math.PI * 0.5);
-          mat4TRS(tmpMat4A, p.x, 0, p.z, 0, ry, 0, 1, 1, 1);
-          drawMeshInstance(mRubble, tmpMat4A, WHITE_TINT, NO_TEAM, 0, 0);
-          queueIfTrans(mRubble, tmpMat4A, WHITE_TINT, NO_TEAM, 0);
-        }
+        const isElev = t.prop === 'elevated';
+        const hl = isElev && !inspectMode && reachablePaths.has(`${x},${y}`);
+        const tint = hl ? (mode === 'charge_move' ? ELEV_GOLD_TINT : ELEV_CYAN_TINT) : WHITE_TINT;
+        mat4TRS(tmpMat4A, p.x, 0, p.z, 0, resolved.rotY, 0, 1, 1, 1);
+        drawMeshInstance(propMesh, tmpMat4A, tint, NO_TEAM, 0, 0);
+        queueIfTrans(propMesh, tmpMat4A, tint, NO_TEAM, 0);
       }
     }
 

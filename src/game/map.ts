@@ -404,6 +404,128 @@ export const MAP_LIST: MapDefinition[] = [
   MAPS.titan_crater,
 ];
 
+export interface MapTerrainProps {
+  elev: string;
+  blockA: string;
+  blockB: string;
+  hind: string;
+  /** When true, pillar tiles alternate between blockA and blockB so both bespoke obstacles appear across pillar-only maps */
+  alternatePillars?: boolean;
+  /** Optional subtle yaw angle (radians) for blockA vehicle/feature orientation */
+  blockAYaw?: number;
+}
+
+export const MAP_TERRAIN_PROPS: Record<MapId, MapTerrainProps> = {
+  alley: {
+    elev: 'terrain_alley_elev',
+    blockA: 'terrain_alley_block_a', // Industrial Dumpster
+    blockB: 'terrain_alley_block_b', // Brick Chimney & Steam Vent
+    hind: 'terrain_alley_hind',
+    blockAYaw: 0.14,
+  },
+  manhattan: {
+    elev: 'terrain_manhattan_elev',
+    blockA: 'terrain_manhattan_block_a', // Classic NYC Yellow Checker Cab
+    blockB: 'terrain_manhattan_block_b', // Midtown Newsstand & Street Lamp
+    hind: 'terrain_manhattan_hind',
+    blockAYaw: 0.22,
+  },
+  helicarrier: {
+    elev: 'terrain_helicarrier_elev',
+    blockA: 'terrain_helicarrier_block_a', // Parked S.H.I.E.L.D. Quinjet
+    blockB: 'terrain_helicarrier_block_b', // Carrier Radar & CIWS Turret
+    hind: 'terrain_helicarrier_hind',
+    blockAYaw: 0.18,
+  },
+  latveria: {
+    elev: 'terrain_latveria_elev',
+    blockA: 'terrain_latveria_block_a', // Hooded Iron Doom-Monarch Statue
+    blockB: 'terrain_latveria_block_b', // Emerald Arcane Brazier Spire
+    hind: 'terrain_latveria_hind',
+    alternatePillars: true,
+  },
+  nexus: {
+    elev: 'terrain_nexus_elev',
+    blockA: 'terrain_nexus_block_a', // Spinning Golden Multiverse Portal
+    blockB: 'terrain_nexus_block_b', // Sanctum Relic & Astral Crystal Spire
+    hind: 'terrain_nexus_hind',
+    alternatePillars: true,
+  },
+  stark_plaza: {
+    elev: 'terrain_stark_elev',
+    blockA: 'terrain_stark_block_a', // Stark Tactical Hover-SUV
+    blockB: 'terrain_stark_block_b', // Holographic Arc-Reactor Pylon
+    hind: 'terrain_stark_hind',
+    blockAYaw: 0.2,
+  },
+  asgard_bifrost: {
+    elev: 'terrain_asgard_elev',
+    blockA: 'terrain_asgard_block_a', // Golden Asgardian Winged Gate Pillar
+    blockB: 'terrain_asgard_block_b', // Eternal Flame Brazier Monument
+    hind: 'terrain_asgard_hind',
+    alternatePillars: true,
+  },
+  wakanda_basin: {
+    elev: 'terrain_wakanda_elev',
+    blockA: 'terrain_wakanda_block_b', // Royal Talon Hover-Skiff ('van' slot)
+    blockB: 'terrain_wakanda_block_a', // Black Panther Vibranium Totem Spire ('pillar' slot)
+    hind: 'terrain_wakanda_hind',
+    blockAYaw: 0.16,
+  },
+  danger_room: {
+    elev: 'terrain_danger_elev',
+    blockA: 'terrain_danger_block_a', // Sentinel Mecha Head & Hydraulic Mount
+    blockB: 'terrain_danger_block_b', // Laser-Turret Emitter Tower
+    hind: 'terrain_danger_hind',
+    blockAYaw: 0.0,
+  },
+  titan_crater: {
+    elev: 'terrain_titan_elev',
+    blockA: 'terrain_titan_block_a', // Crashed Alien Q-Ship Rib & Engine Fin
+    blockB: 'terrain_titan_block_b', // Gravity-Shattered Alien Monolith
+    hind: 'terrain_titan_hind',
+    blockAYaw: 0.28,
+  },
+};
+
+export const ALL_TERRAIN_PROP_IDS: string[] = Array.from(
+  new Set(
+    Object.values(MAP_TERRAIN_PROPS).flatMap((p) => [p.elev, p.blockA, p.blockB, p.hind]),
+  ),
+);
+
+/** Resolves the bespoke map-tailored mesh ID and subtle yaw rotation for any tile prop. */
+export function resolveTilePropMesh(
+  mapId: MapId,
+  propVariant: string | undefined,
+  x: number,
+  y: number,
+): { meshId: string; rotY: number } | null {
+  if (!propVariant) return null;
+  const theme = MAP_TERRAIN_PROPS[mapId] ?? MAP_TERRAIN_PROPS.manhattan;
+  if (propVariant === 'elevated') {
+    return { meshId: theme.elev, rotY: 0 };
+  }
+  if (propVariant === 'rubble') {
+    return { meshId: theme.hind, rotY: ((x * 7 + y * 13) % 4) * (Math.PI / 2) };
+  }
+  if (propVariant === 'van') {
+    const sign = (x + y) % 2 === 0 ? 1 : -1;
+    return { meshId: theme.blockA, rotY: (theme.blockAYaw ?? 0) * sign };
+  }
+  if (propVariant === 'pillar') {
+    if (theme.alternatePillars) {
+      const useA = (x * 3 + y) % 2 === 0;
+      const rot = useA ? ((x % 2 === 0 ? 0 : Math.PI) * 0.25) : ((x + y) % 4) * (Math.PI / 2);
+      return { meshId: useA ? theme.blockA : theme.blockB, rotY: useA ? 0 : rot };
+    }
+    // Give non-directional pillars subtle quarter-turn variation while keeping front-facing kiosks readable
+    const rot = mapId === 'manhattan' || mapId === 'alley' ? ((x + y) % 2 === 0 ? 0 : Math.PI * 0.5) : ((x * 5 + y * 3) % 4) * (Math.PI / 2);
+    return { meshId: theme.blockB, rotY: rot };
+  }
+  return null;
+}
+
 export function getMapDefinition(mapId: MapId = DEFAULT_MAP_ID): MapDefinition {
   return MAPS[mapId] ?? MAPS[DEFAULT_MAP_ID];
 }

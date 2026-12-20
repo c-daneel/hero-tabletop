@@ -23,10 +23,17 @@ const MESH_NAMES = [
   'villain_thanos',
   'clix_base',
   'action_token',
-  'terrain_elevated',
-  'terrain_blocking_pillar',
-  'terrain_blocking_van',
-  'terrain_hindering_rubble',
+  // 40 bespoke map-tailored terrain props (4 per arena across all 10 arenas!)
+  'terrain_alley_elev', 'terrain_alley_block_a', 'terrain_alley_block_b', 'terrain_alley_hind',
+  'terrain_manhattan_elev', 'terrain_manhattan_block_a', 'terrain_manhattan_block_b', 'terrain_manhattan_hind',
+  'terrain_helicarrier_elev', 'terrain_helicarrier_block_a', 'terrain_helicarrier_block_b', 'terrain_helicarrier_hind',
+  'terrain_latveria_elev', 'terrain_latveria_block_a', 'terrain_latveria_block_b', 'terrain_latveria_hind',
+  'terrain_nexus_elev', 'terrain_nexus_block_a', 'terrain_nexus_block_b', 'terrain_nexus_hind',
+  'terrain_stark_elev', 'terrain_stark_block_a', 'terrain_stark_block_b', 'terrain_stark_hind',
+  'terrain_asgard_elev', 'terrain_asgard_block_a', 'terrain_asgard_block_b', 'terrain_asgard_hind',
+  'terrain_wakanda_elev', 'terrain_wakanda_block_a', 'terrain_wakanda_block_b', 'terrain_wakanda_hind',
+  'terrain_danger_elev', 'terrain_danger_block_a', 'terrain_danger_block_b', 'terrain_danger_hind',
+  'terrain_titan_elev', 'terrain_titan_block_a', 'terrain_titan_block_b', 'terrain_titan_hind',
 ];
 
 const meshes = MESH_NAMES.map((name) => {

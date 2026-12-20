@@ -265,7 +265,7 @@ async function runMobileSuite(browser, baseUrl) {
     await page.waitForFunction(() => Boolean(window.__CLIX_QA__), null, { timeout: 10000 });
     await waitFrames(page, 10);
     const vp = await page.evaluate(() => window.__CLIX_QA__.getViewport());
-    assert(vp.meshCount === 18, `Expected 18 baked Blender meshes (12 heroes + 6 props), got ${vp.meshCount}`);
+    assert(vp.meshCount === 54, `Expected 54 baked Blender meshes (12 heroes + 2 tabletop + 40 bespoke map terrain props), got ${vp.meshCount}`);
     assert(vp.glError === 0, `WebGL2 error on boot: ${vp.glError}`);
 
     // Verify 3D Hero-Tabletop showcase model is displayed above the center card and squad bar sits BELOW the cards!
@@ -784,7 +784,7 @@ async function runDesktopSuite(browser, baseUrl) {
     );
     await waitFrames(page, 10);
     const vp = await page.evaluate(() => window.__CLIX_QA__.getViewport());
-    assert(vp.loadedModelCount === 18, `Expected 18 loaded GLB models (12 heroes + 6 props), got ${vp.loadedModelCount}`);
+    assert(vp.loadedModelCount === 54, `Expected 54 loaded GLB models (12 heroes + 2 tabletop + 40 bespoke map terrain props), got ${vp.loadedModelCount}`);
     assert(vp.glError === 0, `WebGL error on desktop boot: ${vp.glError}`);
 
     // Verify Screen 1: 3D rotating showcase above cards + squad bar moved BELOW cards at the bottom!

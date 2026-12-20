@@ -6,7 +6,7 @@ import { sound } from '../audio/sound';
 import { createBattleMatTexture, createWoodTableTexture, type BaseDialModifiers } from './dialTexture';
 import { MiniatureRig } from './MiniatureRig';
 import { checkLineOfSight, faceToward, getBlueprint, getFigure } from '../game/engine';
-import { getMapDefinition } from '../game/map';
+import { ALL_TERRAIN_PROP_IDS, getMapDefinition, resolveTilePropMesh } from '../game/map';
 import { ROSTER } from '../game/roster';
 import type { CombatEvent, GameState, GridCoord } from '../game/types';
 
@@ -278,10 +278,7 @@ export class TabletopScene {
     const files = [
       './models/clix_base.glb',
       './models/action_token.glb',
-      './models/terrain_elevated.glb',
-      './models/terrain_blocking_pillar.glb',
-      './models/terrain_blocking_van.glb',
-      './models/terrain_hindering_rubble.glb',
+      ...ALL_TERRAIN_PROP_IDS.map((id) => `./models/${id}.glb`),
       ...Object.values(ROSTER).map((r) => r.modelFile),
     ];
 
@@ -459,23 +456,14 @@ export class TabletopScene {
         this.overlayGroup.add(hl);
         this.highlightMeshes.set(key, hl);
 
-        // Place sculpted Blender terrain prop
-        if (tile.propVariant) {
-          let modelUrl: string | null = null;
-          if (tile.propVariant === 'elevated') modelUrl = './models/terrain_elevated.glb';
-          else if (tile.propVariant === 'pillar') modelUrl = './models/terrain_blocking_pillar.glb';
-          else if (tile.propVariant === 'van') modelUrl = './models/terrain_blocking_van.glb';
-          else if (tile.propVariant === 'rubble') modelUrl = './models/terrain_hindering_rubble.glb';
-
-          const template = modelUrl ? this.loadedModels.get(modelUrl) : null;
+        // Place bespoke map-tailored Blender terrain prop
+        const resolvedProp = resolveTilePropMesh(state.mapId, tile.propVariant, x, y);
+        if (resolvedProp) {
+          const template = this.loadedModels.get(`./models/${resolvedProp.meshId}.glb`);
           if (template) {
             const prop = template.clone(true);
             prop.position.set(pos.x, 0, pos.z);
-            if (tile.propVariant === 'rubble') {
-              prop.rotation.y = ((x * 7 + y * 13) % 4) * (Math.PI / 2);
-            } else if (tile.propVariant === 'van') {
-              prop.rotation.y = Math.PI * 0.12;
-            }
+            prop.rotation.y = resolvedProp.rotY;
             prop.traverse((c) => {
               if ((c as THREE.Mesh).isMesh) {
                 const m = c as THREE.Mesh;
