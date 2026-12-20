@@ -106,16 +106,17 @@
   <!-- PRE-GAME HERO-TABLETOP STUDIO (Rotating 3D Model Above Fanned Hand of Cards + Arena Picker!) -->
   <div id="start-modal" class="fixed inset-0 flex flex-col justify-between pointer-events-none z-50">
     <!-- Top Studio Header -->
-    <div class="pointer-events-auto shrink-0 bg-[var(--card)]/90 backdrop-blur-md border-b border-[var(--border)] px-2 py-1.5 flex items-center justify-between gap-1">
+    <div class="pointer-events-auto shrink-0 bg-[var(--card)]/90 backdrop-blur-md border-b border-[var(--border)] px-2 py-1.5 flex items-center justify-between gap-1.5">
       <div class="flex items-center min-w-0">
-        <h1 class="text-sm font-black tracking-wide whitespace-nowrap">HERO <span class="text-[var(--warning)]">TABLETOP</span></h1>
+        <h1 class="text-xs font-black tracking-tight whitespace-nowrap">HERO <span class="text-[var(--warning)]">TABLETOP</span></h1>
       </div>
       <div class="flex items-center gap-1 shrink-0">
         <button id="btn-m-stage-hero" class="px-1.5 py-0.5 rounded-full text-xs font-bold bg-[var(--secondary)] text-[var(--warning)] border border-[var(--warning)] active:scale-95">3D</button>
+        <button id="btn-m-autorotate" class="px-1.5 py-0.5 rounded-full text-xs font-bold bg-[var(--secondary)] text-[var(--warning)] border border-[var(--warning)] active:scale-95" title="Toggle Auto-Rotate">⟳ Auto</button>
         <button id="btn-m-stage-arena" class="px-1.5 py-0.5 rounded-full text-xs font-bold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] active:scale-95">Map</button>
         <button id="btn-m-classic" class="px-1.5 py-0.5 rounded-full text-xs font-bold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] active:scale-95">Classic</button>
         <button id="btn-m-wave2" class="px-1.5 py-0.5 rounded-full text-xs font-bold bg-[var(--secondary)] text-[var(--warning)] border border-[var(--border)] active:scale-95">New 6</button>
-        <button id="btn-m-random" class="px-1.5 py-0.5 rounded-full text-xs font-bold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] active:scale-95" title="Random Squads">🎲</button>
+        <button id="btn-m-random" class="px-1 py-0.5 rounded-full text-xs font-bold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] active:scale-95" title="Random Squads">🎲</button>
       </div>
     </div>
 
@@ -2030,6 +2031,9 @@
   })();
   let showcaseBpId = null;
   let showcaseAngle = 0;
+  let showcasePitch = 0.16;
+  let showcaseZoom = 1.0;
+  let showcaseAutoRotate = true;
 
   // Textured Unit Quad (Y=0 plane, CCW upward normal +Y, UV 0..1)
   function createTexturedPlane(w, h) {
@@ -2774,27 +2778,30 @@
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
     // =======================================================================
-    // PRE-GAME SHOWCASE TURNTABLE MODE (Slowly Rotating 3D Hero-Tabletop Model Above Selected Card!)
+    // PRE-GAME SHOWCASE TURNTABLE MODE (Free 3D Spherical Orbit Camera + Toggleable Auto-Rotate!)
     // =======================================================================
     if (showcaseBpId && meshes.has(showcaseBpId)) {
-      showcaseAngle += dt * 0.65;
+      if (showcaseAutoRotate) showcaseAngle += dt * 0.65;
       const bp = ROSTER[showcaseBpId];
       const charMesh = meshes.get(showcaseBpId);
       const mBase = meshes.get('clix_base');
       const ambBoostS = isLightTheme ? 1.18 : 1.0;
 
-      // Frame the rotating 3D miniature squarely in the open upper showcase window above the center card!
+      // Full free 3D spherical orbit around the miniature's true 3D body center + vertical NDC lens shift
+      // so the hero stays pinned cleanly inside the open upper showcase window at ANY pitch angle!
       const aspect = Math.max(0.25, viewW / Math.max(1, viewH));
       const fovy = (40 * Math.PI) / 180;
       const isPortrait = viewH > viewW;
-      const scDist = isPortrait ? 9.15 : 6.9;
-      const scTx = 0;
-      const scTy = isPortrait ? -0.78 : -0.45;
-      const scTz = 0;
-      const scEx = 0, scEy = isPortrait ? 1.05 : 1.08, scEz = scDist;
+      const pivotY = 0.98;
+      const scDist = (isPortrait ? 9.5 : 7.0) * showcaseZoom;
+      const cp = Math.cos(showcasePitch);
+      const scEx = scDist * cp * Math.sin(showcaseAngle);
+      const scEy = pivotY + scDist * Math.sin(showcasePitch);
+      const scEz = scDist * cp * Math.cos(showcaseAngle);
       const scProj = new Float32Array(16), scView = new Float32Array(16), scVP = new Float32Array(16);
       mat4Perspective(scProj, fovy, aspect, 0.12, 60.0);
-      mat4LookAt(scView, scEx, scEy, scEz, scTx, scTy, scTz, 0, 1, 0);
+      scProj[9] = isPortrait ? -0.47 : -0.32;
+      mat4LookAt(scView, scEx, scEy, scEz, 0, pivotY, 0, 0, 1, 0);
       mat4Mul(scVP, scProj, scView);
 
       gl.enable(gl.DEPTH_TEST);
@@ -2815,16 +2822,16 @@
       const bob = (bp.hover ? 0.03 + Math.sin(elapsed * 2.8) * 0.025 : 0);
 
       // Pedestal disc with hero accent rim
-      mat4TRS(tmpMat4A, 0, 0, 0, 0, showcaseAngle * 0.35, 0, scScale * 0.92, scScale, scScale * 0.92);
+      mat4TRS(tmpMat4A, 0, 0, 0, 0, 0, 0, scScale * 0.92, scScale, scScale * 0.92);
       drawMeshInstance(showcasePedestalMesh, tmpMat4A, WHITE_TINT, teamColor, 0, 0);
 
-      // Physical Hero-Tabletop Click-Dial Base rotating slowly
-      mat4TRS(tmpMat4A, 0, 0.015, 0, 0, showcaseAngle, 0, scScale, scScale, scScale);
+      // Physical Hero-Tabletop Click-Dial Base
+      mat4TRS(tmpMat4A, 0, 0.015, 0, 0, 0, 0, scScale, scScale, scScale);
       drawMeshInstance(mBase, tmpMat4A, WHITE_TINT, teamColor, 0, 0);
 
-      // Sculpted Blender Superhero Miniature rotating smoothly atop the base!
+      // Sculpted Blender Superhero Miniature standing proudly atop the base!
       const charMat = new Float32Array(16);
-      mat4TRS(charMat, 0, (0.156 + bob) * scScale + 0.015, 0, 0, showcaseAngle, 0, scScale, scScale, scScale);
+      mat4TRS(charMat, 0, (0.156 + bob) * scScale + 0.015, 0, 0, 0, 0, scScale, scScale, scScale);
       drawMeshInstance(charMesh, charMat, WHITE_TINT, NO_TEAM, 0, 0);
 
       // Translucent Hero-Tabletop Effect Stand (Pass 1)
@@ -4398,10 +4405,14 @@
     document.getElementById('bottom-deck').classList.toggle('hidden', startVisible);
     const bHero = document.getElementById('btn-m-stage-hero');
     const bArena = document.getElementById('btn-m-stage-arena');
+    const bAuto = document.getElementById('btn-m-autorotate');
     bHero.style.borderColor = mStageMode === 'hero' ? 'var(--warning)' : 'var(--border)';
     bHero.style.color = mStageMode === 'hero' ? 'var(--warning)' : 'var(--foreground)';
     bArena.style.borderColor = mStageMode === 'arena' ? 'var(--warning)' : 'var(--border)';
     bArena.style.color = mStageMode === 'arena' ? 'var(--warning)' : 'var(--foreground)';
+    bAuto.textContent = showcaseAutoRotate ? '⟳ Auto' : '❚❚ Auto';
+    bAuto.style.borderColor = showcaseAutoRotate ? 'var(--warning)' : 'var(--border)';
+    bAuto.style.color = showcaseAutoRotate ? 'var(--warning)' : 'var(--muted-foreground)';
 
     if (!startVisible) {
       showcaseBpId = null;
@@ -4412,7 +4423,7 @@
     if (mStageMode === 'hero') {
       const bpId = ALL_ROSTER_IDS[mFocusedIdx];
       showcaseBpId = bpId;
-      document.getElementById('m-stage-pill').textContent = `⟳ ${ROSTER[bpId].name} • Drag to spin 360°`;
+      document.getElementById('m-stage-pill').textContent = `${showcaseAutoRotate ? '⟳' : '✋'} ${ROSTER[bpId].name} • Drag freely in 3D • Pinch zoom`;
     } else {
       showcaseBpId = null;
       loadMapGpuAssets(selectedMapId);
@@ -4700,6 +4711,11 @@
     sound.select(); renderSquadDraft(); if (mStageMode === 'arena') updateMobileStudioStage();
   };
   document.getElementById('btn-m-stage-hero').onclick = () => { mStageMode = 'hero'; sound.select(); updateMobileStudioStage(); };
+  document.getElementById('btn-m-autorotate').onclick = () => {
+    showcaseAutoRotate = !showcaseAutoRotate;
+    sound.select();
+    updateMobileStudioStage();
+  };
   document.getElementById('btn-m-stage-arena').onclick = () => { mStageMode = 'arena'; sound.select(); updateMobileStudioStage(); };
   document.getElementById('btn-m-hand-prev').onclick = () => {
     mFocusedIdx = (mFocusedIdx - 1 + ALL_ROSTER_IDS.length) % ALL_ROSTER_IDS.length;
@@ -4709,18 +4725,62 @@
     mFocusedIdx = (mFocusedIdx + 1) % ALL_ROSTER_IDS.length;
     mStageMode = 'hero'; sound.select(); renderMobileCardHand(); updateMobileStudioStage();
   };
-  // Touch/mouse drag across upper 3D showcase stage spins the Hero-Tabletop miniature 360°!
-  let mStageDragX = null;
+  // Free full-3D orbit (yaw + pitch + 2-finger pinch / wheel zoom!) on upper showcase stage; dragging disables auto-rotate!
+  const mStagePtrs = new Map();
+  let mStageStart = null, mStagePinch = null;
   const mStageEl = document.getElementById('m-3d-stage');
-  mStageEl.addEventListener('pointerdown', (e) => { mStageDragX = e.clientX; try { mStageEl.setPointerCapture(e.pointerId); } catch (_) {} });
-  mStageEl.addEventListener('pointermove', (e) => {
-    if (mStageDragX === null) return;
-    const dx = e.clientX - mStageDragX; mStageDragX = e.clientX;
-    if (mStageMode === 'hero') showcaseAngle += dx * 0.015;
-    else cam.targetYaw -= dx * 0.01;
+  mStageEl.addEventListener('pointerdown', (e) => {
+    try { mStageEl.setPointerCapture(e.pointerId); } catch (_) {}
+    mStagePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (mStagePtrs.size === 1) { mStageStart = { x: e.clientX, y: e.clientY }; mStagePinch = null; }
+    else if (mStagePtrs.size === 2) {
+      const [a, b] = Array.from(mStagePtrs.values());
+      mStagePinch = Math.hypot(a.x - b.x, a.y - b.y);
+    }
   });
-  mStageEl.addEventListener('pointerup', () => { mStageDragX = null; });
-  mStageEl.addEventListener('pointercancel', () => { mStageDragX = null; });
+  mStageEl.addEventListener('pointermove', (e) => {
+    if (!mStagePtrs.has(e.pointerId)) return;
+    const prev = mStagePtrs.get(e.pointerId);
+    mStagePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (mStagePtrs.size === 1) {
+      const dx = e.clientX - prev.x;
+      const dy = e.clientY - prev.y;
+      if (mStageStart && Math.hypot(e.clientX - mStageStart.x, e.clientY - mStageStart.y) > 3) {
+        if (showcaseAutoRotate) {
+          showcaseAutoRotate = false;
+          updateMobileStudioStage();
+        }
+      }
+      if (mStageMode === 'hero') {
+        showcaseAngle -= dx * 0.012;
+        showcasePitch = Math.max(-0.68, Math.min(1.42, showcasePitch + dy * 0.011));
+      } else {
+        cam.targetYaw -= dx * 0.01;
+        cam.targetPitch = Math.max(0.24, Math.min(1.32, cam.targetPitch + dy * 0.008));
+      }
+    } else if (mStagePtrs.size === 2) {
+      const [a, b] = Array.from(mStagePtrs.values());
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (mStagePinch) {
+        if (mStageMode === 'hero') showcaseZoom = Math.max(0.52, Math.min(1.45, showcaseZoom - (d - mStagePinch) * 0.004));
+        else cam.targetDist = Math.max(4.5, Math.min(getMaxCamDist(), cam.targetDist - (d - mStagePinch) * 0.03));
+      }
+      mStagePinch = d;
+    }
+  });
+  const endStagePtr = (e) => {
+    mStagePtrs.delete(e.pointerId);
+    if (mStagePtrs.size < 2) mStagePinch = null;
+    if (mStagePtrs.size === 0) mStageStart = null;
+  };
+  mStageEl.addEventListener('pointerup', endStagePtr);
+  mStageEl.addEventListener('pointercancel', endStagePtr);
+  mStageEl.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    if (mStageMode === 'hero') showcaseZoom = Math.max(0.52, Math.min(1.45, showcaseZoom + e.deltaY * 0.001));
+    else cam.targetDist = Math.max(4.5, Math.min(getMaxCamDist(), cam.targetDist + e.deltaY * 0.008));
+  }, { passive: false });
 
   document.getElementById('btn-m-close-card').onclick = () => closeHeroCardModal();
   document.getElementById('m-hero-card-modal').onclick = (e) => { if (e.target.id === 'm-hero-card-modal') closeHeroCardModal(); };
@@ -4830,6 +4890,9 @@
       targets: Array.from(targetSet),
       showcaseBpId,
       showcaseAngle,
+      showcasePitch,
+      showcaseZoom,
+      showcaseAutoRotate,
       focusedCardId: ALL_ROSTER_IDS[mFocusedIdx],
       aiDynamicEnemy,
       p1Draft: [...selectedHeroes],
@@ -4884,7 +4947,7 @@
     requestAnimationFrame(loop);
     const dt = Math.min(0.05, (now - lastTs) / 1000);
     lastTs = now;
-    if (!started) cam.targetYaw = Math.sin(now * 0.00028) * 0.34;
+    if (!started && showcaseAutoRotate && mStageMode === 'arena') cam.targetYaw += dt * 0.28;
     renderFrame(dt, now * 0.001);
   }
   requestAnimationFrame(loop);

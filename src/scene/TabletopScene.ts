@@ -89,7 +89,10 @@ export class TabletopScene {
   private showcaseBpId: string | null = null;
   private showcaseRingMat: THREE.MeshBasicMaterial | null = null;
   private showcaseLight: THREE.PointLight | null = null;
-  private showcaseSpinAngle = 0;
+  private showcaseYaw = 0;
+  private showcasePitch = 0.16;
+  private showcaseDist = 8.8;
+  private showcaseAutoRotate = true;
 
   private readonly tileMeshes = new Map<string, THREE.Mesh>();
   private readonly highlightMeshes = new Map<string, THREE.Mesh>();
@@ -468,11 +471,13 @@ export class TabletopScene {
   public resetCamera(): void {
     this.camOverride = null;
     if (this.showcaseBpId) {
-      this.camera.position.set(0, 1.18, 7.6);
-      this.controls.target.set(0, 0.06, 0);
-      this.controls.update();
+      this.showcaseYaw = 0;
+      this.showcasePitch = 0.16;
+      this.showcaseDist = 8.8;
+      this.applyShowcaseCamera();
       return;
     }
+    this.camera.clearViewOffset();
     // Scale camera framing smoothly from compact 8x6 alleys up to XL 14x10 arenas
     const scale = Math.max(this.boardWidth / 10, this.boardHeight / 8);
     this.camera.position.set(0, 9.6 * scale, 10.0 * scale);
@@ -480,10 +485,27 @@ export class TabletopScene {
     this.controls.update();
   }
 
+  private applyShowcaseCamera(): void {
+    const w = Math.max(1, this.container.clientWidth);
+    const h = Math.max(1, this.container.clientHeight);
+    const pivotY = 1.05;
+    const cp = Math.cos(this.showcasePitch);
+    const ex = this.showcaseDist * cp * Math.sin(this.showcaseYaw);
+    const ey = pivotY + this.showcaseDist * Math.sin(this.showcasePitch);
+    const ez = this.showcaseDist * cp * Math.cos(this.showcaseYaw);
+    this.camera.aspect = w / h;
+    // Shift lens vertically so the true 3D orbit pivot stays centered in the open upper showcase window!
+    this.camera.setViewOffset(w, h, 0, Math.round(h * 0.185), w, h);
+    this.camera.position.set(ex, ey, ez);
+    this.controls.target.set(0, pivotY, 0);
+    this.camera.lookAt(0, pivotY, 0);
+  }
+
   /**
    * Enters or exits the pre-game Hero-Tabletop Showcase Turntable mode.
-   * When blueprintId is set, displays the real sculpted 3D Hero-Tabletop miniature slowly rotating
-   * centered in the upper stage directly above the fanned Hand of Hero-Tabletop Cards!
+   * When blueprintId is set, displays the real sculpted 3D Hero-Tabletop miniature
+   * centered in the upper stage directly above the fanned Hand of Hero-Tabletop Cards,
+   * supporting free full-3D spherical orbit (yaw + pitch + zoom) and toggleable auto-rotate!
    */
   public setShowcaseModel(blueprintId: string | null): void {
     if (blueprintId === this.showcaseBpId) return;
@@ -503,6 +525,7 @@ export class TabletopScene {
       this.fxGroup.visible = true;
       this.losGroup.visible = true;
       this.controls.enabled = true;
+      this.camera.clearViewOffset();
       this.resetCamera();
       return;
     }
@@ -530,8 +553,8 @@ export class TabletopScene {
 
     const rig = new MiniatureRig(previewFig, bp, baseTemplate, charTemplate, tokenTemplate);
     rig.root.position.set(0, 0.01, 0);
-    rig.root.scale.setScalar(1.18);
-    rig.root.rotation.y = this.showcaseSpinAngle;
+    rig.root.scale.setScalar(1.02);
+    rig.root.rotation.y = 0;
     this.showcaseRig = rig;
     this.showcaseGroup.add(rig.root);
 
@@ -546,22 +569,40 @@ export class TabletopScene {
     this.showcaseGroup.visible = true;
     this.controls.enabled = false;
     this.camOverride = null;
-    // Frame the rotating miniature cleanly in the upper-center viewport directly above the center Hero-Tabletop card
-    this.camera.position.set(0, 1.18, 7.6);
-    this.controls.target.set(0, 0.06, 0);
-    this.camera.lookAt(0, 0.06, 0);
-    this.controls.update();
+    this.applyShowcaseCamera();
   }
 
-  public spinShowcase(deltaRad: number): void {
-    this.showcaseSpinAngle += deltaRad;
-    if (this.showcaseRig) {
-      this.showcaseRig.root.rotation.y = this.showcaseSpinAngle;
-    }
+  public orbitShowcase(deltaYaw: number, deltaPitch: number): void {
+    this.showcaseYaw += deltaYaw;
+    this.showcasePitch = Math.max(-0.68, Math.min(1.42, this.showcasePitch + deltaPitch));
+    if (this.showcaseBpId) this.applyShowcaseCamera();
   }
 
-  public getShowcaseState(): { blueprintId: string | null; angle: number } {
-    return { blueprintId: this.showcaseBpId, angle: this.showcaseSpinAngle };
+  public zoomShowcase(deltaDist: number): void {
+    this.showcaseDist = Math.max(3.4, Math.min(11.0, this.showcaseDist + deltaDist));
+    if (this.showcaseBpId) this.applyShowcaseCamera();
+  }
+
+  public setShowcaseAutoRotate(enabled: boolean): void {
+    this.showcaseAutoRotate = enabled;
+  }
+
+  public getShowcaseState(): {
+    blueprintId: string | null;
+    angle: number;
+    yaw: number;
+    pitch: number;
+    dist: number;
+    autoRotate: boolean;
+  } {
+    return {
+      blueprintId: this.showcaseBpId,
+      angle: this.showcaseYaw,
+      yaw: this.showcaseYaw,
+      pitch: this.showcasePitch,
+      dist: this.showcaseDist,
+      autoRotate: this.showcaseAutoRotate,
+    };
   }
 
   /** Read-only QA projection helper for automated visual/E2E click tests */
@@ -2296,7 +2337,12 @@ export class TabletopScene {
     const h = this.container.clientHeight;
     if (w <= 0 || h <= 0) return;
     this.camera.aspect = w / h;
-    this.camera.updateProjectionMatrix();
+    if (this.showcaseBpId) {
+      this.applyShowcaseCamera();
+    } else {
+      this.camera.clearViewOffset();
+      this.camera.updateProjectionMatrix();
+    }
     this.renderer.setSize(w, h);
   };
 
@@ -2306,10 +2352,12 @@ export class TabletopScene {
       const dt = Math.min(0.05, this.clock.getDelta());
       const elapsed = this.clock.elapsedTime;
 
-      // Update showcase turntable miniature (slowly rotates above the center card!)
+      // Update showcase turntable miniature (auto-orbits when enabled, always supports free 3D drag!)
       if (this.showcaseBpId && this.showcaseRig) {
-        this.showcaseSpinAngle += dt * 0.62;
-        this.showcaseRig.root.rotation.y = this.showcaseSpinAngle;
+        if (this.showcaseAutoRotate) {
+          this.showcaseYaw += dt * 0.62;
+          this.applyShowcaseCamera();
+        }
         this.showcaseRig.update(dt, elapsed);
       }
 

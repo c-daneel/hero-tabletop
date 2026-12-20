@@ -270,11 +270,35 @@ async function runMobileSuite(browser, baseUrl) {
 
     // Verify 3D Hero-Tabletop showcase model is displayed above the center card and slowly rotating!
     const st1 = await page.evaluate(() => window.__CLIX_QA__.getState());
-    assert(st1.showcaseBpId === 'hero_thor' && st1.focusedCardId === 'hero_thor', `Expected Thor in 3D showcase on boot, got ${JSON.stringify(st1)}`);
+    assert(st1.showcaseBpId === 'hero_thor' && st1.focusedCardId === 'hero_thor' && st1.showcaseAutoRotate === true, `Expected Thor auto-rotating in 3D showcase on boot, got ${JSON.stringify(st1)}`);
     const shot = await capture(page, '01_mobile_start.png', 'Mobile Hand-of-Cards Studio + Rotating 3D Thor');
     await waitFrames(page, 16);
     const st2 = await page.evaluate(() => window.__CLIX_QA__.getState());
     assert(st2.showcaseAngle > st1.showcaseAngle + 0.05, `3D showcase model did not rotate! angle1=${st1.showcaseAngle}, angle2=${st2.showcaseAngle}`);
+
+    // Drag diagonally across the 3D stage -> verifies free 3D pitch+yaw rotation AND disables auto-rotate!
+    const stageBox = await page.locator('#m-3d-stage').boundingBox();
+    assert(stageBox, 'Mobile 3D stage bounding box missing');
+    const sx = stageBox.x + stageBox.width * 0.5;
+    const sy = stageBox.y + stageBox.height * 0.5;
+    await page.mouse.move(sx, sy);
+    await page.mouse.down();
+    await page.mouse.move(sx + 64, sy + 52, { steps: 10 });
+    await page.mouse.up();
+    await waitFrames(page, 4);
+    const stDrag = await page.evaluate(() => window.__CLIX_QA__.getState());
+    assert(stDrag.showcaseAutoRotate === false, 'Dragging 3D showcase must disable auto-rotate!');
+    assert(Math.abs(stDrag.showcasePitch - st2.showcasePitch) > 0.25, `Vertical 3D pitch did not rotate freely! pitch ${st2.showcasePitch} -> ${stDrag.showcasePitch}`);
+    await waitFrames(page, 14);
+    const stStill = await page.evaluate(() => window.__CLIX_QA__.getState());
+    assert(Math.abs(stStill.showcaseAngle - stDrag.showcaseAngle) < 0.001, `Auto-rotate did not stay paused after drag: ${stDrag.showcaseAngle} -> ${stStill.showcaseAngle}`);
+    const shotOrbit = await capture(page, '01c_mobile_free3d_orbit.png', 'Mobile Free 3D Pitched Orbit (Auto-Rotate Paused)');
+
+    // Tap top Auto-Rotate toggle button beside 3D -> re-enables auto-rotate cleanly!
+    await page.click('#btn-m-autorotate');
+    await waitFrames(page, 14);
+    const stAutoOn = await page.evaluate(() => window.__CLIX_QA__.getState());
+    assert(stAutoOn.showcaseAutoRotate === true && stAutoOn.showcaseAngle > stStill.showcaseAngle + 0.04, `Auto-rotate toggle did not resume rotation! ${JSON.stringify(stAutoOn)}`);
 
     // Tap next Hero-Tabletop card in fanned hand -> 3D rotating miniature & center card abilities swap!
     await page.click('#btn-m-hand-next');
@@ -293,7 +317,7 @@ async function runMobileSuite(browser, baseUrl) {
     const nextEnemy = [...st4.p2Draft].sort().join(',');
     assert(st4.p2Draft.length === 3 && nextEnemy !== prevEnemy, `Enemy reroll did not vary rival squad: ${prevEnemy} vs ${nextEnemy}`);
     assert(st4.p2Draft.every((id) => !st4.p1Draft.includes(id)), 'AI enemy overlapped player heroes!');
-    return { renderer: vp.renderer, meshCount: vp.meshCount, rotatedDelta: +(st2.showcaseAngle - st1.showcaseAngle).toFixed(2), shot: shot.fileName, shot2: shot2.fileName };
+    return { renderer: vp.renderer, meshCount: vp.meshCount, pitchDelta: +(stDrag.showcasePitch - st2.showcasePitch).toFixed(2), shot: shot.fileName, shotOrbit: shotOrbit.fileName, shot2: shot2.fileName };
   });
 
   await runCase('mobile', '02_start_match_dynamic_enemy_and_viewport_sync', async () => {
@@ -734,11 +758,35 @@ async function runDesktopSuite(browser, baseUrl) {
 
     // Verify 3D rotating showcase miniature is live above the center Hero-Tabletop card!
     const st1 = await page.evaluate(() => window.__CLIX_QA__.getState());
-    assert(st1.showcase.blueprintId === 'hero_thor' && st1.focusedCardId === 'hero_thor', `Expected desktop Thor showcase on boot: ${JSON.stringify(st1.showcase)}`);
+    assert(st1.showcase.blueprintId === 'hero_thor' && st1.focusedCardId === 'hero_thor' && st1.showcase.autoRotate === true, `Expected desktop Thor auto-rotating on boot: ${JSON.stringify(st1.showcase)}`);
     const shotStudio = await capture(page, '10b_desktop_card_hand_studio.png', 'Desktop Card Hand Studio — Rotating 3D Thor');
     await waitFrames(page, 14);
     const st2 = await page.evaluate(() => window.__CLIX_QA__.getState());
     assert(st2.showcase.angle > st1.showcase.angle + 0.04, `Desktop showcase 3D model did not rotate! ${st1.showcase.angle} -> ${st2.showcase.angle}`);
+
+    // Drag diagonally across Desktop 3D showcase -> free 3D pitch + yaw orbit AND disables auto-rotate!
+    const dBox = await page.locator('#studio-3d-stage').boundingBox();
+    assert(dBox, 'Desktop 3D stage box missing');
+    const dsx = dBox.x + dBox.width * 0.5;
+    const dsy = dBox.y + dBox.height * 0.5;
+    await page.mouse.move(dsx, dsy);
+    await page.mouse.down();
+    await page.mouse.move(dsx + 80, dsy + 60, { steps: 10 });
+    await page.mouse.up();
+    await waitFrames(page, 4);
+    const stDrag = await page.evaluate(() => window.__CLIX_QA__.getState());
+    assert(stDrag.showcase.autoRotate === false, 'Desktop drag must disable auto-rotate!');
+    assert(Math.abs(stDrag.showcase.pitch - st2.showcase.pitch) > 0.25, `Desktop 3D pitch did not rotate freely! ${st2.showcase.pitch} -> ${stDrag.showcase.pitch}`);
+    await waitFrames(page, 14);
+    const stStill = await page.evaluate(() => window.__CLIX_QA__.getState());
+    assert(Math.abs(stStill.showcase.angle - stDrag.showcase.angle) < 0.001, 'Desktop auto-rotate did not stay paused after drag!');
+    const shotOrbit = await capture(page, '10d_desktop_free3d_orbit.png', 'Desktop Free 3D Pitched Orbit (Auto-Rotate Paused)');
+
+    // Click top Auto-Rotate toggle button beside 3D Hero -> resumes auto-rotate!
+    await page.click('#btn-autorotate');
+    await waitFrames(page, 14);
+    const stAutoOn = await page.evaluate(() => window.__CLIX_QA__.getState());
+    assert(stAutoOn.showcase.autoRotate === true && stAutoOn.showcase.angle > stStill.showcase.angle + 0.03, `Desktop auto-rotate toggle failed! ${JSON.stringify(stAutoOn.showcase)}`);
 
     // Click another card in the fanned hand -> verify 3D miniature swaps & card abilities update!
     await page.click('#btn-hand-next');
@@ -755,7 +803,7 @@ async function runDesktopSuite(browser, baseUrl) {
     assert(stMatch.log.some((l) => l.includes('Enemy AI drafted')), `Desktop AI dynamic draft log missing: ${JSON.stringify(stMatch.log)}`);
     const shot = await capture(page, '11_desktop_board.png', 'Desktop 3D Tabletop — Battle Start');
     const px = await assertRenderedCanvasNonBlank(page, path.join(OUT_DIR, shot.fileName), '#viewport canvas', 'desktop_board');
-    return { loadedModels: vp.loadedModelCount, shotStudio: shotStudio.fileName, shotSwitch: shotSwitch.fileName, px, ...shot };
+    return { loadedModels: vp.loadedModelCount, pitchDelta: +(stDrag.showcase.pitch - st2.showcase.pitch).toFixed(2), shotStudio: shotStudio.fileName, shotOrbit: shotOrbit.fileName, shotSwitch: shotSwitch.fileName, px, ...shot };
   });
 
   await runCase('desktop', '02_elevated_front_wall_click_opponent_lock_and_cards', async () => {

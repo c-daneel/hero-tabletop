@@ -87,6 +87,7 @@ const btnEditP2 = document.getElementById('btn-edit-p2') as HTMLButtonElement;
 const btnEnemyAiToggle = document.getElementById('btn-enemy-ai-toggle') as HTMLButtonElement;
 const btnEnemyReroll = document.getElementById('btn-enemy-reroll') as HTMLButtonElement;
 const btnStageHero = document.getElementById('btn-stage-hero') as HTMLButtonElement;
+const btnAutoRotate = document.getElementById('btn-autorotate') as HTMLButtonElement;
 const btnStageArena = document.getElementById('btn-stage-arena') as HTMLButtonElement;
 const studio3dStage = document.getElementById('studio-3d-stage')!;
 const studioStagePill = document.getElementById('studio-stage-pill')!;
@@ -1121,11 +1122,18 @@ function renderHeroCardModal(): void {
   `;
 }
 
+function syncAutoRotateButton(): void {
+  const on = tabletop.getShowcaseState().autoRotate;
+  btnAutoRotate.classList.toggle('active', on);
+  btnAutoRotate.textContent = on ? '⟳ Auto' : '⏸ Auto';
+}
+
 function updateStudio3DStage(): void {
   if (!assetsLoaded) return;
   const overlayVisible = !startOverlay.classList.contains('hidden');
   btnStageHero.classList.toggle('active', studioStageMode === 'hero');
   btnStageArena.classList.toggle('active', studioStageMode === 'arena');
+  syncAutoRotateButton();
 
   if (!overlayVisible) {
     tabletop.setShowcaseModel(null);
@@ -1136,7 +1144,8 @@ function updateStudio3DStage(): void {
     const bpId = ALL_ROSTER_IDS[focusedCardIdx];
     const bp = ROSTER[bpId];
     tabletop.setShowcaseModel(bpId);
-    studioStagePill.textContent = `⟳ ${bp.name} (#${String(focusedCardIdx + 1).padStart(3, '0')}) • Rotating 3D Hero-Tabletop Miniature • Drag to Spin`;
+    const autoOn = tabletop.getShowcaseState().autoRotate;
+    studioStagePill.textContent = `${autoOn ? '⟳' : '✋'} ${bp.name} (#${String(focusedCardIdx + 1).padStart(3, '0')}) • Drag freely in 3D • Scroll to zoom`;
   } else {
     tabletop.setShowcaseModel(null);
     refreshPreviewDiorama();
@@ -1541,6 +1550,12 @@ btnStageHero.onclick = () => {
   sound.playUiSelect();
   updateStudio3DStage();
 };
+btnAutoRotate.onclick = () => {
+  const next = !tabletop.getShowcaseState().autoRotate;
+  tabletop.setShowcaseAutoRotate(next);
+  sound.playUiSelect();
+  updateStudio3DStage();
+};
 btnStageArena.onclick = () => {
   studioStageMode = 'arena';
   sound.playUiSelect();
@@ -1562,10 +1577,12 @@ btnHandNext.onclick = () => {
   updateStudio3DStage();
 };
 
-// Drag horizontally on the open 3D Showcase Stage to spin the Hero-Tabletop miniature 360°!
-let stageDragX: number | null = null;
+// Drag freely in full 3D (yaw + pitch!) on the open Showcase Stage; dragging disables auto-rotate!
+let stageDragPos: { x: number; y: number } | null = null;
+let stageDragStart: { x: number; y: number } | null = null;
 studio3dStage.addEventListener('pointerdown', (e) => {
-  stageDragX = e.clientX;
+  stageDragPos = { x: e.clientX, y: e.clientY };
+  stageDragStart = { x: e.clientX, y: e.clientY };
   try {
     studio3dStage.setPointerCapture(e.pointerId);
   } catch {
@@ -1573,17 +1590,35 @@ studio3dStage.addEventListener('pointerdown', (e) => {
   }
 });
 studio3dStage.addEventListener('pointermove', (e) => {
-  if (stageDragX === null || studioStageMode !== 'hero') return;
-  const dx = e.clientX - stageDragX;
-  stageDragX = e.clientX;
-  tabletop.spinShowcase(dx * 0.014);
+  if (!stageDragPos || studioStageMode !== 'hero') return;
+  const dx = e.clientX - stageDragPos.x;
+  const dy = e.clientY - stageDragPos.y;
+  stageDragPos = { x: e.clientX, y: e.clientY };
+  if (stageDragStart && Math.hypot(e.clientX - stageDragStart.x, e.clientY - stageDragStart.y) > 3) {
+    if (tabletop.getShowcaseState().autoRotate) {
+      tabletop.setShowcaseAutoRotate(false);
+      updateStudio3DStage();
+    }
+  }
+  tabletop.orbitShowcase(-dx * 0.011, dy * 0.011);
 });
 studio3dStage.addEventListener('pointerup', () => {
-  stageDragX = null;
+  stageDragPos = null;
+  stageDragStart = null;
 });
 studio3dStage.addEventListener('pointercancel', () => {
-  stageDragX = null;
+  stageDragPos = null;
+  stageDragStart = null;
 });
+studio3dStage.addEventListener(
+  'wheel',
+  (e) => {
+    if (studioStageMode !== 'hero') return;
+    e.preventDefault();
+    tabletop.zoomShowcase(e.deltaY * 0.004);
+  },
+  { passive: false },
+);
 
 btnCamMode.onclick = () => {
   tabletop.cinematicCamEnabled = !tabletop.cinematicCamEnabled;
