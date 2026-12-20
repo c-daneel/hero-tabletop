@@ -91,8 +91,13 @@ export class TabletopScene {
   private showcaseLight: THREE.PointLight | null = null;
   private showcaseYaw = 0;
   private showcasePitch = 0.16;
-  private showcaseDist = 8.8;
+  private showcaseDist = 8.4;
   private showcaseAutoRotate = true;
+  private showcaseCenterYRatio = 0.28;
+  private arenaPreviewPane: { cx: number; cy: number; width: number; height: number } | null = null;
+  private arenaPreviewYaw = 0.28;
+  private arenaPreviewPitch = 0.66;
+  private arenaPreviewDist = 15.2;
 
   private readonly tileMeshes = new Map<string, THREE.Mesh>();
   private readonly highlightMeshes = new Map<string, THREE.Mesh>();
@@ -473,8 +478,15 @@ export class TabletopScene {
     if (this.showcaseBpId) {
       this.showcaseYaw = 0;
       this.showcasePitch = 0.16;
-      this.showcaseDist = 8.8;
+      this.showcaseDist = 8.4;
       this.applyShowcaseCamera();
+      return;
+    }
+    if (this.arenaPreviewPane) {
+      this.arenaPreviewYaw = 0.28;
+      this.arenaPreviewPitch = 0.66;
+      this.arenaPreviewDist = this.getDefaultArenaPreviewDist();
+      this.applyArenaPreviewCamera();
       return;
     }
     this.camera.clearViewOffset();
@@ -483,6 +495,14 @@ export class TabletopScene {
     this.camera.position.set(0, 9.6 * scale, 10.0 * scale);
     this.controls.target.set(0, 0.25, 0.55 * scale);
     this.controls.update();
+  }
+
+  private getDefaultArenaPreviewDist(): number {
+    const w = Math.max(1, this.container.clientWidth);
+    const paneW = this.arenaPreviewPane ? Math.max(300, this.arenaPreviewPane.width) : w;
+    const widthFactor = Math.min(1.55, Math.max(1.0, (w * 0.72) / paneW));
+    const boardScale = Math.max(this.boardWidth / 10, this.boardHeight / 8);
+    return 14.6 * boardScale * widthFactor;
   }
 
   private applyShowcaseCamera(): void {
@@ -495,10 +515,68 @@ export class TabletopScene {
     const ez = this.showcaseDist * cp * Math.cos(this.showcaseYaw);
     this.camera.aspect = w / h;
     // Shift lens vertically so the true 3D orbit pivot stays centered in the open upper showcase window!
-    this.camera.setViewOffset(w, h, 0, Math.round(h * 0.185), w, h);
+    const yOff = Math.round(h * (0.5 - this.showcaseCenterYRatio));
+    this.camera.setViewOffset(w, h, 0, yOff, w, h);
     this.camera.position.set(ex, ey, ez);
     this.controls.target.set(0, pivotY, 0);
     this.camera.lookAt(0, pivotY, 0);
+  }
+
+  private applyArenaPreviewCamera(): void {
+    if (!this.arenaPreviewPane) return;
+    const w = Math.max(1, this.container.clientWidth);
+    const h = Math.max(1, this.container.clientHeight);
+    const pivotY = 0.22;
+    const cp = Math.cos(this.arenaPreviewPitch);
+    const ex = this.arenaPreviewDist * cp * Math.sin(this.arenaPreviewYaw);
+    const ey = pivotY + this.arenaPreviewDist * Math.sin(this.arenaPreviewPitch);
+    const ez = this.arenaPreviewDist * cp * Math.cos(this.arenaPreviewYaw);
+    this.camera.aspect = w / h;
+    const xOff = Math.round(w * 0.5 - this.arenaPreviewPane.cx);
+    const yOff = Math.round(h * 0.5 - this.arenaPreviewPane.cy);
+    this.camera.setViewOffset(w, h, xOff, yOff, w, h);
+    this.camera.position.set(ex, ey, ez);
+    this.controls.target.set(0, pivotY, 0);
+    this.camera.lookAt(0, pivotY, 0);
+  }
+
+  public setShowcaseCenterYRatio(ratio: number): void {
+    this.showcaseCenterYRatio = Math.max(0.18, Math.min(0.45, ratio));
+    if (this.showcaseBpId) this.applyShowcaseCamera();
+  }
+
+  public setArenaPreviewFraming(
+    pane: { cx: number; cy: number; width: number; height: number } | null,
+    resetDist = false,
+  ): void {
+    this.arenaPreviewPane = pane;
+    if (!pane) {
+      if (!this.showcaseBpId) {
+        this.controls.enabled = true;
+        this.camera.clearViewOffset();
+        this.camera.updateProjectionMatrix();
+      }
+      return;
+    }
+    this.controls.enabled = false;
+    this.camOverride = null;
+    if (resetDist) {
+      this.arenaPreviewDist = this.getDefaultArenaPreviewDist();
+    }
+    this.applyArenaPreviewCamera();
+  }
+
+  public orbitArenaPreview(deltaYaw: number, deltaPitch: number): void {
+    this.arenaPreviewYaw += deltaYaw;
+    this.arenaPreviewPitch = Math.max(0.24, Math.min(1.42, this.arenaPreviewPitch + deltaPitch));
+    if (this.arenaPreviewPane) this.applyArenaPreviewCamera();
+  }
+
+  public zoomArenaPreview(deltaDist: number): void {
+    const minD = 7.2;
+    const maxD = 28.0;
+    this.arenaPreviewDist = Math.max(minD, Math.min(maxD, this.arenaPreviewDist + deltaDist));
+    if (this.arenaPreviewPane) this.applyArenaPreviewCamera();
   }
 
   /**
@@ -524,9 +602,14 @@ export class TabletopScene {
       this.figuresGroup.visible = true;
       this.fxGroup.visible = true;
       this.losGroup.visible = true;
-      this.controls.enabled = true;
-      this.camera.clearViewOffset();
-      this.resetCamera();
+      if (this.arenaPreviewPane) {
+        this.controls.enabled = false;
+        this.applyArenaPreviewCamera();
+      } else {
+        this.controls.enabled = true;
+        this.camera.clearViewOffset();
+        this.resetCamera();
+      }
       return;
     }
 
@@ -2339,6 +2422,8 @@ export class TabletopScene {
     this.camera.aspect = w / h;
     if (this.showcaseBpId) {
       this.applyShowcaseCamera();
+    } else if (this.arenaPreviewPane) {
+      this.applyArenaPreviewCamera();
     } else {
       this.camera.clearViewOffset();
       this.camera.updateProjectionMatrix();
@@ -2352,13 +2437,16 @@ export class TabletopScene {
       const dt = Math.min(0.05, this.clock.getDelta());
       const elapsed = this.clock.elapsedTime;
 
-      // Update showcase turntable miniature (auto-orbits when enabled, always supports free 3D drag!)
+      // Update showcase turntable miniature OR framed Arena preview (auto-orbits when enabled, always supports free 3D drag!)
       if (this.showcaseBpId && this.showcaseRig) {
         if (this.showcaseAutoRotate) {
           this.showcaseYaw += dt * 0.62;
           this.applyShowcaseCamera();
         }
         this.showcaseRig.update(dt, elapsed);
+      } else if (this.arenaPreviewPane && this.showcaseAutoRotate) {
+        this.arenaPreviewYaw += dt * 0.22;
+        this.applyArenaPreviewCamera();
       }
 
       // Update all articulated miniatures

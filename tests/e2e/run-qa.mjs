@@ -268,10 +268,14 @@ async function runMobileSuite(browser, baseUrl) {
     assert(vp.meshCount === 18, `Expected 18 baked Blender meshes (12 heroes + 6 props), got ${vp.meshCount}`);
     assert(vp.glError === 0, `WebGL2 error on boot: ${vp.glError}`);
 
-    // Verify 3D Hero-Tabletop showcase model is displayed above the center card and slowly rotating!
+    // Verify 3D Hero-Tabletop showcase model is displayed above the center card and squad bar sits BELOW the cards!
     const st1 = await page.evaluate(() => window.__CLIX_QA__.getState());
-    assert(st1.showcaseBpId === 'hero_thor' && st1.focusedCardId === 'hero_thor' && st1.showcaseAutoRotate === true, `Expected Thor auto-rotating in 3D showcase on boot, got ${JSON.stringify(st1)}`);
-    const shot = await capture(page, '01_mobile_start.png', 'Mobile Hand-of-Cards Studio + Rotating 3D Thor');
+    assert(st1.showcaseBpId === 'hero_thor' && st1.focusedCardId === 'hero_thor' && st1.showcaseAutoRotate === true && st1.studioStep === 'hero', `Expected Thor auto-rotating on Screen 1, got ${JSON.stringify(st1)}`);
+    const handBox = await page.locator('#m-card-hand-wrap').boundingBox();
+    const teamsBox = await page.locator('#m-teams-bar').boundingBox();
+    assert(handBox && teamsBox && teamsBox.y >= handBox.y + handBox.height - 2, `Mobile squad bar must sit below card hand! hand=${JSON.stringify(handBox)} teams=${JSON.stringify(teamsBox)}`);
+    assert(await page.locator('#m-screen-arena').evaluate((el) => el.classList.contains('hidden')), 'Arena screen should be hidden on Step 1');
+    const shot = await capture(page, '01_mobile_start.png', 'Mobile Screen 1: Card Hand + 3D Thor + Bottom Squad Bar');
     await waitFrames(page, 16);
     const st2 = await page.evaluate(() => window.__CLIX_QA__.getState());
     assert(st2.showcaseAngle > st1.showcaseAngle + 0.05, `3D showcase model did not rotate! angle1=${st1.showcaseAngle}, angle2=${st2.showcaseAngle}`);
@@ -321,6 +325,27 @@ async function runMobileSuite(browser, baseUrl) {
   });
 
   await runCase('mobile', '02_start_match_dynamic_enemy_and_viewport_sync', async () => {
+    // Advance from Screen 1 (Heroes) -> Screen 2 (Arena Selection: vertical list left + big map picture right!)
+    await page.click('#btn-m-next-arena');
+    await waitFrames(page, 10);
+    const stArena = await page.evaluate(() => window.__CLIX_QA__.getState());
+    assert(stArena.studioStep === 'arena' && stArena.showcaseBpId === null, `Expected Mobile Screen 2 arena step, got ${JSON.stringify(stArena)}`);
+    const listBox = await page.locator('#m-arena-list-col').boundingBox();
+    const prevBox = await page.locator('#m-arena-preview-col').boundingBox();
+    assert(listBox && prevBox && listBox.x + listBox.width <= prevBox.x + 2, `Mobile vertical map list must be left of map preview! list=${JSON.stringify(listBox)} prev=${JSON.stringify(prevBox)}`);
+    const b0 = await page.locator('#mobile-map-picker [data-map]').nth(0).boundingBox();
+    const b1 = await page.locator('#mobile-map-picker [data-map]').nth(1).boundingBox();
+    assert(b0 && b1 && b1.y >= b0.y + b0.height - 2, 'Mobile arena list items must stack vertically!');
+
+    // Click Castle Doom in vertical list -> big map picture updates!
+    await page.locator('#mobile-map-picker [data-map="latveria"]').click();
+    await waitFrames(page, 12);
+    assert((await page.locator('#mobile-map-meta').innerText()).includes('Castle Doom'), 'Mobile big map preview title did not update to Castle Doom');
+    const shotArena = await capture(page, '01d_mobile_arena_screen.png', 'Mobile Screen 2: Vertical Map List + Big Selected Map Picture');
+
+    // Select Downtown Manhattan and launch battle vs AI!
+    await page.locator('#mobile-map-picker [data-map="manhattan"]').click();
+    await waitFrames(page, 6);
     await page.click('#btn-play-ai');
     await waitFrames(page, 8);
     const st = await page.evaluate(() => window.__CLIX_QA__.getState());
@@ -341,7 +366,7 @@ async function runMobileSuite(browser, baseUrl) {
     assert(Math.abs(vp.viewH - vp.rectH) <= 1, `viewH (${vp.viewH}) != rectH (${vp.rectH})`);
     const shot = await capture(page, '02_mobile_board.png', 'Mobile Match Start & Live Viewport Sync');
     const px = await assertRenderedCanvasNonBlank(page, path.join(OUT_DIR, shot.fileName), '#arena-canvas', 'mobile_board');
-    return { rect: `${Math.round(vp.rectW)}x${Math.round(vp.rectH)}`, canvas: `${vp.canvasW}x${vp.canvasH}`, enemyDrafted: p2Bps, px, ...shot };
+    return { rect: `${Math.round(vp.rectW)}x${Math.round(vp.rectH)}`, canvas: `${vp.canvasW}x${vp.canvasH}`, enemyDrafted: p2Bps, shotArena: shotArena.fileName, px, ...shot };
   });
 
   await runCase('mobile', '03_move_spiderman_exact_street_tile', async () => {
@@ -499,6 +524,8 @@ async function runMobileSuite(browser, baseUrl) {
         await page.click('#btn-m-wave2');
         await waitFrames(page, 2);
       }
+      await page.click('#btn-m-next-arena');
+      await waitFrames(page, 4);
       await page.locator(`#mobile-map-picker [data-map="${mc.id}"]`).click();
       await waitFrames(page, 3);
       await page.click('#btn-play-ai');
@@ -518,6 +545,8 @@ async function runMobileSuite(browser, baseUrl) {
     await waitFrames(page, 3);
     await page.click('#btn-m-classic');
     await waitFrames(page, 2);
+    await page.click('#btn-m-next-arena');
+    await waitFrames(page, 4);
     await page.locator('#mobile-map-picker [data-map="alley"]').click();
     await waitFrames(page, 3);
     await page.click('#btn-play-ai');
@@ -632,6 +661,8 @@ async function runMobileSuite(browser, baseUrl) {
     await page.click('#btn-menu');
     await waitFrames(page, 3);
     await page.click('#btn-m-classic');
+    await page.click('#btn-m-next-arena');
+    await waitFrames(page, 4);
     await page.locator('#mobile-map-picker [data-map="alley"]').click();
     await waitFrames(page, 3);
     await page.click('#btn-play-2p');
@@ -745,7 +776,7 @@ async function runDesktopSuite(browser, baseUrl) {
     await page.goto(`${baseUrl}/dist/index.html`, { waitUntil: 'domcontentloaded', timeout: 25000 });
     await page.waitForFunction(
       () => {
-        const btn = document.getElementById('btn-start-ai');
+        const btn = document.getElementById('btn-next-arena');
         return btn && !btn.disabled && window.__CLIX_QA__;
       },
       null,
@@ -756,10 +787,14 @@ async function runDesktopSuite(browser, baseUrl) {
     assert(vp.loadedModelCount === 18, `Expected 18 loaded GLB models (12 heroes + 6 props), got ${vp.loadedModelCount}`);
     assert(vp.glError === 0, `WebGL error on desktop boot: ${vp.glError}`);
 
-    // Verify 3D rotating showcase miniature is live above the center Hero-Tabletop card!
+    // Verify Screen 1: 3D rotating showcase above cards + squad bar moved BELOW cards at the bottom!
     const st1 = await page.evaluate(() => window.__CLIX_QA__.getState());
-    assert(st1.showcase.blueprintId === 'hero_thor' && st1.focusedCardId === 'hero_thor' && st1.showcase.autoRotate === true, `Expected desktop Thor auto-rotating on boot: ${JSON.stringify(st1.showcase)}`);
-    const shotStudio = await capture(page, '10b_desktop_card_hand_studio.png', 'Desktop Card Hand Studio — Rotating 3D Thor');
+    assert(st1.showcase.blueprintId === 'hero_thor' && st1.focusedCardId === 'hero_thor' && st1.showcase.autoRotate === true && st1.studioStep === 'heroes', `Expected desktop Thor auto-rotating on Screen 1: ${JSON.stringify(st1.showcase)}`);
+    const dHandBox = await page.locator('.card-hand-stage').boundingBox();
+    const dTeamsBox = await page.locator('.studio-teams-bar').boundingBox();
+    assert(dHandBox && dTeamsBox && dTeamsBox.y >= dHandBox.y + dHandBox.height - 2, `Desktop squad bar must sit below card hand! hand=${JSON.stringify(dHandBox)} teams=${JSON.stringify(dTeamsBox)}`);
+    assert(await page.locator('#studio-screen-arena').evaluate((el) => el.classList.contains('hidden')), 'Desktop Arena screen must be hidden on Step 1');
+    const shotStudio = await capture(page, '10b_desktop_card_hand_studio.png', 'Desktop Screen 1: 3D Thor + Fanned Cards + Bottom Squad Bar');
     await waitFrames(page, 14);
     const st2 = await page.evaluate(() => window.__CLIX_QA__.getState());
     assert(st2.showcase.angle > st1.showcase.angle + 0.04, `Desktop showcase 3D model did not rotate! ${st1.showcase.angle} -> ${st2.showcase.angle}`);
@@ -795,7 +830,28 @@ async function runDesktopSuite(browser, baseUrl) {
     assert(st3.focusedCardId === 'hero_ironman' && st3.showcase.blueprintId === 'hero_ironman', `Expected Iron Man in desktop showcase, got ${JSON.stringify(st3.showcase)}`);
     const shotSwitch = await capture(page, '10c_desktop_card_hand_ironman.png', 'Desktop Card Hand — Iron Man + Rotating 3D Model');
 
-    // Start battle vs AI -> verify AI dynamically drafts 3 unique rivals disjoint from player!
+    // Advance from Screen 1 (Heroes) -> Screen 2 (Arena Selection: vertical map list left + big map picture right!)
+    await page.click('#btn-next-arena');
+    await waitFrames(page, 12);
+    const stArena = await page.evaluate(() => window.__CLIX_QA__.getState());
+    assert(stArena.studioStep === 'arena' && stArena.showcase.blueprintId === null, `Expected Desktop Screen 2 arena step, got ${JSON.stringify(stArena)}`);
+    const dListBox = await page.locator('.arena-list-panel').boundingBox();
+    const dPrevBox = await page.locator('.arena-preview-panel').boundingBox();
+    assert(dListBox && dPrevBox && dListBox.x + dListBox.width <= dPrevBox.x + 2, `Desktop vertical map list must be left of big map preview! list=${JSON.stringify(dListBox)} prev=${JSON.stringify(dPrevBox)}`);
+    assert(dPrevBox.width > dListBox.width * 1.6, `Desktop right map preview must be a big showcase (>1.6x list width)! list=${dListBox.width} prev=${dPrevBox.width}`);
+    const db0 = await page.locator('#map-picker-grid [data-map-id]').nth(0).boundingBox();
+    const db1 = await page.locator('#map-picker-grid [data-map-id]').nth(1).boundingBox();
+    assert(db0 && db1 && db1.y >= db0.y + db0.height - 2, 'Desktop arena list items must stack vertically!');
+
+    // Select Castle Doom in vertical list -> verify big map preview updates and capture screenshot!
+    await page.locator('#map-picker-grid [data-map-id="latveria"]').click();
+    await waitFrames(page, 12);
+    assert((await page.locator('#arena-preview-name').innerText()).includes('Castle Doom'), 'Desktop big map preview title did not update to Castle Doom');
+    const shotArena = await capture(page, '10e_desktop_arena_screen.png', 'Desktop Screen 2: Vertical Map List + Big 3D Selected Map');
+
+    // Switch back to Downtown Manhattan and start battle vs AI!
+    await page.locator('#map-picker-grid [data-map-id="manhattan"]').click();
+    await waitFrames(page, 8);
     await page.click('#btn-start-ai');
     await waitFrames(page, 10);
     const stMatch = await page.evaluate(() => window.__CLIX_QA__.getState());
@@ -803,7 +859,7 @@ async function runDesktopSuite(browser, baseUrl) {
     assert(stMatch.log.some((l) => l.includes('Enemy AI drafted')), `Desktop AI dynamic draft log missing: ${JSON.stringify(stMatch.log)}`);
     const shot = await capture(page, '11_desktop_board.png', 'Desktop 3D Tabletop — Battle Start');
     const px = await assertRenderedCanvasNonBlank(page, path.join(OUT_DIR, shot.fileName), '#viewport canvas', 'desktop_board');
-    return { loadedModels: vp.loadedModelCount, pitchDelta: +(stDrag.showcase.pitch - st2.showcase.pitch).toFixed(2), shotStudio: shotStudio.fileName, shotOrbit: shotOrbit.fileName, shotSwitch: shotSwitch.fileName, px, ...shot };
+    return { loadedModels: vp.loadedModelCount, pitchDelta: +(stDrag.showcase.pitch - st2.showcase.pitch).toFixed(2), shotStudio: shotStudio.fileName, shotOrbit: shotOrbit.fileName, shotSwitch: shotSwitch.fileName, shotArena: shotArena.fileName, px, ...shot };
   });
 
   await runCase('desktop', '02_elevated_front_wall_click_opponent_lock_and_cards', async () => {
@@ -867,6 +923,8 @@ async function runDesktopSuite(browser, baseUrl) {
       await waitFrames(page, 3);
       await page.click('#btn-preset-wave2');
       await waitFrames(page, 2);
+      await page.click('#btn-next-arena');
+      await waitFrames(page, 5);
       await page.locator(`#map-picker-grid [data-map-id="${dm.id}"]`).click();
       await waitFrames(page, 4);
       await page.click('#btn-start-ai');
@@ -884,6 +942,8 @@ async function runDesktopSuite(browser, baseUrl) {
     await page.click('#btn-new-match');
     await waitFrames(page, 3);
     await page.click('#btn-preset-classic');
+    await page.click('#btn-next-arena');
+    await waitFrames(page, 5);
     await page.locator('#map-picker-grid [data-map-id="alley"]').click();
     await waitFrames(page, 4);
     await page.click('#btn-start-hotseat');

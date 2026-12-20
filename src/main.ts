@@ -74,8 +74,24 @@ const combatLogList = document.getElementById('combat-log-list')!;
 
 const startOverlay = document.getElementById('start-overlay')!;
 const loadingStatus = document.getElementById('loading-status')!;
+const studioScreenHeroes = document.getElementById('studio-screen-heroes')!;
+const studioScreenArena = document.getElementById('studio-screen-arena')!;
+const btnStepHeroes = document.getElementById('btn-step-heroes') as HTMLButtonElement;
+const btnStepArena = document.getElementById('btn-step-arena') as HTMLButtonElement;
+const heroStepPresets = document.getElementById('hero-step-presets')!;
+const btnNextArena = document.getElementById('btn-next-arena') as HTMLButtonElement;
+const nextArenaSub = document.getElementById('next-arena-sub')!;
+const btnBackHeroes = document.getElementById('btn-back-heroes') as HTMLButtonElement;
 const mapPickerGrid = document.getElementById('map-picker-grid')!;
+const arenaPreviewStage = document.getElementById('arena-preview-stage')!;
+const arenaPreviewName = document.getElementById('arena-preview-name')!;
+const arenaPreviewSize = document.getElementById('arena-preview-size')!;
+const arenaPreviewTiles = document.getElementById('arena-preview-tiles')!;
 const selectedMapTagline = document.getElementById('selected-map-tagline')!;
+const arenaTerrainPills = document.getElementById('arena-terrain-pills')!;
+const arenaBlueprintCanvas = document.getElementById('arena-blueprint-canvas') as HTMLCanvasElement;
+const arenaStagePill = document.getElementById('arena-stage-pill')!;
+const arenaMatchupSummary = document.getElementById('arena-matchup-summary')!;
 const heroDraftPts = document.getElementById('hero-draft-pts')!;
 const villainDraftPts = document.getElementById('villain-draft-pts')!;
 const trayP1 = document.getElementById('tray-p1')!;
@@ -88,7 +104,6 @@ const btnEnemyAiToggle = document.getElementById('btn-enemy-ai-toggle') as HTMLB
 const btnEnemyReroll = document.getElementById('btn-enemy-reroll') as HTMLButtonElement;
 const btnStageHero = document.getElementById('btn-stage-hero') as HTMLButtonElement;
 const btnAutoRotate = document.getElementById('btn-autorotate') as HTMLButtonElement;
-const btnStageArena = document.getElementById('btn-stage-arena') as HTMLButtonElement;
 const studio3dStage = document.getElementById('studio-3d-stage')!;
 const studioStagePill = document.getElementById('studio-stage-pill')!;
 const cardHandFan = document.getElementById('card-hand-fan')!;
@@ -126,7 +141,7 @@ let lastAiEnemyIds: string[] = [];
 let enemyStrategyLabel = 'AI Chooses Dynamically';
 let editingTeam: 'heroes' | 'villains' = 'heroes';
 let focusedCardIdx = 0;
-let studioStageMode: 'hero' | 'arena' = 'hero';
+let studioStep: 'heroes' | 'arena' = 'heroes';
 let heroCardModalFigId: string | null = null;
 let state: GameState = createInitialGameState('vs_ai', selectedMapId, selectedHeroes, selectedVillains);
 let assetsLoaded = false;
@@ -1128,29 +1143,173 @@ function syncAutoRotateButton(): void {
   btnAutoRotate.textContent = on ? '⟳ Auto' : '⏸ Auto';
 }
 
-function updateStudio3DStage(): void {
+function drawArenaBlueprint(mapId: MapId): void {
+  const m = getMapDefinition(mapId);
+  const ctx = arenaBlueprintCanvas.getContext('2d');
+  if (!ctx) return;
+  const cw = arenaBlueprintCanvas.width;
+  const ch = arenaBlueprintCanvas.height;
+  ctx.clearRect(0, 0, cw, ch);
+
+  const bgPalette: Record<MapId, string> = {
+    alley: '#1c1917',
+    manhattan: '#1e293b',
+    helicarrier: '#0f2438',
+    latveria: '#0d261f',
+    nexus: '#1e1635',
+  };
+  ctx.fillStyle = bgPalette[mapId] ?? '#111827';
+  ctx.fillRect(0, 0, cw, ch);
+
+  const pad = 8;
+  const cell = Math.min((cw - pad * 2) / m.width, (ch - pad * 2) / m.height);
+  const ox = Math.floor((cw - cell * m.width) * 0.5);
+  const oy = Math.floor((ch - cell * m.height) * 0.5);
+
+  ctx.fillStyle = 'rgba(239, 68, 68, 0.22)';
+  ctx.fillRect(ox, oy, cell * m.width, cell);
+  ctx.fillStyle = 'rgba(59, 130, 246, 0.22)';
+  ctx.fillRect(ox, oy + cell * (m.height - 1), cell * m.width, cell);
+
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x <= m.width; x++) {
+    ctx.beginPath();
+    ctx.moveTo(ox + x * cell, oy);
+    ctx.lineTo(ox + x * cell, oy + m.height * cell);
+    ctx.stroke();
+  }
+  for (let y = 0; y <= m.height; y++) {
+    ctx.beginPath();
+    ctx.moveTo(ox, oy + y * cell);
+    ctx.lineTo(ox + m.width * cell, oy + y * cell);
+    ctx.stroke();
+  }
+
+  for (const [x, y] of m.hindering) {
+    ctx.fillStyle = 'rgba(34, 197, 94, 0.72)';
+    ctx.fillRect(ox + x * cell + 1.5, oy + y * cell + 1.5, cell - 3, cell - 3);
+  }
+  for (const [x, y] of m.elevated) {
+    ctx.fillStyle = 'rgba(245, 158, 11, 0.88)';
+    ctx.fillRect(ox + x * cell + 1, oy + y * cell + 1, cell - 2, cell - 2);
+  }
+  for (const [x, y] of m.blocking) {
+    ctx.fillStyle = 'rgba(239, 68, 68, 0.9)';
+    ctx.fillRect(ox + x * cell + 1.5, oy + y * cell + 1.5, cell - 3, cell - 3);
+  }
+
+  for (const sp of m.heroSpawns) {
+    ctx.fillStyle = '#60a5fa';
+    ctx.beginPath();
+    ctx.arc(ox + (sp.x + 0.5) * cell, oy + (sp.y + 0.5) * cell, Math.max(2.6, cell * 0.28), 0, Math.PI * 2);
+    ctx.fill();
+  }
+  for (const sp of m.villainSpawns) {
+    ctx.fillStyle = '#f87171';
+    ctx.beginPath();
+    ctx.arc(ox + (sp.x + 0.5) * cell, oy + (sp.y + 0.5) * cell, Math.max(2.6, cell * 0.28), 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.strokeStyle = m.trimColor;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(ox, oy, cell * m.width, cell * m.height);
+}
+
+function renderArenaMatchupSummary(): void {
+  const p1Names = selectedHeroes.map((id) => ROSTER[id]?.name ?? id).join(' • ');
+  const p2Text = aiDynamicEnemy
+    ? `🤖 Enemy AI (${enemyStrategyLabel})`
+    : selectedVillains.map((id) => ROSTER[id]?.name ?? id).join(' • ');
+  arenaMatchupSummary.innerHTML = `
+    <span class="matchup-team-p1">${p1Names}</span>
+    <span class="matchup-vs">VS</span>
+    <span class="matchup-team-p2">${p2Text}</span>
+  `;
+}
+
+function syncStudioViewportFraming(resetArenaDist = false): void {
+  if (!assetsLoaded || startOverlay.classList.contains('hidden')) return;
+  const vpRect = viewportEl.getBoundingClientRect();
+  if (vpRect.width <= 0 || vpRect.height <= 0) return;
+
+  if (studioStep === 'heroes') {
+    const r = studio3dStage.getBoundingClientRect();
+    if (r.height > 40) {
+      const cyRatio = (r.top - vpRect.top + r.height * 0.48) / vpRect.height;
+      tabletop.setShowcaseCenterYRatio(cyRatio);
+    }
+  } else {
+    const r = arenaPreviewStage.getBoundingClientRect();
+    if (r.width > 120 && r.height > 120) {
+      tabletop.setArenaPreviewFraming(
+        {
+          cx: r.left - vpRect.left + r.width * 0.5,
+          cy: r.top - vpRect.top + r.height * 0.57,
+          width: r.width,
+          height: r.height,
+        },
+        resetArenaDist,
+      );
+    }
+  }
+}
+
+function setStudioStep(step: 'heroes' | 'arena'): void {
+  const readyP1 = selectedHeroes.length === 3;
+  const readyP2 = aiDynamicEnemy || selectedVillains.length === 3;
+  if (step === 'arena' && (!readyP1 || !readyP2)) return;
+
+  studioStep = step;
+  const isArena = step === 'arena';
+  studioScreenHeroes.classList.toggle('hidden', isArena);
+  studioScreenArena.classList.toggle('hidden', !isArena);
+  startOverlay.classList.toggle('arena-mode', isArena);
+  heroStepPresets.classList.toggle('hidden', isArena);
+
+  btnStepHeroes.classList.toggle('active', !isArena);
+  btnStepHeroes.classList.toggle('done', isArena);
+  btnStepHeroes.setAttribute('aria-selected', String(!isArena));
+  btnStepArena.classList.toggle('active', isArena);
+  btnStepArena.setAttribute('aria-selected', String(isArena));
+
+  btnStageHero.textContent = isArena ? '🏙️ 3D' : '🧍 3D';
+  btnStageHero.title = isArena ? 'Reset 3D Arena camera' : 'Reset 3D Hero angle';
+
+  if (isArena) {
+    renderMapPicker();
+    renderArenaMatchupSummary();
+  }
+  updateStudio3DStage(true);
+}
+
+function updateStudio3DStage(resetArenaDist = false): void {
   if (!assetsLoaded) return;
   const overlayVisible = !startOverlay.classList.contains('hidden');
-  btnStageHero.classList.toggle('active', studioStageMode === 'hero');
-  btnStageArena.classList.toggle('active', studioStageMode === 'arena');
   syncAutoRotateButton();
 
   if (!overlayVisible) {
+    tabletop.setArenaPreviewFraming(null);
     tabletop.setShowcaseModel(null);
     return;
   }
 
-  if (studioStageMode === 'hero') {
+  const autoOn = tabletop.getShowcaseState().autoRotate;
+
+  if (studioStep === 'heroes') {
+    tabletop.setArenaPreviewFraming(null);
     const bpId = ALL_ROSTER_IDS[focusedCardIdx];
     const bp = ROSTER[bpId];
     tabletop.setShowcaseModel(bpId);
-    const autoOn = tabletop.getShowcaseState().autoRotate;
     studioStagePill.textContent = `${autoOn ? '⟳' : '✋'} ${bp.name} (#${String(focusedCardIdx + 1).padStart(3, '0')}) • Drag freely in 3D • Scroll to zoom`;
+    requestAnimationFrame(() => syncStudioViewportFraming(false));
   } else {
     tabletop.setShowcaseModel(null);
     refreshPreviewDiorama();
     const m = getMapDefinition(selectedMapId);
-    studioStagePill.textContent = `🏙️ ${m.name} (${m.sizeLabel}) • Live 3D Arena Preview`;
+    arenaStagePill.textContent = `${autoOn ? '⟳' : '✋'} ${m.name} (${m.sizeLabel}) • Drag freely in 3D • Scroll to zoom`;
+    requestAnimationFrame(() => syncStudioViewportFraming(resetArenaDist));
   }
 }
 
@@ -1160,7 +1319,11 @@ function refreshPreviewDiorama(): void {
   const p2 = selectedVillains.length === 3 ? selectedVillains : [...VILLAIN_SQUAD_IDS];
   state = createInitialGameState(state.mode, selectedMapId, p1, p2);
   tabletop.buildFromState(state);
-  tabletop.resetCamera();
+  if (studioStep === 'arena') {
+    syncStudioViewportFraming(false);
+  } else {
+    tabletop.resetCamera();
+  }
 }
 
 function toggleCardInEditingSquad(bpId: string): void {
@@ -1184,7 +1347,10 @@ function toggleCardInEditingSquad(bpId: string): void {
 
   sound.playUiSelect();
   renderSquadDraft();
-  if (studioStageMode === 'arena') refreshPreviewDiorama();
+  if (studioStep === 'arena') {
+    renderArenaMatchupSummary();
+    refreshPreviewDiorama();
+  }
 }
 
 function renderCardHand(): void {
@@ -1252,8 +1418,8 @@ function renderCardHand(): void {
     const sign = Math.sign(offset);
     const absO = Math.abs(offset);
     const tx = sign * (215 + (absO - 1) * 78);
-    const ty = absO * 13;
-    const rot = offset * 4.8;
+    const ty = absO * 6;
+    const rot = offset * 4.2;
     const zIdx = 20 - absO;
     const badge = selectedHeroes.includes(wId)
       ? `<span class="hc-fan-badge p1">YOURS</span>`
@@ -1319,7 +1485,6 @@ function renderCardHand(): void {
   cardHandFan.querySelectorAll<HTMLButtonElement>('[data-hand-idx]').forEach((btn) => {
     btn.onclick = () => {
       focusedCardIdx = Number(btn.dataset.handIdx);
-      studioStageMode = 'hero';
       sound.playUiSelect();
       renderCardHand();
       updateStudio3DStage();
@@ -1381,7 +1546,6 @@ function renderSquadDraft(): void {
         const idx = ALL_ROSTER_IDS.indexOf(id as (typeof ALL_ROSTER_IDS)[number]);
         if (idx >= 0) {
           focusedCardIdx = idx;
-          studioStageMode = 'hero';
           sound.playUiSelect();
           renderCardHand();
           updateStudio3DStage();
@@ -1407,22 +1571,49 @@ function renderSquadDraft(): void {
 
   const readyP1 = selectedHeroes.length === 3;
   const readyP2 = aiDynamicEnemy || selectedVillains.length === 3;
+  const canAdvance = assetsLoaded && readyP1 && readyP2;
+  btnNextArena.disabled = !canAdvance;
+  btnStepArena.disabled = !canAdvance;
+  nextArenaSub.textContent = !readyP1
+    ? `Pick ${3 - selectedHeroes.length} more hero${3 - selectedHeroes.length === 1 ? '' : 'es'} first`
+    : !readyP2
+    ? `Pick ${3 - selectedVillains.length} more enemy hero${3 - selectedVillains.length === 1 ? '' : 'es'}`
+    : `Next: Pick from 5 arenas (${getMapDefinition(selectedMapId).name})`;
   if (assetsLoaded) {
     btnStartAi.disabled = !readyP1 || !readyP2;
     btnStartHotseat.disabled = !readyP1 || selectedVillains.length !== 3;
   }
 
   renderCardHand();
+  renderArenaMatchupSummary();
 }
 
 function renderMapPicker(): void {
   const activeMap = getMapDefinition(selectedMapId);
+  arenaPreviewName.textContent = activeMap.name;
+  arenaPreviewSize.textContent = activeMap.sizeLabel;
+  arenaPreviewTiles.textContent = `${activeMap.width * activeMap.height} Tiles`;
   selectedMapTagline.textContent = activeMap.tagline;
+  arenaTerrainPills.innerHTML = `
+    <span class="arena-stat-chip">▲ ${activeMap.elevated.length} Elevated</span>
+    <span class="arena-stat-chip">■ ${activeMap.blocking.length} Blocking</span>
+    <span class="arena-stat-chip">░ ${activeMap.hindering.length} Cover</span>
+  `;
+  drawArenaBlueprint(selectedMapId);
+
   mapPickerGrid.innerHTML = MAP_LIST.map(
     (m) => `
-      <button class="map-card${m.id === selectedMapId ? ' selected' : ''}" data-map-id="${m.id}" style="border-top: 3px solid ${m.trimColor}">
-        <span class="map-card-size">${m.sizeLabel}</span>
-        <span class="map-card-name">${m.name}</span>
+      <button class="arena-list-item${m.id === selectedMapId ? ' selected' : ''}" data-map-id="${m.id}" style="border-left-color:${m.trimColor}">
+        <div class="arena-item-top">
+          <span class="arena-item-name">${m.name}</span>
+          <span class="arena-item-size">${m.sizeLabel}</span>
+        </div>
+        <div class="arena-item-tagline">${m.tagline}</div>
+        <div class="arena-item-stats">
+          <span class="arena-stat-chip">▲ ${m.elevated.length} Elev</span>
+          <span class="arena-stat-chip">■ ${m.blocking.length} Block</span>
+          <span class="arena-stat-chip">░ ${m.hindering.length} Cover</span>
+        </div>
       </button>
     `,
   ).join('');
@@ -1431,10 +1622,9 @@ function renderMapPicker(): void {
     btn.onclick = () => {
       const nextId = btn.dataset.mapId as MapId;
       selectedMapId = nextId;
-      studioStageMode = 'arena';
       sound.playUiSelect();
       renderMapPicker();
-      updateStudio3DStage();
+      updateStudio3DStage(true);
     };
   });
 }
@@ -1456,6 +1646,7 @@ function startNewMatch(mode: GameMode): void {
     return;
   }
 
+  tabletop.setArenaPreviewFraming(null);
   tabletop.setShowcaseModel(null);
   closeHeroCardModal();
   state = createInitialGameState(mode, selectedMapId, selectedHeroes, enemyIds);
@@ -1482,16 +1673,38 @@ function startNewMatch(mode: GameMode): void {
 
 btnStartAi.disabled = true;
 btnStartHotseat.disabled = true;
+btnNextArena.disabled = true;
+btnStepArena.disabled = true;
 
 btnStartAi.onclick = () => startNewMatch('vs_ai');
 btnStartHotseat.onclick = () => startNewMatch('hotseat');
+btnNextArena.onclick = () => {
+  sound.playUiSelect();
+  setStudioStep('arena');
+};
+btnBackHeroes.onclick = () => {
+  sound.playUiSelect();
+  setStudioStep('heroes');
+};
+btnStepHeroes.onclick = () => {
+  if (studioStep !== 'heroes') {
+    sound.playUiSelect();
+    setStudioStep('heroes');
+  }
+};
+btnStepArena.onclick = () => {
+  if (studioStep !== 'arena') {
+    sound.playUiSelect();
+    setStudioStep('arena');
+  }
+};
 btnRematchAi.onclick = () => startNewMatch('vs_ai');
 btnRematchHotseat.onclick = () => startNewMatch('hotseat');
 btnVictoryMenu.onclick = () => {
   victoryOverlay.classList.add('hidden');
   startOverlay.classList.remove('hidden');
   renderSquadDraft();
-  updateStudio3DStage();
+  setStudioStep('heroes');
 };
 btnEndTurn.onclick = () => handleEndTurn();
 btnTopCards.onclick = () => {
@@ -1508,7 +1721,7 @@ btnNewMatch.onclick = () => {
   closeHeroCardModal();
   startOverlay.classList.remove('hidden');
   renderSquadDraft();
-  updateStudio3DStage();
+  setStudioStep('heroes');
 };
 
 btnEditP1.onclick = () => {
@@ -1534,7 +1747,7 @@ btnEnemyAiToggle.onclick = () => {
   }
   sound.playUiSelect();
   renderSquadDraft();
-  if (studioStageMode === 'arena') refreshPreviewDiorama();
+  if (studioStep === 'arena') refreshPreviewDiorama();
 };
 btnEnemyReroll.onclick = () => {
   const pick = chooseAiSquad(selectedHeroes, { prevEnemyIds: selectedVillains });
@@ -1542,13 +1755,12 @@ btnEnemyReroll.onclick = () => {
   enemyStrategyLabel = `${pick.strategyLabel} • ${pick.totalPoints}pt`;
   sound.playUiSelect();
   renderSquadDraft();
-  if (studioStageMode === 'arena') refreshPreviewDiorama();
+  if (studioStep === 'arena') refreshPreviewDiorama();
 };
 
 btnStageHero.onclick = () => {
-  studioStageMode = 'hero';
   sound.playUiSelect();
-  updateStudio3DStage();
+  tabletop.resetCamera();
 };
 btnAutoRotate.onclick = () => {
   const next = !tabletop.getShowcaseState().autoRotate;
@@ -1556,28 +1768,21 @@ btnAutoRotate.onclick = () => {
   sound.playUiSelect();
   updateStudio3DStage();
 };
-btnStageArena.onclick = () => {
-  studioStageMode = 'arena';
-  sound.playUiSelect();
-  updateStudio3DStage();
-};
 
 btnHandPrev.onclick = () => {
   focusedCardIdx = (focusedCardIdx - 1 + ALL_ROSTER_IDS.length) % ALL_ROSTER_IDS.length;
-  studioStageMode = 'hero';
   sound.playUiSelect();
   renderCardHand();
   updateStudio3DStage();
 };
 btnHandNext.onclick = () => {
   focusedCardIdx = (focusedCardIdx + 1) % ALL_ROSTER_IDS.length;
-  studioStageMode = 'hero';
   sound.playUiSelect();
   renderCardHand();
   updateStudio3DStage();
 };
 
-// Drag freely in full 3D (yaw + pitch!) on the open Showcase Stage; dragging disables auto-rotate!
+// Drag freely in full 3D (yaw + pitch!) on the open Hero Showcase Stage; dragging disables auto-rotate!
 let stageDragPos: { x: number; y: number } | null = null;
 let stageDragStart: { x: number; y: number } | null = null;
 studio3dStage.addEventListener('pointerdown', (e) => {
@@ -1590,7 +1795,7 @@ studio3dStage.addEventListener('pointerdown', (e) => {
   }
 });
 studio3dStage.addEventListener('pointermove', (e) => {
-  if (!stageDragPos || studioStageMode !== 'hero') return;
+  if (!stageDragPos || studioStep !== 'heroes') return;
   const dx = e.clientX - stageDragPos.x;
   const dy = e.clientY - stageDragPos.y;
   stageDragPos = { x: e.clientX, y: e.clientY };
@@ -1613,12 +1818,61 @@ studio3dStage.addEventListener('pointercancel', () => {
 studio3dStage.addEventListener(
   'wheel',
   (e) => {
-    if (studioStageMode !== 'hero') return;
+    if (studioStep !== 'heroes') return;
     e.preventDefault();
     tabletop.zoomShowcase(e.deltaY * 0.004);
   },
   { passive: false },
 );
+
+// Drag freely in full 3D on the Screen 2 Big Arena Preview Stage; dragging disables auto-rotate!
+let arenaDragPos: { x: number; y: number } | null = null;
+let arenaDragStart: { x: number; y: number } | null = null;
+arenaPreviewStage.addEventListener('pointerdown', (e) => {
+  arenaDragPos = { x: e.clientX, y: e.clientY };
+  arenaDragStart = { x: e.clientX, y: e.clientY };
+  try {
+    arenaPreviewStage.setPointerCapture(e.pointerId);
+  } catch {
+    // ignore
+  }
+});
+arenaPreviewStage.addEventListener('pointermove', (e) => {
+  if (!arenaDragPos || studioStep !== 'arena') return;
+  const dx = e.clientX - arenaDragPos.x;
+  const dy = e.clientY - arenaDragPos.y;
+  arenaDragPos = { x: e.clientX, y: e.clientY };
+  if (arenaDragStart && Math.hypot(e.clientX - arenaDragStart.x, e.clientY - arenaDragStart.y) > 3) {
+    if (tabletop.getShowcaseState().autoRotate) {
+      tabletop.setShowcaseAutoRotate(false);
+      updateStudio3DStage();
+    }
+  }
+  tabletop.orbitArenaPreview(-dx * 0.009, dy * 0.008);
+});
+arenaPreviewStage.addEventListener('pointerup', () => {
+  arenaDragPos = null;
+  arenaDragStart = null;
+});
+arenaPreviewStage.addEventListener('pointercancel', () => {
+  arenaDragPos = null;
+  arenaDragStart = null;
+});
+arenaPreviewStage.addEventListener(
+  'wheel',
+  (e) => {
+    if (studioStep !== 'arena') return;
+    e.preventDefault();
+    tabletop.zoomArenaPreview(e.deltaY * 0.01);
+  },
+  { passive: false },
+);
+
+window.addEventListener('resize', () => {
+  if (!startOverlay.classList.contains('hidden')) {
+    syncStudioViewportFraming(studioStep === 'arena');
+  }
+});
 
 btnCamMode.onclick = () => {
   tabletop.cinematicCamEnabled = !tabletop.cinematicCamEnabled;
@@ -1637,8 +1891,21 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (!startOverlay.classList.contains('hidden')) {
-    if (e.key === 'ArrowLeft') btnHandPrev.click();
-    else if (e.key === 'ArrowRight') btnHandNext.click();
+    if (studioStep === 'heroes') {
+      if (e.key === 'ArrowLeft') btnHandPrev.click();
+      else if (e.key === 'ArrowRight') btnHandNext.click();
+    } else if (studioStep === 'arena') {
+      const idx = MAP_LIST.findIndex((m) => m.id === selectedMapId);
+      if (e.key === 'ArrowUp' && idx > 0) {
+        selectedMapId = MAP_LIST[idx - 1].id;
+        renderMapPicker();
+        updateStudio3DStage(true);
+      } else if (e.key === 'ArrowDown' && idx >= 0 && idx < MAP_LIST.length - 1) {
+        selectedMapId = MAP_LIST[idx + 1].id;
+        renderMapPicker();
+        updateStudio3DStage(true);
+      }
+    }
     return;
   }
   if (e.key === 'Escape' && !isAnimating && actionMode !== 'idle' && !isComboLocked()) {
@@ -1665,6 +1932,7 @@ window.addEventListener('keydown', (e) => {
     reachable: Array.from(activeReachable.keys()),
     targets: Array.from(validTargetIds),
     showcase: tabletop.getShowcaseState(),
+    studioStep,
     focusedCardId: ALL_ROSTER_IDS[focusedCardIdx],
     aiDynamicEnemy,
     p1Draft: [...selectedHeroes],
@@ -1696,7 +1964,7 @@ btnPresetClassic.onclick = () => {
   aiDynamicEnemy = false;
   sound.playUiSelect();
   renderSquadDraft();
-  if (studioStageMode === 'arena') refreshPreviewDiorama();
+  if (studioStep === 'arena') refreshPreviewDiorama();
 };
 btnPresetWave2.onclick = () => {
   selectedHeroes = [...WAVE2_HERO_IDS];
@@ -1704,7 +1972,7 @@ btnPresetWave2.onclick = () => {
   aiDynamicEnemy = false;
   sound.playUiSelect();
   renderSquadDraft();
-  if (studioStageMode === 'arena') refreshPreviewDiorama();
+  if (studioStep === 'arena') refreshPreviewDiorama();
 };
 btnPresetRandom.onclick = () => {
   const pool = [...ALL_ROSTER_IDS].sort(() => Math.random() - 0.5);
@@ -1714,7 +1982,7 @@ btnPresetRandom.onclick = () => {
   enemyStrategyLabel = `${aiPick.strategyLabel} • ${aiPick.totalPoints}pt`;
   sound.playUiSelect();
   renderSquadDraft();
-  if (studioStageMode === 'arena') refreshPreviewDiorama();
+  if (studioStep === 'arena') refreshPreviewDiorama();
 };
 
 // Seed initial varied AI enemy preview on boot
@@ -1733,11 +2001,10 @@ renderSquadDraft();
     await tabletop.loadAllAssets();
     assetsLoaded = true;
     tabletop.buildFromState(state);
-    updateStudio3DStage();
     loadingStatus.textContent = '12 Sculpted Heroes & Villains • 5 Arenas Ready!';
     loadingStatus.style.color = '#4ade80';
-    btnStartAi.disabled = false;
-    btnStartHotseat.disabled = false;
+    renderSquadDraft();
+    setStudioStep('heroes');
   } catch (err) {
     loadingStatus.textContent = `Asset load error: ${String(err)}`;
     loadingStatus.style.color = '#f87171';
