@@ -1,0 +1,581 @@
+import * as THREE from 'three';
+import { POWERS } from '../game/powers';
+import type { CharacterBlueprint, DialClick, MapId, PowerId } from '../game/types';
+
+/**
+ * Dynamically renders the crisp Hero-Tabletop stat-window strip mounted physically
+ * inside the recessed front bezel of each miniature's 3D Clix Base.
+ */
+export class BaseDialWindow {
+  private canvas: HTMLCanvasElement;
+  private ctx: CanvasRenderingContext2D;
+  public texture: THREE.CanvasTexture;
+
+  constructor() {
+    this.canvas = document.createElement('canvas');
+    this.canvas.width = 512;
+    this.canvas.height = 128;
+    const ctx = this.canvas.getContext('2d');
+    if (!ctx) throw new Error('2D canvas unavailable');
+    this.ctx = ctx;
+
+    this.texture = new THREE.CanvasTexture(this.canvas);
+    this.texture.colorSpace = THREE.SRGBColorSpace;
+    this.texture.anisotropy = 4;
+  }
+
+  public renderClick(bp: CharacterBlueprint, clickIndex: number, ko: boolean): void {
+    const ctx = this.ctx;
+    const w = this.canvas.width;
+    const h = this.canvas.height;
+
+    ctx.fillStyle = '#090b10';
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle metallic recess border
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(2, 2, w - 4, h - 4);
+
+    if (ko || clickIndex >= bp.dial.length) {
+      ctx.fillStyle = '#7f1d1d';
+      ctx.fillRect(10, 10, w - 20, h - 20);
+      ctx.fillStyle = '#fecaca';
+      ctx.font = '900 68px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('K . O .', w / 2, h / 2 + 2);
+      this.texture.needsUpdate = true;
+      return;
+    }
+
+    const click: DialClick = bp.dial[clickIndex];
+
+    // Left click-index column (green/amber/red indicator)
+    const remaining = bp.dial.length - clickIndex;
+    const clickBg = remaining <= 1 ? '#dc2626' : remaining <= 2 ? '#d97706' : '#1e293b';
+    ctx.fillStyle = clickBg;
+    ctx.fillRect(8, 10, 68, h - 20);
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '800 30px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`#${click.clickNumber}`, 42, h / 2);
+
+    // 4 Authentic Hero-Tabletop color-coded stat cells: SPD, ATK, DEF, DMG
+    const cells: Array<{ label: string; value: number; power?: PowerId }> = [
+      { label: 'SPD', value: click.speed, power: click.speedPower },
+      { label: 'ATK', value: click.attack, power: click.attackPower },
+      { label: 'DEF', value: click.defense, power: click.defensePower },
+      { label: 'DMG', value: click.damage, power: click.damagePower },
+    ];
+
+    const startX = 84;
+    const cellW = 100;
+    const gap = 6;
+
+    cells.forEach((cell, idx) => {
+      const x = startX + idx * (cellW + gap);
+      const powerMeta = cell.power ? POWERS[cell.power] : null;
+      const bg = powerMeta ? powerMeta.color : '#e2e8f0';
+      const fg = powerMeta ? powerMeta.textColor : '#0f172a';
+
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(x, 12, cellW, h - 24, 10);
+      ctx.fill();
+
+      if (powerMeta && powerMeta.color === '#1e293b') {
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
+
+      // Micro label
+      ctx.fillStyle = fg;
+      ctx.globalAlpha = 0.78;
+      ctx.font = '700 18px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText(cell.label, x + cellW / 2, 18);
+
+      // Bold Hero-Tabletop dial number
+      ctx.globalAlpha = 1.0;
+      ctx.font = '900 54px system-ui, sans-serif';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(cell.value), x + cellW / 2, h / 2 + 12);
+    });
+
+    this.texture.needsUpdate = true;
+  }
+
+  public dispose(): void {
+    this.texture.dispose();
+  }
+}
+
+/**
+ * Generates bespoke painted WizKids-style Hero-Tabletop battle mat textures for all 5 custom maps:
+ * alley (8x6), manhattan (10x8), helicarrier (12x8), latveria (12x10), nexus (14x10).
+ */
+export function createBattleMatTexture(
+  width: number,
+  height: number,
+  theme: MapId = 'manhattan',
+): THREE.CanvasTexture {
+  const tilePx = Math.max(120, Math.min(180, Math.round(1800 / Math.max(width, height))));
+  const canvas = document.createElement('canvas');
+  canvas.width = width * tilePx;
+  canvas.height = height * tilePx;
+  const ctx = canvas.getContext('2d')!;
+  const Wpx = canvas.width;
+  const Hpx = canvas.height;
+
+  // Deterministic seeded RNG so maps look crisp and identical across reloads
+  let seed = 1337 + width * 97 + height * 31 + theme.charCodeAt(0) * 17;
+  const rnd = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+
+  if (theme === 'alley') {
+    // 1. HELL'S KITCHEN RAIN-SLICKED BACK ALLEY (8x6)
+    const grad = ctx.createLinearGradient(0, 0, Wpx, Hpx);
+    grad.addColorStop(0, '#221d24');
+    grad.addColorStop(0.5, '#2b242c');
+    grad.addColorStop(1, '#1d1921');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, Wpx, Hpx);
+
+    // Wet brick-cobblestone rows
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.22)';
+    ctx.lineWidth = 2;
+    const bh = tilePx / 4;
+    const bw = tilePx / 2;
+    for (let row = 0; row * bh < Hpx; row++) {
+      const y = row * bh;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(Wpx, y);
+      ctx.stroke();
+      const off = (row % 2) * (bw * 0.5);
+      for (let x = off; x < Wpx; x += bw) {
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x, y + bh);
+        ctx.stroke();
+      }
+    }
+
+    // Rain puddles & wet neon storefront reflections along East/West alley walls
+    const neonL = ctx.createLinearGradient(0, 0, tilePx * 1.9, 0);
+    neonL.addColorStop(0, 'rgba(245, 158, 11, 0.28)');
+    neonL.addColorStop(1, 'rgba(245, 158, 11, 0)');
+    ctx.fillStyle = neonL;
+    ctx.fillRect(0, tilePx, tilePx * 1.9, Hpx - tilePx * 2);
+
+    const neonR = ctx.createLinearGradient(Wpx, 0, Wpx - tilePx * 1.9, 0);
+    neonR.addColorStop(0, 'rgba(236, 72, 153, 0.24)');
+    neonR.addColorStop(1, 'rgba(236, 72, 153, 0)');
+    ctx.fillStyle = neonR;
+    ctx.fillRect(Wpx - tilePx * 1.9, tilePx, tilePx * 1.9, Hpx - tilePx * 2);
+
+    // Central rain-slicked alley lane + yellow loading-zone hazard bars
+    ctx.fillStyle = 'rgba(10, 14, 22, 0.42)';
+    ctx.fillRect(tilePx * 2, 0, Wpx - tilePx * 4, Hpx);
+    ctx.strokeStyle = 'rgba(245, 158, 11, 0.46)';
+    ctx.lineWidth = 5;
+    ctx.setLineDash([22, 16]);
+    ctx.beginPath();
+    ctx.moveTo(tilePx * 2, 0);
+    ctx.lineTo(tilePx * 2, Hpx);
+    ctx.moveTo(Wpx - tilePx * 2, 0);
+    ctx.lineTo(Wpx - tilePx * 2, Hpx);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Manhole covers & storm drains
+    for (const [mx, my] of [
+      [Wpx * 0.5, Hpx * 0.5],
+      [tilePx * 2.5, tilePx * 1.5],
+      [Wpx - tilePx * 2.5, Hpx - tilePx * 1.5],
+    ]) {
+      ctx.fillStyle = 'rgba(51, 65, 85, 0.55)';
+      ctx.beginPath();
+      ctx.arc(mx, my, tilePx * 0.22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+  } else if (theme === 'helicarrier') {
+    // 2. S.H.I.E.L.D. HELICARRIER FLIGHT DECK (12x8)
+    const grad = ctx.createLinearGradient(0, 0, Wpx, Hpx);
+    grad.addColorStop(0, '#273242');
+    grad.addColorStop(0.5, '#334155');
+    grad.addColorStop(1, '#232d3b');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, Wpx, Hpx);
+
+    // Alternating riveted steel deck plating
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        if ((x + y) % 2 === 0) {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.032)';
+          ctx.fillRect(x * tilePx, y * tilePx, tilePx, tilePx);
+        }
+        // Corner rivets
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.22)';
+        for (const [rx, ry] of [
+          [10, 10],
+          [tilePx - 10, 10],
+          [10, tilePx - 10],
+          [tilePx - 10, tilePx - 10],
+        ]) {
+          ctx.beginPath();
+          ctx.arc(x * tilePx + rx, y * tilePx + ry, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // 4 Glowing Cyan Turbine Fan Bays embedded into the flight deck!
+    for (const [tx, ty] of [
+      [2.5, 2.0],
+      [width - 2.5, 2.0],
+      [2.5, height - 2.0],
+      [width - 2.5, height - 2.0],
+    ]) {
+      const cx = tx * tilePx;
+      const cy = ty * tilePx;
+      const r = tilePx * 0.88;
+      const rg = ctx.createRadialGradient(cx, cy, r * 0.12, cx, cy, r);
+      rg.addColorStop(0, 'rgba(56, 189, 248, 0.42)');
+      rg.addColorStop(0.65, 'rgba(14, 116, 144, 0.30)');
+      rg.addColorStop(1, 'rgba(15, 23, 42, 0.72)');
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      // Turbine blades
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
+      ctx.lineWidth = 10;
+      for (let k = 0; k < 6; k++) {
+        const a = (k * Math.PI) / 3 + 0.25;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(a) * r * 0.92, cy + Math.sin(a) * r * 0.92);
+        ctx.stroke();
+      }
+    }
+
+    // Central Carrier Launch Runway + White/Amber Chevrons
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.34)';
+    ctx.fillRect(0, (height * 0.5 - 1.2) * tilePx, Wpx, 2.4 * tilePx);
+    ctx.strokeStyle = 'rgba(248, 250, 252, 0.38)';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(0, (height * 0.5 - 1.2) * tilePx);
+    ctx.lineTo(Wpx, (height * 0.5 - 1.2) * tilePx);
+    ctx.moveTo(0, (height * 0.5 + 1.2) * tilePx);
+    ctx.lineTo(Wpx, (height * 0.5 + 1.2) * tilePx);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(250, 204, 21, 0.48)';
+    ctx.lineWidth = 6;
+    ctx.setLineDash([42, 26]);
+    ctx.beginPath();
+    ctx.moveTo(0, Hpx * 0.5);
+    ctx.lineTo(Wpx, Hpx * 0.5);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // "DECK 64" painted flight stencil
+    ctx.save();
+    ctx.fillStyle = 'rgba(248, 250, 252, 0.16)';
+    ctx.font = `900 ${Math.round(tilePx * 0.62)}px system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('64', tilePx * 1.5, Hpx * 0.5);
+    ctx.fillText('64', Wpx - tilePx * 1.5, Hpx * 0.5);
+    ctx.restore();
+  } else if (theme === 'latveria') {
+    // 3. CASTLE DOOM COURTYARD (12x10)
+    const grad = ctx.createRadialGradient(Wpx * 0.5, Hpx * 0.5, tilePx * 0.5, Wpx * 0.5, Hpx * 0.5, Wpx * 0.72);
+    grad.addColorStop(0, '#1e2c2a');
+    grad.addColorStop(0.55, '#242933');
+    grad.addColorStop(1, '#171b22');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, Wpx, Hpx);
+
+    // Cut castle flagstones
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const shade = (rnd() - 0.5) * 14;
+        ctx.fillStyle = shade > 0 ? `rgba(255,255,255,${(shade / 380).toFixed(3)})` : `rgba(0,0,0,${(-shade / 240).toFixed(3)})`;
+        ctx.fillRect(x * tilePx + 3, y * tilePx + 3, tilePx - 6, tilePx - 6);
+      }
+    }
+
+    // Royal Doomstadt carpet runners leading north & south into the dais
+    ctx.fillStyle = 'rgba(16, 185, 129, 0.16)';
+    ctx.fillRect((width * 0.5 - 1) * tilePx + 14, tilePx, 2 * tilePx - 28, Hpx - tilePx * 2);
+    ctx.strokeStyle = 'rgba(234, 179, 8, 0.36)';
+    ctx.lineWidth = 4;
+    ctx.strokeRect((width * 0.5 - 1) * tilePx + 14, tilePx, 2 * tilePx - 28, Hpx - tilePx * 2);
+
+    // Ornate Glowing Emerald & Gold Latverian Arcane Seal under the Central 2x2 Dais!
+    const cx = Wpx * 0.5;
+    const cy = Hpx * 0.5;
+    const rOuter = tilePx * 2.45;
+    const glow = ctx.createRadialGradient(cx, cy, tilePx * 0.3, cx, cy, rOuter * 1.15);
+    glow.addColorStop(0, 'rgba(16, 185, 129, 0.34)');
+    glow.addColorStop(0.6, 'rgba(16, 185, 129, 0.12)');
+    glow.addColorStop(1, 'rgba(16, 185, 129, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rOuter * 1.15, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(52, 211, 153, 0.52)';
+    ctx.lineWidth = 4;
+    for (const r of [rOuter, rOuter * 0.84, rOuter * 0.56]) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    // 8-pointed Latverian arcane star
+    ctx.strokeStyle = 'rgba(234, 179, 8, 0.42)';
+    ctx.lineWidth = 3;
+    for (let k = 0; k < 8; k++) {
+      const a = (k * Math.PI) / 4;
+      const a2 = a + (3 * Math.PI) / 4;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * rOuter * 0.84, cy + Math.sin(a) * rOuter * 0.84);
+      ctx.lineTo(cx + Math.cos(a2) * rOuter * 0.84, cy + Math.sin(a2) * rOuter * 0.84);
+      ctx.stroke();
+    }
+  } else if (theme === 'nexus') {
+    // 4. GRAND SANCTUM NEXUS (14x10 XLARGE MULTIVERSE ARENA)
+    const grad = ctx.createRadialGradient(Wpx * 0.5, Hpx * 0.5, tilePx * 0.5, Wpx * 0.5, Hpx * 0.5, Wpx * 0.72);
+    grad.addColorStop(0, '#232042');
+    grad.addColorStop(0.5, '#1b1d36');
+    grad.addColorStop(1, '#111325');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, Wpx, Hpx);
+
+    // Subtle cosmic marble tiles
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        if ((x + y) % 2 === 0) {
+          ctx.fillStyle = 'rgba(167, 139, 250, 0.045)';
+          ctx.fillRect(x * tilePx, y * tilePx, tilePx, tilePx);
+        }
+      }
+    }
+
+    // Golden Sanctum Astral Mandala & Ley-Lines
+    const cx = Wpx * 0.5;
+    const cy = Hpx * 0.5;
+    const rMax = Math.min(Wpx, Hpx) * 0.42;
+    const gGlow = ctx.createRadialGradient(cx, cy, tilePx * 0.2, cx, cy, rMax * 1.25);
+    gGlow.addColorStop(0, 'rgba(250, 204, 21, 0.28)');
+    gGlow.addColorStop(0.55, 'rgba(139, 92, 246, 0.16)');
+    gGlow.addColorStop(1, 'rgba(17, 19, 37, 0)');
+    ctx.fillStyle = gGlow;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rMax * 1.25, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Diagonal golden ley-lines to corner dimensional rifts
+    ctx.strokeStyle = 'rgba(250, 204, 21, 0.30)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(tilePx, tilePx);
+    ctx.lineTo(Wpx - tilePx, Hpx - tilePx);
+    ctx.moveTo(Wpx - tilePx, tilePx);
+    ctx.lineTo(tilePx, Hpx - tilePx);
+    ctx.moveTo(0, cy);
+    ctx.lineTo(Wpx, cy);
+    ctx.moveTo(cx, 0);
+    ctx.lineTo(cx, Hpx);
+    ctx.stroke();
+
+    // Concentric Sanctum Rings & 12-Spoke Star
+    ctx.strokeStyle = 'rgba(250, 204, 21, 0.48)';
+    ctx.lineWidth = 4;
+    for (const r of [rMax, rMax * 0.72, rMax * 0.42]) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(192, 132, 252, 0.38)';
+    ctx.lineWidth = 3;
+    for (let k = 0; k < 12; k++) {
+      const a = (k * Math.PI) / 6;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * rMax * 0.42, cy + Math.sin(a) * rMax * 0.42);
+      ctx.lineTo(cx + Math.cos(a) * rMax, cy + Math.sin(a) * rMax);
+      ctx.stroke();
+    }
+
+    // Glowing corner rift sigils
+    for (const [rx, ry] of [
+      [tilePx * 1.5, tilePx * 1.5],
+      [Wpx - tilePx * 1.5, tilePx * 1.5],
+      [tilePx * 1.5, Hpx - tilePx * 1.5],
+      [Wpx - tilePx * 1.5, Hpx - tilePx * 1.5],
+    ]) {
+      const rg = ctx.createRadialGradient(rx, ry, 4, rx, ry, tilePx * 0.8);
+      rg.addColorStop(0, 'rgba(192, 132, 252, 0.40)');
+      rg.addColorStop(1, 'rgba(192, 132, 252, 0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.arc(rx, ry, tilePx * 0.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else {
+    // 5. CLASSIC DOWNTOWN MANHATTAN (10x8)
+    const grad = ctx.createLinearGradient(0, 0, Wpx, Hpx);
+    grad.addColorStop(0, '#2a303c');
+    grad.addColorStop(0.5, '#303744');
+    grad.addColorStop(1, '#272d38');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, Wpx, Hpx);
+
+    const midX = Math.floor(width / 2);
+    const midY = Math.floor(height / 2);
+    ctx.fillStyle = 'rgba(15, 19, 26, 0.38)';
+    ctx.fillRect(0, (midY - 1) * tilePx, Wpx, 2 * tilePx);
+    ctx.fillRect((midX - 1) * tilePx, 0, 2 * tilePx, Hpx);
+
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.26)';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(10, 10, (midX - 1) * tilePx - 20, (midY - 1) * tilePx - 20);
+    ctx.strokeRect((midX + 1) * tilePx + 10, 10, (width - midX - 1) * tilePx - 20, (midY - 1) * tilePx - 20);
+    ctx.strokeRect(10, (midY + 1) * tilePx + 10, (midX - 1) * tilePx - 20, (height - midY - 1) * tilePx - 20);
+    ctx.strokeRect(
+      (midX + 1) * tilePx + 10,
+      (midY + 1) * tilePx + 10,
+      (width - midX - 1) * tilePx - 20,
+      (height - midY - 1) * tilePx - 20,
+    );
+
+    ctx.strokeStyle = 'rgba(245, 158, 11, 0.38)';
+    ctx.lineWidth = 6;
+    ctx.setLineDash([34, 28]);
+    ctx.beginPath();
+    ctx.moveTo(0, midY * tilePx);
+    ctx.lineTo((midX - 1) * tilePx - 24, midY * tilePx);
+    ctx.moveTo((midX + 1) * tilePx + 24, midY * tilePx);
+    ctx.lineTo(Wpx, midY * tilePx);
+    ctx.moveTo(midX * tilePx, 0);
+    ctx.lineTo(midX * tilePx, (midY - 1) * tilePx - 24);
+    ctx.moveTo(midX * tilePx, (midY + 1) * tilePx + 24);
+    ctx.lineTo(midX * tilePx, Hpx);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = 'rgba(226, 232, 240, 0.14)';
+    for (let i = 0; i < 6; i++) {
+      ctx.fillRect((midX - 1) * tilePx + 14 + i * (tilePx * 0.31), (midY - 1) * tilePx - 28, tilePx * 0.16, 20);
+      ctx.fillRect((midX - 1) * tilePx + 14 + i * (tilePx * 0.31), (midY + 1) * tilePx + 8, tilePx * 0.16, 20);
+    }
+  }
+
+  // Subtle tabletop matte speckles & paper/stone grain
+  const grainCount = Math.min(4800, width * height * 42);
+  for (let i = 0; i < grainCount; i++) {
+    const px = rnd() * Wpx;
+    const py = rnd() * Hpx;
+    const sz = 1 + rnd() * 2.4;
+    ctx.fillStyle = rnd() > 0.5 ? 'rgba(255,255,255,0.032)' : 'rgba(0,0,0,0.055)';
+    ctx.fillRect(px, py, sz, sz);
+  }
+
+  // Classic Hero-Tabletop Start Zone Bands (Row 0 Villains Crimson, Bottom Row Heroes Cobalt)
+  ctx.fillStyle = 'rgba(220, 38, 38, 0.15)';
+  ctx.fillRect(0, 0, Wpx, tilePx);
+  ctx.strokeStyle = 'rgba(248, 113, 113, 0.68)';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(0, tilePx);
+  ctx.lineTo(Wpx, tilePx);
+  ctx.stroke();
+
+  ctx.fillStyle = 'rgba(37, 99, 235, 0.15)';
+  ctx.fillRect(0, (height - 1) * tilePx, Wpx, tilePx);
+  ctx.strokeStyle = 'rgba(96, 165, 250, 0.68)';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(0, (height - 1) * tilePx);
+  ctx.lineTo(Wpx, (height - 1) * tilePx);
+  ctx.stroke();
+
+  // Crisp Hero-Tabletop Printed Grid Lines
+  ctx.strokeStyle = 'rgba(226, 232, 240, 0.22)';
+  ctx.lineWidth = 2.5;
+  for (let x = 0; x <= width; x++) {
+    ctx.beginPath();
+    ctx.moveTo(x * tilePx, 0);
+    ctx.lineTo(x * tilePx, Hpx);
+    ctx.stroke();
+  }
+  for (let y = 0; y <= height; y++) {
+    ctx.beginPath();
+    ctx.moveTo(0, y * tilePx);
+    ctx.lineTo(Wpx, y * tilePx);
+    ctx.stroke();
+  }
+
+  // Authentic Tabletop Square Coordinate Stamps (A1..N10)
+  ctx.fillStyle = 'rgba(203, 213, 225, 0.24)';
+  ctx.font = `700 ${Math.round(tilePx * 0.12)}px monospace`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  const letters = 'ABCDEFGHIJKLMNOP';
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      ctx.fillText(`${letters[x]}${y + 1}`, x * tilePx + 7, y * tilePx + 6);
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+/** Procedural rich walnut tabletop wood texture surrounding the Hero-Tabletop battle mat. */
+export function createWoodTableTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#2d1c12';
+  ctx.fillRect(0, 0, 512, 512);
+
+  for (let y = 0; y < 512; y += 2) {
+    const wave = Math.sin(y * 0.045) * 10 + Math.sin(y * 0.13) * 4;
+    const tone = 34 + Math.floor(Math.sin((y + wave) * 0.09) * 11);
+    ctx.fillStyle = `rgb(${tone + 18}, ${tone}, ${Math.max(10, tone - 12)})`;
+    ctx.fillRect(0, y, 512, 2);
+  }
+  // Fine darker wood grain streaks
+  for (let i = 0; i < 140; i++) {
+    const y = Math.random() * 512;
+    ctx.fillStyle = 'rgba(15, 8, 4, 0.22)';
+    ctx.fillRect(0, y, 512, 1 + Math.random() * 2);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(4, 3);
+  return tex;
+}

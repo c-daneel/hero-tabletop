@@ -1,0 +1,1711 @@
+import './style.css';
+import { sound } from './audio/sound';
+import { chooseAiSquad, chooseNextAiAction } from './game/ai';
+import {
+  canFigureTakeCostedAction,
+  coordKey,
+  createInitialGameState,
+  endTurn,
+  finishComboWithoutAttack,
+  getBlueprint,
+  getCurrentClick,
+  getEffectiveStats,
+  getFigure,
+  getReachableTiles,
+  getValidCloseTargets,
+  getValidOutwitTargets,
+  getValidRangedTargets,
+  getValidSupportTargets,
+  hasActivePower,
+  hasRemainingCostedActions,
+  isPowerOutwitted,
+  resolveAttack,
+  resolveMove,
+  resolveOutwit,
+  resolvePerplex,
+  resolvePoison,
+  resolveQuake,
+} from './game/engine';
+import { DEFAULT_MAP_ID, getMapDefinition, MAP_LIST } from './game/map';
+import { POWERS } from './game/powers';
+import {
+  ALL_HERO_IDS,
+  ALL_ROSTER_IDS,
+  ALL_VILLAIN_IDS,
+  getCardPowers,
+  HERO_SQUAD_IDS,
+  ROSTER,
+  VILLAIN_SQUAD_IDS,
+  WAVE2_HERO_IDS,
+  WAVE2_VILLAIN_IDS,
+} from './game/roster';
+import type { ActionMode, CombatEvent, FigureState, GameMode, GameState, GridCoord, MapId, PowerId, StatKey } from './game/types';
+import { TabletopScene } from './scene/TabletopScene';
+
+// ---------------------------------------------------------------------------
+// DOM References
+// ---------------------------------------------------------------------------
+
+const viewportEl = document.getElementById('viewport')!;
+const calloutsLayer = document.getElementById('callouts-layer')!;
+const topBar = document.getElementById('top-bar')!;
+const heroesStrip = document.getElementById('heroes-strip')!;
+const villainsStrip = document.getElementById('villains-strip')!;
+const turnTitle = document.getElementById('turn-title')!;
+const actionPipsEl = document.getElementById('action-pips')!;
+const btnEndTurn = document.getElementById('btn-end-turn') as HTMLButtonElement;
+const btnTopCards = document.getElementById('btn-top-cards') as HTMLButtonElement;
+const btnCamMode = document.getElementById('btn-cam-mode') as HTMLButtonElement;
+const btnMute = document.getElementById('btn-mute') as HTMLButtonElement;
+const btnResetCam = document.getElementById('btn-reset-cam') as HTMLButtonElement;
+const btnNewMatch = document.getElementById('btn-new-match') as HTMLButtonElement;
+
+const diceBanner = document.getElementById('dice-banner')!;
+const die1El = document.getElementById('die-1')!;
+const die2El = document.getElementById('die-2')!;
+const diceMathEl = document.getElementById('dice-math')!;
+const diceVerdictEl = document.getElementById('dice-verdict')!;
+
+const modeBanner = document.getElementById('mode-banner')!;
+const figureCard = document.getElementById('figure-card')!;
+const actionDock = document.getElementById('action-dock')!;
+const combatLogPanel = document.getElementById('combat-log-panel')!;
+const combatLogList = document.getElementById('combat-log-list')!;
+
+const startOverlay = document.getElementById('start-overlay')!;
+const loadingStatus = document.getElementById('loading-status')!;
+const mapPickerGrid = document.getElementById('map-picker-grid')!;
+const selectedMapTagline = document.getElementById('selected-map-tagline')!;
+const heroDraftPts = document.getElementById('hero-draft-pts')!;
+const villainDraftPts = document.getElementById('villain-draft-pts')!;
+const trayP1 = document.getElementById('tray-p1')!;
+const trayP2 = document.getElementById('tray-p2')!;
+const p1SquadSlots = document.getElementById('p1-squad-slots')!;
+const p2SquadSlots = document.getElementById('p2-squad-slots')!;
+const btnEditP1 = document.getElementById('btn-edit-p1') as HTMLButtonElement;
+const btnEditP2 = document.getElementById('btn-edit-p2') as HTMLButtonElement;
+const btnEnemyAiToggle = document.getElementById('btn-enemy-ai-toggle') as HTMLButtonElement;
+const btnEnemyReroll = document.getElementById('btn-enemy-reroll') as HTMLButtonElement;
+const btnStageHero = document.getElementById('btn-stage-hero') as HTMLButtonElement;
+const btnStageArena = document.getElementById('btn-stage-arena') as HTMLButtonElement;
+const studio3dStage = document.getElementById('studio-3d-stage')!;
+const studioStagePill = document.getElementById('studio-stage-pill')!;
+const cardHandFan = document.getElementById('card-hand-fan')!;
+const btnHandPrev = document.getElementById('btn-hand-prev') as HTMLButtonElement;
+const btnHandNext = document.getElementById('btn-hand-next') as HTMLButtonElement;
+const aiLaunchSub = document.getElementById('ai-launch-sub')!;
+const btnPresetClassic = document.getElementById('btn-preset-classic') as HTMLButtonElement;
+const btnPresetWave2 = document.getElementById('btn-preset-wave2') as HTMLButtonElement;
+const btnPresetRandom = document.getElementById('btn-preset-random') as HTMLButtonElement;
+const btnStartAi = document.getElementById('btn-start-ai') as HTMLButtonElement;
+const btnStartHotseat = document.getElementById('btn-start-hotseat') as HTMLButtonElement;
+
+const heroCardModal = document.getElementById('hero-card-modal')!;
+const hcModalRosterTabs = document.getElementById('hc-modal-roster-tabs')!;
+const hcModalCardBody = document.getElementById('hc-modal-card-body')!;
+const btnCloseHeroCard = document.getElementById('btn-close-hero-card') as HTMLButtonElement;
+
+const victoryOverlay = document.getElementById('victory-overlay')!;
+const victoryTitle = document.getElementById('victory-title')!;
+const victorySub = document.getElementById('victory-sub')!;
+const btnRematchAi = document.getElementById('btn-rematch-ai') as HTMLButtonElement;
+const btnRematchHotseat = document.getElementById('btn-rematch-hotseat') as HTMLButtonElement;
+const btnVictoryMenu = document.getElementById('btn-victory-menu') as HTMLButtonElement;
+
+// ---------------------------------------------------------------------------
+// Controller State
+// ---------------------------------------------------------------------------
+
+const tabletop = new TabletopScene(viewportEl);
+let selectedMapId: MapId = DEFAULT_MAP_ID;
+let selectedHeroes: string[] = [...HERO_SQUAD_IDS];
+let selectedVillains: string[] = [...VILLAIN_SQUAD_IDS];
+let aiDynamicEnemy = true;
+let lastAiEnemyIds: string[] = [];
+let enemyStrategyLabel = 'AI Chooses Dynamically';
+let editingTeam: 'heroes' | 'villains' = 'heroes';
+let focusedCardIdx = 0;
+let studioStageMode: 'hero' | 'arena' = 'hero';
+let heroCardModalFigId: string | null = null;
+let state: GameState = createInitialGameState('vs_ai', selectedMapId, selectedHeroes, selectedVillains);
+let assetsLoaded = false;
+let selectedFigureId: string | null = null;
+let inspectedClickPreview: number | null = null;
+let actionMode: ActionMode = 'idle';
+let perplexSelection: { stat: StatKey; delta: 1 | -1 } = { stat: 'attack', delta: 1 };
+let activeReachable = new Map<string, GridCoord[]>();
+let validTargetIds = new Set<string>();
+let isAnimating = false;
+let autoEndingTurn = false;
+let matchStarted = false;
+let diceBannerTimer: number | null = null;
+
+function isComboLocked(): boolean {
+  return actionMode === 'charge_attack' || actionMode === 'running_shot_attack';
+}
+
+// ---------------------------------------------------------------------------
+// Floating 3D Callouts & Dice Banner
+// ---------------------------------------------------------------------------
+
+tabletop.onFloatingCallout = (callout) => {
+  const pt = tabletop.projectToScreen(callout.worldPos);
+  const el = document.createElement('div');
+  el.className = `floating-callout${callout.big ? ' big' : ''}`;
+  el.textContent = callout.text;
+  el.style.left = `${pt.x}px`;
+  el.style.top = `${pt.y}px`;
+  el.style.color = callout.color;
+  calloutsLayer.appendChild(el);
+  window.setTimeout(() => el.remove(), 1400);
+};
+
+function showDiceBannerForEvent(evt: CombatEvent): void {
+  if (!evt.dice) return;
+  const [d1, d2] = evt.dice;
+  die1El.textContent = String(d1);
+  die2El.textContent = String(d2);
+
+  if (evt.type === 'quake') {
+    diceMathEl.textContent = `→ ${evt.attackTotal} QUAKE ATK`;
+    if (evt.isCritMiss) {
+      diceVerdictEl.textContent = 'CRITICAL MISS! (1 CLICK RECOIL)';
+      diceVerdictEl.style.color = '#f87171';
+    } else if (evt.isCritHit) {
+      diceVerdictEl.textContent = `CRITICAL QUAKE! HIT ${evt.splashHits?.length ?? 0} FOE(S)!`;
+      diceVerdictEl.style.color = '#facc15';
+    } else {
+      diceVerdictEl.textContent = `SHOCKWAVE HIT ${evt.splashHits?.length ?? 0} FOE(S)!`;
+      diceVerdictEl.style.color = '#facc15';
+    }
+  } else {
+    const bonus = (evt.attackTotal ?? 0) - (d1 + d2);
+    diceMathEl.textContent = `+ ${bonus} ATK = ${evt.attackTotal} vs ${evt.defenseTotal} DEF`;
+    if (evt.isCritHit) {
+      diceVerdictEl.textContent = `CRITICAL HIT! (${evt.clicksDealt} CLICKS)`;
+      diceVerdictEl.style.color = '#facc15';
+    } else if (evt.isCritMiss) {
+      diceVerdictEl.textContent = 'CRITICAL MISS! (1 CLICK RECOIL)';
+      diceVerdictEl.style.color = '#f87171';
+    } else if (evt.evadedBy) {
+      diceVerdictEl.textContent = 'EVADED — SUPER SENSES!';
+      diceVerdictEl.style.color = '#38bdf8';
+    } else if (evt.hit) {
+      diceVerdictEl.textContent = `HIT! ${evt.clicksDealt ?? 0} CLICK${evt.clicksDealt === 1 ? '' : 'S'} DEALT`;
+      diceVerdictEl.style.color = '#4ade80';
+    } else {
+      diceVerdictEl.textContent = 'ATTACK MISSED';
+      diceVerdictEl.style.color = '#94a3b8';
+    }
+  }
+
+  diceBanner.classList.remove('hidden');
+  if (diceBannerTimer !== null) window.clearTimeout(diceBannerTimer);
+  diceBannerTimer = window.setTimeout(() => {
+    diceBanner.classList.add('hidden');
+  }, 2400);
+}
+
+// ---------------------------------------------------------------------------
+// Tactical Mode & Highlight Refresh
+// ---------------------------------------------------------------------------
+
+function setActionMode(mode: ActionMode): void {
+  actionMode = mode;
+  activeReachable.clear();
+  validTargetIds.clear();
+  tabletop.clearHighlights();
+  tabletop.clearLoS();
+  tabletop.setTargetHighlights([]);
+
+  const fig = selectedFigureId ? getFigure(state, selectedFigureId) : undefined;
+  if (!fig || fig.ko) {
+    actionMode = 'idle';
+    renderHud();
+    return;
+  }
+
+  const stats = getEffectiveStats(state, fig);
+
+  if (mode === 'move') {
+    const reach = getReachableTiles(state, fig);
+    activeReachable = reach.paths;
+    const coords = Array.from(reach.paths.values()).map((p) => p[p.length - 1]);
+    tabletop.showTileHighlights(coords, hasActivePower(state, fig, 'phasing') ? '#c084fc' : '#22d3ee', 0.36);
+  } else if (mode === 'charge_move') {
+    const half = Math.ceil(stats.speed / 2);
+    const reach = getReachableTiles(state, fig, { maxSteps: half });
+    activeReachable = reach.paths;
+    const coords = Array.from(reach.paths.values()).map((p) => p[p.length - 1]);
+    tabletop.showTileHighlights(coords, '#f59e0b', 0.42);
+  } else if (mode === 'running_shot_move') {
+    const half = Math.ceil(stats.speed / 2);
+    const reach = getReachableTiles(state, fig, { maxSteps: half });
+    activeReachable = reach.paths;
+    const coords = Array.from(reach.paths.values()).map((p) => p[p.length - 1]);
+    tabletop.showTileHighlights(coords, '#38bdf8', 0.42);
+  } else if (mode === 'close_attack' || mode === 'charge_attack') {
+    const targets = getValidCloseTargets(state, fig);
+    targets.forEach((t) => validTargetIds.add(t.instanceId));
+    tabletop.setTargetHighlights(Array.from(validTargetIds), '#ef4444');
+  } else if (mode === 'ranged_attack' || mode === 'running_shot_attack') {
+    const targets = getValidRangedTargets(state, fig);
+    targets.forEach(({ target }) => validTargetIds.add(target.instanceId));
+    tabletop.setTargetHighlights(Array.from(validTargetIds), '#f97316');
+  } else if (mode === 'perplex_target') {
+    const targets = getValidSupportTargets(state, fig, perplexSelection.delta < 0);
+    targets.forEach((t) => validTargetIds.add(t.instanceId));
+    tabletop.setTargetHighlights(Array.from(validTargetIds), '#84cc16');
+  } else if (mode === 'outwit_target') {
+    const targets = getValidOutwitTargets(state, fig);
+    targets.forEach((t) => validTargetIds.add(t.instanceId));
+    tabletop.setTargetHighlights(Array.from(validTargetIds), '#f43f5e');
+  }
+
+  renderHud();
+}
+
+function selectFigure(figureId: string | null): void {
+  if (isComboLocked() && figureId !== selectedFigureId) return;
+  selectedFigureId = figureId;
+  inspectedClickPreview = null;
+  tabletop.setSelectedFigure(figureId);
+  if (figureId) sound.playUiSelect();
+  setActionMode('idle');
+}
+
+// ---------------------------------------------------------------------------
+// Execute & Animate Actions + AI Turn Choreography
+// ---------------------------------------------------------------------------
+
+async function playAndSync(events: CombatEvent[]): Promise<void> {
+  if (events.length === 0) return;
+  isAnimating = true;
+  tabletop.clearHighlights();
+  tabletop.setTargetHighlights([]);
+  renderHud();
+
+  for (const evt of events) {
+    if (evt.dice) showDiceBannerForEvent(evt);
+    await tabletop.playEvents(state, [evt]);
+  }
+
+  tabletop.syncFiguresFromState(state);
+  isAnimating = false;
+  renderHud();
+
+  if (state.winner) {
+    showVictoryModal();
+  }
+}
+
+async function maybeAutoEndTurn(): Promise<void> {
+  if (isAnimating || !matchStarted || state.winner) return;
+  if (state.mode === 'vs_ai' && state.activeTeam === 'villains') return;
+  if (actionMode === 'charge_attack' || actionMode === 'running_shot_attack') return;
+  if (hasRemainingCostedActions(state)) return;
+
+  autoEndingTurn = true;
+  isAnimating = true;
+  renderHud();
+  await new Promise((r) => setTimeout(r, 650));
+  autoEndingTurn = false;
+  isAnimating = false;
+  if (!state.winner && !hasRemainingCostedActions(state)) {
+    await handleEndTurn();
+  } else {
+    renderHud();
+  }
+}
+
+async function handleEndTurn(): Promise<void> {
+  if (isAnimating || state.winner || isComboLocked()) return;
+  setActionMode('idle');
+  const events = endTurn(state);
+  await playAndSync(events);
+
+  // Auto-select first living figure of newly active team
+  const firstActive = state.figures.find((f) => !f.ko && f.team === state.activeTeam);
+  selectFigure(firstActive?.instanceId ?? null);
+
+  // If VS AI and it is now Villains' turn, run AI sequence!
+  if (state.mode === 'vs_ai' && state.activeTeam === 'villains' && !state.winner) {
+    await runAiTurn();
+  }
+}
+
+async function runAiTurn(): Promise<void> {
+  isAnimating = true;
+  renderHud();
+
+  let safety = 0;
+  while (state.activeTeam === 'villains' && !state.winner && safety < 10) {
+    safety++;
+    await new Promise((r) => setTimeout(r, 420));
+    const decision = chooseNextAiAction(state);
+    if (!decision) break;
+    const events = decision.execute(state);
+    if (events.length === 0) break;
+
+    for (const evt of events) {
+      if (evt.dice) showDiceBannerForEvent(evt);
+      await tabletop.playEvents(state, [evt]);
+    }
+    tabletop.syncFiguresFromState(state);
+    renderHud();
+  }
+
+  if (!state.winner && state.activeTeam === 'villains') {
+    await new Promise((r) => setTimeout(r, 360));
+    const clearEvents = endTurn(state);
+    await tabletop.playEvents(state, clearEvents);
+    tabletop.syncFiguresFromState(state);
+  }
+
+  isAnimating = false;
+  if (state.winner) {
+    showVictoryModal();
+  } else {
+    const hero = state.figures.find((f) => !f.ko && f.team === 'heroes');
+    selectFigure(hero?.instanceId ?? null);
+  }
+  renderHud();
+}
+
+// ---------------------------------------------------------------------------
+// 3D Tabletop Interaction Handlers
+// ---------------------------------------------------------------------------
+
+tabletop.onHoverTile = (coord, hoveredFigId) => {
+  if (isAnimating || !matchStarted) return;
+  const activeFig = selectedFigureId ? getFigure(state, selectedFigureId) : undefined;
+
+  // Path breadcrumbs on move modes
+  if (
+    coord &&
+    (actionMode === 'move' || actionMode === 'charge_move' || actionMode === 'running_shot_move')
+  ) {
+    const path = activeReachable.get(coordKey(coord)) ?? null;
+    const color = actionMode === 'charge_move' ? '#f59e0b' : '#38bdf8';
+    tabletop.showPathPreview(path, color);
+  } else {
+    tabletop.clearPathPreview();
+  }
+
+  // Live 3D Line of Sight Laser when aiming ranged/support attacks!
+  if (
+    activeFig &&
+    hoveredFigId &&
+    hoveredFigId !== activeFig.instanceId &&
+    (actionMode === 'ranged_attack' ||
+      actionMode === 'running_shot_attack' ||
+      actionMode === 'perplex_target' ||
+      actionMode === 'outwit_target')
+  ) {
+    tabletop.showLineOfSight(state, activeFig.instanceId, hoveredFigId);
+  } else {
+    tabletop.clearLoS();
+  }
+};
+
+tabletop.onTileClick = async (coord) => {
+  if (isAnimating || !matchStarted || state.winner) return;
+  if (state.mode === 'vs_ai' && state.activeTeam === 'villains') return;
+
+  const fig = selectedFigureId ? getFigure(state, selectedFigureId) : undefined;
+  if (!fig) return;
+
+  const key = coordKey(coord);
+  if (!activeReachable.has(key)) return;
+
+  if (actionMode === 'move') {
+    const events = resolveMove(state, fig.instanceId, coord);
+    setActionMode('idle');
+    await playAndSync(events);
+    await maybeAutoEndTurn();
+  } else if (actionMode === 'charge_move') {
+    const half = Math.ceil(getEffectiveStats(state, fig).speed / 2);
+    const moveEvts = resolveMove(state, fig.instanceId, coord, { maxSteps: half, skipPushForCombo: true });
+    await playAndSync(moveEvts);
+    // Automatically transition to FREE Charge Close Attack if adjacent targets exist!
+    const closeTargets = getValidCloseTargets(state, fig);
+    if (closeTargets.length > 0 && !fig.ko) {
+      setActionMode('charge_attack');
+    } else {
+      const finishEvts = finishComboWithoutAttack(state, fig.instanceId);
+      setActionMode('idle');
+      await playAndSync(finishEvts);
+      tabletop.syncFiguresFromState(state);
+      await maybeAutoEndTurn();
+    }
+  } else if (actionMode === 'running_shot_move') {
+    const half = Math.ceil(getEffectiveStats(state, fig).speed / 2);
+    const moveEvts = resolveMove(state, fig.instanceId, coord, { maxSteps: half, skipPushForCombo: true });
+    await playAndSync(moveEvts);
+    const rangedTargets = getValidRangedTargets(state, fig);
+    if (rangedTargets.length > 0 && !fig.ko) {
+      setActionMode('running_shot_attack');
+    } else {
+      const finishEvts = finishComboWithoutAttack(state, fig.instanceId);
+      setActionMode('idle');
+      await playAndSync(finishEvts);
+      tabletop.syncFiguresFromState(state);
+      await maybeAutoEndTurn();
+    }
+  }
+};
+
+tabletop.onFigureClick = async (clickedId) => {
+  if (isAnimating || !matchStarted || state.winner) return;
+  const activeFig = selectedFigureId ? getFigure(state, selectedFigureId) : undefined;
+
+  // If currently targeting an enemy/ally for an attack or power, resolve it!
+  if (activeFig && validTargetIds.has(clickedId)) {
+    if (actionMode === 'close_attack') {
+      const evts = resolveAttack(state, activeFig.instanceId, clickedId, { isRanged: false });
+      setActionMode('idle');
+      await playAndSync(evts);
+      await maybeAutoEndTurn();
+      return;
+    }
+    if (actionMode === 'charge_attack') {
+      const evts = resolveAttack(state, activeFig.instanceId, clickedId, {
+        isRanged: false,
+        isFree: true,
+        fromComboAction: true,
+      });
+      setActionMode('idle');
+      await playAndSync(evts);
+      await maybeAutoEndTurn();
+      return;
+    }
+    if (actionMode === 'ranged_attack') {
+      const evts = resolveAttack(state, activeFig.instanceId, clickedId, { isRanged: true });
+      setActionMode('idle');
+      await playAndSync(evts);
+      await maybeAutoEndTurn();
+      return;
+    }
+    if (actionMode === 'running_shot_attack') {
+      const evts = resolveAttack(state, activeFig.instanceId, clickedId, {
+        isRanged: true,
+        isFree: true,
+        fromComboAction: true,
+      });
+      setActionMode('idle');
+      await playAndSync(evts);
+      await maybeAutoEndTurn();
+      return;
+    }
+    if (actionMode === 'perplex_target') {
+      const evts = resolvePerplex(
+        state,
+        activeFig.instanceId,
+        clickedId,
+        perplexSelection.stat,
+        perplexSelection.delta,
+      );
+      setActionMode('idle');
+      await playAndSync(evts);
+      return;
+    }
+    if (actionMode === 'outwit_target') {
+      const evts = resolveOutwit(state, activeFig.instanceId, clickedId);
+      setActionMode('idle');
+      await playAndSync(evts);
+      return;
+    }
+  }
+
+  // Otherwise select & inspect the clicked miniature (locked during Charge/Running Shot follow-up)
+  if (isComboLocked()) return;
+  selectFigure(clickedId);
+};
+
+// ---------------------------------------------------------------------------
+// HUD Rendering (Squad Strips, Hero-Tabletop Card + Dial Wheel, Action Dock, Log)
+// ---------------------------------------------------------------------------
+
+function renderSquadStrip(container: HTMLElement, team: 'heroes' | 'villains'): void {
+  const figs = state.figures.filter((f) => f.team === team);
+  container.innerHTML = '';
+
+  for (const fig of figs) {
+    const bp = getBlueprint(fig);
+    const totalClicks = bp.dial.length;
+    const remaining = fig.ko ? 0 : totalClicks - fig.clickIndex;
+
+    const pill = document.createElement('div');
+    pill.className = `squad-pill${fig.instanceId === selectedFigureId ? ' selected' : ''}${fig.ko ? ' ko' : ''}`;
+    pill.onclick = () => {
+      if (!isAnimating && !isComboLocked()) selectFigure(fig.instanceId);
+    };
+
+    const pipsHtml = Array.from({ length: totalClicks }, (_, idx) => {
+      const active = idx < remaining;
+      const cls = !active ? 'spent' : remaining <= 1 ? 'crit' : remaining <= 2 ? 'warn' : '';
+      return `<span class="hp-pip ${cls}"></span>`;
+    }).join('');
+
+    const tokensHtml = Array.from({ length: fig.actionTokens }, (_, idx) => {
+      return `<span class="mini-tok${idx === 1 ? ' pushed' : ''}"></span>`;
+    }).join('');
+
+    pill.innerHTML = `
+      <span class="pill-dot" style="background:${bp.accentColor};box-shadow:inset 0 0 0 1.5px ${bp.secondaryColor}"></span>
+      <div class="pill-info">
+        <span class="pill-name">${fig.name}</span>
+        <div class="pill-pips">${pipsHtml}</div>
+      </div>
+      <div class="pill-tokens">${tokensHtml}</div>
+    `;
+    container.appendChild(pill);
+  }
+}
+
+function renderFigureCard(): void {
+  const fig = selectedFigureId ? getFigure(state, selectedFigureId) : undefined;
+  if (!fig) {
+    figureCard.classList.add('hidden');
+    return;
+  }
+  figureCard.classList.remove('hidden');
+
+  const bp = getBlueprint(fig);
+  const isOwned = state.mode === 'vs_ai' ? fig.team === 'heroes' : fig.team === state.activeTeam;
+  if (!isOwned) inspectedClickPreview = null;
+  const displayIdx = isOwned && inspectedClickPreview !== null ? inspectedClickPreview : fig.clickIndex;
+  const isPreview = isOwned && inspectedClickPreview !== null && inspectedClickPreview !== fig.clickIndex;
+  const click = bp.dial[displayIdx] ?? null;
+  const eff = getEffectiveStats(state, fig);
+
+  const tokenClass = fig.actionTokens >= 2 ? 'max' : fig.actionTokens === 1 ? 'warn' : '';
+  const tokenText = fig.ko
+    ? 'KNOCKED OUT'
+    : fig.actionTokens >= 2
+    ? '2/2 TOKENS (REST)'
+    : fig.actionTokens === 1
+    ? '1/2 TOKEN (PUSH RISK)'
+    : '0/2 TOKENS (FRESH)';
+
+  const statCells = click
+    ? [
+        { key: 'SPD', val: isPreview ? click.speed : eff.speed, mod: isPreview ? 0 : eff.modifiers.speed, power: click.speedPower },
+        { key: 'ATK', val: isPreview ? click.attack : eff.attack, mod: isPreview ? 0 : eff.modifiers.attack, power: click.attackPower },
+        { key: 'DEF', val: isPreview ? click.defense : eff.defense, mod: isPreview ? 0 : eff.modifiers.defense, power: click.defensePower },
+        { key: 'DMG', val: isPreview ? click.damage : eff.damage, mod: isPreview ? 0 : eff.modifiers.damage, power: click.damagePower },
+      ]
+    : [];
+
+  const statsHtml = click
+    ? statCells
+        .map((c) => {
+          const pMeta = c.power ? POWERS[c.power] : null;
+          const outwitted = !isPreview && c.power ? isPowerOutwitted(state, fig, c.power) : false;
+          const bg = pMeta ? pMeta.color : 'rgba(226,232,240,0.92)';
+          const fg = pMeta ? pMeta.textColor : '#0f172a';
+          const modBadge = c.mod !== 0 ? ` (${c.mod > 0 ? '+' : ''}${c.mod})` : '';
+          return `
+            <div class="stat-box${outwitted ? ' outwitted' : ''}" style="background:${bg};color:${fg}" title="${pMeta ? `${pMeta.name}: ${pMeta.description}` : 'Standard stat'}">
+              <div class="stat-lbl">${c.key}</div>
+              <div class="stat-val">${c.val}${modBadge}</div>
+              <div class="stat-tag">${pMeta ? pMeta.shortTag : '—'}</div>
+            </div>
+          `;
+        })
+        .join('')
+    : `<div style="grid-column:span 4;text-align:center;padding:12px;color:#fca5a5;font-weight:800;">MINIATURE KNOCKED OUT</div>`;
+
+  const activePowers: PowerId[] = click
+    ? ([click.speedPower, click.attackPower, click.defensePower, click.damagePower].filter(Boolean) as PowerId[])
+    : [];
+
+  const powersHtml = activePowers
+    .map((pid) => {
+      const m = POWERS[pid];
+      const outwitted = !isPreview && isPowerOutwitted(state, fig, pid);
+      return `
+        <div class="power-row" style="${outwitted ? 'opacity:0.45;text-decoration:line-through;' : ''}">
+          <span class="power-chip" style="background:${m.color};color:${m.textColor}">${m.shortTag}</span>
+          <span><strong>${m.name}:</strong> ${m.description}</span>
+        </div>
+      `;
+    })
+    .join('');
+
+  const dialSlotsHtml =
+    (isOwned
+      ? bp.dial.map((d, idx) => {
+          const isCurrent = !fig.ko && idx === fig.clickIndex;
+          const isPast = idx < fig.clickIndex || fig.ko;
+          const isPrev = inspectedClickPreview === idx;
+          return `<button class="dial-slot${isCurrent ? ' current' : ''}${isPast ? ' past' : ''}${isPrev ? ' previewing' : ''}" data-click-idx="${idx}" title="Peek Click #${d.clickNumber} (read-only)">${d.clickNumber}</button>`;
+        })
+      : bp.dial.map((d, idx) => {
+          const isCurrent = !fig.ko && idx === fig.clickIndex;
+          const isPast = idx < fig.clickIndex || fig.ko;
+          return `<span class="dial-slot${isCurrent ? ' current' : ''}${isPast ? ' past' : ''}" style="cursor:default;opacity:${isCurrent ? '1' : isPast ? '0.35' : '0.45'}" title="${isCurrent ? `Opponent live Click #${d.clickNumber}` : isPast ? 'Damage taken' : 'Hidden opponent click'}">${isCurrent ? d.clickNumber : isPast ? '×' : '•'}</span>`;
+        })
+    ).join('') + `<span class="dial-slot ko-slot">KO</span>`;
+
+  const dialLabelLeft = !isOwned
+    ? `OPPONENT DIAL (Live Click #${Math.min(bp.dial.length, fig.clickIndex + 1)})`
+    : isPreview
+    ? `HEALTH DIAL (Peek #${displayIdx + 1} • Live #${Math.min(bp.dial.length, fig.clickIndex + 1)})`
+    : `HEALTH DIAL (Live Click #${Math.min(bp.dial.length, fig.clickIndex + 1)})`;
+  const dialLabelRight = !isOwned ? 'Read-only (hidden clicks)' : 'Tap # to peek only';
+
+  figureCard.innerHTML = `
+    <div class="card-head">
+      <div>
+        <div class="card-name" style="color:${fig.team === 'heroes' ? '#93c5fd' : '#fca5a5'}">${fig.name}</div>
+        <div class="card-meta">${bp.title} • ${bp.points} pts • Range ${bp.range > 0 ? bp.range : 'Melee'}</div>
+      </div>
+      <span class="token-badge ${tokenClass}">${tokenText}</span>
+    </div>
+    <div class="stats-grid">${statsHtml}</div>
+    <div class="power-list">${powersHtml || '<div class="power-row">No special powers on this click.</div>'}</div>
+    <div class="dial-strip-wrap">
+      <div class="dial-strip-label">
+        <span>${dialLabelLeft}</span>
+        <span>${dialLabelRight}</span>
+      </div>
+      <div class="dial-strip">${dialSlotsHtml}</div>
+    </div>
+    <button id="btn-open-hero-card" class="btn-card-peek">🃏 Full Hero-Tabletop Card &amp; Abilities</button>
+  `;
+
+  const openCardBtn = figureCard.querySelector<HTMLButtonElement>('#btn-open-hero-card');
+  if (openCardBtn) {
+    openCardBtn.onclick = () => openHeroCardModal(fig.instanceId);
+  }
+
+  if (isOwned) {
+    figureCard.querySelectorAll<HTMLButtonElement>('[data-click-idx]').forEach((btn) => {
+      btn.onclick = () => {
+        const idx = Number(btn.dataset.clickIdx);
+        sound.playDialClick(false);
+        inspectedClickPreview = idx === fig.clickIndex ? null : idx;
+        renderFigureCard();
+      };
+    });
+  }
+}
+
+function renderActionDock(): void {
+  const fig = selectedFigureId ? getFigure(state, selectedFigureId) : undefined;
+  const isAiTurn = state.mode === 'vs_ai' && state.activeTeam === 'villains';
+  if (!fig || fig.ko || fig.team !== state.activeTeam || isAiTurn || state.winner) {
+    actionDock.classList.add('hidden');
+    return;
+  }
+
+  actionDock.classList.remove('hidden');
+  actionDock.innerHTML = '';
+
+  const canCosted = canFigureTakeCostedAction(state, fig) && !isAnimating;
+  const willPush = fig.actionTokens === 1;
+  const stats = getEffectiveStats(state, fig);
+  const bp = getBlueprint(fig);
+  const closeTargets = getValidCloseTargets(state, fig);
+  const rangedTargets = getValidRangedTargets(state, fig);
+
+  const addActionBtn = (opts: {
+    label: string;
+    sub: string;
+    disabled: boolean;
+    active?: boolean;
+    isFree?: boolean;
+    pushRisk?: boolean;
+    onClick: () => void;
+  }) => {
+    const b = document.createElement('button');
+    b.className = `act-btn${opts.active ? ' active' : ''}${opts.isFree ? ' free-power' : ''}${opts.pushRisk && !opts.disabled ? ' push-risk' : ''}`;
+    b.disabled = opts.disabled;
+    b.innerHTML = `<strong>${opts.label}</strong><span>${opts.sub}</span>`;
+    b.onclick = opts.onClick;
+    actionDock.appendChild(b);
+  };
+
+  // Combo follow-up step lock (Charge Attack / Running Shot Attack)
+  if (actionMode === 'charge_attack') {
+    addActionBtn({
+      label: 'Skip Attack',
+      sub: 'Finish Charge',
+      disabled: isAnimating,
+      onClick: async () => {
+        const finishEvts = finishComboWithoutAttack(state, fig.instanceId);
+        setActionMode('idle');
+        await playAndSync(finishEvts);
+        tabletop.syncFiguresFromState(state);
+        await maybeAutoEndTurn();
+      },
+    });
+    return;
+  }
+  if (actionMode === 'running_shot_attack') {
+    addActionBtn({
+      label: 'Skip Shot',
+      sub: 'Finish Running Shot',
+      disabled: isAnimating,
+      onClick: async () => {
+        const finishEvts = finishComboWithoutAttack(state, fig.instanceId);
+        setActionMode('idle');
+        await playAndSync(finishEvts);
+        tabletop.syncFiguresFromState(state);
+        await maybeAutoEndTurn();
+      },
+    });
+    return;
+  }
+
+  // 1. Move
+  const moveLabel = hasActivePower(state, fig, 'phasing')
+    ? 'Phase Move'
+    : hasActivePower(state, fig, 'leap_climb')
+    ? 'Leap Move'
+    : 'Move';
+  addActionBtn({
+    label: moveLabel,
+    sub: willPush ? `Spd ${stats.speed} • PUSH!` : `Spd ${stats.speed}`,
+    disabled: !canCosted,
+    active: actionMode === 'move',
+    pushRisk: willPush,
+    onClick: () => setActionMode(actionMode === 'move' ? 'idle' : 'move'),
+  });
+
+  // 2. Charge (Move half + Free Close Attack!)
+  if (hasActivePower(state, fig, 'charge')) {
+    addActionBtn({
+      label: 'Charge',
+      sub: `Move ${Math.ceil(stats.speed / 2)} + Strike`,
+      disabled: !canCosted,
+      active: actionMode === 'charge_move',
+      pushRisk: willPush,
+      onClick: () => setActionMode(actionMode === 'charge_move' ? 'idle' : 'charge_move'),
+    });
+  }
+
+  // 3. Running Shot (Move half + Free Ranged Attack!)
+  if (hasActivePower(state, fig, 'running_shot') && bp.range > 0) {
+    addActionBtn({
+      label: 'Running Shot',
+      sub: `Move ${Math.ceil(stats.speed / 2)} + Blast`,
+      disabled: !canCosted,
+      active: actionMode === 'running_shot_move',
+      pushRisk: willPush,
+      onClick: () => setActionMode(actionMode === 'running_shot_move' ? 'idle' : 'running_shot_move'),
+    });
+  }
+
+  // 4. Close Attack
+  addActionBtn({
+    label: 'Close Attack',
+    sub: closeTargets.length > 0 ? `${closeTargets.length} in reach` : 'No adj foes',
+    disabled: !canCosted || closeTargets.length === 0,
+    active: actionMode === 'close_attack',
+    pushRisk: willPush,
+    onClick: () => setActionMode(actionMode === 'close_attack' ? 'idle' : 'close_attack'),
+  });
+
+  // 5. Ranged Attack
+  if (bp.range > 0) {
+    addActionBtn({
+      label: 'Ranged Blast',
+      sub: rangedTargets.length > 0 ? `${rangedTargets.length} in LoS` : `Rng ${bp.range}`,
+      disabled: !canCosted || rangedTargets.length === 0,
+      active: actionMode === 'ranged_attack',
+      pushRisk: willPush,
+      onClick: () => setActionMode(actionMode === 'ranged_attack' ? 'idle' : 'ranged_attack'),
+    });
+  }
+
+  // 6. Quake Power Action
+  if (hasActivePower(state, fig, 'quake')) {
+    addActionBtn({
+      label: 'Quake',
+      sub: `AoE 2 Dmg + KB`,
+      disabled: !canCosted || closeTargets.length === 0,
+      pushRisk: willPush,
+      onClick: async () => {
+        const evts = resolveQuake(state, fig.instanceId);
+        setActionMode('idle');
+        await playAndSync(evts);
+        await maybeAutoEndTurn();
+      },
+    });
+  }
+
+  // 7. Free Powers: Poison, Perplex, Outwit
+  if (hasActivePower(state, fig, 'poison')) {
+    addActionBtn({
+      label: 'Poison',
+      sub: fig.actedThisTurn ? 'Before moving' : 'FREE • 1 Adj Dmg',
+      disabled: isAnimating || fig.poisonUsedThisTurn || fig.actedThisTurn || closeTargets.length === 0,
+      isFree: true,
+      onClick: async () => {
+        const evts = resolvePoison(state, fig.instanceId);
+        setActionMode('idle');
+        await playAndSync(evts);
+      },
+    });
+  }
+
+  if (hasActivePower(state, fig, 'perplex')) {
+    const perplexEnemyTargets = getValidSupportTargets(state, fig, true);
+    addActionBtn({
+      label: 'Perplex +ATK',
+      sub: 'FREE • Buff Ally',
+      disabled: isAnimating || fig.freePowerUsedThisTurn,
+      active: actionMode === 'perplex_target' && perplexSelection.delta > 0,
+      isFree: true,
+      onClick: () => {
+        perplexSelection = { stat: 'attack', delta: 1 };
+        setActionMode(actionMode === 'perplex_target' ? 'idle' : 'perplex_target');
+      },
+    });
+    addActionBtn({
+      label: 'Perplex -DEF',
+      sub: perplexEnemyTargets.length > 0 ? 'FREE • Debuff Foe' : 'No LoS',
+      disabled: isAnimating || fig.freePowerUsedThisTurn || perplexEnemyTargets.length === 0,
+      active: actionMode === 'perplex_target' && perplexSelection.delta < 0,
+      isFree: true,
+      onClick: () => {
+        perplexSelection = { stat: 'defense', delta: -1 };
+        setActionMode(actionMode === 'perplex_target' ? 'idle' : 'perplex_target');
+      },
+    });
+  }
+
+  if (hasActivePower(state, fig, 'outwit')) {
+    const outwitTargets = getValidOutwitTargets(state, fig);
+    addActionBtn({
+      label: 'Outwit',
+      sub: outwitTargets.length > 0 ? 'FREE • Strip Power' : 'No LoS',
+      disabled: isAnimating || fig.freePowerUsedThisTurn || outwitTargets.length === 0,
+      active: actionMode === 'outwit_target',
+      isFree: true,
+      onClick: () => setActionMode(actionMode === 'outwit_target' ? 'idle' : 'outwit_target'),
+    });
+  }
+}
+
+function renderModeBanner(): void {
+  const hints: Partial<Record<ActionMode, string>> = {
+    move: 'Select a glowing square to march across the board (Esc to cancel)',
+    charge_move: 'CHARGE: Select a golden tile up to half speed, then strike!',
+    charge_attack: 'CHARGE STRIKE: Click a pulsing adjacent enemy for your FREE Close Attack!',
+    running_shot_move: 'RUNNING SHOT: Select a cyan tile up to half speed, then fire!',
+    running_shot_attack: 'RUNNING SHOT: Click a target enemy in Line of Sight for your FREE Ranged Blast!',
+    close_attack: 'CLOSE ATTACK: Click a pulsing adjacent enemy to clash!',
+    ranged_attack: 'RANGED ATTACK: Hover enemies to check 3D Line of Sight, click to fire!',
+    perplex_target:
+      perplexSelection.delta > 0
+        ? 'PERPLEX (+1 ATK): Click any figure within 6 squares & LoS!'
+        : 'PERPLEX (-1 DEF): Click an enemy within 6 squares & LoS!',
+    outwit_target: 'OUTWIT: Click an enemy within 6 squares & LoS to cancel their defense power!',
+  };
+
+  const msg = autoEndingTurn
+    ? 'ALL MOVES COMPLETE — PASSING TURN...'
+    : state.mode === 'vs_ai' && state.activeTeam === 'villains' && !state.winner
+    ? 'MASTERS OF DOOM AI IS COMMANDING ITS MINIATURES...'
+    : hints[actionMode];
+
+  if (msg) {
+    modeBanner.textContent = msg;
+    modeBanner.classList.remove('hidden');
+  } else {
+    modeBanner.classList.add('hidden');
+  }
+}
+
+function renderHud(): void {
+  if (!matchStarted) return;
+
+  renderSquadStrip(heroesStrip, 'heroes');
+  renderSquadStrip(villainsStrip, 'villains');
+
+  const teamLabel =
+    state.mode === 'hotseat'
+      ? state.activeTeam === 'heroes'
+        ? 'PLAYER 1'
+        : 'PLAYER 2'
+      : state.activeTeam === 'heroes'
+      ? 'YOUR SQUAD'
+      : 'RIVAL AI';
+  turnTitle.textContent = `TURN ${state.turnNumber} • ${teamLabel}`;
+  turnTitle.className = `turn-title ${state.activeTeam}`;
+
+  actionPipsEl.innerHTML =
+    '<span>ACTIONS:</span>' +
+    Array.from({ length: state.maxActionsPerTurn }, (_, idx) => {
+      return `<span class="act-pip${idx < state.actionsRemaining ? '' : ' used'}"></span>`;
+    }).join('');
+
+  const isAiTurn = state.mode === 'vs_ai' && state.activeTeam === 'villains';
+  btnEndTurn.disabled = isAnimating || isAiTurn || Boolean(state.winner) || isComboLocked();
+
+  renderFigureCard();
+  renderActionDock();
+  renderModeBanner();
+
+  combatLogList.innerHTML = state.log
+    .slice(0, 14)
+    .map((line) => `<div class="log-entry">${line}</div>`)
+    .join('');
+}
+
+function showVictoryModal(): void {
+  if (!state.winner) return;
+  const heroWin = state.winner === 'heroes';
+  victoryTitle.textContent =
+    state.mode === 'hotseat'
+      ? heroWin
+        ? 'PLAYER 1 VICTORIOUS!'
+        : 'PLAYER 2 VICTORIOUS!'
+      : heroWin
+      ? 'VICTORY! YOUR SQUAD WINS!'
+      : 'RIVAL AI CONQUERS!';
+  victoryTitle.style.color = heroWin ? '#60a5fa' : '#f87171';
+  victorySub.textContent = `Decided in Turn ${state.turnNumber}. All rival miniatures have been shattered off the tabletop.`;
+  victoryOverlay.classList.remove('hidden');
+}
+
+function openHeroCardModal(figureId?: string | null): void {
+  const targetFig =
+    (figureId ? getFigure(state, figureId) : undefined) ??
+    (selectedFigureId ? getFigure(state, selectedFigureId) : undefined) ??
+    state.figures[0];
+  if (!targetFig) return;
+  heroCardModalFigId = targetFig.instanceId;
+  sound.playUiSelect();
+  renderHeroCardModal();
+  heroCardModal.classList.remove('hidden');
+}
+
+function closeHeroCardModal(): void {
+  heroCardModalFigId = null;
+  heroCardModal.classList.add('hidden');
+}
+
+function renderHeroCardModal(): void {
+  if (!heroCardModalFigId) return;
+  const fig = getFigure(state, heroCardModalFigId) ?? state.figures[0];
+  if (!fig) return;
+  const bp = getBlueprint(fig);
+  const isOwned = state.mode === 'vs_ai' ? fig.team === 'heroes' : fig.team === state.activeTeam;
+  const liveClick = getCurrentClick(fig);
+  const eff = getEffectiveStats(state, fig);
+  const cardPowers = getCardPowers(bp);
+  const livePowerSet = new Set<PowerId>(
+    liveClick
+      ? ([liveClick.speedPower, liveClick.attackPower, liveClick.defensePower, liveClick.damagePower].filter(
+          Boolean,
+        ) as PowerId[])
+      : [],
+  );
+
+  // Quick-switch roster bar for ALL 6 heroes in the match (Your Team + Enemy Team!)
+  hcModalRosterTabs.innerHTML = state.figures
+    .map((f) => {
+      const fbp = getBlueprint(f);
+      const isAct = f.instanceId === fig.instanceId;
+      const teamColor = f.team === 'heroes' ? '#60a5fa' : '#f87171';
+      return `<button class="hc-roster-tab${isAct ? ' active' : ''}${f.ko ? ' ko' : ''}" data-modal-fig="${f.instanceId}">
+        <span style="width:7px;height:7px;border-radius:50%;background:${teamColor};display:inline-block"></span>
+        <span>${fbp.name}</span>
+      </button>`;
+    })
+    .join('');
+
+  hcModalRosterTabs.querySelectorAll<HTMLButtonElement>('[data-modal-fig]').forEach((btn) => {
+    btn.onclick = () => {
+      heroCardModalFigId = btn.dataset.modalFig!;
+      sound.playUiSelect();
+      renderHeroCardModal();
+    };
+  });
+
+  const statCells = liveClick
+    ? [
+        { k: 'SPD', val: eff.speed, mod: eff.modifiers.speed, p: liveClick.speedPower },
+        { k: 'ATK', val: eff.attack, mod: eff.modifiers.attack, p: liveClick.attackPower },
+        { k: 'DEF', val: eff.defense, mod: eff.modifiers.defense, p: liveClick.defensePower },
+        { k: 'DMG', val: eff.damage, mod: eff.modifiers.damage, p: liveClick.damagePower },
+      ]
+    : [];
+
+  const statsRowHtml = liveClick
+    ? statCells
+        .map((c) => {
+          const pm = c.p ? POWERS[c.p] : null;
+          const out = c.p ? isPowerOutwitted(state, fig, c.p) : false;
+          const modStr = c.mod !== 0 ? ` (${c.mod > 0 ? '+' : ''}${c.mod})` : '';
+          return `<div class="hc-card-stat${out ? ' outwitted' : ''}" style="background:${pm ? pm.color : '#e2e8f0'};color:${pm ? pm.textColor : '#0f172a'}">
+            <div class="hc-card-stat-l">${c.k}</div>
+            <div class="hc-card-stat-v">${c.val}${modStr}</div>
+            <div class="hc-card-stat-p">${pm ? pm.shortTag : '—'}</div>
+          </div>`;
+        })
+        .join('')
+    : `<div style="grid-column:span 4;text-align:center;padding:12px;color:#fca5a5;font-weight:900">KNOCKED OUT</div>`;
+
+  const abilitiesHtml = cardPowers
+    .map(({ powerId, clicks }) => {
+      const pm = POWERS[powerId];
+      const isLive = !fig.ko && livePowerSet.has(powerId);
+      const isOut = isLive && isPowerOutwitted(state, fig, powerId);
+      const statusPill = isOut
+        ? `<span class="hc-power-status-pill outwitted">OUTWITTED</span>`
+        : isLive
+        ? `<span class="hc-power-status-pill live">ACTIVE NOW</span>`
+        : isOwned
+        ? `<span class="hc-power-status-pill other">Click${clicks.length > 1 ? 's' : ''} ${clicks.join(',')}</span>`
+        : `<span class="hc-power-status-pill other">CARD ABILITY</span>`;
+      return `<div class="hc-ability-item" style="${isOut ? 'opacity:0.55;text-decoration:line-through;' : ''}">
+        <span class="power-chip" style="background:${pm.color};color:${pm.textColor}">${pm.shortTag}</span>
+        <div style="flex:1"><strong>${pm.name}:</strong> ${pm.description}</div>
+        ${statusPill}
+      </div>`;
+    })
+    .join('');
+
+  const dialSectionHtml = isOwned
+    ? `<div style="font-size:10px;font-weight:800;letter-spacing:0.08em;color:#94a3b8;margin-bottom:5px">FULL HEALTH DIAL (YOUR SQUAD • LIVE CLICK #${fig.ko ? 'KO' : fig.clickIndex + 1})</div>
+       <div class="hc-modal-dial-table">
+         ${bp.dial
+           .map((d, idx) => {
+             const isLive = !fig.ko && idx === fig.clickIndex;
+             const isPast = fig.ko || idx < fig.clickIndex;
+             return `<div class="hc-modal-click-col${isLive ? ' live' : ''}${isPast ? ' past' : ''}">
+               <div style="font-weight:900;color:${isLive ? '#38bdf8' : '#cbd5e1'}">#${d.clickNumber}</div>
+               <div style="font-size:10px;margin-top:2px">${d.speed}/${d.attack}/${d.defense}/${d.damage}</div>
+             </div>`;
+           })
+           .join('')}
+       </div>`
+    : `<div style="font-size:11px;color:#fca5a5;background:rgba(127,29,29,0.22);border:1px solid rgba(248,113,113,0.3);border-radius:10px;padding:8px 10px">
+         <strong>ENEMY DIAL (READ-ONLY):</strong> Currently on <strong>${fig.ko ? 'KO' : `Click #${fig.clickIndex + 1}`}</strong> • ${fig.actionTokens}/2 Action Tokens. All card abilities are shown above; future dial clicks remain hidden like tabletop Hero-Tabletop.
+       </div>`;
+
+  const cardIndex = ALL_ROSTER_IDS.indexOf(bp.id as (typeof ALL_ROSTER_IDS)[number]) + 1;
+  const ownerBadge = isOwned ? 'YOUR TEAM' : 'ENEMY CARD • READ-ONLY';
+  const ownerColor = fig.team === 'heroes' ? '#3b82f6' : '#ef4444';
+
+  hcModalCardBody.innerHTML = `
+    <div style="border-radius:14px;overflow:hidden;border:1.5px solid ${bp.accentColor}">
+      <div class="hc-card-banner" style="background:linear-gradient(135deg, ${bp.accentColor}dd, ${bp.secondaryColor}99)">
+        <div class="hc-card-title-group">
+          <div class="hc-card-num">#${String(cardIndex).padStart(3, '0')} • ${ownerBadge}</div>
+          <div class="hc-card-name">${bp.name}</div>
+          <div class="hc-card-sub">${bp.title}</div>
+        </div>
+        <div class="hc-card-pills">
+          <span class="hc-pts-badge">${bp.points} PTS</span>
+          <span class="hc-rng-badge">RNG ${bp.range > 0 ? `${bp.range} ⚡${bp.targets}` : 'MELEE'} • ${bp.dial.length} CLICKS</span>
+        </div>
+      </div>
+      <div class="hc-card-body" style="background:rgba(11,16,28,0.92)">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;font-weight:800;color:${ownerColor}">
+          <span>LIVE COMBAT STATS (CLICK ${fig.ko ? 'KO' : `#${fig.clickIndex + 1}`})</span>
+          <span>${fig.actionTokens}/2 ACTION TOKENS</span>
+        </div>
+        <div class="hc-card-stats-row">${statsRowHtml}</div>
+        <div class="hc-card-flavor">"${bp.flavor}"</div>
+        <div style="font-size:10px;font-weight:800;letter-spacing:0.08em;color:#94a3b8;margin-top:2px">HERO-TABLETOP POWERS &amp; ABILITIES</div>
+        <div class="hc-card-abilities" style="max-height:240px">${abilitiesHtml}</div>
+        ${dialSectionHtml}
+      </div>
+    </div>
+  `;
+}
+
+function updateStudio3DStage(): void {
+  if (!assetsLoaded) return;
+  const overlayVisible = !startOverlay.classList.contains('hidden');
+  btnStageHero.classList.toggle('active', studioStageMode === 'hero');
+  btnStageArena.classList.toggle('active', studioStageMode === 'arena');
+
+  if (!overlayVisible) {
+    tabletop.setShowcaseModel(null);
+    return;
+  }
+
+  if (studioStageMode === 'hero') {
+    const bpId = ALL_ROSTER_IDS[focusedCardIdx];
+    const bp = ROSTER[bpId];
+    tabletop.setShowcaseModel(bpId);
+    studioStagePill.textContent = `⟳ ${bp.name} (#${String(focusedCardIdx + 1).padStart(3, '0')}) • Rotating 3D Hero-Tabletop Miniature • Drag to Spin`;
+  } else {
+    tabletop.setShowcaseModel(null);
+    refreshPreviewDiorama();
+    const m = getMapDefinition(selectedMapId);
+    studioStagePill.textContent = `🏙️ ${m.name} (${m.sizeLabel}) • Live 3D Arena Preview`;
+  }
+}
+
+function refreshPreviewDiorama(): void {
+  if (!assetsLoaded) return;
+  const p1 = selectedHeroes.length === 3 ? selectedHeroes : [...HERO_SQUAD_IDS];
+  const p2 = selectedVillains.length === 3 ? selectedVillains : [...VILLAIN_SQUAD_IDS];
+  state = createInitialGameState(state.mode, selectedMapId, p1, p2);
+  tabletop.buildFromState(state);
+  tabletop.resetCamera();
+}
+
+function toggleCardInEditingSquad(bpId: string): void {
+  const isP1 = editingTeam === 'heroes';
+  const list = isP1 ? selectedHeroes : selectedVillains;
+  const idx = list.indexOf(bpId);
+
+  if (idx >= 0) {
+    list.splice(idx, 1);
+  } else {
+    if (list.length >= 3) list.shift();
+    list.push(bpId);
+  }
+
+  // If player picks heroes while AI Dynamic Enemy is on, refresh AI preview avoiding overlaps!
+  if (isP1 && aiDynamicEnemy && selectedHeroes.length === 3) {
+    const pick = chooseAiSquad(selectedHeroes, { prevEnemyIds: lastAiEnemyIds });
+    selectedVillains = pick.ids;
+    enemyStrategyLabel = `${pick.strategyLabel} • ${pick.totalPoints}pt`;
+  }
+
+  sound.playUiSelect();
+  renderSquadDraft();
+  if (studioStageMode === 'arena') refreshPreviewDiorama();
+}
+
+function renderCardHand(): void {
+  const count = ALL_ROSTER_IDS.length;
+  const focusedId = ALL_ROSTER_IDS[focusedCardIdx];
+  const bp = ROSTER[focusedId];
+  const c1 = bp.dial[0];
+  const cardPowers = getCardPowers(bp);
+
+  const inP1 = selectedHeroes.includes(focusedId);
+  const inP2 = !aiDynamicEnemy && selectedVillains.includes(focusedId);
+  const activeList = editingTeam === 'heroes' ? selectedHeroes : selectedVillains;
+  const inEditing = activeList.includes(focusedId);
+
+  const c1Stats = [
+    { k: 'SPD', v: c1.speed, p: c1.speedPower },
+    { k: 'ATK', v: c1.attack, p: c1.attackPower },
+    { k: 'DEF', v: c1.defense, p: c1.defensePower },
+    { k: 'DMG', v: c1.damage, p: c1.damagePower },
+  ];
+
+  const statsHtml = c1Stats
+    .map((s) => {
+      const pm = s.p ? POWERS[s.p] : null;
+      return `<div class="hc-card-stat" style="background:${pm ? pm.color : '#e2e8f0'};color:${pm ? pm.textColor : '#0f172a'}">
+        <div class="hc-card-stat-l">${s.k}</div>
+        <div class="hc-card-stat-v">${s.v}</div>
+        <div class="hc-card-stat-p">${pm ? pm.shortTag : '—'}</div>
+      </div>`;
+    })
+    .join('');
+
+  const abilitiesHtml = cardPowers
+    .map(({ powerId, clicks }) => {
+      const pm = POWERS[powerId];
+      return `<div class="hc-ability-item">
+        <span class="power-chip" style="background:${pm.color};color:${pm.textColor}">${pm.shortTag}</span>
+        <div style="flex:1"><strong>${pm.name}:</strong> ${pm.description}</div>
+        <span class="hc-ability-clicks">C${clicks.join(',')}</span>
+      </div>`;
+    })
+    .join('');
+
+  const draftBtnClass = inEditing
+    ? editingTeam === 'heroes'
+      ? 'hc-draft-btn drafted'
+      : 'hc-draft-btn drafted-enemy'
+    : 'hc-draft-btn';
+  const draftBtnLabel = inEditing
+    ? editingTeam === 'heroes'
+      ? `✓ In Your Squad (${selectedHeroes.length}/3) — Click to Remove`
+      : `✓ In Enemy Squad (${selectedVillains.length}/3) — Click to Remove`
+    : editingTeam === 'heroes'
+    ? `+ Draft ${bp.name} to Your Squad (${selectedHeroes.length}/3)`
+    : `+ Draft ${bp.name} to Enemy Squad (${selectedVillains.length}/3)`;
+
+  // Build fanned wing cards (-4..-1 on left, +1..+4 on right) curving out from center spotlight!
+  const wingsHtml: string[] = [];
+  for (let offset = -4; offset <= 4; offset++) {
+    if (offset === 0) continue;
+    const idx = (focusedCardIdx + offset + count) % count;
+    const wId = ALL_ROSTER_IDS[idx];
+    const wBp = ROSTER[wId];
+    const wc1 = wBp.dial[0];
+    const sign = Math.sign(offset);
+    const absO = Math.abs(offset);
+    const tx = sign * (215 + (absO - 1) * 78);
+    const ty = absO * 13;
+    const rot = offset * 4.8;
+    const zIdx = 20 - absO;
+    const badge = selectedHeroes.includes(wId)
+      ? `<span class="hc-fan-badge p1">YOURS</span>`
+      : !aiDynamicEnemy && selectedVillains.includes(wId)
+      ? `<span class="hc-fan-badge p2">ENEMY</span>`
+      : '';
+    const miniStats = [
+      [wc1.speed, wc1.speedPower],
+      [wc1.attack, wc1.attackPower],
+      [wc1.defense, wc1.defensePower],
+      [wc1.damage, wc1.damagePower],
+    ]
+      .map(([val, pid]) => {
+        const pm = pid ? POWERS[pid as PowerId] : null;
+        return `<span class="hc-fan-stat" style="background:${pm ? pm.color : '#e2e8f0'};color:${pm ? pm.textColor : '#0f172a'}">${val}</span>`;
+      })
+      .join('');
+
+    wingsHtml.push(`
+      <button class="hc-fan-card" data-hand-idx="${idx}" data-card-id="${wId}"
+        style="transform:translateX(${tx}px) translateY(${ty}px) rotate(${rot}deg);z-index:${zIdx};border-top:4px solid ${wBp.accentColor}">
+        ${badge}
+        <div>
+          <div class="hc-fan-top">
+            <span>#${String(idx + 1).padStart(3, '0')}</span>
+            <span style="color:#fde047">${wBp.points}pt</span>
+          </div>
+          <div class="hc-fan-name">${wBp.name}</div>
+          <div class="hc-fan-sub">${wBp.title}</div>
+        </div>
+        <div class="hc-fan-stats">${miniStats}</div>
+      </button>
+    `);
+  }
+
+  const spotlightBadge = inP1 ? ' • IN YOUR SQUAD' : inP2 ? ' • IN ENEMY SQUAD' : '';
+  const centerCardHtml = `
+    <article class="hc-spotlight-card" id="hc-spotlight-card" data-card-id="${bp.id}">
+      <div class="hc-card-banner" style="background:linear-gradient(135deg, ${bp.accentColor}dd, ${bp.secondaryColor}88)">
+        <div class="hc-card-title-group">
+          <div class="hc-card-num">#${String(focusedCardIdx + 1).padStart(3, '0')} • ${bp.team === 'heroes' ? 'HERO' : 'VILLAIN'}${spotlightBadge}</div>
+          <div class="hc-card-name">${bp.name}</div>
+          <div class="hc-card-sub">${bp.title}</div>
+        </div>
+        <div class="hc-card-pills">
+          <span class="hc-pts-badge">${bp.points} PTS</span>
+          <span class="hc-rng-badge">RNG ${bp.range > 0 ? `${bp.range} ⚡${bp.targets}` : 'MELEE'} • ${bp.dial.length} CLICKS</span>
+        </div>
+      </div>
+      <div class="hc-card-body">
+        <div class="hc-card-stats-row">${statsHtml}</div>
+        <div class="hc-card-abilities">${abilitiesHtml}</div>
+        <div class="hc-card-flavor">${bp.flavor}</div>
+      </div>
+      <div class="hc-card-footer">
+        <button id="btn-card-draft-toggle" class="${draftBtnClass}">${draftBtnLabel}</button>
+      </div>
+    </article>
+  `;
+
+  cardHandFan.innerHTML = wingsHtml.join('') + centerCardHtml;
+
+  cardHandFan.querySelectorAll<HTMLButtonElement>('[data-hand-idx]').forEach((btn) => {
+    btn.onclick = () => {
+      focusedCardIdx = Number(btn.dataset.handIdx);
+      studioStageMode = 'hero';
+      sound.playUiSelect();
+      renderCardHand();
+      updateStudio3DStage();
+    };
+  });
+
+  const draftBtn = document.getElementById('btn-card-draft-toggle');
+  if (draftBtn) {
+    draftBtn.onclick = () => toggleCardInEditingSquad(focusedId);
+  }
+}
+
+function renderSquadDraft(): void {
+  const hPts = selectedHeroes.reduce((s, id) => s + (ROSTER[id]?.points ?? 0), 0);
+  const vPts = selectedVillains.reduce((s, id) => s + (ROSTER[id]?.points ?? 0), 0);
+  heroDraftPts.textContent = `${hPts}pt (${selectedHeroes.length}/3)`;
+  villainDraftPts.textContent = aiDynamicEnemy
+    ? `🤖 ${enemyStrategyLabel}`
+    : `${vPts}pt (${selectedVillains.length}/3)`;
+
+  trayP1.classList.toggle('editing-active', editingTeam === 'heroes');
+  trayP2.classList.toggle('editing-active', editingTeam === 'villains');
+  btnEnemyAiToggle.classList.toggle('active', aiDynamicEnemy);
+  btnEnemyAiToggle.textContent = aiDynamicEnemy ? '🤖 AI Picks' : '✏️ Custom';
+  aiLaunchSub.textContent = aiDynamicEnemy ? 'Enemy AI picks fresh squad' : 'Fight custom enemy squad';
+
+  const renderSlots = (container: HTMLElement, list: string[], team: 'heroes' | 'villains', hiddenByAi: boolean) => {
+    if (hiddenByAi) {
+      container.innerHTML = [0, 1, 2]
+        .map((i) => {
+          const previewBp = selectedVillains[i] ? ROSTER[selectedVillains[i]] : null;
+          return `<div class="squad-slot-chip" style="border-left:3px solid ${previewBp?.accentColor ?? '#f87171'};opacity:0.88" title="Enemy AI dynamically drafts a varied team each match">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">🤖 ${previewBp ? previewBp.name : 'AI Pick'}</span>
+          </div>`;
+        })
+        .join('');
+      return;
+    }
+
+    container.innerHTML = [0, 1, 2]
+      .map((i) => {
+        const id = list[i];
+        if (!id || !ROSTER[id]) {
+          return `<div class="squad-slot-chip empty">+ Pick Hero #${i + 1}</div>`;
+        }
+        const bp = ROSTER[id];
+        return `<div class="squad-slot-chip" data-slot-focus="${id}" style="border-left:3px solid ${bp.accentColor}">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${bp.name}</span>
+          <span class="slot-rm" data-slot-rm="${team}:${id}" title="Remove from squad">✕</span>
+        </div>`;
+      })
+      .join('');
+
+    container.querySelectorAll<HTMLElement>('[data-slot-focus]').forEach((el) => {
+      el.onclick = (e) => {
+        const target = e.target as HTMLElement;
+        if (target.dataset.slotRm) return;
+        const id = el.dataset.slotFocus!;
+        const idx = ALL_ROSTER_IDS.indexOf(id as (typeof ALL_ROSTER_IDS)[number]);
+        if (idx >= 0) {
+          focusedCardIdx = idx;
+          studioStageMode = 'hero';
+          sound.playUiSelect();
+          renderCardHand();
+          updateStudio3DStage();
+        }
+      };
+    });
+
+    container.querySelectorAll<HTMLElement>('[data-slot-rm]').forEach((el) => {
+      el.onclick = (e) => {
+        e.stopPropagation();
+        const [t, id] = el.dataset.slotRm!.split(':');
+        const arr = t === 'heroes' ? selectedHeroes : selectedVillains;
+        const pos = arr.indexOf(id);
+        if (pos >= 0) arr.splice(pos, 1);
+        sound.playUiSelect();
+        renderSquadDraft();
+      };
+    });
+  };
+
+  renderSlots(p1SquadSlots, selectedHeroes, 'heroes', false);
+  renderSlots(p2SquadSlots, selectedVillains, 'villains', aiDynamicEnemy);
+
+  const readyP1 = selectedHeroes.length === 3;
+  const readyP2 = aiDynamicEnemy || selectedVillains.length === 3;
+  if (assetsLoaded) {
+    btnStartAi.disabled = !readyP1 || !readyP2;
+    btnStartHotseat.disabled = !readyP1 || selectedVillains.length !== 3;
+  }
+
+  renderCardHand();
+}
+
+function renderMapPicker(): void {
+  const activeMap = getMapDefinition(selectedMapId);
+  selectedMapTagline.textContent = activeMap.tagline;
+  mapPickerGrid.innerHTML = MAP_LIST.map(
+    (m) => `
+      <button class="map-card${m.id === selectedMapId ? ' selected' : ''}" data-map-id="${m.id}" style="border-top: 3px solid ${m.trimColor}">
+        <span class="map-card-size">${m.sizeLabel}</span>
+        <span class="map-card-name">${m.name}</span>
+      </button>
+    `,
+  ).join('');
+
+  mapPickerGrid.querySelectorAll<HTMLButtonElement>('[data-map-id]').forEach((btn) => {
+    btn.onclick = () => {
+      const nextId = btn.dataset.mapId as MapId;
+      selectedMapId = nextId;
+      studioStageMode = 'arena';
+      sound.playUiSelect();
+      renderMapPicker();
+      updateStudio3DStage();
+    };
+  });
+}
+
+function startNewMatch(mode: GameMode): void {
+  if (selectedHeroes.length < 3) return;
+  let enemyIds = [...selectedVillains];
+  let aiDraftLog: string | null = null;
+
+  if (mode === 'vs_ai' && aiDynamicEnemy) {
+    const aiPick = chooseAiSquad(selectedHeroes, { prevEnemyIds: lastAiEnemyIds });
+    enemyIds = aiPick.ids;
+    selectedVillains = [...aiPick.ids];
+    lastAiEnemyIds = [...aiPick.ids];
+    enemyStrategyLabel = `${aiPick.strategyLabel} • ${aiPick.totalPoints}pt`;
+    const names = aiPick.ids.map((id) => ROSTER[id].name).join(', ');
+    aiDraftLog = `🤖 Enemy AI drafted [${aiPick.strategyLabel} • ${aiPick.totalPoints}pt]: ${names}!`;
+  } else if (enemyIds.length < 3) {
+    return;
+  }
+
+  tabletop.setShowcaseModel(null);
+  closeHeroCardModal();
+  state = createInitialGameState(mode, selectedMapId, selectedHeroes, enemyIds);
+  if (aiDraftLog) state.log.unshift(aiDraftLog);
+  matchStarted = true;
+  isAnimating = false;
+  actionMode = 'idle';
+  tabletop.buildFromState(state);
+  tabletop.resetCamera();
+
+  startOverlay.classList.add('hidden');
+  victoryOverlay.classList.add('hidden');
+  topBar.classList.remove('hidden');
+  combatLogPanel.classList.remove('hidden');
+
+  const firstHero = state.figures.find((f) => f.team === 'heroes')!;
+  selectFigure(firstHero.instanceId);
+  renderHud();
+}
+
+// ---------------------------------------------------------------------------
+// Wire UI Controls & Boot 3D Miniature Pipeline
+// ---------------------------------------------------------------------------
+
+btnStartAi.disabled = true;
+btnStartHotseat.disabled = true;
+
+btnStartAi.onclick = () => startNewMatch('vs_ai');
+btnStartHotseat.onclick = () => startNewMatch('hotseat');
+btnRematchAi.onclick = () => startNewMatch('vs_ai');
+btnRematchHotseat.onclick = () => startNewMatch('hotseat');
+btnVictoryMenu.onclick = () => {
+  victoryOverlay.classList.add('hidden');
+  startOverlay.classList.remove('hidden');
+  renderSquadDraft();
+  updateStudio3DStage();
+};
+btnEndTurn.onclick = () => handleEndTurn();
+btnTopCards.onclick = () => {
+  if (!matchStarted) return;
+  openHeroCardModal(selectedFigureId);
+};
+btnCloseHeroCard.onclick = () => closeHeroCardModal();
+heroCardModal.onclick = (e) => {
+  if (e.target === heroCardModal) closeHeroCardModal();
+};
+btnResetCam.onclick = () => tabletop.resetCamera();
+btnNewMatch.onclick = () => {
+  if (isAnimating || isComboLocked()) return;
+  closeHeroCardModal();
+  startOverlay.classList.remove('hidden');
+  renderSquadDraft();
+  updateStudio3DStage();
+};
+
+btnEditP1.onclick = () => {
+  editingTeam = 'heroes';
+  sound.playUiSelect();
+  renderSquadDraft();
+};
+btnEditP2.onclick = () => {
+  aiDynamicEnemy = false;
+  editingTeam = 'villains';
+  sound.playUiSelect();
+  renderSquadDraft();
+};
+btnEnemyAiToggle.onclick = () => {
+  aiDynamicEnemy = !aiDynamicEnemy;
+  if (aiDynamicEnemy) {
+    editingTeam = 'heroes';
+    const pick = chooseAiSquad(selectedHeroes, { prevEnemyIds: lastAiEnemyIds });
+    selectedVillains = pick.ids;
+    enemyStrategyLabel = `${pick.strategyLabel} • ${pick.totalPoints}pt`;
+  } else {
+    editingTeam = 'villains';
+  }
+  sound.playUiSelect();
+  renderSquadDraft();
+  if (studioStageMode === 'arena') refreshPreviewDiorama();
+};
+btnEnemyReroll.onclick = () => {
+  const pick = chooseAiSquad(selectedHeroes, { prevEnemyIds: selectedVillains });
+  selectedVillains = pick.ids;
+  enemyStrategyLabel = `${pick.strategyLabel} • ${pick.totalPoints}pt`;
+  sound.playUiSelect();
+  renderSquadDraft();
+  if (studioStageMode === 'arena') refreshPreviewDiorama();
+};
+
+btnStageHero.onclick = () => {
+  studioStageMode = 'hero';
+  sound.playUiSelect();
+  updateStudio3DStage();
+};
+btnStageArena.onclick = () => {
+  studioStageMode = 'arena';
+  sound.playUiSelect();
+  updateStudio3DStage();
+};
+
+btnHandPrev.onclick = () => {
+  focusedCardIdx = (focusedCardIdx - 1 + ALL_ROSTER_IDS.length) % ALL_ROSTER_IDS.length;
+  studioStageMode = 'hero';
+  sound.playUiSelect();
+  renderCardHand();
+  updateStudio3DStage();
+};
+btnHandNext.onclick = () => {
+  focusedCardIdx = (focusedCardIdx + 1) % ALL_ROSTER_IDS.length;
+  studioStageMode = 'hero';
+  sound.playUiSelect();
+  renderCardHand();
+  updateStudio3DStage();
+};
+
+// Drag horizontally on the open 3D Showcase Stage to spin the Hero-Tabletop miniature 360°!
+let stageDragX: number | null = null;
+studio3dStage.addEventListener('pointerdown', (e) => {
+  stageDragX = e.clientX;
+  try {
+    studio3dStage.setPointerCapture(e.pointerId);
+  } catch {
+    // ignore
+  }
+});
+studio3dStage.addEventListener('pointermove', (e) => {
+  if (stageDragX === null || studioStageMode !== 'hero') return;
+  const dx = e.clientX - stageDragX;
+  stageDragX = e.clientX;
+  tabletop.spinShowcase(dx * 0.014);
+});
+studio3dStage.addEventListener('pointerup', () => {
+  stageDragX = null;
+});
+studio3dStage.addEventListener('pointercancel', () => {
+  stageDragX = null;
+});
+
+btnCamMode.onclick = () => {
+  tabletop.cinematicCamEnabled = !tabletop.cinematicCamEnabled;
+  btnCamMode.classList.toggle('active', tabletop.cinematicCamEnabled);
+};
+
+btnMute.onclick = () => {
+  sound.muted = !sound.muted;
+  btnMute.textContent = sound.muted ? '🔇' : '🔊';
+  btnMute.classList.toggle('active', !sound.muted);
+};
+
+window.addEventListener('keydown', (e) => {
+  if (!heroCardModal.classList.contains('hidden')) {
+    if (e.key === 'Escape') closeHeroCardModal();
+    return;
+  }
+  if (!startOverlay.classList.contains('hidden')) {
+    if (e.key === 'ArrowLeft') btnHandPrev.click();
+    else if (e.key === 'ArrowRight') btnHandNext.click();
+    return;
+  }
+  if (e.key === 'Escape' && !isAnimating && actionMode !== 'idle' && !isComboLocked()) {
+    setActionMode('idle');
+  }
+});
+
+// Read-only QA inspection bridge for automated Playwright E2E & visual verification
+(window as unknown as { __CLIX_QA__: unknown }).__CLIX_QA__ = {
+  getState: () => ({
+    started: matchStarted,
+    animating: isAnimating,
+    mode: actionMode,
+    mapId: state.mapId,
+    width: state.width,
+    height: state.height,
+    selectedId: selectedFigureId,
+    previewClick: inspectedClickPreview,
+    turn: state.turnNumber,
+    activeTeam: state.activeTeam,
+    actions: state.actionsRemaining,
+    winner: state.winner,
+    log: state.log.slice(0, 12),
+    reachable: Array.from(activeReachable.keys()),
+    targets: Array.from(validTargetIds),
+    showcase: tabletop.getShowcaseState(),
+    focusedCardId: ALL_ROSTER_IDS[focusedCardIdx],
+    aiDynamicEnemy,
+    p1Draft: [...selectedHeroes],
+    p2Draft: [...selectedVillains],
+    heroCardModalOpen: !heroCardModal.classList.contains('hidden'),
+    heroCardFigureId: heroCardModalFigId,
+    figures: state.figures.map((f) => ({
+      id: f.instanceId,
+      bpId: f.blueprintId,
+      name: getBlueprint(f).name,
+      team: f.team,
+      x: f.pos.x,
+      y: f.pos.y,
+      click: f.clickIndex,
+      tokens: f.actionTokens,
+      ko: f.ko,
+      acted: f.actedThisTurn,
+    })),
+  }),
+  getViewport: () => tabletop.getQaViewport(),
+  tileToClient: (gx: number, gy: number, part: 'top' | 'frontWall' | 'innerWall' = 'top') =>
+    tabletop.projectTileToClient({ x: gx, y: gy }, part),
+  figureToClient: (figId: string) => tabletop.projectFigureToClient(figId),
+};
+
+btnPresetClassic.onclick = () => {
+  selectedHeroes = [...HERO_SQUAD_IDS];
+  selectedVillains = [...VILLAIN_SQUAD_IDS];
+  aiDynamicEnemy = false;
+  sound.playUiSelect();
+  renderSquadDraft();
+  if (studioStageMode === 'arena') refreshPreviewDiorama();
+};
+btnPresetWave2.onclick = () => {
+  selectedHeroes = [...WAVE2_HERO_IDS];
+  selectedVillains = [...WAVE2_VILLAIN_IDS];
+  aiDynamicEnemy = false;
+  sound.playUiSelect();
+  renderSquadDraft();
+  if (studioStageMode === 'arena') refreshPreviewDiorama();
+};
+btnPresetRandom.onclick = () => {
+  const pool = [...ALL_ROSTER_IDS].sort(() => Math.random() - 0.5);
+  selectedHeroes = pool.slice(0, 3);
+  const aiPick = chooseAiSquad(selectedHeroes, { prevEnemyIds: selectedVillains });
+  selectedVillains = aiPick.ids;
+  enemyStrategyLabel = `${aiPick.strategyLabel} • ${aiPick.totalPoints}pt`;
+  sound.playUiSelect();
+  renderSquadDraft();
+  if (studioStageMode === 'arena') refreshPreviewDiorama();
+};
+
+// Seed initial varied AI enemy preview on boot
+{
+  const initialAi = chooseAiSquad(selectedHeroes);
+  selectedVillains = initialAi.ids;
+  enemyStrategyLabel = `${initialAi.strategyLabel} • ${initialAi.totalPoints}pt`;
+}
+
+renderMapPicker();
+renderSquadDraft();
+
+// Load all 18 Blender .glb assets and present the live rotating 3D Hero-Tabletop showcase above the Card Hand!
+(async () => {
+  try {
+    await tabletop.loadAllAssets();
+    assetsLoaded = true;
+    tabletop.buildFromState(state);
+    updateStudio3DStage();
+    loadingStatus.textContent = '12 Sculpted Heroes & Villains • 5 Arenas Ready!';
+    loadingStatus.style.color = '#4ade80';
+    btnStartAi.disabled = false;
+    btnStartHotseat.disabled = false;
+  } catch (err) {
+    loadingStatus.textContent = `Asset load error: ${String(err)}`;
+    loadingStatus.style.color = '#f87171';
+    console.error(err);
+  }
+})();

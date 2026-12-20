@@ -1,0 +1,28 @@
+{
+  "name": "hero-tabletop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "build": "tsc && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "test": "vitest run",
+    "test:e2e": "node tests/e2e/run-qa.mjs",
+    "test:e2e:mobile": "node tests/e2e/run-qa.mjs --mobile-only",
+    "test:e2e:desktop": "node tests/e2e/run-qa.mjs --desktop-only",
+    "test:all": "npm test && npm run pack:mobile && npm run build && npm run test:e2e",
+    "pack:mobile": "node scripts/pack_mobile_webgl2.mjs && node scripts/verify_mobile_pack.mjs",
+    "assets": "powershell -ExecutionPolicy Bypass -File scripts/build-assets.ps1"
+  },
+  "dependencies": {
+    "three": "^0.175.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.175.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.5",
+    "vitest": "^3.1.1"
+  }
+}

@@ -1,0 +1,216 @@
+export type TeamId = 'heroes' | 'villains';
+
+export type TerrainType = 'clear' | 'hindering' | 'blocking' | 'elevated';
+
+export type PowerSlot = 'speed' | 'attack' | 'defense' | 'damage';
+
+export type PowerId =
+  | 'charge'
+  | 'running_shot'
+  | 'phasing'
+  | 'leap_climb'
+  | 'stealth'
+  | 'blades'
+  | 'energy_explosion'
+  | 'psychic_blast'
+  | 'quake'
+  | 'super_strength'
+  | 'poison'
+  | 'toughness'
+  | 'invulnerability'
+  | 'impervious'
+  | 'super_senses'
+  | 'energy_shield'
+  | 'combat_reflexes'
+  | 'perplex'
+  | 'exploit_weakness'
+  | 'ranged_expert'
+  | 'close_expert'
+  | 'outwit';
+
+export interface PowerMeta {
+  id: PowerId;
+  name: string;
+  slot: PowerSlot;
+  color: string;
+  textColor: string;
+  shortTag: string;
+  description: string;
+}
+
+export interface DialClick {
+  clickNumber: number; // 1-indexed
+  speed: number;
+  attack: number;
+  defense: number;
+  damage: number;
+  speedPower?: PowerId;
+  attackPower?: PowerId;
+  defensePower?: PowerId;
+  damagePower?: PowerId;
+}
+
+export type AttackStyle =
+  | 'web_strike'
+  | 'repulsor_beam'
+  | 'mjolnir_lightning'
+  | 'mystic_bolt'
+  | 'magnetic_storm'
+  | 'symbiote_slash'
+  | 'shield_ricochet'
+  | 'gamma_smash'
+  | 'adamantium_claws'
+  | 'illusion_bolt'
+  | 'pumpkin_bomb'
+  | 'infinity_beam';
+
+export interface CharacterBlueprint {
+  id: string;
+  name: string;
+  title: string;
+  team: TeamId;
+  points: number;
+  range: number;
+  targets: number;
+  modelFile: string;
+  accentColor: string;
+  secondaryColor: string;
+  attackStyle: AttackStyle;
+  flavor: string;
+  dial: DialClick[];
+}
+
+export interface GridCoord {
+  x: number;
+  y: number;
+}
+
+export interface TileData {
+  x: number;
+  y: number;
+  terrain: TerrainType;
+  elevation: number; // 0 for ground, 1 for elevated rooftop
+  propVariant?: string;
+  startZone?: TeamId;
+}
+
+export type StatKey = 'speed' | 'attack' | 'defense' | 'damage';
+
+export interface StatModifier {
+  id: string;
+  sourceId: string;
+  targetId: string;
+  stat: StatKey;
+  delta: number;
+  expiresOnTeamTurn: TeamId;
+}
+
+export interface OutwitEffect {
+  sourceId: string;
+  targetId: string;
+  powerId: PowerId;
+  expiresOnTeamTurn: TeamId;
+}
+
+export interface FigureState {
+  instanceId: string;
+  blueprintId: string;
+  name: string;
+  team: TeamId;
+  pos: GridCoord;
+  facing: number; // radians around Y axis
+  clickIndex: number; // 0 .. dial.length - 1; >= dial.length means KO
+  ko: boolean;
+  actionTokens: number; // 0, 1, or 2
+  actedThisTurn: boolean;
+  freePowerUsedThisTurn: boolean;
+  poisonUsedThisTurn: boolean;
+}
+
+export type GameMode = 'vs_ai' | 'hotseat';
+
+export type MapId = 'alley' | 'manhattan' | 'helicarrier' | 'latveria' | 'nexus';
+
+export interface MapDefinition {
+  id: MapId;
+  name: string;
+  sizeLabel: string;
+  sizeTier: 'small' | 'standard' | 'wide' | 'large' | 'xlarge';
+  tagline: string;
+  theme: MapId;
+  trimColor: string;
+  width: number;
+  height: number;
+  elevated: Array<[number, number]>;
+  blocking: Array<[number, number, 'van' | 'pillar']>;
+  hindering: Array<[number, number]>;
+  heroSpawns: GridCoord[];
+  villainSpawns: GridCoord[];
+}
+
+export interface CombatEvent {
+  type:
+    | 'move'
+    | 'attack'
+    | 'quake'
+    | 'poison'
+    | 'perplex'
+    | 'outwit'
+    | 'push_damage'
+    | 'clear_tokens'
+    | 'ko';
+  actorId: string;
+  targetId?: string;
+  path?: GridCoord[];
+  isTeleport?: boolean;
+  isLeap?: boolean;
+  isRanged?: boolean;
+  dice?: [number, number];
+  isCritHit?: boolean;
+  isCritMiss?: boolean;
+  hit?: boolean;
+  evadedBy?: PowerId;
+  bladesRoll?: number;
+  imperviousRoll?: number;
+  attackTotal?: number;
+  defenseTotal?: number;
+  rawDamage?: number;
+  finalDamage?: number;
+  clicksDealt?: number;
+  penetrating?: boolean;
+  knockbackTo?: GridCoord;
+  knockbackWallSlam?: boolean;
+  knockbackFall?: boolean;
+  splashHits?: Array<{ targetId: string; damage: number; ko: boolean }>;
+  koTargets?: string[];
+  summary: string;
+}
+
+export interface GameState {
+  mapId: MapId;
+  width: number;
+  height: number;
+  tiles: TileData[][]; // [y][x]
+  figures: FigureState[];
+  activeTeam: TeamId;
+  turnNumber: number;
+  actionsRemaining: number;
+  maxActionsPerTurn: number;
+  modifiers: StatModifier[];
+  outwits: OutwitEffect[];
+  winner: TeamId | null;
+  mode: GameMode;
+  log: string[];
+}
+
+export type ActionMode =
+  | 'idle'
+  | 'move'
+  | 'close_attack'
+  | 'ranged_attack'
+  | 'charge_move'
+  | 'charge_attack'
+  | 'running_shot_move'
+  | 'running_shot_attack'
+  | 'perplex_target'
+  | 'outwit_target';

@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Build & generated bundles
+dist/
+mobile_webgl2_packed.html
+
+# Automated QA & visual test outputs
+qa-artifacts/
+coverage/
+
+# Python / Blender caches & temp files
+**/__pycache__/
+*.pyc
+*.pyo
+*.blend1
+*.blend2
+
+# Vite & editor caches
+.vite/
+.vscode/
+.idea/
+
+# OS & logs
+.DS_Store
+Thumbs.db
+*.log
+*.tmp

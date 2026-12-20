@@ -1,0 +1,367 @@
+import {
+  areAdjacentOnBoard,
+  canFigureTakeCostedAction,
+  checkLineOfSight,
+  getBlueprint,
+  getEffectiveStats,
+  getReachableTiles,
+  getValidCloseTargets,
+  getValidOutwitTargets,
+  getValidRangedTargets,
+  getValidSupportTargets,
+  gridDistance,
+  hasActivePower,
+  resolveAttack,
+  resolveMove,
+  resolveOutwit,
+  resolvePerplex,
+  resolvePoison,
+  resolveQuake,
+} from './engine';
+import { ALL_ROSTER_IDS, ROSTER } from './roster';
+import type { CombatEvent, FigureState, GameState, GridCoord } from './types';
+
+export interface AiSquadChoice {
+  ids: string[];
+  totalPoints: number;
+  strategyLabel: string;
+}
+
+/**
+ * Dynamically drafts a balanced, tactically varied 3-character Rival AI squad
+ * from the remaining roster not drafted by the player, avoiding repeats of the prior match.
+ */
+export function chooseAiSquad(
+  playerSquadIds: readonly string[],
+  opts?: { prevEnemyIds?: readonly string[]; rng?: () => number },
+): AiSquadChoice {
+  const rng = opts?.rng ?? Math.random;
+  const taken = new Set(playerSquadIds);
+  const pool = ALL_ROSTER_IDS.filter((id) => !taken.has(id));
+  const playerPts = playerSquadIds.reduce((s, id) => s + (ROSTER[id]?.points ?? 100), 0) || 300;
+  const prevKey = opts?.prevEnemyIds ? [...opts.prevEnemyIds].sort().join('|') : '';
+
+  const isBrawler = (id: string) => {
+    const bp = ROSTER[id];
+    const c1 = bp.dial[0];
+    return bp.range <= 4 || c1.speedPower === 'charge' || c1.attackPower === 'super_strength' || c1.attackPower === 'blades';
+  };
+  const isBlaster = (id: string) => ROSTER[id].range >= 5;
+  const isSupport = (id: string) =>
+    ROSTER[id].dial.slice(0, 2).some((c) => c.damagePower === 'outwit' || c.damagePower === 'perplex');
+
+  // Evaluate all 3-hero combinations from the remaining pool (C(9,3) = 84 combos — instant!)
+  const scored: Array<{ ids: string[]; totalPoints: number; score: number }> = [];
+  for (let i = 0; i < pool.length; i++) {
+    for (let j = i + 1; j < pool.length; j++) {
+      for (let k = j + 1; k < pool.length; k++) {
+        const ids = [pool[i], pool[j], pool[k]];
+        const totalPoints = ids.reduce((s, id) => s + ROSTER[id].points, 0);
+        const ptsDiff = Math.abs(totalPoints - playerPts);
+        const brawlers = ids.filter(isBrawler).length;
+        const blasters = ids.filter(isBlaster).length;
+        const supports = ids.filter(isSupport).length;
+        const villainCount = ids.filter((id) => ROSTER[id].team === 'villains').length;
+
+        let score = 50 - ptsDiff * 0.85;
+        if (brawlers >= 1 && blasters >= 1) score += 22; // Balanced front + back line
+        if (supports >= 1) score += 12; // Outwit / Perplex tactical play
+        if (villainCount >= 2) score += 6; // Slight thematic leaning while still allowing wild mixed squads
+        const comboKey = [...ids].sort().join('|');
+        if (prevKey && comboKey === prevKey) score -= 45; // Never repeat last game's exact trio!
+        score += rng() * 34; // Healthy variety across every single match
+
+        scored.push({ ids, totalPoints, score });
+      }
+    }
+  }
+
+  scored.sort((a, b) => b.score - a.score);
+  const pick = scored[0] ?? {
+    ids: pool.slice(0, 3),
+    totalPoints: pool.slice(0, 3).reduce((s, id) => s + (ROSTER[id]?.points ?? 100), 0),
+  };
+
+  // Shuffle spawn-slot order so positioning varies too
+  const shuffled = [...pick.ids];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const r = Math.floor(rng() * (i + 1));
+    [shuffled[i], shuffled[r]] = [shuffled[r], shuffled[i]];
+  }
+
+  const brawlers = shuffled.filter(isBrawler).length;
+  const blasters = shuffled.filter(isBlaster).length;
+  const supports = shuffled.filter(isSupport).length;
+  const strategyLabel =
+    brawlers >= 3
+      ? 'Heavy Brawler Blitz'
+      : blasters >= 3
+      ? 'Long-Range Barrage'
+      : supports >= 2
+      ? 'Mastermind Tacticians'
+      : pick.totalPoints >= 315
+      ? 'Cosmic Heavyweights'
+      : 'Balanced Strike Force';
+
+  return { ids: shuffled, totalPoints: pick.totalPoints, strategyLabel };
+}
+
+export interface AiDecision {
+  description: string;
+  execute: (state: GameState) => CombatEvent[];
+}
+
+function isNearKo(fig: FigureState): boolean {
+  const bp = getBlueprint(fig);
+  return fig.clickIndex >= bp.dial.length - 1;
+}
+
+function scoreTarget(state: GameState, target: FigureState): number {
+  const bp = getBlueprint(target);
+  const remaining = bp.dial.length - target.clickIndex;
+  let score = 40 - remaining * 5;
+  // Prioritize wounded targets or dangerous blasters
+  if (remaining <= 2) score += 28;
+  if (bp.range > 0) score += 8;
+  if (hasActivePower(state, target, 'impervious')) score -= 12;
+  if (hasActivePower(state, target, 'invulnerability')) score -= 7;
+  return score;
+}
+
+/**
+ * Compute the next best single tactical action for the AI team (or null to end turn).
+ * Returning one step at a time lets the 3D scene animate every move, clash, and dial-click dramatically!
+ */
+export function chooseNextAiAction(state: GameState): AiDecision | null {
+  if (state.winner) return null;
+  const team = state.activeTeam;
+  const allies = state.figures.filter((f) => !f.ko && f.team === team);
+  const enemies = state.figures.filter((f) => !f.ko && f.team !== team);
+  if (allies.length === 0 || enemies.length === 0) return null;
+
+  // 1. FREE POWERS FIRST: Poison, Outwit, Perplex
+  for (const fig of allies) {
+    if (!fig.poisonUsedThisTurn && !fig.actedThisTurn && hasActivePower(state, fig, 'poison')) {
+      const adj = getValidCloseTargets(state, fig);
+      if (adj.length > 0) {
+        return {
+          description: `${fig.name} triggers Poison`,
+          execute: (s) => resolvePoison(s, fig.instanceId),
+        };
+      }
+    }
+
+    if (!fig.freePowerUsedThisTurn && hasActivePower(state, fig, 'outwit')) {
+      const targets = getValidOutwitTargets(state, fig);
+      if (targets.length > 0) {
+        targets.sort((a, b) => scoreTarget(state, b) - scoreTarget(state, a));
+        const pick = targets[0];
+        return {
+          description: `${fig.name} Outwits ${pick.name}`,
+          execute: (s) => resolveOutwit(s, fig.instanceId, pick.instanceId),
+        };
+      }
+    }
+
+    if (!fig.freePowerUsedThisTurn && hasActivePower(state, fig, 'perplex')) {
+      const targets = getValidSupportTargets(state, fig, false);
+      const enemyTargets = targets.filter((t) => t.team !== team);
+      if (enemyTargets.length > 0) {
+        enemyTargets.sort((a, b) => scoreTarget(state, b) - scoreTarget(state, a));
+        const pick = enemyTargets[0];
+        return {
+          description: `${fig.name} Perplexes ${pick.name} (-1 DEF)`,
+          execute: (s) => resolvePerplex(s, fig.instanceId, pick.instanceId, 'defense', -1),
+        };
+      }
+    }
+  }
+
+  // 2. COSTED ACTIONS (evaluate all eligible figures and pick highest-value tactical play)
+  if (state.actionsRemaining <= 0) return null;
+
+  interface Candidate {
+    score: number;
+    decision: AiDecision;
+  }
+
+  const candidates: Candidate[] = [];
+
+  for (const fig of allies) {
+    if (!canFigureTakeCostedAction(state, fig)) continue;
+
+    // Pushing penalty: strongly avoid pushing on last click unless desperate/lethal
+    const pushPenalty = fig.actionTokens === 1 ? (isNearKo(fig) ? 75 : 22) : 0;
+    const bp = getBlueprint(fig);
+    const stats = getEffectiveStats(state, fig);
+    const isCloseSpecialist =
+      bp.range === 0 ||
+      (!hasActivePower(state, fig, 'running_shot') &&
+        (hasActivePower(state, fig, 'charge') ||
+          hasActivePower(state, fig, 'blades') ||
+          hasActivePower(state, fig, 'poison') ||
+          hasActivePower(state, fig, 'super_strength')));
+
+    // 2a. Quake if adjacent to 2+ enemies
+    if (hasActivePower(state, fig, 'quake')) {
+      const adj = getValidCloseTargets(state, fig);
+      if (adj.length >= 2) {
+        candidates.push({
+          score: 85 + adj.length * 18 - pushPenalty,
+          decision: {
+            description: `${fig.name} Quakes adjacent foes`,
+            execute: (s) => resolveQuake(s, fig.instanceId),
+          },
+        });
+      }
+    }
+
+    // 2b. Direct Close Attack
+    const closeTargets = getValidCloseTargets(state, fig);
+    for (const target of closeTargets) {
+      const bonus = isCloseSpecialist ? 24 : 6;
+      const lethalBonus = getBlueprint(target).dial.length - target.clickIndex <= stats.damage ? 45 : 0;
+      candidates.push({
+        score: 58 + bonus + scoreTarget(state, target) + lethalBonus - pushPenalty,
+        decision: {
+          description: `${fig.name} strikes ${target.name}`,
+          execute: (s) => resolveAttack(s, fig.instanceId, target.instanceId, { isRanged: false }),
+        },
+      });
+    }
+
+    // 2c. Direct Ranged Attack
+    const rangedTargets = getValidRangedTargets(state, fig);
+    for (const { target, los } of rangedTargets) {
+      const lethalBonus = getBlueprint(target).dial.length - target.clickIndex <= stats.damage ? 45 : 0;
+      const hinderPenalty = los.hindered ? 8 : 0;
+      const highGroundBonus = state.tiles[fig.pos.y][fig.pos.x].elevation > state.tiles[target.pos.y][target.pos.x].elevation ? 12 : 0;
+      candidates.push({
+        score: 62 + scoreTarget(state, target) + lethalBonus + highGroundBonus - hinderPenalty - pushPenalty,
+        decision: {
+          description: `${fig.name} fires at ${target.name}`,
+          execute: (s) => resolveAttack(s, fig.instanceId, target.instanceId, { isRanged: true }),
+        },
+      });
+    }
+
+    // 2d. CHARGE (move half speed + free close attack!)
+    if (hasActivePower(state, fig, 'charge') && closeTargets.length === 0) {
+      const halfSpeed = Math.ceil(stats.speed / 2);
+      const reach = getReachableTiles(state, fig, { maxSteps: halfSpeed });
+      for (const path of reach.paths.values()) {
+        const dest = path[path.length - 1];
+        for (const enemy of enemies) {
+          if (!areAdjacentOnBoard(state, dest, enemy.pos)) continue;
+          const lethalBonus = getBlueprint(enemy).dial.length - enemy.clickIndex <= stats.damage + 1 ? 45 : 0;
+          candidates.push({
+            score: 78 + scoreTarget(state, enemy) + lethalBonus - pushPenalty,
+            decision: {
+              description: `${fig.name} Charges ${enemy.name}`,
+              execute: (s) => {
+                const evts = resolveMove(s, fig.instanceId, dest, { maxSteps: halfSpeed, skipPushForCombo: true });
+                const atkEvts = resolveAttack(s, fig.instanceId, enemy.instanceId, {
+                  isRanged: false,
+                  isFree: true,
+                  fromComboAction: true,
+                });
+                return [...evts, ...atkEvts];
+              },
+            },
+          });
+        }
+      }
+    }
+
+    // 2e. RUNNING SHOT (move half speed + free ranged attack!)
+    if (hasActivePower(state, fig, 'running_shot') && bp.range > 0) {
+      const halfSpeed = Math.ceil(stats.speed / 2);
+      const reach = getReachableTiles(state, fig, { maxSteps: halfSpeed });
+      const ignore = new Set<string>([fig.instanceId]);
+      for (const path of reach.paths.values()) {
+        const dest = path[path.length - 1];
+        if (enemies.some((e) => areAdjacentOnBoard(state, dest, e.pos))) continue; // don't run into same-level melee!
+        const tile = state.tiles[dest.y][dest.x];
+        for (const enemy of enemies) {
+          const dist = gridDistance(dest, enemy.pos);
+          if (dist === 0 || dist > bp.range) continue;
+          const enemyTile = state.tiles[enemy.pos.y][enemy.pos.x];
+          if (enemyTile.terrain === 'hindering' && hasActivePower(state, enemy, 'stealth')) continue;
+          const los = checkLineOfSight(state, dest, enemy.pos, ignore);
+          if (!los.clear) continue;
+
+          const elevBonus = tile.elevation > enemyTile.elevation ? 16 : 0;
+          const coverBonus = tile.terrain === 'hindering' ? 8 : 0;
+          const distBonus = Math.min(dist, 5) * 2;
+          candidates.push({
+            score: 74 + scoreTarget(state, enemy) + elevBonus + coverBonus + distBonus - (los.hindered ? 8 : 0) - pushPenalty,
+            decision: {
+              description: `${fig.name} Running Shots ${enemy.name}`,
+              execute: (s) => {
+                const evts = resolveMove(s, fig.instanceId, dest, { maxSteps: halfSpeed, skipPushForCombo: true });
+                const atkEvts = resolveAttack(s, fig.instanceId, enemy.instanceId, {
+                  isRanged: true,
+                  isFree: true,
+                  fromComboAction: true,
+                });
+                return [...evts, ...atkEvts];
+              },
+            },
+          });
+        }
+      }
+    }
+
+    // 2f. Tactical Repositioning (only if 0 tokens — don't push just to walk!)
+    if (fig.actionTokens === 0) {
+      const reach = getReachableTiles(state, fig);
+      let bestTile: GridCoord | null = null;
+      let bestTileScore = -999;
+
+      for (const path of reach.paths.values()) {
+        const dest = path[path.length - 1];
+        const tile = state.tiles[dest.y][dest.x];
+        const minEnemyDist = Math.min(...enemies.map((e) => gridDistance(dest, e.pos)));
+        const curEnemyDist = Math.min(...enemies.map((e) => gridDistance(fig.pos, e.pos)));
+
+        let s = 25;
+        if (isCloseSpecialist) {
+          // Close-combat bruisers & symbiotes want to close distance toward enemies
+          s += (curEnemyDist - minEnemyDist) * 9;
+          if (minEnemyDist === 1) s += 16;
+          if (minEnemyDist <= 4) s += 8;
+          if (tile.terrain === 'hindering' && hasActivePower(state, fig, 'stealth')) s += 14;
+        } else {
+          // Ranged / flankers want optimal range (3..range), high ground, or hindering stealth cover
+          const ideal = Math.max(3, bp.range - 1);
+          s += (Math.abs(curEnemyDist - ideal) - Math.abs(minEnemyDist - ideal)) * 6;
+          if (tile.elevation > 0) s += 18;
+          if (tile.terrain === 'hindering') s += hasActivePower(state, fig, 'stealth') ? 22 : 10;
+          if (minEnemyDist === 1) s -= 18;
+        }
+
+        if (s > bestTileScore) {
+          bestTileScore = s;
+          bestTile = dest;
+        }
+      }
+
+      if (bestTile && bestTileScore > 28) {
+        const chosen = bestTile;
+        candidates.push({
+          score: bestTileScore,
+          decision: {
+            description: `${fig.name} advances tactically`,
+            execute: (s) => resolveMove(s, fig.instanceId, chosen),
+          },
+        });
+      }
+    }
+  }
+
+  if (candidates.length === 0) return null;
+  candidates.sort((a, b) => b.score - a.score);
+  // If best remaining action is negative (e.g., bad push), better to rest & clear tokens!
+  if (candidates[0].score < 12) return null;
+  return candidates[0].decision;
+}

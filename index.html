@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HERO-TABLETOP — Living 3D Tabletop</title>
+  </head>
+  <body>
+    <div id="app">
+      <div id="viewport"></div>
+      <div id="callouts-layer"></div>
+
+      <!-- TOP TACTICAL BAR -->
+      <header id="top-bar" class="hud-panel hidden">
+        <div class="team-strip heroes" id="heroes-strip"></div>
+
+        <div class="turn-center">
+          <div class="turn-title" id="turn-title">TURN 1 • AVENGERS</div>
+          <div class="turn-sub">
+            <div class="action-pips" id="action-pips"></div>
+            <button id="btn-end-turn" class="btn btn-primary btn-sm">End Turn</button>
+          </div>
+        </div>
+
+        <div class="top-right-group">
+          <div class="team-strip villains" id="villains-strip"></div>
+          <div class="util-buttons">
+            <button id="btn-top-cards" class="btn btn-icon" title="Inspect Hero-Tabletop Character Cards">🃏</button>
+            <button id="btn-cam-mode" class="btn btn-icon active" title="Toggle Wizard's Chess Clash Camera">🎥</button>
+            <button id="btn-mute" class="btn btn-icon active" title="Toggle Tabletop Audio">🔊</button>
+            <button id="btn-reset-cam" class="btn btn-icon" title="Reset Camera (R)">↺</button>
+            <button id="btn-new-match" class="btn btn-icon" title="New Match / Draft">⚔️</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- COMBAT ROLL BANNER -->
+      <div id="dice-banner" class="hidden">
+        <div class="dice-row">
+          <span class="die-face" id="die-1">6</span>
+          <span class="dice-op">+</span>
+          <span class="die-face" id="die-2">6</span>
+          <span class="dice-math" id="dice-math">+ 11 ATK = 23 vs 18 DEF</span>
+        </div>
+        <div class="dice-verdict" id="dice-verdict">CRITICAL HIT!</div>
+      </div>
+
+      <!-- MODE INSTRUCTION TOAST -->
+      <div id="mode-banner" class="hidden"></div>
+
+      <!-- BOTTOM-LEFT HERO-TABLETOP STAT CARD & DIAL INSPECTOR -->
+      <aside id="figure-card" class="hud-panel hidden"></aside>
+
+      <!-- BOTTOM-CENTER ACTION DOCK -->
+      <nav id="action-dock" class="hud-panel hidden"></nav>
+
+      <!-- BOTTOM-RIGHT COMPACT COMBAT LOG -->
+      <section id="combat-log-panel" class="hud-panel hidden">
+        <div class="log-header">
+          <span>COMBAT LOG</span>
+          <span class="controls-hint">Drag: Orbit • Right-Drag: Pan • Scroll: Zoom • R: Reset</span>
+        </div>
+        <div id="combat-log-list"></div>
+      </section>
+
+      <!-- PRE-GAME STUDIO OVERLAY (Rotating 3D Hero-Tabletop Model Above Fanned Hand of Hero-Tabletop Cards!) -->
+      <div id="start-overlay" class="draft-studio-overlay">
+        <!-- TOP STUDIO BAR: Logo + Arena Board Picker + Presets -->
+        <div class="studio-top-bar">
+          <div class="studio-brand">
+            <h1 class="studio-logo">HERO <span>TABLETOP</span></h1>
+            <div id="loading-status" class="studio-status">Loading 3D miniatures...</div>
+          </div>
+
+          <div class="studio-arena-bar">
+            <div class="studio-arena-head">
+              <span>ARENA BOARD</span>
+              <span id="selected-map-tagline">Balanced Midtown intersection with flanking rooftops.</span>
+            </div>
+            <div id="map-picker-grid" class="studio-map-row"></div>
+          </div>
+
+          <div class="studio-presets-col">
+            <div class="studio-stage-toggle">
+              <button id="btn-stage-hero" class="preset-chip active" title="Show rotating 3D Hero miniature">🧍 3D Hero</button>
+              <button id="btn-stage-arena" class="preset-chip" title="Preview 3D Arena board">🏙️ 3D Arena</button>
+            </div>
+            <div class="squad-presets">
+              <button id="btn-preset-classic" class="preset-chip">Classic</button>
+              <button id="btn-preset-wave2" class="preset-chip">Wave 2</button>
+              <button id="btn-preset-random" class="preset-chip">🎲 Random</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TRANSPARENT CENTER 3D SHOWCASE STAGE (Drag to Spin 3D Model!) -->
+        <div id="studio-3d-stage" class="studio-3d-stage">
+          <div id="studio-stage-pill" class="studio-stage-pill">⟳ Rotating 3D Hero-Tabletop Miniature • Drag to spin</div>
+        </div>
+
+        <!-- BOTTOM HAND OF HERO-TABLETOP CARDS + SQUAD TRAYS + LAUNCH DOCK -->
+        <div class="studio-bottom-dock">
+          <!-- Compact Team Trays (Your Squad vs Enemy Squad with Dynamic AI Pick!) -->
+          <div class="studio-teams-bar">
+            <div class="team-tray team-tray-p1" id="tray-p1">
+              <div class="team-tray-head">
+                <button id="btn-edit-p1" class="tray-tab active">YOUR SQUAD <span id="hero-draft-pts">300pt (3/3)</span></button>
+              </div>
+              <div id="p1-squad-slots" class="tray-slots"></div>
+            </div>
+
+            <div class="studio-launch-center">
+              <button id="btn-start-ai" class="btn btn-hero studio-launch-btn">
+                <strong>⚔️ Battle vs AI</strong>
+                <span id="ai-launch-sub">Enemy AI drafts dynamically</span>
+              </button>
+              <button id="btn-start-hotseat" class="btn btn-secondary studio-launch-btn">
+                <strong>👥 2P Hotseat</strong>
+                <span>Both teams pick cards</span>
+              </button>
+            </div>
+
+            <div class="team-tray team-tray-p2" id="tray-p2">
+              <div class="team-tray-head">
+                <button id="btn-edit-p2" class="tray-tab">ENEMY SQUAD <span id="villain-draft-pts">AI Dynamic</span></button>
+                <div class="tray-enemy-controls">
+                  <button id="btn-enemy-ai-toggle" class="preset-chip active" title="Toggle Dynamic AI Enemy Drafting">🤖 AI Picks</button>
+                  <button id="btn-enemy-reroll" class="preset-chip" title="Preview a new AI enemy squad">🎲</button>
+                </div>
+              </div>
+              <div id="p2-squad-slots" class="tray-slots"></div>
+            </div>
+          </div>
+
+          <!-- FANNED HAND OF COLLECTIBLE HERO-TABLETOP CHARACTER CARDS -->
+          <div class="card-hand-stage">
+            <button id="btn-hand-prev" class="hand-nav-btn" title="Previous Hero Card (←)">◀</button>
+            <div id="card-hand-fan" class="card-hand-fan"></div>
+            <button id="btn-hand-next" class="hand-nav-btn" title="Next Hero Card (→)">▶</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- IN-GAME FULL HERO-TABLETOP CHARACTER CARD MODAL (Inspect ANY Hero — Yours OR Enemy!) -->
+      <div id="hero-card-modal" class="modal-backdrop hidden">
+        <div class="hc-inspector-shell">
+          <div class="hc-inspector-topbar">
+            <div class="hc-inspector-tabs" id="hc-modal-roster-tabs"></div>
+            <button id="btn-close-hero-card" class="btn btn-secondary btn-sm">✕ Close Card</button>
+          </div>
+          <div id="hc-modal-card-body"></div>
+        </div>
+      </div>
+
+      <!-- VICTORY OVERLAY -->
+      <div id="victory-overlay" class="modal-backdrop hidden">
+        <div class="modal-card victory-card">
+          <div class="badge-pill" id="victory-badge">MATCH COMPLETE</div>
+          <h2 id="victory-title">AVENGERS VICTORIOUS!</h2>
+          <p id="victory-sub" class="modal-subtitle"></p>
+          <div class="mode-buttons">
+            <button id="btn-rematch-ai" class="btn btn-hero"><strong>Rematch vs AI</strong></button>
+            <button id="btn-rematch-hotseat" class="btn btn-secondary"><strong>Play 2P Hotseat</strong></button>
+            <button id="btn-victory-menu" class="btn btn-secondary"><strong>Change Map / Squads</strong></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

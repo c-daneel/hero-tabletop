@@ -1,0 +1,704 @@
+/// <reference types="vite/client" />
+import { describe, expect, it } from 'vitest';
+import mobileTemplateHtml from '../mobile_webgl2_template.html?raw';
+import {
+  areAdjacentOnBoard,
+  checkLineOfSight,
+  createInitialGameState,
+  endTurn,
+  finishComboWithoutAttack,
+  getBlueprint,
+  getCurrentClick,
+  getEffectiveStats,
+  getFigure,
+  getReachableTiles,
+  getValidCloseTargets,
+  getValidOutwitTargets,
+  getValidRangedTargets,
+  getValidSupportTargets,
+  hasActivePower,
+  hasRemainingCostedActions,
+  resolveAttack,
+  resolveMove,
+  resolveOutwit,
+  resolvePerplex,
+  resolvePoison,
+  resolveQuake,
+} from '../src/game/engine';
+import { MAP_LIST } from '../src/game/map';
+import { POWERS } from '../src/game/powers';
+import {
+  ALL_HERO_IDS,
+  ALL_ROSTER_IDS,
+  ALL_VILLAIN_IDS,
+  getCardPowers,
+  HERO_SQUAD_IDS,
+  ROSTER,
+  VILLAIN_SQUAD_IDS,
+  WAVE2_HERO_IDS,
+  WAVE2_VILLAIN_IDS,
+} from '../src/game/roster';
+import { chooseAiSquad, chooseNextAiAction } from '../src/game/ai';
+
+function sequenceRng(values: number[]): () => number {
+  let idx = 0;
+  return () => {
+    const v = values[idx % values.length];
+    idx++;
+    return v;
+  };
+}
+
+describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)', () => {
+  it('initializes balanced 300pt 3v3 Avengers vs Masters of Doom squads with valid dials', () => {
+    const state = createInitialGameState('vs_ai');
+    expect(state.figures).toHaveLength(6);
+    expect(state.activeTeam).toBe('heroes');
+    expect(state.actionsRemaining).toBe(3);
+
+    const heroPoints = HERO_SQUAD_IDS.reduce((sum, id) => sum + ROSTER[id].points, 0);
+    const villainPoints = VILLAIN_SQUAD_IDS.reduce((sum, id) => sum + ROSTER[id].points, 0);
+    expect(heroPoints).toBe(300);
+    expect(villainPoints).toBe(300);
+
+    // Validate all 6 iconic characters exist and have valid power slots on every dial click
+    for (const fig of state.figures) {
+      const bp = getBlueprint(fig);
+      expect(getCurrentClick(fig)?.clickNumber).toBe(1);
+      for (const click of bp.dial) {
+        if (click.speedPower) expect(POWERS[click.speedPower].slot).toBe('speed');
+        if (click.attackPower) expect(POWERS[click.attackPower].slot).toBe('attack');
+        if (click.defensePower) expect(POWERS[click.defensePower].slot).toBe('defense');
+        if (click.damagePower) expect(POWERS[click.damagePower].slot).toBe('damage');
+      }
+    }
+
+    const thor = getFigure(state, 'hero_thor_1')!;
+    const ironman = getFigure(state, 'hero_ironman_1')!;
+    const spidey = getFigure(state, 'hero_spiderman_1')!;
+    const doom = getFigure(state, 'villain_doom_1')!;
+    const magneto = getFigure(state, 'villain_magneto_1')!;
+    const venom = getFigure(state, 'villain_venom_1')!;
+
+    expect(getEffectiveStats(state, thor).defense).toBe(18);
+    expect(getBlueprint(ironman).dial).toHaveLength(6);
+    expect(getBlueprint(spidey).dial).toHaveLength(5);
+    expect(getBlueprint(doom).dial).toHaveLength(6);
+    expect(getBlueprint(magneto).dial).toHaveLength(6);
+    expect(getBlueprint(venom).dial).toHaveLength(6);
+  });
+
+  it('enforces Pushing Damage on 2nd action token and clears rested figures on endTurn', () => {
+    const state = createInitialGameState('hotseat');
+    const thor = getFigure(state, 'hero_thor_1')!;
+
+    // Turn 1: Move Thor -> 1 token, no pushing damage
+    resolveMove(state, thor.instanceId, { x: 4, y: 6 });
+    expect(thor.actionTokens).toBe(1);
+    expect(thor.clickIndex).toBe(0);
+
+    // End Avengers turn -> Masters of Doom turn -> End Villains turn -> Avengers Turn 2
+    endTurn(state);
+    endTurn(state);
+    expect(thor.actionTokens).toBe(1); // acted on turn 1, so didn't clear
+
+    // Turn 2: Move Thor again -> PUSHING! 2 tokens + 1 click pushing damage!
+    const pushEvents = resolveMove(state, thor.instanceId, { x: 4, y: 5 });
+    expect(thor.actionTokens).toBe(2);
+    expect(thor.clickIndex).toBe(1);
+    expect(pushEvents.some((e) => e.type === 'push_damage')).toBe(true);
+
+    // Turn 3: Don't act with Thor -> endTurn clears tokens back to 0!
+    endTurn(state);
+    endTurn(state);
+    const clearEvents = endTurn(state);
+    expect(thor.actionTokens).toBe(0);
+    expect(clearEvents.some((e) => e.type === 'clear_tokens' && e.actorId === thor.instanceId)).toBe(true);
+  });
+
+  it('respects Blocking terrain LoS and Venom Hindering Stealth protection', () => {
+    const state = createInitialGameState('hotseat');
+    // Tile (4,3) is blocking armored van: LoS from (4,5) to (4,1) must be blocked
+    const blocked = checkLineOfSight(state, { x: 4, y: 5 }, { x: 4, y: 1 });
+    expect(blocked.clear).toBe(false);
+
+    // Venom on click 2 has Stealth; standing on hindering rubble (3,5) hides from Iron Man at (3,7)
+    const ironman = getFigure(state, 'hero_ironman_1')!;
+    const venom = getFigure(state, 'villain_venom_1')!;
+    ironman.pos = { x: 3, y: 7 };
+    venom.pos = { x: 3, y: 5 };
+    venom.clickIndex = 1; // Stealth active!
+    const hiddenTargets = getValidRangedTargets(state, ironman);
+    expect(hiddenTargets.some((t) => t.target.instanceId === venom.instanceId)).toBe(false);
+
+    // Once Venom steps into clear terrain (3,4), Iron Man can target him
+    venom.pos = { x: 3, y: 4 };
+    const visibleTargets = getValidRangedTargets(state, ironman);
+    expect(visibleTargets.some((t) => t.target.instanceId === venom.instanceId)).toBe(true);
+  });
+
+  it('handles Doctor Doom Penetrating Psychic Blast vs Thor Impervious and Outwit', () => {
+    const state = createInitialGameState('hotseat');
+    const thor = getFigure(state, 'hero_thor_1')!; // Click 1: 18 DEF + Impervious
+    const doom = getFigure(state, 'villain_doom_1')!; // Click 1: 11 ATK, 3 DMG, Psychic Blast + Outwit
+    thor.pos = { x: 3, y: 4 };
+    doom.pos = { x: 3, y: 1 };
+    state.activeTeam = 'villains';
+
+    // Non-doubles roll: 5 + 4 = 9 -> 9 + 11 = 20 >= 18 HIT! Psychic Blast ignores Impervious -> 3 full clicks!
+    const rng = sequenceRng([0.8, 0.6]); // rollD6 -> 5, 4
+    const events = resolveAttack(state, doom.instanceId, thor.instanceId, { isRanged: true, rng });
+    expect(events[0].hit).toBe(true);
+    expect(events[0].penetrating).toBe(true);
+    expect(events[0].imperviousRoll).toBeUndefined();
+    expect(events[0].clicksDealt).toBe(3);
+    expect(thor.clickIndex).toBe(3);
+
+    // Reset Thor to Click 1 and verify Doom's free Outwit strips Thor's Impervious
+    thor.clickIndex = 0;
+    expect(hasActivePower(state, thor, 'impervious')).toBe(true);
+    const outwitEvents = resolveOutwit(state, doom.instanceId, thor.instanceId);
+    expect(outwitEvents).toHaveLength(1);
+    expect(hasActivePower(state, thor, 'impervious')).toBe(false);
+  });
+
+  it('supports Thor Super Strength Knockback Wall Slam against Doctor Doom and Venom', () => {
+    const state = createInitialGameState('hotseat');
+    const thor = getFigure(state, 'hero_thor_1')!; // Click 1: Super Strength (+1 dmg + 2-sq KB) + CCE (+1 atk/+1 dmg)
+    const doom = getFigure(state, 'villain_doom_1')!; // Click 1: 18 DEF, Invulnerability (-2 dmg)
+    thor.pos = { x: 4, y: 5 };
+    doom.pos = { x: 4, y: 4 }; // Blocking armored van is right behind Doom at (4,3)!
+
+    // Roll 4+4 (8 + 12 = 20 vs 18 DEF -> HIT!). 5 raw - 2 Invuln = 3 clicks + 1 Wall Slam = 4 clicks!
+    const rng = () => 0.55; // rollD6 -> 4
+    const doomEvents = resolveAttack(state, thor.instanceId, doom.instanceId, { isRanged: false, rng });
+    expect(doomEvents[0].hit).toBe(true);
+    expect(doomEvents[0].knockbackWallSlam).toBe(true);
+    expect(doomEvents[0].clicksDealt).toBe(4);
+    expect(doom.clickIndex).toBe(4);
+
+    // Also test Thor smashing Venom (Toughness -1) into blocking pillar at (5,4)
+    const state2 = createInitialGameState('hotseat');
+    const thor2 = getFigure(state2, 'hero_thor_1')!;
+    const venom2 = getFigure(state2, 'villain_venom_1')!; // Click 1: 17 DEF, Toughness (-1 dmg)
+    thor2.pos = { x: 5, y: 6 };
+    venom2.pos = { x: 5, y: 5 }; // Blocking pillar at (5,4)!
+
+    // 5 raw - 1 Toughness = 4 clicks + 1 Wall Slam = 5 clicks!
+    const venomEvents = resolveAttack(state2, thor2.instanceId, venom2.instanceId, { isRanged: false, rng });
+    expect(venomEvents[0].hit).toBe(true);
+    expect(venomEvents[0].knockbackWallSlam).toBe(true);
+    expect(venomEvents[0].clicksDealt).toBe(5);
+    expect(venom2.clickIndex).toBe(5);
+  });
+
+  it('supports Magneto Phasing over blocking terrain + Perplex and Outwit free powers', () => {
+    const state = createInitialGameState('hotseat');
+    const magneto = getFigure(state, 'villain_magneto_1')!; // Click 1: Phasing + Perplex
+    const doom = getFigure(state, 'villain_doom_1')!;
+    const spidey = getFigure(state, 'hero_spiderman_1')!;
+    state.activeTeam = 'villains';
+
+    magneto.pos = { x: 4, y: 4 };
+    const reach = getReachableTiles(state, magneto);
+    // Magneto phases straight past blocking armored van at (4,3) to (4,2)
+    expect(reach.paths.has('4,2')).toBe(true);
+
+    // Magneto Perplexes Doctor Doom (+1 ATK: 11 -> 12)
+    doom.pos = { x: 4, y: 5 };
+    resolvePerplex(state, magneto.instanceId, doom.instanceId, 'attack', 1);
+    expect(getEffectiveStats(state, doom).attack).toBe(12);
+
+    // Spider-Man on Click 2 cannot Outwit through blocking pillar at (5,4), then moves into clear LoS at (3,4)
+    state.activeTeam = 'heroes';
+    spidey.pos = { x: 6, y: 4 }; // Blocking pillar at (5,4) between (6,4) and Magneto at (4,4)
+    spidey.clickIndex = 1; // Outwit on click 2
+    expect(hasActivePower(state, magneto, 'energy_shield')).toBe(true);
+    expect(resolveOutwit(state, spidey.instanceId, magneto.instanceId)).toHaveLength(0);
+    spidey.pos = { x: 3, y: 4 }; // Clear LoS to (4,4)
+    resolveOutwit(state, spidey.instanceId, magneto.instanceId);
+    expect(state.outwits).toHaveLength(1);
+    expect(hasActivePower(state, magneto, 'energy_shield')).toBe(false);
+  });
+
+  it('supports Spider-Man Super Senses, Iron Man Energy Explosion splash, and Venom Poison', () => {
+    const state = createInitialGameState('hotseat');
+    const spidey = getFigure(state, 'hero_spiderman_1')!; // Click 1: Super Senses, 18 DEF
+    const ironman = getFigure(state, 'hero_ironman_1')!; // Click 1: Energy Explosion + RCE
+    const doom = getFigure(state, 'villain_doom_1')!;
+    const venom = getFigure(state, 'villain_venom_1')!; // Click 1: Toughness (-1)
+    const thor = getFigure(state, 'hero_thor_1')!;
+
+    // 1. Spider-Man evades Doom's attack with Super Senses on roll of 5+
+    spidey.pos = { x: 6, y: 5 };
+    doom.pos = { x: 6, y: 3 };
+    // Roll 5+4 = 9 (+11 = 20 vs 18 HIT), then Super Senses d6 = 5 -> EVADED!
+    const ssEvents = resolveAttack(state, doom.instanceId, spidey.instanceId, {
+      isRanged: true,
+      rng: sequenceRng([0.8, 0.6, 0.8]),
+    });
+    expect(ssEvents[0].hit).toBe(false);
+    expect(ssEvents[0].evadedBy).toBe('super_senses');
+    expect(spidey.clickIndex).toBe(0);
+
+    // 2. Iron Man Energy Explosion hits Doom and splashes adjacent Venom (2 - 1 Toughness = 1 click)
+    ironman.pos = { x: 6, y: 6 };
+    doom.pos = { x: 6, y: 3 };
+    venom.pos = { x: 5, y: 3 };
+    const eexEvents = resolveAttack(state, ironman.instanceId, doom.instanceId, {
+      isRanged: true,
+      rng: sequenceRng([0.8, 0.6]), // 5 + 4 + 12 = 21 vs 18 HIT
+    });
+    expect(eexEvents[0].hit).toBe(true);
+    expect(eexEvents[0].splashHits).toEqual([{ targetId: venom.instanceId, damage: 1, ko: false }]);
+    expect(venom.clickIndex).toBe(1);
+
+    // 3. Venom Click 3 triggers free Poison on adjacent Thor (1 penetrating click bypassing Impervious)
+    venom.clickIndex = 2; // Poison on click 3
+    venom.pos = { x: 4, y: 6 };
+    thor.pos = { x: 4, y: 7 };
+    const poisonEvents = resolvePoison(state, venom.instanceId);
+    expect(poisonEvents).toHaveLength(1);
+    expect(poisonEvents[0].penetrating).toBe(true);
+    expect(thor.clickIndex).toBe(1);
+  });
+
+  it('AI selects and executes legal actions for Masters of Doom without crashing', () => {
+    const state = createInitialGameState('vs_ai');
+    endTurn(state); // Masters of Doom AI turn
+    expect(state.activeTeam).toBe('villains');
+
+    let executedCount = 0;
+    for (let i = 0; i < 6; i++) {
+      const decision = chooseNextAiAction(state);
+      if (!decision) break;
+      const events = decision.execute(state);
+      expect(events.length).toBeGreaterThan(0);
+      executedCount++;
+    }
+    expect(executedCount).toBeGreaterThan(0);
+  });
+
+  it('builds all 5 custom maps (8x6 small through 14x10 XL) with valid non-overlapping spawns and terrain', () => {
+    expect(MAP_LIST).toHaveLength(5);
+    for (const m of MAP_LIST) {
+      const st = createInitialGameState('vs_ai', m.id);
+      expect(st.mapId).toBe(m.id);
+      expect(st.width).toBe(m.width);
+      expect(st.height).toBe(m.height);
+      expect(st.tiles).toHaveLength(m.height);
+      expect(st.tiles[0]).toHaveLength(m.width);
+
+      // Every figure spawns in-bounds on clear walkable start-zone tiles without overlap
+      const seen = new Set<string>();
+      for (const f of st.figures) {
+        expect(f.pos.x).toBeGreaterThanOrEqual(0);
+        expect(f.pos.x).toBeLessThan(m.width);
+        expect(f.pos.y).toBeGreaterThanOrEqual(0);
+        expect(f.pos.y).toBeLessThan(m.height);
+        const k = `${f.pos.x},${f.pos.y}`;
+        expect(seen.has(k)).toBe(false);
+        seen.add(k);
+        expect(st.tiles[f.pos.y][f.pos.x].terrain).toBe('clear');
+        expect(getReachableTiles(st, f).paths.size).toBeGreaterThan(3);
+      }
+
+      // Verify elevated & blocking coords are all in-bounds
+      expect(m.elevated.length).toBeGreaterThanOrEqual(4);
+      for (const [ex, ey] of m.elevated) {
+        expect(st.tiles[ey][ex].terrain).toBe('elevated');
+      }
+    }
+  });
+
+  it('tracks remaining costed actions accurately for auto-end-turn', () => {
+    const st = createInitialGameState('vs_ai', 'alley');
+    expect(hasRemainingCostedActions(st)).toBe(true);
+    const [thor, ironman, spidey] = st.figures.filter((f) => f.team === 'heroes');
+
+    resolveMove(st, thor.instanceId, { x: 3, y: 4 });
+    expect(hasRemainingCostedActions(st)).toBe(true);
+    resolveMove(st, ironman.instanceId, { x: 1, y: 4 });
+    expect(hasRemainingCostedActions(st)).toBe(true);
+    resolveMove(st, spidey.instanceId, { x: 6, y: 4 });
+    expect(st.actionsRemaining).toBe(0);
+    expect(hasRemainingCostedActions(st)).toBe(false);
+  });
+
+  it('validates all 12 heroes & villains dials and Wave 2 3v3 squad drafting', () => {
+    expect(ALL_HERO_IDS).toHaveLength(6);
+    expect(ALL_VILLAIN_IDS).toHaveLength(6);
+    expect(Object.keys(ROSTER)).toHaveLength(12);
+
+    for (const bp of Object.values(ROSTER)) {
+      expect(bp.dial.length).toBeGreaterThanOrEqual(5);
+      for (const click of bp.dial) {
+        if (click.speedPower) expect(POWERS[click.speedPower].slot).toBe('speed');
+        if (click.attackPower) expect(POWERS[click.attackPower].slot).toBe('attack');
+        if (click.defensePower) expect(POWERS[click.defensePower].slot).toBe('defense');
+        if (click.damagePower) expect(POWERS[click.damagePower].slot).toBe('damage');
+      }
+    }
+
+    const wave2 = createInitialGameState('vs_ai', 'latveria', WAVE2_HERO_IDS, WAVE2_VILLAIN_IDS);
+    const ids = wave2.figures.map((f) => f.blueprintId);
+    expect(ids).toEqual([
+      'hero_hulk',
+      'hero_captain_america',
+      'hero_wolverine',
+      'villain_thanos',
+      'villain_goblin',
+      'villain_loki',
+    ]);
+    for (const f of wave2.figures) {
+      expect(getReachableTiles(wave2, f).paths.size).toBeGreaterThan(4);
+    }
+  });
+
+  it('enforces same-elevation adjacency: rooftop vs street cannot melee, Poison, or lock ranged fire', () => {
+    const state = createInitialGameState('hotseat', 'manhattan');
+    const ironman = getFigure(state, 'hero_ironman_1')!;
+    const venom = getFigure(state, 'villain_venom_1')!;
+    const doom = getFigure(state, 'villain_doom_1')!;
+
+    // Place Iron Man on elevated rooftop (1,4) [elev=1] and Venom on adjacent street (2,4) [elev=0]
+    ironman.pos = { x: 1, y: 4 };
+    venom.pos = { x: 2, y: 4 };
+    venom.clickIndex = 2; // Poison on click 3
+    doom.pos = { x: 3, y: 6 };
+
+    expect(areAdjacentOnBoard(state, ironman.pos, venom.pos)).toBe(false);
+    expect(getValidCloseTargets(state, ironman)).toHaveLength(0);
+    expect(getValidCloseTargets(state, venom)).toHaveLength(0);
+    expect(resolvePoison(state, venom.instanceId)).toHaveLength(0);
+
+    // Iron Man on rooftop is NOT tied up by street Venom and CAN fire down at Venom/Doom with +1 High Ground ATK!
+    const ranged = getValidRangedTargets(state, ironman);
+    expect(ranged.some((r) => r.target.instanceId === venom.instanceId)).toBe(true);
+
+    // High ground +1 ATK: roll 2+3=5 + 11 ATK + 1 RCE + 1 High Ground = 18 vs 16 DEF -> HIT!
+    const evts = resolveAttack(state, ironman.instanceId, venom.instanceId, {
+      isRanged: true,
+      rng: sequenceRng([0.2, 0.4]), // d1=2, d2=3
+    });
+    expect(evts[0].attackTotal).toBe(18);
+    expect(evts[0].hit).toBe(true);
+  });
+
+  it('enforces Hero-Tabletop elevated-rim Line of Sight rules', () => {
+    const state = createInitialGameState('hotseat', 'manhattan');
+    // Manhattan rooftops: (1,3) and (1,4) are elevated (elev=1)
+    // Interior elevated (1,3) shooting down to street (1,6) crosses elevated (1,4) -> BLOCKED!
+    expect(checkLineOfSight(state, { x: 1, y: 3 }, { x: 1, y: 6 }).clear).toBe(false);
+    // Rim elevated (1,4) shooting down to street (1,6) -> CLEAR!
+    expect(checkLineOfSight(state, { x: 1, y: 4 }, { x: 1, y: 6 }).clear).toBe(true);
+    // Rooftop-to-rooftop (1,3) to (1,4) -> CLEAR!
+    expect(checkLineOfSight(state, { x: 1, y: 3 }, { x: 1, y: 4 }).clear).toBe(true);
+    // Ground (1,2) shooting across elevated (1,3)/(1,4) to ground (1,6) -> BLOCKED!
+    expect(checkLineOfSight(state, { x: 1, y: 2 }, { x: 1, y: 6 }).clear).toBe(false);
+    // Diagonal vertex LoS: single flanking pillar at (7,5) with open (6,4) -> CLEAR (symmetric)!
+    expect(checkLineOfSight(state, { x: 7, y: 4 }, { x: 6, y: 5 }).clear).toBe(true);
+    expect(checkLineOfSight(state, { x: 6, y: 5 }, { x: 7, y: 4 }).clear).toBe(true);
+    // Diagonal squeeze: BOTH flanking corners (4,3) [van] and (5,4) [pillar] blocking -> BLOCKED!
+    expect(checkLineOfSight(state, { x: 4, y: 4 }, { x: 5, y: 3 }).clear).toBe(false);
+  });
+
+  it('enforces Stealth protection against opposing Outwit and Perplex while allowing friendly Perplex', () => {
+    const state = createInitialGameState('hotseat', 'manhattan');
+    const spidey = getFigure(state, 'hero_spiderman_1')!;
+    const doom = getFigure(state, 'villain_doom_1')!;
+    const magneto = getFigure(state, 'villain_magneto_1')!;
+    const venom = getFigure(state, 'villain_venom_1')!;
+
+    // Put Venom (Click 2 = Stealth) in hindering rubble (3,5)
+    venom.pos = { x: 3, y: 5 };
+    venom.clickIndex = 1; // Stealth active
+    spidey.pos = { x: 3, y: 7 }; // Hero with Perplex (click 1) / Outwit (click 2)
+    magneto.pos = { x: 3, y: 3 }; // Friendly Villain with Perplex
+    doom.pos = { x: 0, y: 0 };
+
+    // Opposing Perplex (-1 DEF) blocked by Stealth!
+    expect(getValidSupportTargets(state, spidey, true).some((t) => t.instanceId === venom.instanceId)).toBe(false);
+    expect(resolvePerplex(state, spidey.instanceId, venom.instanceId, 'defense', -1)).toHaveLength(0);
+
+    // Opposing Outwit blocked by Stealth!
+    spidey.clickIndex = 1; // Outwit
+    expect(getValidOutwitTargets(state, spidey).some((t) => t.instanceId === venom.instanceId)).toBe(false);
+    expect(resolveOutwit(state, spidey.instanceId, venom.instanceId)).toHaveLength(0);
+
+    // Friendly Perplex (+1 ATK) STILL works on Stealthed ally!
+    state.activeTeam = 'villains';
+    const buff = resolvePerplex(state, magneto.instanceId, venom.instanceId, 'attack', 1);
+    expect(buff).toHaveLength(1);
+    expect(getEffectiveStats(state, venom).attack).toBe(11);
+  });
+
+  it('Outwit cycles defense -> attack -> damage -> speed without duplicating and expires next turn', () => {
+    const state = createInitialGameState('hotseat', 'manhattan', ['hero_thor', 'hero_ironman', 'hero_spiderman'], ['villain_doom', 'villain_loki', 'villain_thanos']);
+    const thor = getFigure(state, 'hero_thor_1')!; // Click 1: impervious, super_strength, close_expert, charge
+    const doom = getFigure(state, 'villain_doom_1')!; // Outwit
+    const loki = getFigure(state, 'villain_loki_1')!; // Outwit
+    const thanos = getFigure(state, 'villain_thanos_1')!; // Outwit
+
+    state.activeTeam = 'villains';
+    thor.pos = { x: 6, y: 5 };
+    doom.pos = { x: 6, y: 3 };
+    loki.pos = { x: 5, y: 5 };
+    thanos.pos = { x: 7, y: 4 };
+
+    // 1st Outwit -> Impervious (defense)
+    expect(resolveOutwit(state, doom.instanceId, thor.instanceId)).toHaveLength(1);
+    expect(hasActivePower(state, thor, 'impervious')).toBe(false);
+    expect(hasActivePower(state, thor, 'super_strength')).toBe(true);
+
+    // 2nd Outwit -> Super Strength (attack), NOT duplicate Impervious
+    expect(resolveOutwit(state, loki.instanceId, thor.instanceId)).toHaveLength(1);
+    expect(hasActivePower(state, thor, 'super_strength')).toBe(false);
+    expect(hasActivePower(state, thor, 'close_expert')).toBe(true);
+
+    // 3rd Outwit -> Close Combat Expert (damage)
+    expect(resolveOutwit(state, thanos.instanceId, thor.instanceId)).toHaveLength(1);
+    expect(hasActivePower(state, thor, 'close_expert')).toBe(false);
+    expect(hasActivePower(state, thor, 'charge')).toBe(true);
+
+    // Simulate a 4th Outwit -> Charge (speed), then 5th has nothing left to Outwit
+    doom.freePowerUsedThisTurn = false;
+    expect(resolveOutwit(state, doom.instanceId, thor.instanceId)).toHaveLength(1);
+    expect(hasActivePower(state, thor, 'charge')).toBe(false);
+    expect(getValidOutwitTargets(state, doom).some((t) => t.instanceId === thor.instanceId)).toBe(false);
+
+    // Advance through Heroes turn -> Villains next turn: all Villain Outwits expire!
+    endTurn(state); // heroes
+    expect(hasActivePower(state, thor, 'impervious')).toBe(false); // still outwitted during opponent turn!
+    endTurn(state); // villains turn 2 -> expires!
+    expect(hasActivePower(state, thor, 'impervious')).toBe(true);
+    expect(hasActivePower(state, thor, 'close_expert')).toBe(true);
+  });
+
+  it('Energy Explosion splashes around original impact square even when doubles knock target back', () => {
+    const state = createInitialGameState('hotseat', 'manhattan');
+    const ironman = getFigure(state, 'hero_ironman_1')!; // Energy Explosion
+    const doom = getFigure(state, 'villain_doom_1')!;
+    const venom = getFigure(state, 'villain_venom_1')!; // Click 1: Toughness (-1)
+    const magneto = getFigure(state, 'villain_magneto_1')!;
+
+    ironman.pos = { x: 6, y: 6 };
+    doom.pos = { x: 6, y: 3 }; // On doubles, knocked back north to (6,2)
+    venom.pos = { x: 7, y: 4 }; // Clear ground tile adjacent to (6,3), distance 2 from (6,2)!
+    magneto.pos = { x: 8, y: 3 }; // Elevated rooftop (elev=1), NOT adjacent on same elevation
+
+    // Roll doubles 4+4 (8 + 12 = 20 vs 18 HIT + 1-sq KB to (6,2))
+    const evts = resolveAttack(state, ironman.instanceId, doom.instanceId, {
+      isRanged: true,
+      rng: sequenceRng([0.55, 0.55]), // d1=4, d2=4
+    });
+    expect(evts[0].hit).toBe(true);
+    expect(doom.pos).toEqual({ x: 6, y: 2 });
+    // Splash MUST still hit Venom around original impact square (6,3)!
+    expect(evts[0].splashHits).toEqual([{ targetId: venom.instanceId, damage: 1, ko: false }]);
+    expect(venom.clickIndex).toBe(1);
+    expect(magneto.clickIndex).toBe(0);
+  });
+
+  it('Quake enforces Combat Reflexes, Super Senses, Crit Hit (+1 dmg), and Crit Miss recoil', () => {
+    // 1. Crit Hit (6+6) deals 3 dmg (penetrates Invulnerability for 1 click) + knocks back non-CRX target
+    const st1 = createInitialGameState('hotseat', 'manhattan');
+    const thor = getFigure(st1, 'hero_thor_1')!;
+    const doom = getFigure(st1, 'villain_doom_1')!; // Click 1: Invulnerability (-2)
+    thor.clickIndex = 2; // Click 3: Quake (10 ATK)
+    thor.pos = { x: 6, y: 5 };
+    doom.pos = { x: 6, y: 4 };
+    const qCrit = resolveQuake(st1, thor.instanceId, sequenceRng([0.99, 0.99])); // 6+6 Crit Hit!
+    expect(qCrit[0].isCritHit).toBe(true);
+    expect(qCrit[0].splashHits).toHaveLength(1);
+    expect(doom.clickIndex).toBe(1); // 3 dmg - 2 Invuln = 1 click!
+    expect(doom.pos).toEqual({ x: 6, y: 2 }); // Knocked back 2 squares!
+
+    // 2. Combat Reflexes (+2 DEF & KB immunity) protects Spider-Man Click 3 from Quake
+    const st2 = createInitialGameState('hotseat', 'manhattan');
+    const hulk = getFigure(st2, 'hero_thor_1')!; // Quake on click 3 (10 ATK)
+    const spidey = getFigure(st2, 'hero_spiderman_1')!; // Click 3: 17 DEF + Combat Reflexes -> 19 DEF!
+    hulk.team = 'villains';
+    st2.activeTeam = 'villains';
+    hulk.clickIndex = 2;
+    hulk.pos = { x: 5, y: 5 };
+    spidey.clickIndex = 2; // 17 DEF + 2 CRX = 19 DEF
+    spidey.pos = { x: 5, y: 6 };
+    // Roll 4+4 = 8 + 10 = 18 < 19 DEF -> MISS due to Combat Reflexes!
+    const qMissCrx = resolveQuake(st2, hulk.instanceId, sequenceRng([0.55, 0.55]));
+    expect(qMissCrx[0].splashHits).toHaveLength(0);
+    expect(spidey.pos).toEqual({ x: 5, y: 6 }); // No knockback!
+
+    // 3. Quake Crit Miss (1+1) deals 1 recoil click to attacker and hits 0 targets
+    const st3 = createInitialGameState('hotseat', 'manhattan');
+    const thor3 = getFigure(st3, 'hero_thor_1')!;
+    const venom3 = getFigure(st3, 'villain_venom_1')!;
+    thor3.clickIndex = 2; // Quake
+    thor3.pos = { x: 6, y: 5 };
+    venom3.pos = { x: 6, y: 4 };
+    const qCritMiss = resolveQuake(st3, thor3.instanceId, sequenceRng([0.0, 0.0])); // 1+1 Crit Miss!
+    expect(qCritMiss[0].isCritMiss).toBe(true);
+    expect(qCritMiss[0].splashHits).toHaveLength(0);
+    expect(thor3.clickIndex).toBe(3); // Took 1 recoil click!
+    expect(venom3.clickIndex).toBe(0);
+  });
+
+  it('enforces Poison pre-move timing (cannot trigger after moving/acting this turn)', () => {
+    const state = createInitialGameState('hotseat', 'manhattan');
+    const venom = getFigure(state, 'villain_venom_1')!;
+    const thor = getFigure(state, 'hero_thor_1')!;
+    state.activeTeam = 'villains';
+    venom.clickIndex = 2; // Poison
+    venom.pos = { x: 4, y: 5 };
+    thor.pos = { x: 4, y: 7 };
+
+    // Move Venom adjacent to Thor -> Venom has now acted this turn
+    resolveMove(state, venom.instanceId, { x: 4, y: 6 });
+    expect(venom.actedThisTurn).toBe(true);
+    // Official Hero-Tabletop rule: cannot trigger Poison AFTER moving!
+    expect(resolvePoison(state, venom.instanceId)).toHaveLength(0);
+    expect(thor.clickIndex).toBe(0);
+  });
+
+  it('supports Wolverine Blades/Claws/Fangs + Exploit Weakness penetrating damage and Crit Miss KO victory', () => {
+    const state = createInitialGameState('hotseat', 'manhattan', ['hero_wolverine', 'hero_hulk', 'hero_captain_america'], ['villain_thanos', 'villain_loki', 'villain_goblin']);
+    const wolv = getFigure(state, 'hero_wolverine_1')!; // Click 1: blades + exploit_weakness
+    const thanos = getFigure(state, 'villain_thanos_1')!; // Click 1: 18 DEF + Impervious
+    wolv.pos = { x: 5, y: 5 };
+    thanos.pos = { x: 5, y: 4 };
+
+    // Roll 5+4 = 9 (+11 = 20 vs 18 HIT), Blades d6 = 5 -> 5 penetrating clicks bypassing Impervious!
+    const evts = resolveAttack(state, wolv.instanceId, thanos.instanceId, {
+      isRanged: false,
+      rng: sequenceRng([0.8, 0.6, 0.8]), // d1=5, d2=4, blades=5
+    });
+    expect(evts[0].hit).toBe(true);
+    expect(evts[0].penetrating).toBe(true);
+    expect(evts[0].bladesRoll).toBe(5);
+    expect(evts[0].clicksDealt).toBe(5);
+    expect(thanos.clickIndex).toBe(5);
+
+    // KO remaining villains -> victory triggers cleanly!
+    getFigure(state, 'villain_loki_1')!.ko = true;
+    getFigure(state, 'villain_goblin_1')!.ko = true;
+    wolv.actedThisTurn = false;
+    // Finish off Thanos (7 clicks total, currently at click 5 -> 2 clicks left)
+    resolveAttack(state, wolv.instanceId, thanos.instanceId, {
+      isRanged: false,
+      rng: sequenceRng([0.8, 0.6, 0.8]),
+    });
+    expect(thanos.ko).toBe(true);
+    expect(state.winner).toBe('heroes');
+  });
+
+  it('applies Rooftop Fall (+1 dmg) on elevated knockback, hindering movement stop, and combo token cost', () => {
+    const state = createInitialGameState('hotseat', 'manhattan');
+    const thor = getFigure(state, 'hero_thor_1')!; // Super Strength (2-sq KB) + Charge
+    const doom = getFigure(state, 'villain_doom_1')!;
+    const spidey = getFigure(state, 'hero_spiderman_1')!; // Leap/Climb
+
+    // Thor at (1,3) [elev=1] knocks Doom at (1,4) [elev=1] off rooftop onto ground (1,5)/(1,6) [elev=0] -> Rooftop Fall +1!
+    thor.pos = { x: 1, y: 3 };
+    doom.pos = { x: 1, y: 4 };
+    const kbEvts = resolveAttack(state, thor.instanceId, doom.instanceId, {
+      isRanged: false,
+      rng: sequenceRng([0.55, 0.55]), // 4+4+12=20 vs 18 HIT
+    });
+    expect(kbEvts[0].knockbackFall).toBe(true);
+    expect(doom.pos).toEqual({ x: 1, y: 6 });
+    expect(kbEvts[0].clicksDealt).toBe(4); // (3+1+1=5) - 2 Invuln = 3 + 1 Fall = 4!
+
+    // Hindering movement stops normal walkers but NOT Leap/Climb!
+    // On Manhattan, (2,5), (3,5), (4,5) are hindering rubble. Walking from (3,6) straight north through (3,5) cannot reach (3,4) via (3,5) for normal walker with 2 steps:
+    const st2 = createInitialGameState('hotseat', 'manhattan');
+    const t2 = getFigure(st2, 'hero_thor_1')!;
+    const s2 = getFigure(st2, 'hero_spiderman_1')!;
+    t2.pos = { x: 3, y: 6 };
+    s2.pos = { x: 3, y: 6 };
+    const normalReach = getReachableTiles(st2, t2, { maxSteps: 2 });
+    expect(normalReach.paths.has('3,5')).toBe(true); // Can enter hindering
+    expect(normalReach.paths.has('3,4')).toBe(false); // Blocked from continuing straight through rubble wall!
+    const leapReach = getReachableTiles(st2, s2, { maxSteps: 2 });
+    expect(leapReach.paths.has('3,4')).toBe(true); // Leap/Climb ignores hindering stop!
+
+    // Combo move + finishComboWithoutAttack spends exactly 1 action token & 1 team action
+    const beforeAct = st2.actionsRemaining;
+    resolveMove(st2, t2.instanceId, { x: 3, y: 5 }, { maxSteps: 5, skipPushForCombo: true });
+    expect(t2.actionTokens).toBe(0);
+    expect(st2.actionsRemaining).toBe(beforeAct);
+    finishComboWithoutAttack(st2, t2.instanceId);
+    expect(t2.actionTokens).toBe(1);
+    expect(st2.actionsRemaining).toBe(beforeAct - 1);
+  });
+
+  it('maintains 100% 1:1 dial & stat parity between Desktop roster and Mobile WebGL2 template', () => {
+    const match = mobileTemplateHtml.match(/const ROSTER = (\{[\s\S]*?\n  \});/);
+    expect(match).not.toBeNull();
+    // Evaluate pure data object literal safely
+    const mobileRoster = new Function(`return (${match![1]});`)() as Record<
+      string,
+      {
+        points: number;
+        range: number;
+        dial: Array<{ n: number; s: number; a: number; d: number; g: number; sp?: string; ap?: string; dp?: string; gp?: string }>;
+      }
+    >;
+
+    expect(Object.keys(mobileRoster).sort()).toEqual(Object.keys(ROSTER).sort());
+    for (const [id, dBp] of Object.entries(ROSTER)) {
+      const mBp = mobileRoster[id];
+      expect(mBp.points, `${id} points`).toBe(dBp.points);
+      expect(mBp.range, `${id} range`).toBe(dBp.range);
+      expect(mBp.dial.length, `${id} dial length`).toBe(dBp.dial.length);
+      for (let i = 0; i < dBp.dial.length; i++) {
+        const dc = dBp.dial[i];
+        const mc = mBp.dial[i];
+        expect(mc.n, `${id} click ${i + 1} n`).toBe(dc.clickNumber);
+        expect(mc.s, `${id} click ${i + 1} speed`).toBe(dc.speed);
+        expect(mc.a, `${id} click ${i + 1} attack`).toBe(dc.attack);
+        expect(mc.d, `${id} click ${i + 1} defense`).toBe(dc.defense);
+        expect(mc.g, `${id} click ${i + 1} damage`).toBe(dc.damage);
+        expect(mc.sp, `${id} click ${i + 1} speedPower`).toBe(dc.speedPower);
+        expect(mc.ap, `${id} click ${i + 1} attackPower`).toBe(dc.attackPower);
+        expect(mc.dp, `${id} click ${i + 1} defensePower`).toBe(dc.defensePower);
+        expect(mc.gp, `${id} click ${i + 1} damagePower`).toBe(dc.damagePower);
+      }
+    }
+  });
+
+  it('dynamically drafts varied, non-overlapping AI rival squads and supports mixed/mirror teams + card power lists', () => {
+    // 1. Player drafts a wild mixed team (Spider-Man + Doctor Doom + Hulk)
+    const mixedPlayer = ['hero_spiderman', 'villain_doom', 'hero_hulk'];
+    const pick1 = chooseAiSquad(mixedPlayer, { rng: sequenceRng([0.15, 0.72, 0.41, 0.88, 0.25]) });
+    expect(pick1.ids).toHaveLength(3);
+    expect(new Set(pick1.ids).size).toBe(3);
+    for (const id of pick1.ids) {
+      expect(mixedPlayer).not.toContain(id);
+      expect(ROSTER[id]).toBeDefined();
+    }
+    expect(pick1.strategyLabel.length).toBeGreaterThan(4);
+
+    // 2. Subsequent match avoids repeating pick1's exact trio!
+    const pick2 = chooseAiSquad(mixedPlayer, { prevEnemyIds: pick1.ids, rng: sequenceRng([0.15, 0.72, 0.41, 0.88, 0.25]) });
+    expect([...pick2.ids].sort()).not.toEqual([...pick1.ids].sort());
+
+    // 3. Mixed-team & mirror-match instanceIds stay unique and honor assigned teams
+    const mirror = createInitialGameState('hotseat', 'alley', ['hero_thor', 'villain_doom', 'hero_hulk'], ['hero_thor', 'villain_loki', 'hero_spiderman']);
+    const ids = mirror.figures.map((f) => f.instanceId);
+    expect(new Set(ids).size).toBe(6);
+    expect(mirror.figures[1].blueprintId).toBe('villain_doom');
+    expect(mirror.figures[1].team).toBe('heroes'); // Doctor Doom properly plays on Team 1!
+    expect(mirror.figures[3].blueprintId).toBe('hero_thor');
+    expect(mirror.figures[3].team).toBe('villains'); // Mirror Thor plays on Team 2!
+
+    // 4. Every hero card exposes its full unique ability & click list for the Hero-Tabletop card UI
+    for (const id of ALL_ROSTER_IDS) {
+      const powers = getCardPowers(ROSTER[id]);
+      expect(powers.length).toBeGreaterThanOrEqual(4);
+      for (const entry of powers) {
+        expect(POWERS[entry.powerId]).toBeDefined();
+        expect(entry.clicks.length).toBeGreaterThan(0);
+      }
+    }
+  });
+});
