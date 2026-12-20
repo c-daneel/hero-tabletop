@@ -1072,6 +1072,29 @@
     return getSupportTargets(st, f, true).filter(t => !!getFirstOutwitPower(st, t));
   }
 
+  function hasRemainingFigActions(st, f) {
+    if (st.winner || !f || f.ko || f.team !== st.activeTeam) return false;
+    if (canCosted(st, f)) return true;
+    if (!f.poisonUsed && !f.acted && hasPower(st, f, 'poison') && getCloseTargets(st, f).length > 0) return true;
+    if (!f.freeUsed && hasPower(st, f, 'perplex') && getSupportTargets(st, f, false).length > 0) return true;
+    if (!f.freeUsed && hasPower(st, f, 'outwit') && getOutwitTargets(st, f).length > 0) return true;
+    return false;
+  }
+
+  function getNextActionableFig(st, currentId = null) {
+    if (st.winner) return null;
+    const teamFigs = st.figures.filter(f => f.team === st.activeTeam);
+    if (!teamFigs.length) return null;
+    const curIdx = currentId ? teamFigs.findIndex(f => f.id === currentId) : -1;
+    const startIdx = curIdx >= 0 ? (curIdx + 1) % teamFigs.length : 0;
+    const count = curIdx >= 0 ? teamFigs.length - 1 : teamFigs.length;
+    for (let i = 0; i < count; i++) {
+      const cand = teamFigs[(startIdx + i) % teamFigs.length];
+      if (hasRemainingFigActions(st, cand)) return cand;
+    }
+    return null;
+  }
+
   function checkWinner(st) {
     const ha = st.figures.some(f => f.team === 'heroes' && !f.ko);
     const va = st.figures.some(f => f.team === 'villains' && !f.ko);
@@ -4104,7 +4127,7 @@
     if (inspectMode) exitInspectMode(true);
     setMode('idle');
     await playEvents(endTurn(state));
-    const first = state.figures.find(f => !f.ko && f.team === state.activeTeam);
+    const first = getNextActionableFig(state, null) || state.figures.find(f => !f.ko && f.team === state.activeTeam);
     selectUnit(first?.id || null);
     if (state.mode === 'vs_ai' && state.activeTeam === 'villains' && !state.winner) {
       await runAi();
@@ -4126,16 +4149,33 @@
       await playEvents(endTurn(state));
     }
     animating = false;
-    if (!state.winner) selectUnit(state.figures.find(f => !f.ko && f.team === 'heroes')?.id || null);
-    else showVictory();
+    if (!state.winner) {
+      const nextHero = getNextActionableFig(state, null) || state.figures.find(f => !f.ko && f.team === 'heroes');
+      selectUnit(nextHero?.id || null);
+    } else showVictory();
     renderUI();
+  }
+
+  function autoSelectNextUnitIfDone() {
+    if (animating || !started || state.winner) return;
+    if (state.mode === 'vs_ai' && state.activeTeam === 'villains') return;
+    if (isComboLocked()) return;
+    const cur = selectedId ? getFig(state, selectedId) : null;
+    if (cur && hasRemainingFigActions(state, cur)) return;
+    const nextFig = getNextActionableFig(state, selectedId);
+    if (nextFig && nextFig.id !== selectedId) {
+      selectUnit(nextFig.id);
+    }
   }
 
   async function maybeAutoEndTurn() {
     if (animating || !started || state.winner) return;
     if (state.mode === 'vs_ai' && state.activeTeam === 'villains') return;
     if (mode === 'charge_attack' || mode === 'running_shot_attack') return;
-    if (hasRemainingCosted(state)) return;
+    if (hasRemainingCosted(state)) {
+      autoSelectNextUnitIfDone();
+      return;
+    }
 
     autoEndingTurn = true;
     animating = true;
@@ -4146,6 +4186,7 @@
     if (!state.winner && !hasRemainingCosted(state)) {
       await runEndTurn();
     } else {
+      autoSelectNextUnitIfDone();
       renderUI();
     }
   }
@@ -4171,6 +4212,7 @@
       setMode('idle');
       await playEvents(evts);
       if (prevMode !== 'perplex_target' && prevMode !== 'outwit_target') await maybeAutoEndTurn();
+      else autoSelectNextUnitIfDone();
       return;
     }
 
@@ -4385,7 +4427,7 @@
         addBtn('Close', cT.length ? `${cT.length} in reach` : 'No adj', !ok || !cT.length, mode === 'close_attack', () => setMode(mode === 'close_attack' ? 'idle' : 'close_attack'));
         if (bp.range > 0) addBtn('Blast', rT.length ? `${rT.length} LoS` : `Rng ${bp.range}`, !ok || !rT.length, mode === 'ranged_attack', () => setMode(mode === 'ranged_attack' ? 'idle' : 'ranged_attack'));
         if (hasPower(state, fig, 'quake')) addBtn('Quake', 'AoE KB', !ok || !cT.length, false, async () => { setMode('idle'); await playEvents(resolveQuake(state, fig.id)); await maybeAutoEndTurn(); });
-        if (hasPower(state, fig, 'poison')) addBtn('Poison', fig.acted ? 'Pre-move' : 'FREE Adj', animating || fig.poisonUsed || fig.acted || !cT.length, false, async () => { setMode('idle'); await playEvents(resolvePoison(state, fig.id)); }, true);
+        if (hasPower(state, fig, 'poison')) addBtn('Poison', fig.acted ? 'Pre-move' : 'FREE Adj', animating || fig.poisonUsed || fig.acted || !cT.length, false, async () => { setMode('idle'); await playEvents(resolvePoison(state, fig.id)); autoSelectNextUnitIfDone(); }, true);
         if (hasPower(state, fig, 'perplex')) {
           const pEnemyT = getSupportTargets(state, fig, true);
           addBtn('Perplex+', 'FREE +ATK', animating || fig.freeUsed, mode === 'perplex_target' && perplexOpt.delta > 0, () => { perplexOpt = { stat: 'attack', delta: 1 }; setMode(mode === 'perplex_target' ? 'idle' : 'perplex_target'); }, true);

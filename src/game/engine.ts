@@ -127,6 +127,57 @@ export function hasRemainingCostedActions(state: GameState): boolean {
   return state.figures.some((f) => canFigureTakeCostedAction(state, f));
 }
 
+export function hasRemainingFigureActions(state: GameState, fig: FigureState): boolean {
+  if (state.winner || fig.ko || fig.team !== state.activeTeam) return false;
+  if (canFigureTakeCostedAction(state, fig)) return true;
+  if (
+    !fig.poisonUsedThisTurn &&
+    !fig.actedThisTurn &&
+    hasActivePower(state, fig, 'poison') &&
+    getValidCloseTargets(state, fig).length > 0
+  ) {
+    return true;
+  }
+  if (
+    !fig.freePowerUsedThisTurn &&
+    hasActivePower(state, fig, 'perplex') &&
+    getValidSupportTargets(state, fig, false).length > 0
+  ) {
+    return true;
+  }
+  if (
+    !fig.freePowerUsedThisTurn &&
+    hasActivePower(state, fig, 'outwit') &&
+    getValidOutwitTargets(state, fig).length > 0
+  ) {
+    return true;
+  }
+  return false;
+}
+
+export function getNextActionableFigure(
+  state: GameState,
+  currentFigureId: string | null = null,
+): FigureState | null {
+  if (state.winner) return null;
+  const teamFigures = state.figures.filter((f) => f.team === state.activeTeam);
+  if (teamFigures.length === 0) return null;
+
+  const currentIdx = currentFigureId
+    ? teamFigures.findIndex((f) => f.instanceId === currentFigureId)
+    : -1;
+  const startIdx = currentIdx >= 0 ? (currentIdx + 1) % teamFigures.length : 0;
+  const count = currentIdx >= 0 ? teamFigures.length - 1 : teamFigures.length;
+
+  for (let i = 0; i < count; i++) {
+    const candidate = teamFigures[(startIdx + i) % teamFigures.length];
+    if (hasRemainingFigureActions(state, candidate)) {
+      return candidate;
+    }
+  }
+  return null;
+}
+
 export function isAdjacentToEnemy(state: GameState, fig: FigureState): boolean {
   return state.figures.some(
     (other) => !other.ko && other.team !== fig.team && areAdjacentOnBoard(state, fig.pos, other.pos),

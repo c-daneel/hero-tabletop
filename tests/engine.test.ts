@@ -11,6 +11,7 @@ import {
   getCurrentClick,
   getEffectiveStats,
   getFigure,
+  getNextActionableFigure,
   getReachableTiles,
   getValidCloseTargets,
   getValidOutwitTargets,
@@ -18,6 +19,7 @@ import {
   getValidSupportTargets,
   hasActivePower,
   hasRemainingCostedActions,
+  hasRemainingFigureActions,
   resolveAttack,
   resolveMove,
   resolveOutwit,
@@ -740,5 +742,66 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
       expect(mm.blocking, `${dm.id} blocking`).toEqual(dm.blocking);
       expect(mm.hindering, `${dm.id} hindering`).toEqual(dm.hindering);
     }
+  });
+
+  it('auto-selects the next actionable hero in team order, skipping resting/KO units and honoring usable free powers', () => {
+    const st = createInitialGameState('vs_ai', 'alley');
+    const [thor, ironman, spidey] = st.figures.filter((f) => f.team === 'heroes');
+
+    // Start of turn (null currentId): selects first actionable hero cleanly without negative-index issues
+    expect(getNextActionableFigure(st, null)?.instanceId).toBe(thor.instanceId);
+    expect(hasRemainingFigureActions(st, thor)).toBe(true);
+    resolveMove(st, thor.instanceId, { x: 3, y: 4 });
+    expect(hasRemainingFigureActions(st, thor)).toBe(false);
+    expect(getNextActionableFigure(st, thor.instanceId)?.instanceId).toBe(ironman.instanceId);
+    expect(getNextActionableFigure(st, null)?.instanceId).toBe(ironman.instanceId);
+
+    // If Iron Man is resting (2 action tokens) or KO'd, auto-select skips directly to Spider-Man
+    ironman.actionTokens = 2;
+    expect(hasRemainingFigureActions(st, ironman)).toBe(false);
+    expect(getNextActionableFigure(st, thor.instanceId)?.instanceId).toBe(spidey.instanceId);
+
+    // Restore Iron Man and act out-of-order with Spider-Man (who has Perplex on Click 1):
+    // Spider-Man stays active until his free Perplex is used, then wraps around to Iron Man!
+    ironman.actionTokens = 0;
+    resolveMove(st, spidey.instanceId, { x: 6, y: 4 });
+    expect(hasRemainingFigureActions(st, spidey)).toBe(true);
+    resolvePerplex(st, spidey.instanceId, ironman.instanceId, 'attack', 1);
+    expect(hasRemainingFigureActions(st, spidey)).toBe(false);
+    expect(getNextActionableFigure(st, spidey.instanceId)?.instanceId).toBe(ironman.instanceId);
+
+    // Free powers (Perplex/Outwit): keep hero active while free power is usable, then advance once spent
+    const st2 = createInitialGameState(
+      'hotseat',
+      'alley',
+      ['villain_doom', 'villain_magneto', 'hero_thor'],
+      ['hero_ironman', 'hero_spiderman', 'hero_hulk'],
+    );
+    const [doom, magneto, allyThor] = st2.figures.filter((f) => f.team === 'heroes');
+    const [foeIronman] = st2.figures.filter((f) => f.team === 'villains');
+    // Column x=2 has clear LoS between (2,4)/(2,3) and (2,1) on Alleyway Ambush (blocking van is at 3,2)
+    doom.pos = { x: 2, y: 4 };
+    foeIronman.pos = { x: 2, y: 1 };
+
+    resolveMove(st2, doom.instanceId, { x: 2, y: 3 });
+    // Doom moved (actedThisTurn=true), but still has free Outwit in LoS -> stays actionable!
+    expect(hasRemainingFigureActions(st2, doom)).toBe(true);
+
+    resolveOutwit(st2, doom.instanceId, foeIronman.instanceId);
+    // Once Outwit is spent, Doom has no moves left -> advances to Magneto!
+    expect(hasRemainingFigureActions(st2, doom)).toBe(false);
+    expect(getNextActionableFigure(st2, doom.instanceId)?.instanceId).toBe(magneto.instanceId);
+
+    // Magneto has free Perplex even after moving, and once spent advances to allyThor
+    resolveMove(st2, magneto.instanceId, { x: 1, y: 4 });
+    expect(hasRemainingFigureActions(st2, magneto)).toBe(true);
+    resolvePerplex(st2, magneto.instanceId, allyThor.instanceId, 'attack', 1);
+    expect(hasRemainingFigureActions(st2, magneto)).toBe(false);
+    expect(getNextActionableFigure(st2, magneto.instanceId)?.instanceId).toBe(allyThor.instanceId);
+
+    // Verify 1:1 mobile template helper parity
+    expect(mobileTemplateHtml).toContain('function hasRemainingFigActions(');
+    expect(mobileTemplateHtml).toContain('function getNextActionableFig(');
+    expect(mobileTemplateHtml).toContain('function autoSelectNextUnitIfDone(');
   });
 });

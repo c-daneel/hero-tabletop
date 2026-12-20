@@ -11,6 +11,7 @@ import {
   getCurrentClick,
   getEffectiveStats,
   getFigure,
+  getNextActionableFigure,
   getReachableTiles,
   getValidCloseTargets,
   getValidOutwitTargets,
@@ -18,6 +19,7 @@ import {
   getValidSupportTargets,
   hasActivePower,
   hasRemainingCostedActions,
+  hasRemainingFigureActions,
   isPowerOutwitted,
   resolveAttack,
   resolveMove,
@@ -315,11 +317,28 @@ async function playAndSync(events: CombatEvent[]): Promise<void> {
   }
 }
 
+function autoSelectNextHeroIfDone(): void {
+  if (isAnimating || !matchStarted || state.winner) return;
+  if (state.mode === 'vs_ai' && state.activeTeam === 'villains') return;
+  if (isComboLocked()) return;
+
+  const current = selectedFigureId ? getFigure(state, selectedFigureId) : undefined;
+  if (current && hasRemainingFigureActions(state, current)) return;
+
+  const nextHero = getNextActionableFigure(state, selectedFigureId);
+  if (nextHero && nextHero.instanceId !== selectedFigureId) {
+    selectFigure(nextHero.instanceId);
+  }
+}
+
 async function maybeAutoEndTurn(): Promise<void> {
   if (isAnimating || !matchStarted || state.winner) return;
   if (state.mode === 'vs_ai' && state.activeTeam === 'villains') return;
   if (actionMode === 'charge_attack' || actionMode === 'running_shot_attack') return;
-  if (hasRemainingCostedActions(state)) return;
+  if (hasRemainingCostedActions(state)) {
+    autoSelectNextHeroIfDone();
+    return;
+  }
 
   autoEndingTurn = true;
   isAnimating = true;
@@ -330,6 +349,7 @@ async function maybeAutoEndTurn(): Promise<void> {
   if (!state.winner && !hasRemainingCostedActions(state)) {
     await handleEndTurn();
   } else {
+    autoSelectNextHeroIfDone();
     renderHud();
   }
 }
@@ -340,8 +360,11 @@ async function handleEndTurn(): Promise<void> {
   const events = endTurn(state);
   await playAndSync(events);
 
-  // Auto-select first living figure of newly active team
-  const firstActive = state.figures.find((f) => !f.ko && f.team === state.activeTeam);
+  // Auto-select first actionable (or living) figure of newly active team
+  const firstActive =
+    getNextActionableFigure(state, null) ??
+    state.figures.find((f) => !f.ko && f.team === state.activeTeam) ??
+    null;
   selectFigure(firstActive?.instanceId ?? null);
 
   // If VS AI and it is now Villains' turn, run AI sequence!
@@ -382,7 +405,10 @@ async function runAiTurn(): Promise<void> {
   if (state.winner) {
     showVictoryModal();
   } else {
-    const hero = state.figures.find((f) => !f.ko && f.team === 'heroes');
+    const hero =
+      getNextActionableFigure(state, null) ??
+      state.figures.find((f) => !f.ko && f.team === 'heroes') ??
+      null;
     selectFigure(hero?.instanceId ?? null);
   }
   renderHud();
@@ -523,12 +549,14 @@ tabletop.onFigureClick = async (clickedId) => {
       );
       setActionMode('idle');
       await playAndSync(evts);
+      autoSelectNextHeroIfDone();
       return;
     }
     if (actionMode === 'outwit_target') {
       const evts = resolveOutwit(state, activeFig.instanceId, clickedId);
       setActionMode('idle');
       await playAndSync(evts);
+      autoSelectNextHeroIfDone();
       return;
     }
   }
@@ -863,6 +891,7 @@ function renderActionDock(): void {
         const evts = resolvePoison(state, fig.instanceId);
         setActionMode('idle');
         await playAndSync(evts);
+        autoSelectNextHeroIfDone();
       },
     });
   }
