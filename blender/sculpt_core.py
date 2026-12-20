@@ -54,18 +54,31 @@ def lerp_rgb(c1, c2, t):
 def make_pbr_mat(
     name,
     color_hex='#cccccc',
-    metallic=0.05,
-    roughness=0.42,
-    coat=0.18,
-    coat_roughness=0.22,
+    metallic=0.0,
+    roughness=0.72,
+    coat=0.0,
+    coat_roughness=0.45,
     sheen=0.0,
     emission_hex=None,
     emission_strength=0.0,
     alpha=1.0,
     use_vertex_color=False,
-    mobile_mat_type=0,  # 0=satin, 1=metallic, 2=glossy, 3=emissive, 4=translucent
-    specular=0.5,
+    mobile_mat_type=0,  # 0=matte-satin, 1=metallic, 2=wet glossy symbiote, 3=emissive, 4=translucent
+    specular=0.26,
 ):
+    # Prevent greasy plastic clearcoat/gloss on matte-satin cloth, skin, hair, leather & stone!
+    if mobile_mat_type == 0:
+        metallic = min(float(metallic), 0.05)
+        roughness = max(float(roughness), 0.58)
+        coat = min(float(coat), 0.03)
+        specular = min(float(specular), 0.28)
+    elif mobile_mat_type == 1:
+        roughness = max(float(roughness), 0.24)
+        coat = min(float(coat), 0.32)
+    elif mobile_mat_type == 2:
+        roughness = max(float(roughness), 0.24)
+        coat = min(float(coat), 0.55)
+
     mat = bpy.data.materials.new(name=name)
     if not mat.node_tree:
         mat.use_nodes = True

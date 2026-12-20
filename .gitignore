@@ -9,7 +9,8 @@ mobile_webgl2_packed.html
 qa-artifacts/
 coverage/
 
-# Python / Blender caches & temp files
+# Python / Blender caches, downloaded CC0 base meshes & temp files
+blender/base_meshes/
 **/__pycache__/
 *.pyc
 *.pyo

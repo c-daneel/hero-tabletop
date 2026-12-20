@@ -3,8 +3,8 @@ import { POWERS } from '../game/powers';
 import type { CharacterBlueprint, DialClick, MapId, PowerId } from '../game/types';
 
 /**
- * Dynamically renders the crisp Hero-Tabletop stat-window strip mounted physically
- * inside the recessed front bezel of each miniature's 3D Clix Base.
+ * Dynamically renders the crisp Hero-Tabletop combat-dial stat strip mounted physically
+ * inside the curved front & rear bezels of each miniature's 3D Clix Base.
  */
 export class BaseDialWindow {
   private canvas: HTMLCanvasElement;
@@ -13,15 +13,81 @@ export class BaseDialWindow {
 
   constructor() {
     this.canvas = document.createElement('canvas');
-    this.canvas.width = 512;
-    this.canvas.height = 128;
+    this.canvas.width = 1024;
+    this.canvas.height = 192;
     const ctx = this.canvas.getContext('2d');
     if (!ctx) throw new Error('2D canvas unavailable');
     this.ctx = ctx;
 
     this.texture = new THREE.CanvasTexture(this.canvas);
     this.texture.colorSpace = THREE.SRGBColorSpace;
-    this.texture.anisotropy = 4;
+    this.texture.anisotropy = 8;
+    this.texture.minFilter = THREE.LinearMipmapLinearFilter;
+    this.texture.magFilter = THREE.LinearFilter;
+    this.texture.generateMipmaps = true;
+  }
+
+  private drawStatIcon(ctx: CanvasRenderingContext2D, slot: 'SPD' | 'ATK' | 'DEF' | 'DMG', cx: number, cy: number, r: number, fg: string): void {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.fillStyle = fg;
+    ctx.strokeStyle = fg;
+    ctx.lineWidth = 2.4;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
+    if (slot === 'SPD') {
+      // Classic winged speed chevron / boot silhouette
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.95, -r * 0.55);
+      ctx.lineTo(r * 0.15, -r * 0.55);
+      ctx.lineTo(r * 0.95, 0);
+      ctx.lineTo(r * 0.15, r * 0.55);
+      ctx.lineTo(-r * 0.95, r * 0.55);
+      ctx.lineTo(-r * 0.35, 0);
+      ctx.closePath();
+      ctx.fill();
+    } else if (slot === 'ATK') {
+      // Classic combat reticle / fist strike icon
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2);
+      ctx.fill();
+      for (let k = 0; k < 4; k++) {
+        const a = (k * Math.PI) / 2;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * r * 0.48, Math.sin(a) * r * 0.48);
+        ctx.lineTo(Math.cos(a) * r * 1.02, Math.sin(a) * r * 1.02);
+        ctx.stroke();
+      }
+    } else if (slot === 'DEF') {
+      // Classic comic heater shield
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 0.92);
+      ctx.lineTo(r * 0.82, -r * 0.58);
+      ctx.lineTo(r * 0.72, r * 0.12);
+      ctx.quadraticCurveTo(r * 0.42, r * 0.72, 0, r * 0.96);
+      ctx.quadraticCurveTo(-r * 0.42, r * 0.72, -r * 0.72, r * 0.12);
+      ctx.lineTo(-r * 0.82, -r * 0.58);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      // Classic 8-point comic damage starburst
+      ctx.beginPath();
+      for (let i = 0; i < 16; i++) {
+        const ang = (i * Math.PI) / 8 - Math.PI / 2;
+        const rad = i % 2 === 0 ? r * 0.98 : r * 0.46;
+        const px = Math.cos(ang) * rad;
+        const py = Math.sin(ang) * rad;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
   }
 
   public renderClick(bp: CharacterBlueprint, clickIndex: number, ko: boolean): void {
@@ -29,81 +95,132 @@ export class BaseDialWindow {
     const w = this.canvas.width;
     const h = this.canvas.height;
 
-    ctx.fillStyle = '#090b10';
+    // Glossy recessed dial housing background
+    ctx.fillStyle = '#070a11';
     ctx.fillRect(0, 0, w, h);
 
-    // Subtle metallic recess border
+    // Subtle dark chrome inner border
     ctx.strokeStyle = '#334155';
     ctx.lineWidth = 4;
     ctx.strokeRect(2, 2, w - 4, h - 4);
 
     if (ko || clickIndex >= bp.dial.length) {
-      ctx.fillStyle = '#7f1d1d';
-      ctx.fillRect(10, 10, w - 20, h - 20);
-      ctx.fillStyle = '#fecaca';
-      ctx.font = '900 68px system-ui, -apple-system, sans-serif';
+      ctx.fillStyle = '#991b1b';
+      ctx.beginPath();
+      ctx.roundRect(12, 12, w - 24, h - 24, 14);
+      ctx.fill();
+      ctx.strokeStyle = '#fca5a5';
+      ctx.lineWidth = 5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 112px "Segoe UI", system-ui, -apple-system, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('K . O .', w / 2, h / 2 + 2);
+      ctx.fillText('K . O .', w / 2, h / 2 + 4);
       this.texture.needsUpdate = true;
       return;
     }
 
     const click: DialClick = bp.dial[clickIndex];
 
-    // Left click-index column (green/amber/red indicator)
+    // Left Click-Number Badge (classic green starting-line accent on click #1, amber/crimson near KO!)
     const remaining = bp.dial.length - clickIndex;
-    const clickBg = remaining <= 1 ? '#dc2626' : remaining <= 2 ? '#d97706' : '#1e293b';
+    const clickBg = remaining <= 1 ? '#dc2626' : remaining <= 2 ? '#d97706' : '#111827';
+    const clickX = 14;
+    const clickW = 124;
+    const padY = 12;
+    const boxH = h - padY * 2;
+
     ctx.fillStyle = clickBg;
-    ctx.fillRect(8, 10, 68, h - 20);
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = '800 30px system-ui, sans-serif';
+    ctx.beginPath();
+    ctx.roundRect(clickX, padY, clickW, boxH, 12);
+    ctx.fill();
+    ctx.strokeStyle = clickIndex === 0 ? '#22c55e' : '#475569';
+    ctx.lineWidth = clickIndex === 0 ? 6 : 3;
+    ctx.stroke();
+
+    // Classic green starting-line stripe on Click #1
+    if (clickIndex === 0) {
+      ctx.fillStyle = '#22c55e';
+      ctx.beginPath();
+      ctx.roundRect(clickX + 4, padY + 4, 12, boxH - 8, 6);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = clickIndex === 0 ? '#86efac' : '#cbd5e1';
+    ctx.font = '800 24px "Segoe UI", system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText('CLK', clickX + clickW / 2 + (clickIndex === 0 ? 4 : 0), padY + 12);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 94px "Segoe UI", system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(`#${click.clickNumber}`, 42, h / 2);
+    ctx.fillText(String(click.clickNumber), clickX + clickW / 2 + (clickIndex === 0 ? 4 : 0), padY + boxH * 0.62);
 
-    // 4 Authentic Hero-Tabletop color-coded stat cells: SPD, ATK, DEF, DMG
-    const cells: Array<{ label: string; value: number; power?: PowerId }> = [
+    // 4 Authentic Color-Coded Combat Stat Cells: SPD, ATK, DEF, DMG
+    const cells: Array<{ label: 'SPD' | 'ATK' | 'DEF' | 'DMG'; value: number; power?: PowerId }> = [
       { label: 'SPD', value: click.speed, power: click.speedPower },
       { label: 'ATK', value: click.attack, power: click.attackPower },
       { label: 'DEF', value: click.defense, power: click.defensePower },
       { label: 'DMG', value: click.damage, power: click.damagePower },
     ];
 
-    const startX = 84;
-    const cellW = 100;
-    const gap = 6;
+    const startX = 150;
+    const cellW = 208;
+    const gap = 10;
 
     cells.forEach((cell, idx) => {
       const x = startX + idx * (cellW + gap);
       const powerMeta = cell.power ? POWERS[cell.power] : null;
-      const bg = powerMeta ? powerMeta.color : '#e2e8f0';
-      const fg = powerMeta ? powerMeta.textColor : '#0f172a';
+      const isBlackPower = powerMeta?.color === '#1e293b';
+      const bg = powerMeta ? (isBlackPower ? '#0f172a' : powerMeta.color) : '#f8fafc';
+      const fg = powerMeta ? powerMeta.textColor : '#090d16';
 
       ctx.fillStyle = bg;
       ctx.beginPath();
-      ctx.roundRect(x, 12, cellW, h - 24, 10);
+      ctx.roundRect(x, padY, cellW, boxH, 14);
       ctx.fill();
 
-      if (powerMeta && powerMeta.color === '#1e293b') {
-        ctx.strokeStyle = '#f8fafc';
-        ctx.lineWidth = 3;
-        ctx.stroke();
-      }
+      // Subtle glossy upper sheen inside the printed combat dial card
+      const sheen = ctx.createLinearGradient(x, padY, x, padY + boxH * 0.45);
+      sheen.addColorStop(0, 'rgba(255, 255, 255, 0.24)');
+      sheen.addColorStop(1, 'rgba(255, 255, 255, 0.0)');
+      ctx.fillStyle = sheen;
+      ctx.beginPath();
+      ctx.roundRect(x + 2, padY + 2, cellW - 4, boxH * 0.45, 12);
+      ctx.fill();
 
-      // Micro label
+      // Crisp border (bright white rim for black powers like Stealth/Outwit!)
+      ctx.strokeStyle = isBlackPower ? '#f8fafc' : 'rgba(15, 23, 42, 0.35)';
+      ctx.lineWidth = isBlackPower ? 5 : 3;
+      ctx.beginPath();
+      ctx.roundRect(x + 1.5, padY + 1.5, cellW - 3, boxH - 3, 13);
+      ctx.stroke();
+
+      // Top Combat Symbol + Stat Label
+      ctx.globalAlpha = 0.92;
+      this.drawStatIcon(ctx, cell.label, x + cellW * 0.31, padY + 28, 15, fg);
       ctx.fillStyle = fg;
-      ctx.globalAlpha = 0.78;
-      ctx.font = '700 18px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'top';
-      ctx.fillText(cell.label, x + cellW / 2, 18);
-
-      // Bold Hero-Tabletop dial number
-      ctx.globalAlpha = 1.0;
-      ctx.font = '900 54px system-ui, sans-serif';
+      ctx.font = '900 26px "Segoe UI", system-ui, sans-serif';
+      ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillText(String(cell.value), x + cellW / 2, h / 2 + 12);
+      ctx.fillText(cell.label, x + cellW * 0.43, padY + 30);
+
+      // Jumbo Bold Combat Value Numeral
+      ctx.globalAlpha = 1.0;
+      ctx.font = '900 108px "Segoe UI", system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      if (fg === '#ffffff' || fg === '#f8fafc') {
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.38)';
+        ctx.strokeText(String(cell.value), x + cellW / 2, padY + boxH * 0.65);
+      }
+      ctx.fillStyle = fg;
+      ctx.fillText(String(cell.value), x + cellW / 2, padY + boxH * 0.65);
     });
 
     this.texture.needsUpdate = true;

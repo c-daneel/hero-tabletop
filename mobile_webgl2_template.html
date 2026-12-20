@@ -1775,11 +1775,11 @@
         vec3 wetIbl = envRefl * (0.14 + 0.38 * fresnel) * vec3(0.66, 0.82, 1.0);
         col = diff + spec + wetIbl;
       } else {
-        // 0: Satin Painted Collectible Resin (soft wrap-diffuse + warm/cool studio bounce + crisp rim)
+        // 0: Matte-Satin Painted Collectible Resin (soft wrap-diffuse + warm/cool studio bounce, zero greasy plastic glare!)
         vec3 hemi = mix(vec3(0.24, 0.20, 0.20), vec3(0.46, 0.50, 0.58), N.y * 0.5 + 0.5) * uAmbientBoost;
-        vec3 diff = baseCol * (hemi * 0.76 + keyCol * wrapKey * 0.84 + fillCol * wrapFill * 0.24 + rimCol * ndlRim * 0.22);
-        vec3 spec = vec3(1.0, 0.98, 0.94) * pow(ndhKey, 26.0) * 0.18;
-        vec3 comicRim = vec3(0.62, 0.80, 1.0) * fresnel * 0.16;
+        vec3 diff = baseCol * (hemi * 0.78 + keyCol * wrapKey * 0.86 + fillCol * wrapFill * 0.24 + rimCol * ndlRim * 0.20);
+        vec3 spec = vec3(1.0, 0.98, 0.94) * pow(ndhKey, 18.0) * 0.07;
+        vec3 comicRim = vec3(0.62, 0.80, 1.0) * fresnel * 0.09;
         col = diff + spec + comicRim;
       }
 
@@ -1874,6 +1874,11 @@
         if (a < 0.01) discard;
         vec3 col = uColor.rgb * (1.15 + ring * 0.35);
         fragColor = vec4(col, clamp(a, 0.0, 1.0));
+        return;
+      } else if (uMode == 4) {
+        // Crisp Unlit Curved 3D Base Combat-Dial Window (front & rear apertures!)
+        vec3 dialCol = texture(uTex, vUv).rgb * uColor.rgb;
+        fragColor = vec4(dialCol, uColor.a);
         return;
       } else {
         // Glowing Board Tile Movement Highlight Quad with Crisp Inner Border
@@ -2227,6 +2232,218 @@
 
   const walnutTablePlane = createTexturedPlane(46, 36);
   const unitQuad = createTexturedPlane(1, 1);
+
+  // Curved Conical 3D Base Combat-Dial Strip matching clix_base.json front & rear bezels
+  const curvedDialStrip = (() => {
+    const z0 = 0.032, r0 = 0.440, z1 = 0.132, r1 = 0.382;
+    const dr = r0 - r1, dz = z1 - z0, slant = Math.hypot(dr, dz);
+    const cosA = dz / slant, sinA = dr / slant;
+    const phiMax = 32.5 * (Math.PI / 180);
+    const vBot = 0.115, vTop = 0.875, off = 0.0075, segs = 24;
+    const rBot = r0 + vBot * (r1 - r0) + off * cosA;
+    const yBot = z0 + vBot * (z1 - z0) + off * sinA;
+    const rTop = r0 + vTop * (r1 - r0) + off * cosA;
+    const yTop = z0 + vTop * (z1 - z0) + off * sinA;
+
+    const pos = [], norm = [], uv = [], idx = [];
+    for (let i = 0; i <= segs; i++) {
+      const u = i / segs;
+      const phi = -phiMax + u * 2 * phiMax;
+      const sp = Math.sin(phi), cp = Math.cos(phi);
+      const nx = sp * cosA, ny = sinA, nz = cp * cosA;
+      // UNPACK_FLIP_Y_WEBGL is false -> top of canvas is v=0, bottom of canvas is v=1
+      pos.push(rBot * sp, yBot, rBot * cp);
+      norm.push(nx, ny, nz);
+      uv.push(u, 1);
+      pos.push(rTop * sp, yTop, rTop * cp);
+      norm.push(nx, ny, nz);
+      uv.push(u, 0);
+      if (i < segs) {
+        const b0 = i * 2, t0 = b0 + 1, b1 = b0 + 2, t1 = b0 + 3;
+        idx.push(b0, b1, t1, b0, t1, t0);
+      }
+    }
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    const bindArr = (loc, data, size) => {
+      const b = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+    };
+    bindArr(0, pos, 3); bindArr(1, norm, 3); bindArr(2, uv, 2);
+    const ib = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    return { vao, count: idx.length };
+  })();
+
+  // Cached 512x96 3D Base Combat-Dial CanvasTexture Generator (live stats + authentic power colors!)
+  const baseDialTexCache = new Map();
+  function drawBaseDialIcon(ctx, slot, cx, cy, r, fg) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.fillStyle = fg;
+    ctx.strokeStyle = fg;
+    ctx.lineWidth = 1.6;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    if (slot === 'SPD') {
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.95, -r * 0.55); ctx.lineTo(r * 0.15, -r * 0.55); ctx.lineTo(r * 0.95, 0);
+      ctx.lineTo(r * 0.15, r * 0.55); ctx.lineTo(-r * 0.95, r * 0.55); ctx.lineTo(-r * 0.35, 0);
+      ctx.closePath(); ctx.fill();
+    } else if (slot === 'ATK') {
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2); ctx.fill();
+      for (let k = 0; k < 4; k++) {
+        const a = (k * Math.PI) / 2;
+        ctx.beginPath(); ctx.moveTo(Math.cos(a) * r * 0.48, Math.sin(a) * r * 0.48);
+        ctx.lineTo(Math.cos(a) * r * 1.02, Math.sin(a) * r * 1.02); ctx.stroke();
+      }
+    } else if (slot === 'DEF') {
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 0.92); ctx.lineTo(r * 0.82, -r * 0.58); ctx.lineTo(r * 0.72, r * 0.12);
+      ctx.quadraticCurveTo(r * 0.42, r * 0.72, 0, r * 0.96);
+      ctx.quadraticCurveTo(-r * 0.42, r * 0.72, -r * 0.72, r * 0.12);
+      ctx.lineTo(-r * 0.82, -r * 0.58); ctx.closePath(); ctx.fill();
+    } else {
+      ctx.beginPath();
+      for (let i = 0; i < 16; i++) {
+        const ang = (i * Math.PI) / 8 - Math.PI / 2;
+        const rad = i % 2 === 0 ? r * 0.98 : r * 0.46;
+        if (i === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+        else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+      }
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+  function getBaseDialTexture(bpId, clickIdx, isKo) {
+    const key = `${bpId}:${isKo ? 'KO' : clickIdx}`;
+    let tex = baseDialTexCache.get(key);
+    if (tex) return tex;
+
+    const bp = ROSTER[bpId];
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 96;
+    const ctx = c.getContext('2d');
+    const w = 512, h = 96;
+    const rRect = (x, y, rw, rh, rad) => {
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x, y, rw, rh, rad); else ctx.rect(x, y, rw, rh);
+    };
+
+    ctx.fillStyle = '#070a11';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(1, 1, w - 2, h - 2);
+
+    const click = bp && !isKo ? bp.dial[clickIdx] : null;
+    if (!click) {
+      ctx.fillStyle = '#991b1b';
+      rRect(6, 6, w - 12, h - 12, 7); ctx.fill();
+      ctx.strokeStyle = '#fca5a5'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 56px "Segoe UI", system-ui, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('K . O .', w * 0.5, h * 0.5 + 2);
+      tex = uploadCanvasTexture(c, false);
+      baseDialTexCache.set(key, tex);
+      return tex;
+    }
+
+    const remaining = bp.dial.length - clickIdx;
+    const clickBg = remaining <= 1 ? '#dc2626' : remaining <= 2 ? '#d97706' : '#111827';
+    const clickX = 7, clickW = 62, padY = 6, boxH = h - padY * 2;
+    ctx.fillStyle = clickBg;
+    rRect(clickX, padY, clickW, boxH, 6); ctx.fill();
+    ctx.strokeStyle = clickIdx === 0 ? '#22c55e' : '#475569';
+    ctx.lineWidth = clickIdx === 0 ? 3 : 1.5; ctx.stroke();
+    if (clickIdx === 0) {
+      ctx.fillStyle = '#22c55e';
+      rRect(clickX + 2, padY + 2, 6, boxH - 4, 3); ctx.fill();
+    }
+    ctx.fillStyle = clickIdx === 0 ? '#86efac' : '#cbd5e1';
+    ctx.font = '800 12px "Segoe UI", system-ui, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText('CLK', clickX + clickW * 0.5 + (clickIdx === 0 ? 2 : 0), padY + 6);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 46px "Segoe UI", system-ui, sans-serif';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(click.n), clickX + clickW * 0.5 + (clickIdx === 0 ? 2 : 0), padY + boxH * 0.62);
+
+    const cells = [
+      ['SPD', click.s, click.sp],
+      ['ATK', click.a, click.ap],
+      ['DEF', click.d, click.dp],
+      ['DMG', click.g, click.gp],
+    ];
+    const startX = 75, cellW = 104, gap = 5;
+    cells.forEach(([label, val, pid], idx) => {
+      const x = startX + idx * (cellW + gap);
+      const pm = pid ? POWERS[pid] : null;
+      const isDark = pm && (pm.bg === '#1e293b' || pm.bg === '#0f172a');
+      const bg = pm ? (isDark ? '#0f172a' : pm.bg) : '#f8fafc';
+      const fg = pm ? pm.fg : '#090d16';
+
+      ctx.fillStyle = bg;
+      rRect(x, padY, cellW, boxH, 7); ctx.fill();
+      const sheen = ctx.createLinearGradient(x, padY, x, padY + boxH * 0.45);
+      sheen.addColorStop(0, 'rgba(255,255,255,0.24)');
+      sheen.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = sheen;
+      rRect(x + 1, padY + 1, cellW - 2, boxH * 0.45, 6); ctx.fill();
+
+      ctx.strokeStyle = isDark ? '#f8fafc' : 'rgba(15,23,42,0.35)';
+      ctx.lineWidth = isDark ? 2.5 : 1.5;
+      rRect(x + 0.75, padY + 0.75, cellW - 1.5, boxH - 1.5, 6.5); ctx.stroke();
+
+      ctx.globalAlpha = 0.92;
+      drawBaseDialIcon(ctx, label, x + cellW * 0.31, padY + 14, 7.5, fg);
+      ctx.fillStyle = fg;
+      ctx.font = '900 13px "Segoe UI", system-ui, sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(label, x + cellW * 0.43, padY + 15);
+
+      ctx.globalAlpha = 1.0;
+      ctx.font = '900 54px "Segoe UI", system-ui, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if (fg === '#ffffff' || fg === '#f8fafc') {
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(0,0,0,0.38)';
+        ctx.strokeText(String(val), x + cellW * 0.5, padY + boxH * 0.66);
+      }
+      ctx.fillStyle = fg;
+      ctx.fillText(String(val), x + cellW * 0.5, padY + boxH * 0.66);
+    });
+
+    tex = uploadCanvasTexture(c, false);
+    baseDialTexCache.set(key, tex);
+    return tex;
+  }
+
+  function drawCurvedBaseDials(vpMat, x, y, z, rotY, scale, bpId, clickIdx, isKo) {
+    const tex = getBaseDialTexture(bpId, clickIdx, isKo);
+    gl.useProgram(texProg);
+    gl.uniformMatrix4fv(texLoc.uViewProj, false, vpMat);
+    gl.uniform1i(texLoc.uMode, 4);
+    gl.uniform1i(texLoc.uTex, 0);
+    gl.uniform4f(texLoc.uColor, 1, 1, 1, 1);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.bindVertexArray(curvedDialStrip.vao);
+    // Front aperture (rotY) & Rear aperture (rotY + PI)
+    mat4TRS(tmpMat4A, x, y, z, 0, rotY, 0, scale, scale, scale);
+    gl.uniformMatrix4fv(texLoc.uModel, false, tmpMat4A);
+    gl.drawElements(gl.TRIANGLES, curvedDialStrip.count, gl.UNSIGNED_SHORT, 0);
+    mat4TRS(tmpMat4A, x, y, z, 0, rotY + Math.PI, 0, scale, scale, scale);
+    gl.uniformMatrix4fv(texLoc.uModel, false, tmpMat4A);
+    gl.drawElements(gl.TRIANGLES, curvedDialStrip.count, gl.UNSIGNED_SHORT, 0);
+  }
 
   // Procedural High-Res Canvas Textures -> WebGL2 Mipmapped + Anisotropic Textures!
   const anisoExt = gl.getExtension('EXT_texture_filter_anisotropic');
@@ -3123,7 +3340,7 @@
       mat4TRS(tmpMat4A, 0, 0, 0, 0, 0, 0, scScale * 0.92, scScale, scScale * 0.92);
       drawMeshInstance(showcasePedestalMesh, tmpMat4A, WHITE_TINT, teamColor, 0, 0);
 
-      // Physical Hero-Tabletop Click-Dial Base
+      // Physical Hero-Tabletop Click-Dial Base + Live Front & Rear Curved 3D Combat-Dial Windows!
       mat4TRS(tmpMat4A, 0, 0.015, 0, 0, 0, 0, scScale, scScale, scScale);
       drawMeshInstance(mBase, tmpMat4A, WHITE_TINT, teamColor, 0, 0);
 
@@ -3132,8 +3349,12 @@
       mat4TRS(charMat, 0, (0.156 + bob) * scScale + 0.015, 0, 0, 0, 0, scScale, scScale, scScale);
       drawMeshInstance(charMesh, charMat, WHITE_TINT, NO_TEAM, 0, 0);
 
+      // Live Curved 3D Click #1 Stats physically inside the Showcase Base Window (front & rear!)
+      drawCurvedBaseDials(scVP, 0, 0.015, 0, 0, scScale, bp.id, 0, false);
+
       // Translucent Hero-Tabletop Effect Stand (Pass 1)
       if (charMesh.transCount > 0) {
+        gl.useProgram(meshProg);
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
         gl.depthMask(false);
@@ -3336,6 +3557,16 @@
     }
 
     // =======================================================================
+    // WEBGL2 PASS 2B: PHYSICAL CURVED 3D BASE COMBAT-DIAL WINDOWS (FRONT & REAR)
+    // =======================================================================
+    for (const f of state.figures) {
+      const r = rigs.get(f.id);
+      if (!r || !r.visible) continue;
+      const baseRot = r.facing + r.dialTwist;
+      drawCurvedBaseDials(viewProjMat, r.x, r.y, r.z, baseRot, r.scale, f.bpId, r.displayClick, r.displayKo);
+    }
+
+    // =======================================================================
     // WEBGL2 PASS 3: SOFT FLOOR CONTACT SHADOWS, TILE HIGHLIGHTS & HALO RINGS
     // =======================================================================
     gl.enable(gl.BLEND);
@@ -3436,16 +3667,16 @@
     octx.clearRect(0, 0, viewW, viewH);
 
     // 1. Crisp 3D-Projected Hero-Tabletop Base Stat Windows (depth-sorted back-to-front!)
+    // Skipped in pre-game showcase and close-up 3D View so the physical curved 3D base dial shines unobstructed.
     const statWindows = [];
     const hidePreGameOverlay = !started || !document.getElementById('start-modal').classList.contains('hidden');
     for (const f of state.figures) {
-      if (hidePreGameOverlay) break;
+      if (hidePreGameOverlay || inspectMode) break;
       const r = rigs.get(f.id);
       if (!r || !r.visible) continue;
-      if (inspectMode && f.id !== selectedId) continue;
       const baseRot = r.facing + r.dialTwist;
       const wp = proj(r.x + Math.sin(baseRot) * 0.43 * r.scale, r.y + 0.09 * r.scale, r.z + Math.cos(baseRot) * 0.43 * r.scale);
-      if (!wp || wp.scale < 22) continue;
+      if (!wp || wp.scale < 22 || wp.scale > 210) continue;
       statWindows.push({ f, r, wp, bp: ROSTER[f.bpId] });
     }
     statWindows.sort((a, b) => b.wp.depth - a.wp.depth);

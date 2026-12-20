@@ -98,34 +98,134 @@ def _add_torus(name, major_r, minor_r, mat, z=0.0, major_seg=36, minor_seg=10):
     return obj
 
 
+def _add_curved_cone_slab(
+    name,
+    z0, r0, z1, r1,
+    phi_start, phi_end,
+    v_start, v_end,
+    off_in, off_out,
+    mat,
+    u_segs=18,
+):
+    """Build a solid curved shell patch hugging the conical base skirt between
+    azimuth [phi_start, phi_end] (0 = front -Y, pi = back +Y) and slope t [v_start, v_end]."""
+    dr = r0 - r1
+    dz = z1 - z0
+    slant = math.hypot(dr, dz)
+    cos_a = dz / slant
+    sin_a = dr / slant
+
+    def _pt(phi, v, off):
+        rb = r0 + v * (r1 - r0) + off * cos_a
+        zb = z0 + v * (z1 - z0) + off * sin_a
+        return Vector((rb * math.sin(phi), -rb * math.cos(phi), zb))
+
+    bm = bmesh.new()
+    # 4 longitudinal rails: (v_start, off_in), (v_start, off_out), (v_end, off_out), (v_end, off_in)
+    rings = []
+    for i in range(u_segs + 1):
+        t = i / float(u_segs)
+        phi = phi_start + t * (phi_end - phi_start)
+        ring = [
+            bm.verts.new(_pt(phi, v_start, off_in)),
+            bm.verts.new(_pt(phi, v_start, off_out)),
+            bm.verts.new(_pt(phi, v_end, off_out)),
+            bm.verts.new(_pt(phi, v_end, off_in)),
+        ]
+        rings.append(ring)
+
+    for i in range(u_segs):
+        rA = rings[i]
+        rB = rings[i + 1]
+        for k in range(4):
+            nk = (k + 1) % 4
+            bm.faces.new((rA[k], rB[k], rB[nk], rA[nk]))
+
+    # End caps
+    bm.faces.new((rings[0][0], rings[0][3], rings[0][2], rings[0][1]))
+    bm.faces.new((rings[-1][0], rings[-1][1], rings[-1][2], rings[-1][3]))
+
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    mesh = bpy.data.meshes.new(name)
+    bm.to_mesh(mesh)
+    bm.free()
+    obj = bpy.data.objects.new(name, mesh)
+    link_obj(obj)
+    obj.data.materials.append(mat)
+    set_smooth(obj)
+    return obj
+
+
 def build_clix_base(models_dir, mobile_dir):
     clear_scene()
     m_plastic = make_pbr_mat("ClixBlackPlastic", "#13161e", metallic=0.10, roughness=0.25, coat=0.38, mobile_mat_type=0)
     m_inner = make_pbr_mat("ClixInnerDeck", "#1e2330", metallic=0.14, roughness=0.48, mobile_mat_type=0)
     m_ring = make_pbr_mat("ClixTeamRing", "#3b82f6", metallic=0.45, roughness=0.22, coat=0.45, mobile_mat_type=1)
-    m_trim = make_pbr_mat("ClixWindowTrim", "#cbd5e1", metallic=0.82, roughness=0.24, mobile_mat_type=1)
+    m_trim = make_pbr_mat("ClixWindowTrim", "#d5deea", metallic=0.84, roughness=0.22, mobile_mat_type=1)
+    m_recess = make_pbr_mat("ClixWindowRecess", "#090c12", metallic=0.05, roughness=0.36, mobile_mat_type=0)
+
+    # Exact conical combat-dial skirt parameters (mirrored in MiniatureRig.ts & mobile_webgl2_template.html!)
+    z0, r0 = 0.032, 0.440
+    z1, r1 = 0.132, 0.382
 
     objs = []
     objs.append(_add_loft_ring("BaseHousing", [
-        (0.0, 0.435, 0.435), (0.032, 0.440, 0.440), (0.044, 0.425, 0.425),
-        (0.128, 0.392, 0.392), (0.148, 0.372, 0.372),
-    ], m_plastic, segs=32))
+        (0.0, 0.436, 0.436), (0.028, 0.442, 0.442), (z0, r0, r0),
+        (z1, r1, r1), (0.148, 0.370, 0.370),
+    ], m_plastic, segs=48))
     for i in range(24):
         a = 2.0 * math.pi * i / 24.0
         objs.append(add_faceted_box(
             f"ClickTooth_{i}",
-            Vector((math.cos(a) * 0.436, math.sin(a) * 0.436, 0.020)),
-            (0.026, 0.024, 0.035),
+            Vector((math.cos(a) * 0.441, math.sin(a) * 0.441, 0.015)),
+            (0.025, 0.022, 0.028),
             Matrix.Rotation(a, 3, 'Z'),
             m_plastic, bevel=0.003,
         ))
-    objs.append(_add_torus("TeamRing", 0.382, 0.017, m_ring, z=0.138))
-    objs.append(add_faceted_cylinder("TopPlinth", Vector((0, 0, 0.150)), 0.356, 0.348, 0.016, None, m_inner, segs=28, bevel=0.003))
-    objs.append(add_faceted_box("WindowBezel", Vector((0, -0.398, 0.088)), (0.242, 0.052, 0.072), Matrix.Rotation(math.radians(-18), 3, 'X'), m_trim, bevel=0.006))
-    objs.append(add_faceted_box("WindowRecess", Vector((0, -0.402, 0.088)), (0.208, 0.056, 0.052), Matrix.Rotation(math.radians(-18), 3, 'X'), m_plastic, bevel=0.002))
+    objs.append(_add_torus("TeamRing", 0.380, 0.015, m_ring, z=0.142))
+    objs.append(add_faceted_cylinder("TopPlinth", Vector((0, 0, 0.150)), 0.356, 0.348, 0.016, None, m_inner, segs=32, bevel=0.003))
+
+    # Curved hollow panoramic Hero-Tabletop combat dial bezels on BOTH front (phi=0) and back (phi=pi)
+    # so every figure's live click stats are legible in the 3D Showcase AND across both squads on the board!
+    phi_outer = math.radians(36.0)
+    phi_inner = math.radians(32.5)
+    v_bot_out, v_bot_in = 0.04, 0.115
+    v_top_in, v_top_out = 0.875, 0.945
+
+    for side_name, phi_c in (("Front", 0.0), ("Back", math.pi)):
+        # Bottom chrome sill
+        objs.append(_add_curved_cone_slab(
+            f"WindowBezel{side_name}Bot", z0, r0, z1, r1,
+            phi_c - phi_outer, phi_c + phi_outer,
+            v_bot_out, v_bot_in, -0.006, 0.013, m_trim, u_segs=20,
+        ))
+        # Top chrome lintel
+        objs.append(_add_curved_cone_slab(
+            f"WindowBezel{side_name}Top", z0, r0, z1, r1,
+            phi_c - phi_outer, phi_c + phi_outer,
+            v_top_in, v_top_out, -0.006, 0.013, m_trim, u_segs=20,
+        ))
+        # Left & right chrome side posts
+        objs.append(_add_curved_cone_slab(
+            f"WindowBezel{side_name}L", z0, r0, z1, r1,
+            phi_c - phi_outer, phi_c - phi_inner,
+            v_bot_in, v_top_in, -0.006, 0.013, m_trim, u_segs=4,
+        ))
+        objs.append(_add_curved_cone_slab(
+            f"WindowBezel{side_name}R", z0, r0, z1, r1,
+            phi_c + phi_inner, phi_c + phi_outer,
+            v_bot_in, v_top_in, -0.006, 0.013, m_trim, u_segs=4,
+        ))
+        # Dark recessed backing plate strictly behind the live dial strip (+0.002 vs strip at +0.0075!)
+        objs.append(_add_curved_cone_slab(
+            f"WindowRecess{side_name}", z0, r0, z1, r1,
+            phi_c - phi_inner - 0.01, phi_c + phi_inner + 0.01,
+            v_bot_in - 0.01, v_top_in + 0.01, -0.005, 0.002, m_recess, u_segs=18,
+        ))
+
     objs.append(add_faceted_cylinder("FrontArrow", Vector((0, -0.340, 0.160)), 0.035, 0.004, 0.016, Matrix.Rotation(math.radians(-30), 3, 'Z'), m_ring, segs=3, bevel=0.0))
 
-    export_hero_dual("clix_base", objs, models_dir, mobile_dir, mobile_target_tris=420)
+    export_hero_dual("clix_base", objs, models_dir, mobile_dir, mobile_target_tris=900)
 
 
 def build_action_token(models_dir, mobile_dir):
@@ -335,6 +435,8 @@ def main():
 
     print(f"[HERO-TABLETOP] Sculpting Collector-Grade 8-Head Miniatures -> {models_dir}")
     if only_ids is not None:
+        if "clix_base" in only_ids:
+            build_clix_base(models_dir, mobile_dir)
         for hid, fn in builders:
             if hid in only_ids:
                 fn(models_dir, mobile_dir)

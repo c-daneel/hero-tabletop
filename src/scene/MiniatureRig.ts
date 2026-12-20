@@ -43,6 +43,74 @@ const JOINT_NAMES = [
 
 type JointName = (typeof JOINT_NAMES)[number];
 
+/** Shared curved conical strip matching the exact front & rear bezel apertures in clix_base.glb. */
+let sharedCurvedDialGeo: THREE.BufferGeometry | null = null;
+function getCurvedDialGeometry(): THREE.BufferGeometry {
+  if (sharedCurvedDialGeo) return sharedCurvedDialGeo;
+
+  const z0 = 0.032;
+  const r0 = 0.440;
+  const z1 = 0.132;
+  const r1 = 0.382;
+  const dr = r0 - r1;
+  const dz = z1 - z0;
+  const slant = Math.hypot(dr, dz);
+  const cosA = dz / slant;
+  const sinA = dr / slant;
+
+  const phiMax = THREE.MathUtils.degToRad(32.5);
+  const vBot = 0.115;
+  const vTop = 0.875;
+  const off = 0.0075; // 5.5mm proud of dark WindowRecess (+0.002), cleanly recessed inside chrome bezel (+0.013)
+  const segs = 24;
+
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+
+  const rBot = r0 + vBot * (r1 - r0) + off * cosA;
+  const yBot = z0 + vBot * (z1 - z0) + off * sinA;
+  const rTop = r0 + vTop * (r1 - r0) + off * cosA;
+  const yTop = z0 + vTop * (z1 - z0) + off * sinA;
+
+  for (let i = 0; i <= segs; i++) {
+    const u = i / segs;
+    const phi = -phiMax + u * 2 * phiMax;
+    const sp = Math.sin(phi);
+    const cp = Math.cos(phi);
+    const nx = sp * cosA;
+    const ny = sinA;
+    const nz = cp * cosA;
+
+    // Bottom vertex (v_uv = 0)
+    positions.push(rBot * sp, yBot, rBot * cp);
+    normals.push(nx, ny, nz);
+    uvs.push(u, 0);
+
+    // Top vertex (v_uv = 1)
+    positions.push(rTop * sp, yTop, rTop * cp);
+    normals.push(nx, ny, nz);
+    uvs.push(u, 1);
+
+    if (i < segs) {
+      const b0 = i * 2;
+      const t0 = b0 + 1;
+      const b1 = b0 + 2;
+      const t1 = b0 + 3;
+      indices.push(b0, b1, t1, b0, t1, t0);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  sharedCurvedDialGeo = geo;
+  return geo;
+}
+
 export class MiniatureRig {
   public readonly instanceId: string;
   public readonly blueprint: CharacterBlueprint;
@@ -55,7 +123,8 @@ export class MiniatureRig {
 
   private readonly joints = new Map<JointName, JointRest>();
   private readonly dialWindow: BaseDialWindow;
-  private readonly dialPlaneMesh: THREE.Mesh;
+  private readonly dialFrontMesh: THREE.Mesh;
+  private readonly dialBackMesh: THREE.Mesh;
   private readonly selectionHalo: THREE.Mesh;
   private readonly targetHalo: THREE.Mesh;
   private readonly tokenMeshes: THREE.Object3D[] = [];
@@ -121,20 +190,22 @@ export class MiniatureRig {
     this.baseGroup.add(baseClone);
     this.root.add(this.baseGroup);
 
-    // 2. Mount Live Dynamic Hero-Tabletop Stat Window right inside the front bezel of the 3D base!
+    // 2. Mount Live Dynamic Curved Combat-Dial Windows inside BOTH the front & back bezels of the 3D base!
     this.dialWindow = new BaseDialWindow();
     this.dialWindow.renderClick(blueprint, fig.clickIndex, fig.ko);
-    const windowGeo = new THREE.PlaneGeometry(0.215, 0.054);
+    const windowGeo = getCurvedDialGeometry();
     const windowMat = new THREE.MeshBasicMaterial({
       map: this.dialWindow.texture,
       toneMapped: false,
     });
-    this.dialPlaneMesh = new THREE.Mesh(windowGeo, windowMat);
-    // Positioned cleanly in front of WindowRecess (facing +Z, tilted -18 deg to match beveled base slope)
-    this.dialPlaneMesh.position.set(0, 0.089, 0.431);
-    this.dialPlaneMesh.rotation.x = -THREE.MathUtils.degToRad(18);
-    this.dialPlaneMesh.userData.figureId = fig.instanceId;
-    this.baseGroup.add(this.dialPlaneMesh);
+    this.dialFrontMesh = new THREE.Mesh(windowGeo, windowMat);
+    this.dialFrontMesh.userData.figureId = fig.instanceId;
+    this.baseGroup.add(this.dialFrontMesh);
+
+    this.dialBackMesh = new THREE.Mesh(windowGeo, windowMat);
+    this.dialBackMesh.rotation.y = Math.PI;
+    this.dialBackMesh.userData.figureId = fig.instanceId;
+    this.baseGroup.add(this.dialBackMesh);
 
     // 3. Clone Sculpted & Articulated Blender Hero/Villain Miniature on top of Clix Base (y = 0.156)
     const charClone = charTemplate.clone(true);
@@ -634,5 +705,6 @@ export class MiniatureRig {
 
   public dispose(): void {
     this.dialWindow.dispose();
+    (this.dialFrontMesh.material as THREE.Material).dispose();
   }
 }
