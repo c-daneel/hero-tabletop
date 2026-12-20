@@ -1032,9 +1032,9 @@ body,
 .studio-top-bar {
   pointer-events: auto;
   flex-shrink: 0;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
   gap: 14px;
   padding: 8px 16px;
   background: rgba(11, 16, 28, 0.92);
@@ -1046,7 +1046,8 @@ body,
   display: flex;
   flex-direction: column;
   gap: 2px;
-  min-width: 190px;
+  justify-self: start;
+  min-width: 0;
 }
 
 .studio-logo {
@@ -1070,6 +1071,7 @@ body,
 .studio-stepper {
   display: flex;
   align-items: center;
+  justify-self: center;
   gap: 8px;
 }
 
@@ -1084,6 +1086,7 @@ body,
   color: #94a3b8;
   font-size: 12px;
   font-weight: 800;
+  white-space: nowrap;
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -1143,6 +1146,8 @@ body,
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  justify-self: end;
+  min-width: 0;
   gap: 6px;
 }
 
