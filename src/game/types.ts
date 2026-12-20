@@ -217,6 +217,16 @@ export interface CombatEvent {
   summary: string;
 }
 
+export const MIN_TEAM_POINTS = 100;
+export const MAX_TEAM_POINTS = 1000;
+export const DEFAULT_TEAM_POINTS = 300;
+export const TEAM_POINT_STEP = 50;
+
+export function clampTeamPoints(points: number): number {
+  if (!Number.isFinite(points)) return DEFAULT_TEAM_POINTS;
+  return Math.max(MIN_TEAM_POINTS, Math.min(MAX_TEAM_POINTS, Math.round(points)));
+}
+
 export interface GameState {
   mapId: MapId;
   width: number;
@@ -227,6 +237,9 @@ export interface GameState {
   turnNumber: number;
   actionsRemaining: number;
   maxActionsPerTurn: number;
+  heroPointLimit: number;
+  villainPointLimit: number;
+  teamMaxActions: Record<TeamId, number>;
   modifiers: StatModifier[];
   outwits: OutwitEffect[];
   winner: TeamId | null;

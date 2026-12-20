@@ -1,18 +1,20 @@
-import { createArenaTiles, DEFAULT_MAP_ID, getMapDefinition } from './map';
+import { createArenaTiles, DEFAULT_MAP_ID, getMapDefinition, getTeamSpawnPositions } from './map';
 import { POWERS } from './powers';
 import { HERO_SQUAD_IDS, ROSTER, VILLAIN_SQUAD_IDS } from './roster';
-import type {
-  CharacterBlueprint,
-  CombatEvent,
-  DialClick,
-  FigureState,
-  GameMode,
-  GameState,
-  GridCoord,
-  MapId,
-  PowerId,
-  StatKey,
-  TeamId,
+import {
+  clampTeamPoints,
+  DEFAULT_TEAM_POINTS,
+  type CharacterBlueprint,
+  type CombatEvent,
+  type DialClick,
+  type FigureState,
+  type GameMode,
+  type GameState,
+  type GridCoord,
+  type MapId,
+  type PowerId,
+  type StatKey,
+  type TeamId,
 } from './types';
 
 export function coordKey(c: GridCoord): string {
@@ -112,9 +114,14 @@ export function getEffectiveStats(state: GameState, fig: FigureState): {
   };
 }
 
+export function getActionsForPointBudget(pointLimit: number): number {
+  return Math.max(1, Math.floor(clampTeamPoints(pointLimit) / 100));
+}
+
 export function getTeamTurnActionLimit(state: GameState, team: TeamId = state.activeTeam): number {
   const surviving = state.figures.filter((f) => !f.ko && f.team === team).length;
-  return Math.min(state.maxActionsPerTurn, surviving);
+  const teamCap = state.teamMaxActions?.[team] ?? state.maxActionsPerTurn;
+  return Math.min(teamCap, surviving);
 }
 
 export function canFigureTakeCostedAction(state: GameState, fig: FigureState): boolean {
@@ -208,6 +215,7 @@ export function createInitialGameState(
   mapId: MapId = DEFAULT_MAP_ID,
   heroSquadIds: readonly string[] = HERO_SQUAD_IDS,
   villainSquadIds: readonly string[] = VILLAIN_SQUAD_IDS,
+  budgetOpts?: { heroPointLimit?: number; villainPointLimit?: number },
 ): GameState {
   const map = getMapDefinition(mapId);
   const tiles = createArenaTiles(map.id);
@@ -221,15 +229,21 @@ export function createInitialGameState(
     return id;
   };
 
-  heroSquadIds.slice(0, 3).forEach((bpId, idx) => {
+  const validHeroes = heroSquadIds.filter((id) => !!ROSTER[id]);
+  const validVillains = villainSquadIds.filter((id) => !!ROSTER[id]);
+  const heroSpawns = getTeamSpawnPositions(map, tiles, 'heroes', validHeroes.length);
+  const villainSpawns = getTeamSpawnPositions(map, tiles, 'villains', validVillains.length);
+
+  validHeroes.forEach((bpId, idx) => {
     const bp = ROSTER[bpId];
-    if (!bp) return;
+    const spawn = heroSpawns[idx];
+    if (!bp || !spawn) return;
     figures.push({
       instanceId: nextInstanceId(bpId),
       blueprintId: bpId,
       name: bp.name,
       team: 'heroes',
-      pos: { ...map.heroSpawns[idx] },
+      pos: { ...spawn },
       facing: Math.PI, // Facing north (-Z in Three.js)
       clickIndex: 0,
       ko: false,
@@ -240,15 +254,16 @@ export function createInitialGameState(
     });
   });
 
-  villainSquadIds.slice(0, 3).forEach((bpId, idx) => {
+  validVillains.forEach((bpId, idx) => {
     const bp = ROSTER[bpId];
-    if (!bp) return;
+    const spawn = villainSpawns[idx];
+    if (!bp || !spawn) return;
     figures.push({
       instanceId: nextInstanceId(bpId),
       blueprintId: bpId,
       name: bp.name,
       team: 'villains',
-      pos: { ...map.villainSpawns[idx] },
+      pos: { ...spawn },
       facing: 0, // Facing south (+Z in Three.js)
       clickIndex: 0,
       ko: false,
@@ -258,6 +273,22 @@ export function createInitialGameState(
       poisonUsedThisTurn: false,
     });
   });
+
+  const heroSpent = validHeroes.reduce((s, id) => s + ROSTER[id].points, 0);
+  const villainSpent = validVillains.reduce((s, id) => s + ROSTER[id].points, 0);
+  const heroPointLimit = clampTeamPoints(
+    budgetOpts?.heroPointLimit ?? Math.max(DEFAULT_TEAM_POINTS, heroSpent),
+  );
+  const villainPointLimit = clampTeamPoints(
+    budgetOpts?.villainPointLimit ?? Math.max(DEFAULT_TEAM_POINTS, villainSpent),
+  );
+  const heroCap = getActionsForPointBudget(heroPointLimit);
+  const villainCap = getActionsForPointBudget(villainPointLimit);
+  const teamMaxActions: Record<TeamId, number> = {
+    heroes: heroCap,
+    villains: villainCap,
+  };
+  const initialActions = Math.min(heroCap, figures.filter((f) => f.team === 'heroes').length);
 
   const p1Names = figures.filter((f) => f.team === 'heroes').map((f) => f.name).join(', ');
   const p2Names = figures.filter((f) => f.team === 'villains').map((f) => f.name).join(', ');
@@ -270,15 +301,18 @@ export function createInitialGameState(
     figures,
     activeTeam: 'heroes',
     turnNumber: 1,
-    actionsRemaining: 3,
-    maxActionsPerTurn: 3,
+    actionsRemaining: initialActions,
+    maxActionsPerTurn: heroCap,
+    heroPointLimit,
+    villainPointLimit,
+    teamMaxActions,
     modifiers: [],
     outwits: [],
     winner: null,
     mode,
     log: [
-      `Match on ${map.name} (${map.width}×${map.height}): ${p1Names} vs ${p2Names}.`,
-      'Team 1 acts first — 3 actions available.',
+      `Match on ${map.name} (${map.width}×${map.height}) [${heroSpent}/${heroPointLimit}pt vs ${villainSpent}/${villainPointLimit}pt]: ${p1Names} vs ${p2Names}.`,
+      `Team 1 acts first — ${initialActions} action${initialActions === 1 ? '' : 's'} available.`,
     ],
   };
 }
@@ -1141,6 +1175,7 @@ export function endTurn(state: GameState): CombatEvent[] {
   if (state.activeTeam === 'heroes') {
     state.turnNumber += 1;
   }
+  state.maxActionsPerTurn = state.teamMaxActions?.[state.activeTeam] ?? state.maxActionsPerTurn;
   state.actionsRemaining = getTeamTurnActionLimit(state, state.activeTeam);
 
   // Expire Perplex & Outwit buffs belonging to the team whose turn just started

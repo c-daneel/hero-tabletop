@@ -117,7 +117,13 @@
             <div class="studio-teams-bar">
               <div class="team-tray team-tray-p1" id="tray-p1">
                 <div class="team-tray-head">
-                  <button id="btn-edit-p1" class="tray-tab active">YOUR SQUAD <span id="hero-draft-pts">300pt (3/3)</span></button>
+                  <button id="btn-edit-p1" class="tray-tab active">YOUR SQUAD <span id="hero-draft-pts">300/300pt (3)</span></button>
+                  <div class="tray-budget-controls">
+                    <button id="btn-p1-pts-dec" class="budget-step-btn" title="Decrease Your Squad budget (-50pt)">−</button>
+                    <select id="select-p1-pts" class="budget-select" aria-label="Your Squad Point Limit"></select>
+                    <button id="btn-p1-pts-inc" class="budget-step-btn" title="Increase Your Squad budget (+50pt)">+</button>
+                    <button id="btn-sync-budgets" class="preset-chip active" title="Budgets synced (click to set each team separately)">🔗</button>
+                  </div>
                 </div>
                 <div id="p1-squad-slots" class="tray-slots"></div>
               </div>
@@ -133,6 +139,9 @@
                 <div class="team-tray-head">
                   <button id="btn-edit-p2" class="tray-tab">ENEMY SQUAD <span id="villain-draft-pts">AI Dynamic</span></button>
                   <div class="tray-enemy-controls">
+                    <button id="btn-p2-pts-dec" class="budget-step-btn" title="Decrease Enemy Squad budget (-50pt)">−</button>
+                    <select id="select-p2-pts" class="budget-select" aria-label="Enemy Squad Point Limit"></select>
+                    <button id="btn-p2-pts-inc" class="budget-step-btn" title="Increase Enemy Squad budget (+50pt)">+</button>
                     <button id="btn-enemy-ai-toggle" class="preset-chip active" title="Toggle Dynamic AI Enemy Drafting">🤖 AI Picks</button>
                     <button id="btn-enemy-reroll" class="preset-chip" title="Preview a new AI enemy squad">🎲</button>
                   </div>

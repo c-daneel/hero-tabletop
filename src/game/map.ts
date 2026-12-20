@@ -1,4 +1,4 @@
-import type { GridCoord, MapDefinition, MapId, TileData } from './types';
+import type { GridCoord, MapDefinition, MapId, TeamId, TileData } from './types';
 
 export const DEFAULT_MAP_ID: MapId = 'manhattan';
 
@@ -457,4 +457,55 @@ export function createArenaTiles(mapId: MapId = DEFAULT_MAP_ID): TileData[][] {
   }
 
   return tiles;
+}
+
+/**
+ * Generates up to `count` clean, non-overlapping spawn tiles for a team on any arena size.
+ * Uses the map's curated starting spots first (preserving exact 3v3 positions), then expands
+ * symmetrically across the starting row and gracefully spills into the next back row for 9-12 figure mega-armies.
+ */
+export function getTeamSpawnPositions(
+  map: MapDefinition,
+  tiles: TileData[][],
+  team: TeamId,
+  count: number,
+): GridCoord[] {
+  const result: GridCoord[] = [];
+  const used = new Set<string>();
+  const tryPush = (x: number, y: number, allowElevated = false) => {
+    if (result.length >= count) return;
+    if (x < 0 || x >= map.width || y < 0 || y >= map.height) return;
+    const key = `${x},${y}`;
+    if (used.has(key)) return;
+    const tile = tiles[y]?.[x];
+    if (!tile || tile.terrain === 'blocking') return;
+    if (!allowElevated && tile.elevation > 0) return;
+    used.add(key);
+    result.push({ x, y });
+  };
+
+  // 1. Curated primary spawns first
+  const curated = team === 'heroes' ? map.heroSpawns : map.villainSpawns;
+  for (const c of curated) {
+    tryPush(c.x, c.y, false);
+  }
+
+  // 2. Expand symmetrically outward from center across back rows (y = height-1, height-2, ... for heroes; 0, 1, ... for villains)
+  const midX = (map.width - 1) / 2;
+  const colOrder = Array.from({ length: map.width }, (_, x) => x).sort(
+    (a, b) => Math.abs(a - midX) - Math.abs(b - midX) || a - b,
+  );
+  const maxDepth = Math.min(3, Math.floor(map.height / 2));
+  for (let pass = 0; pass < 2 && result.length < count; pass++) {
+    const allowElevated = pass === 1;
+    for (let depth = 0; depth < maxDepth && result.length < count; depth++) {
+      const y = team === 'heroes' ? map.height - 1 - depth : depth;
+      for (const x of colOrder) {
+        tryPush(x, y, allowElevated);
+        if (result.length >= count) break;
+      }
+    }
+  }
+
+  return result;
 }

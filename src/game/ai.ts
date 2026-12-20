@@ -19,7 +19,7 @@ import {
   resolveQuake,
 } from './engine';
 import { ALL_ROSTER_IDS, ROSTER } from './roster';
-import type { CombatEvent, FigureState, GameState, GridCoord } from './types';
+import { clampTeamPoints, type CombatEvent, type FigureState, type GameState, type GridCoord } from './types';
 
 export interface AiSquadChoice {
   ids: string[];
@@ -28,18 +28,66 @@ export interface AiSquadChoice {
 }
 
 /**
- * Dynamically drafts a balanced, tactically varied 3-character Rival AI squad
- * from the remaining roster not drafted by the player, avoiding repeats of the prior match.
+ * Randomly builds a legal variable-size squad that fits cleanly within `pointLimit` (100..1000pt)
+ * without exceeding the budget, filling until no additional unique roster character fits.
+ */
+export function buildRandomSquad(
+  pointLimit: number,
+  opts?: { excludeIds?: readonly string[]; rng?: () => number },
+): string[] {
+  const limit = clampTeamPoints(pointLimit);
+  const rng = opts?.rng ?? Math.random;
+  const exclude = new Set(opts?.excludeIds ?? []);
+  const primary = ALL_ROSTER_IDS.filter((id) => !exclude.has(id));
+  const fallback = ALL_ROSTER_IDS.filter((id) => exclude.has(id));
+
+  const shuffle = (arr: string[]) => {
+    const out = [...arr];
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+  };
+
+  const ordered = [...shuffle(primary), ...shuffle(fallback)];
+  const chosen: string[] = [];
+  let spent = 0;
+  for (const id of ordered) {
+    const cost = ROSTER[id].points;
+    if (spent + cost <= limit) {
+      chosen.push(id);
+      spent += cost;
+    }
+  }
+  if (chosen.length === 0) {
+    // Fallback to cheapest character in roster (Spider-Man 85pt always fits >= 100pt!)
+    const cheapest = [...ALL_ROSTER_IDS].sort((a, b) => ROSTER[a].points - ROSTER[b].points)[0];
+    chosen.push(cheapest);
+  }
+  return chosen;
+}
+
+/**
+ * Dynamically drafts a balanced, tactically varied Rival AI squad of ANY size that strictly fits
+ * within `targetPoints` (100pt..1000pt). Prefers characters not drafted by the player whenever
+ * the disjoint pool can fill >= 80% of the budget, expanding cleanly for 700pt-1000pt mega-battles.
  */
 export function chooseAiSquad(
   playerSquadIds: readonly string[],
-  opts?: { prevEnemyIds?: readonly string[]; rng?: () => number },
+  opts?: { targetPoints?: number; prevEnemyIds?: readonly string[]; rng?: () => number },
 ): AiSquadChoice {
   const rng = opts?.rng ?? Math.random;
   const taken = new Set(playerSquadIds);
-  const pool = ALL_ROSTER_IDS.filter((id) => !taken.has(id));
   const playerPts = playerSquadIds.reduce((s, id) => s + (ROSTER[id]?.points ?? 100), 0) || 300;
+  const budget = clampTeamPoints(opts?.targetPoints ?? Math.max(100, playerPts));
   const prevKey = opts?.prevEnemyIds ? [...opts.prevEnemyIds].sort().join('|') : '';
+
+  const disjointPool = ALL_ROSTER_IDS.filter((id) => !taken.has(id));
+  const disjointSum = disjointPool.reduce((s, id) => s + ROSTER[id].points, 0);
+  const disjointHasFit = disjointPool.some((id) => ROSTER[id].points <= budget);
+  const useDisjointOnly = disjointHasFit && disjointSum >= Math.min(budget, Math.max(85, budget * 0.8));
+  const pool = useDisjointOnly ? disjointPool : [...ALL_ROSTER_IDS];
 
   const isBrawler = (id: string) => {
     const bp = ROSTER[id];
@@ -50,37 +98,81 @@ export function chooseAiSquad(
   const isSupport = (id: string) =>
     ROSTER[id].dial.slice(0, 2).some((c) => c.damagePower === 'outwit' || c.damagePower === 'perplex');
 
-  // Evaluate all 3-hero combinations from the remaining pool (C(9,3) = 84 combos — instant!)
-  const scored: Array<{ ids: string[]; totalPoints: number; score: number }> = [];
-  for (let i = 0; i < pool.length; i++) {
-    for (let j = i + 1; j < pool.length; j++) {
-      for (let k = j + 1; k < pool.length; k++) {
-        const ids = [pool[i], pool[j], pool[k]];
-        const totalPoints = ids.reduce((s, id) => s + ROSTER[id].points, 0);
-        const ptsDiff = Math.abs(totalPoints - playerPts);
-        const brawlers = ids.filter(isBrawler).length;
-        const blasters = ids.filter(isBlaster).length;
-        const supports = ids.filter(isSupport).length;
-        const villainCount = ids.filter((id) => ROSTER[id].team === 'villains').length;
+  const candidateMap = new Map<string, { ids: string[]; totalPoints: number }>();
+  const addCandidate = (ids: string[]) => {
+    if (ids.length === 0) return;
+    const totalPoints = ids.reduce((s, id) => s + ROSTER[id].points, 0);
+    if (totalPoints > budget) return;
+    const key = [...ids].sort().join('|');
+    if (!candidateMap.has(key)) {
+      candidateMap.set(key, { ids: [...ids], totalPoints });
+    }
+  };
 
-        let score = 50 - ptsDiff * 0.85;
-        if (brawlers >= 1 && blasters >= 1) score += 22; // Balanced front + back line
-        if (supports >= 1) score += 12; // Outwit / Perplex tactical play
-        if (villainCount >= 2) score += 6; // Slight thematic leaning while still allowing wild mixed squads
-        const comboKey = [...ids].sort().join('|');
-        if (prevKey && comboKey === prevKey) score -= 45; // Never repeat last game's exact trio!
-        score += rng() * 34; // Healthy variety across every single match
-
-        scored.push({ ids, totalPoints, score });
+  // For smaller/standard budgets (<= 350pt), enumerate exact 1-, 2-, and 3-hero combinations for maximal variety!
+  if (budget <= 360) {
+    for (let i = 0; i < pool.length; i++) {
+      const ci = ROSTER[pool[i]].points;
+      if (ci <= budget) addCandidate([pool[i]]);
+      for (let j = i + 1; j < pool.length; j++) {
+        const cij = ci + ROSTER[pool[j]].points;
+        if (cij > budget) continue;
+        addCandidate([pool[i], pool[j]]);
+        for (let k = j + 1; k < pool.length; k++) {
+          if (cij + ROSTER[pool[k]].points <= budget) {
+            addCandidate([pool[i], pool[j], pool[k]]);
+          }
+        }
       }
     }
   }
 
+  // Randomized greedy budget-filling sampler handles ANY budget from 100pt up to 1000pt (1..10 figures!)
+  for (let trial = 0; trial < 90; trial++) {
+    // Prioritize non-overlapping characters first when drawing from full roster
+    const shuffled = [...pool].sort((a, b) => {
+      const overlapDiff = (taken.has(a) ? 1 : 0) - (taken.has(b) ? 1 : 0);
+      if (!useDisjointOnly && overlapDiff !== 0 && trial < 65) return overlapDiff;
+      return rng() - 0.5;
+    });
+    const picked: string[] = [];
+    let spent = 0;
+    for (const id of shuffled) {
+      const cost = ROSTER[id].points;
+      if (spent + cost <= budget) {
+        picked.push(id);
+        spent += cost;
+      }
+    }
+    if (picked.length > 0) addCandidate(picked);
+  }
+
+  const scored = Array.from(candidateMap.values()).map(({ ids, totalPoints }) => {
+    const unusedPts = budget - totalPoints;
+    const brawlers = ids.filter(isBrawler).length;
+    const blasters = ids.filter(isBlaster).length;
+    const supports = ids.filter(isSupport).length;
+    const villainCount = ids.filter((id) => ROSTER[id].team === 'villains').length;
+    const overlapCount = ids.filter((id) => taken.has(id)).length;
+
+    let score = 100 - unusedPts * 1.45 - overlapCount * 14;
+    if (ids.length >= 2 && brawlers >= 1 && blasters >= 1) score += 20;
+    if (supports >= 1) score += 10;
+    if (villainCount >= Math.ceil(ids.length * 0.5)) score += 6;
+    const comboKey = [...ids].sort().join('|');
+    if (prevKey && comboKey === prevKey) score -= 50;
+    score += rng() * 26;
+    return { ids, totalPoints, score };
+  });
+
   scored.sort((a, b) => b.score - a.score);
   const pick = scored[0] ?? {
-    ids: pool.slice(0, 3),
-    totalPoints: pool.slice(0, 3).reduce((s, id) => s + (ROSTER[id]?.points ?? 100), 0),
+    ids: buildRandomSquad(budget, { excludeIds: playerSquadIds, rng }),
+    totalPoints: 0,
   };
+  if (pick.totalPoints === 0) {
+    pick.totalPoints = pick.ids.reduce((s, id) => s + ROSTER[id].points, 0);
+  }
 
   // Shuffle spawn-slot order so positioning varies too
   const shuffled = [...pick.ids];
@@ -93,13 +185,17 @@ export function chooseAiSquad(
   const blasters = shuffled.filter(isBlaster).length;
   const supports = shuffled.filter(isSupport).length;
   const strategyLabel =
-    brawlers >= 3
+    shuffled.length === 1
+      ? 'Solo Champion'
+      : shuffled.length >= 7
+      ? 'Mega-Force Legion'
+      : brawlers >= Math.max(2, Math.ceil(shuffled.length * 0.7))
       ? 'Heavy Brawler Blitz'
-      : blasters >= 3
+      : blasters >= Math.max(2, Math.ceil(shuffled.length * 0.7))
       ? 'Long-Range Barrage'
-      : supports >= 2
+      : supports >= Math.max(2, Math.ceil(shuffled.length * 0.45))
       ? 'Mastermind Tacticians'
-      : pick.totalPoints >= 315
+      : pick.totalPoints >= 500
       ? 'Cosmic Heavyweights'
       : 'Balanced Strike Force';
 

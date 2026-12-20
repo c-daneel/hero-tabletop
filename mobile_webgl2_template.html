@@ -148,19 +148,30 @@
         <!-- SQUAD BAR MOVED BELOW THE CARDS AT THE BOTTOM -->
         <div id="m-teams-bar" class="pt-1.5 border-t border-[var(--border)] space-y-1.5">
           <!-- Team Switcher & Enemy Dynamic Draft Bar -->
-          <div class="flex items-center justify-between gap-1.5 text-xs">
+          <div class="flex items-center justify-between gap-1 text-xs">
             <div class="flex items-center gap-1 min-w-0">
-              <button id="btn-m-edit-p1" class="px-2 py-0.5 rounded-lg font-extrabold border border-[var(--warning)] bg-[var(--secondary)] text-[#60a5fa] whitespace-nowrap">Your Team <span id="m-hero-pts" class="text-[var(--foreground)]">3/3</span></button>
-              <button id="btn-m-edit-p2" class="px-2 py-0.5 rounded-lg font-extrabold border border-[var(--border)] bg-[var(--background)] text-[#f87171] whitespace-nowrap">Enemy <span id="m-villain-pts" class="text-[var(--muted-foreground)]">AI</span></button>
+              <button id="btn-m-edit-p1" class="px-1.5 py-0.5 rounded-lg font-extrabold border border-[var(--warning)] bg-[var(--secondary)] text-[#60a5fa] whitespace-nowrap">You <span id="m-hero-pts" class="text-[var(--foreground)]">300/300</span></button>
+              <button id="btn-m-edit-p2" class="px-1.5 py-0.5 rounded-lg font-extrabold border border-[var(--border)] bg-[var(--background)] text-[#f87171] whitespace-nowrap">Foe <span id="m-villain-pts" class="text-[var(--muted-foreground)]">AI</span></button>
             </div>
             <div class="flex items-center gap-1 shrink-0">
-              <button id="btn-m-enemy-ai" class="px-2 py-0.5 rounded-lg text-xs font-bold border border-[var(--warning)] bg-[var(--secondary)] text-[var(--warning)] active:scale-95">🤖 AI Picks</button>
+              <button id="btn-m-enemy-ai" class="px-1.5 py-0.5 rounded-lg text-xs font-bold border border-[var(--warning)] bg-[var(--secondary)] text-[var(--warning)] active:scale-95">🤖 AI</button>
               <button id="btn-m-enemy-reroll" class="px-1.5 py-0.5 rounded-lg text-xs font-bold border border-[var(--border)] bg-[var(--background)] active:scale-95" title="Reroll Enemy Squad">🎲</button>
             </div>
           </div>
 
-          <!-- Active Editing Team Slots (3 drafted miniatures) -->
-          <div id="m-active-squad-slots" class="grid grid-cols-3 gap-1"></div>
+          <!-- Per-Team Point Budget Allocator (100pt - 1000pt, default 300pt, synced or split!) -->
+          <div class="flex items-center justify-between gap-1 text-xs bg-[var(--background)]/80 border border-[var(--border)] rounded-lg px-2 py-1">
+            <span id="m-budget-label" class="font-extrabold text-[var(--muted-foreground)] whitespace-nowrap">Points</span>
+            <div class="flex items-center gap-1">
+              <button id="btn-m-pts-dec" class="w-6 h-5 rounded border border-[var(--border)] bg-[var(--secondary)] font-black leading-none active:scale-95" title="-50pt">−</button>
+              <select id="select-m-pts" class="h-5 px-1 rounded border border-[var(--warning)] bg-[var(--background)] text-[#fde047] font-extrabold text-xs outline-none" aria-label="Team Point Limit"></select>
+              <button id="btn-m-pts-inc" class="w-6 h-5 rounded border border-[var(--border)] bg-[var(--secondary)] font-black leading-none active:scale-95" title="+50pt">+</button>
+              <button id="btn-m-sync-pts" class="px-1.5 h-5 rounded border border-[var(--warning)] bg-[var(--secondary)] text-[var(--warning)] text-xs font-bold leading-none active:scale-95" title="Sync both teams' point budgets">🔗 Both</button>
+            </div>
+          </div>
+
+          <!-- Active Editing Team Slots (dynamic variable-size roster up to 1000pt!) -->
+          <div id="m-active-squad-slots" class="flex flex-wrap gap-1 max-h-[58px] overflow-y-auto no-scrollbar"></div>
 
           <!-- Step 1 -> Step 2 Next Button -->
           <button id="btn-m-next-arena" class="w-full py-2 px-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-extrabold text-xs flex items-center justify-between active:scale-95 transition">
@@ -710,6 +721,18 @@
     }
     return Array.from(map.entries()).map(([powerId, clicks]) => ({ powerId, clicks }));
   }
+  const MIN_TEAM_POINTS = 100;
+  const MAX_TEAM_POINTS = 1000;
+  const DEFAULT_TEAM_POINTS = 300;
+  const TEAM_POINT_STEP = 50;
+  const clampTeamPoints = (p) => Math.max(MIN_TEAM_POINTS, Math.min(MAX_TEAM_POINTS, Math.round(Number(p) || DEFAULT_TEAM_POINTS)));
+  const getActionsForBudget = (limit) => Math.max(1, Math.floor(clampTeamPoints(limit) / 100));
+  const getSquadPoints = (ids) => ids.reduce((s, id) => s + (ROSTER[id]?.points || 0), 0);
+  const isSquadValid = (ids, limit) => ids.length >= 1 && getSquadPoints(ids) <= limit;
+
+  let heroPointLimit = DEFAULT_TEAM_POINTS;
+  let villainPointLimit = DEFAULT_TEAM_POINTS;
+  let syncTeamBudgets = true;
   let selectedHeroes = ['hero_thor', 'hero_ironman', 'hero_spiderman'];
   let selectedVillains = ['villain_doom', 'villain_magneto', 'villain_venom'];
   let aiDynamicEnemy = true;
@@ -853,14 +876,44 @@
   const faceAngle = (a, b) => Math.atan2(b.x - a.x, b.y - a.y);
   const d6 = () => Math.floor(Math.random() * 6) + 1;
 
-  function createGameState(mode, mapId = selectedMapId, heroIds = selectedHeroes, villainIds = selectedVillains) {
+  function getTeamSpawnPositions(mapDef, tiles, team, count) {
+    const result = [];
+    const used = new Set();
+    const tryPush = (x, y, allowElev = false) => {
+      if (result.length >= count) return;
+      if (x < 0 || x >= mapDef.width || y < 0 || y >= mapDef.height) return;
+      const k = `${x},${y}`;
+      if (used.has(k)) return;
+      const tile = tiles[y]?.[x];
+      if (!tile || tile.terrain === 'blocking') return;
+      if (!allowElev && tile.elev > 0) return;
+      used.add(k);
+      result.push({ x, y });
+    };
+    const curated = team === 'heroes' ? mapDef.heroSpawns : mapDef.villainSpawns;
+    for (const [, x, y] of curated) tryPush(x, y, false);
+    const midX = (mapDef.width - 1) * 0.5;
+    const cols = Array.from({ length: mapDef.width }, (_, x) => x).sort((a, b) => Math.abs(a - midX) - Math.abs(b - midX) || a - b);
+    const maxDepth = Math.min(3, Math.floor(mapDef.height / 2));
+    for (let pass = 0; pass < 2 && result.length < count; pass++) {
+      const allowElev = pass === 1;
+      for (let d = 0; d < maxDepth && result.length < count; d++) {
+        const y = team === 'heroes' ? mapDef.height - 1 - d : d;
+        for (const x of cols) { tryPush(x, y, allowElev); if (result.length >= count) break; }
+      }
+    }
+    return result;
+  }
+
+  function createGameState(mode, mapId = selectedMapId, heroIds = selectedHeroes, villainIds = selectedVillains, opts = null) {
     const mapDef = MAPS[mapId] || MAPS.manhattan;
     W = mapDef.width;
     H = mapDef.height;
-    const spawns = [
-      ...mapDef.heroSpawns.map(([, x, y], idx) => [heroIds[idx] || ALL_HERO_IDS[idx], 'heroes', x, y, Math.PI]),
-      ...mapDef.villainSpawns.map(([, x, y], idx) => [villainIds[idx] || ALL_VILLAIN_IDS[idx], 'villains', x, y, 0]),
-    ];
+    const tiles = createTiles(mapDef);
+    const validHeroes = heroIds.filter(id => !!ROSTER[id]);
+    const validVillains = villainIds.filter(id => !!ROSTER[id]);
+    const hSpawns = getTeamSpawnPositions(mapDef, tiles, 'heroes', validHeroes.length);
+    const vSpawns = getTeamSpawnPositions(mapDef, tiles, 'villains', validVillains.length);
     const usedIds = new Set();
     const nextId = (bpId) => {
       let n = 1;
@@ -869,49 +922,128 @@
       usedIds.add(id);
       return id;
     };
-    const figures = spawns.map(([bpId, team, x, y, facing]) => {
-      const bp = ROSTER[bpId];
-      return {
-        id: nextId(bpId), bpId, name: bp.name, team,
-        pos: { x, y }, facing, click: 0, ko: false, tokens: 0,
+    const figures = [];
+    validHeroes.forEach((bpId, idx) => {
+      const bp = ROSTER[bpId], sp = hSpawns[idx];
+      if (!bp || !sp) return;
+      figures.push({
+        id: nextId(bpId), bpId, name: bp.name, team: 'heroes',
+        pos: { x: sp.x, y: sp.y }, facing: Math.PI, click: 0, ko: false, tokens: 0,
         acted: false, freeUsed: false, poisonUsed: false,
-      };
+      });
     });
+    validVillains.forEach((bpId, idx) => {
+      const bp = ROSTER[bpId], sp = vSpawns[idx];
+      if (!bp || !sp) return;
+      figures.push({
+        id: nextId(bpId), bpId, name: bp.name, team: 'villains',
+        pos: { x: sp.x, y: sp.y }, facing: 0, click: 0, ko: false, tokens: 0,
+        acted: false, freeUsed: false, poisonUsed: false,
+      });
+    });
+    const hSpent = getSquadPoints(validHeroes);
+    const vSpent = getSquadPoints(validVillains);
+    const hLimit = clampTeamPoints(opts?.heroPointLimit ?? Math.max(heroPointLimit, hSpent));
+    const vLimit = clampTeamPoints(opts?.villainPointLimit ?? Math.max(villainPointLimit, vSpent));
+    const hCap = getActionsForBudget(hLimit);
+    const vCap = getActionsForBudget(vLimit);
+    const initActions = Math.min(hCap, figures.filter(f => f.team === 'heroes').length);
     const p1Names = figures.filter(f => f.team === 'heroes').map(f => f.name).join(', ');
     const p2Names = figures.filter(f => f.team === 'villains').map(f => f.name).join(', ');
     return {
-      mode, mapId: mapDef.id, tiles: createTiles(mapDef), figures, activeTeam: 'heroes', turn: 1,
-      actions: 3, maxActions: 3, mods: [], outwits: [], winner: null,
-      log: [`Clash on ${mapDef.name} (${mapDef.width}×${mapDef.height}): ${p1Names} vs ${p2Names}!`, 'Team 1 acts first (3 actions).'],
+      mode, mapId: mapDef.id, tiles, figures, activeTeam: 'heroes', turn: 1,
+      actions: initActions, maxActions: hCap,
+      heroPointLimit: hLimit, villainPointLimit: vLimit,
+      teamMaxActions: { heroes: hCap, villains: vCap },
+      mods: [], outwits: [], winner: null,
+      log: [`Clash on ${mapDef.name} (${mapDef.width}×${mapDef.height}) [${hSpent}/${hLimit}pt vs ${vSpent}/${vLimit}pt]: ${p1Names} vs ${p2Names}!`, `Team 1 acts first (${initActions} action${initActions === 1 ? '' : 's'}).`],
     };
   }
 
-  function chooseAiSquad(playerIds, prevIds = lastAiEnemyIds) {
+  function buildRandomSquad(pointLimit, excludeIds = []) {
+    const limit = clampTeamPoints(pointLimit);
+    const ex = new Set(excludeIds);
+    const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5);
+    const ordered = [...shuffle(ALL_ROSTER_IDS.filter(id => !ex.has(id))), ...shuffle(ALL_ROSTER_IDS.filter(id => ex.has(id)))];
+    const out = [];
+    let spent = 0;
+    for (const id of ordered) {
+      const c = ROSTER[id].points;
+      if (spent + c <= limit) { out.push(id); spent += c; }
+    }
+    if (!out.length) out.push([...ALL_ROSTER_IDS].sort((a, b) => ROSTER[a].points - ROSTER[b].points)[0]);
+    return out;
+  }
+
+  function chooseAiSquad(playerIds, prevIds = lastAiEnemyIds, targetPoints = villainPointLimit) {
     const taken = new Set(playerIds);
-    const pool = ALL_ROSTER_IDS.filter(id => !taken.has(id));
-    const playerPts = playerIds.reduce((s, id) => s + (ROSTER[id]?.points || 100), 0) || 300;
+    const budget = clampTeamPoints(targetPoints || DEFAULT_TEAM_POINTS);
     const prevKey = prevIds && prevIds.length ? [...prevIds].sort().join('|') : '';
+    const disjointPool = ALL_ROSTER_IDS.filter(id => !taken.has(id));
+    const disjointSum = disjointPool.reduce((s, id) => s + ROSTER[id].points, 0);
+    const disjointHasFit = disjointPool.some(id => ROSTER[id].points <= budget);
+    const useDisjointOnly = disjointHasFit && disjointSum >= Math.min(budget, Math.max(85, budget * 0.8));
+    const pool = useDisjointOnly ? disjointPool : [...ALL_ROSTER_IDS];
+
     const isBrawler = (id) => { const bp = ROSTER[id], c1 = bp.dial[0]; return bp.range <= 4 || c1.sp === 'charge' || c1.ap === 'super_strength' || c1.ap === 'blades'; };
     const isBlaster = (id) => ROSTER[id].range >= 5;
     const isSupport = (id) => ROSTER[id].dial.slice(0, 2).some(c => c.gp === 'outwit' || c.gp === 'perplex');
-    const scored = [];
-    for (let i = 0; i < pool.length; i++) {
-      for (let j = i + 1; j < pool.length; j++) {
-        for (let k = j + 1; k < pool.length; k++) {
-          const ids = [pool[i], pool[j], pool[k]];
-          const pts = ids.reduce((s, id) => s + ROSTER[id].points, 0);
-          let score = 50 - Math.abs(pts - playerPts) * 0.85;
-          if (ids.some(isBrawler) && ids.some(isBlaster)) score += 22;
-          if (ids.some(isSupport)) score += 12;
-          if (ids.filter(id => ROSTER[id].team === 'villains').length >= 2) score += 6;
-          if (prevKey && [...ids].sort().join('|') === prevKey) score -= 45;
-          score += Math.random() * 34;
-          scored.push({ ids, totalPoints: pts, score });
+
+    const candMap = new Map();
+    const addCand = (ids) => {
+      if (!ids.length) return;
+      const pts = getSquadPoints(ids);
+      if (pts > budget) return;
+      const k = [...ids].sort().join('|');
+      if (!candMap.has(k)) candMap.set(k, { ids: [...ids], totalPoints: pts });
+    };
+
+    if (budget <= 360) {
+      for (let i = 0; i < pool.length; i++) {
+        const ci = ROSTER[pool[i]].points;
+        if (ci <= budget) addCand([pool[i]]);
+        for (let j = i + 1; j < pool.length; j++) {
+          const cij = ci + ROSTER[pool[j]].points;
+          if (cij > budget) continue;
+          addCand([pool[i], pool[j]]);
+          for (let k = j + 1; k < pool.length; k++) {
+            if (cij + ROSTER[pool[k]].points <= budget) addCand([pool[i], pool[j], pool[k]]);
+          }
         }
       }
     }
+    for (let t = 0; t < 90; t++) {
+      const shuf = [...pool].sort((a, b) => {
+        const od = (taken.has(a) ? 1 : 0) - (taken.has(b) ? 1 : 0);
+        if (!useDisjointOnly && od !== 0 && t < 65) return od;
+        return Math.random() - 0.5;
+      });
+      const picked = [];
+      let spent = 0;
+      for (const id of shuf) {
+        const c = ROSTER[id].points;
+        if (spent + c <= budget) { picked.push(id); spent += c; }
+      }
+      if (picked.length) addCand(picked);
+    }
+
+    const scored = Array.from(candMap.values()).map(({ ids, totalPoints }) => {
+      const unused = budget - totalPoints;
+      const brawlers = ids.filter(isBrawler).length;
+      const blasters = ids.filter(isBlaster).length;
+      const supports = ids.filter(isSupport).length;
+      const villains = ids.filter(id => ROSTER[id].team === 'villains').length;
+      const overlap = ids.filter(id => taken.has(id)).length;
+      let score = 100 - unused * 1.45 - overlap * 14;
+      if (ids.length >= 2 && brawlers >= 1 && blasters >= 1) score += 20;
+      if (supports >= 1) score += 10;
+      if (villains >= Math.ceil(ids.length * 0.5)) score += 6;
+      if (prevKey && [...ids].sort().join('|') === prevKey) score -= 50;
+      score += Math.random() * 26;
+      return { ids, totalPoints, score };
+    });
     scored.sort((a, b) => b.score - a.score);
-    const pick = scored[0] || { ids: pool.slice(0, 3), totalPoints: 300 };
+    const pick = scored[0] || (() => { const ids = buildRandomSquad(budget, playerIds); return { ids, totalPoints: getSquadPoints(ids) }; })();
     const shuffled = [...pick.ids];
     for (let i = shuffled.length - 1; i > 0; i--) {
       const r = Math.floor(Math.random() * (i + 1));
@@ -920,7 +1052,12 @@
     const brawlers = shuffled.filter(isBrawler).length;
     const blasters = shuffled.filter(isBlaster).length;
     const supports = shuffled.filter(isSupport).length;
-    const strategyLabel = brawlers >= 3 ? 'Heavy Brawler Blitz' : blasters >= 3 ? 'Long-Range Barrage' : supports >= 2 ? 'Mastermind Tacticians' : pick.totalPoints >= 315 ? 'Cosmic Heavyweights' : 'Balanced Strike Force';
+    const strategyLabel = shuffled.length === 1 ? 'Solo Champion'
+      : shuffled.length >= 7 ? 'Mega-Force Legion'
+      : brawlers >= Math.max(2, Math.ceil(shuffled.length * 0.7)) ? 'Heavy Brawler Blitz'
+      : blasters >= Math.max(2, Math.ceil(shuffled.length * 0.7)) ? 'Long-Range Barrage'
+      : supports >= Math.max(2, Math.ceil(shuffled.length * 0.45)) ? 'Mastermind Tacticians'
+      : pick.totalPoints >= 500 ? 'Cosmic Heavyweights' : 'Balanced Strike Force';
     return { ids: shuffled, totalPoints: pick.totalPoints, strategyLabel };
   }
 
@@ -951,8 +1088,10 @@
   }
 
   const adjToEnemy = (st, f) => st.figures.some(o => !o.ko && o.team !== f.team && areAdj(st, f.pos, o.pos));
-  const getTeamActionLimit = (st, team = st.activeTeam) =>
-    Math.min(st.maxActions, st.figures.filter(f => !f.ko && f.team === team).length);
+  const getTeamActionLimit = (st, team = st.activeTeam) => {
+    const cap = (st.teamMaxActions && st.teamMaxActions[team]) || st.maxActions;
+    return Math.min(cap, st.figures.filter(f => !f.ko && f.team === team).length);
+  };
   const canCosted = (st, f) => !st.winner && !f.ko && f.team === st.activeTeam && st.actions > 0 && !f.acted && f.tokens < 2;
 
   function checkLoS(st, from, to, ignoreIds = new Set()) {
@@ -1387,6 +1526,7 @@
     }
     st.activeTeam = st.activeTeam === 'heroes' ? 'villains' : 'heroes';
     if (st.activeTeam === 'heroes') st.turn += 1;
+    st.maxActions = (st.teamMaxActions && st.teamMaxActions[st.activeTeam]) || st.maxActions;
     st.actions = getTeamActionLimit(st, st.activeTeam);
     st.mods = st.mods.filter(m => m.expTeam !== st.activeTeam);
     st.outwits = st.outwits.filter(o => o.expTeam !== st.activeTeam);
@@ -4943,9 +5083,11 @@
     tb.style.color = state.activeTeam === 'heroes' ? '#60a5fa' : '#f87171';
 
     const totalPips = Math.max(state.actions, getTeamActionLimit(state));
-    document.getElementById('action-pips').innerHTML = Array.from({ length: totalPips }, (_, i) =>
-      `<span class="inline-block w-2.5 h-2.5 rounded-full" style="background:${i < state.actions ? '#f59e0b' : 'rgba(148,163,184,0.28)'}"></span>`
-    ).join('');
+    document.getElementById('action-pips').innerHTML = totalPips <= 5
+      ? Array.from({ length: totalPips }, (_, i) =>
+          `<span class="inline-block w-2.5 h-2.5 rounded-full" style="background:${i < state.actions ? '#f59e0b' : 'rgba(148,163,184,0.28)'}"></span>`
+        ).join('')
+      : `<span class="px-1.5 py-0.5 rounded-full text-xs font-black bg-[#f59e0b]/25 border border-[#f59e0b] text-[#fde047] leading-none">⚡${state.actions}/${totalPips}</span>`;
 
     const btnEnd = document.getElementById('btn-end-turn');
     btnEnd.disabled = animating || isAiTurn || !!state.winner || isComboLocked();
@@ -5314,14 +5456,16 @@
   function renderMobileArenaMatchup() {
     const el = document.getElementById('m-arena-matchup');
     if (!el) return;
-    const p1 = selectedHeroes.map(id => ROSTER[id]?.shortName || id).join(' • ');
-    const p2 = aiDynamicEnemy ? `🤖 ${enemyStrategyLabel}` : selectedVillains.map(id => ROSTER[id]?.shortName || id).join(' • ');
+    const hPts = getSquadPoints(selectedHeroes);
+    const vPts = getSquadPoints(selectedVillains);
+    const p1 = `${selectedHeroes.map(id => ROSTER[id]?.shortName || id).join(' • ')} (${hPts}/${heroPointLimit}pt)`;
+    const p2 = aiDynamicEnemy ? `🤖 ${enemyStrategyLabel}` : `${selectedVillains.map(id => ROSTER[id]?.shortName || id).join(' • ')} (${vPts}/${villainPointLimit}pt)`;
     el.innerHTML = `<span class="text-[#60a5fa]">${p1}</span> <span class="text-[var(--warning)] px-1">VS</span> <span class="text-[#f87171]">${p2}</span>`;
   }
 
   function setMobileStudioStep(step) {
-    const p1Ok = selectedHeroes.length === 3;
-    const p2Ok = aiDynamicEnemy || selectedVillains.length === 3;
+    const p1Ok = isSquadValid(selectedHeroes, heroPointLimit);
+    const p2Ok = aiDynamicEnemy || isSquadValid(selectedVillains, villainPointLimit);
     if (step === 'arena' && (!p1Ok || !p2Ok)) return;
     mStageMode = step;
     const isArena = step === 'arena';
@@ -5363,9 +5507,9 @@
     } else {
       showcaseBpId = null;
       loadMapGpuAssets(selectedMapId);
-      const p1 = selectedHeroes.length === 3 ? selectedHeroes : ALL_HERO_IDS.slice(0, 3);
-      const p2 = selectedVillains.length === 3 ? selectedVillains : ALL_VILLAIN_IDS.slice(0, 3);
-      state = createGameState(state.mode, selectedMapId, p1, p2);
+      const p1 = selectedHeroes.length >= 1 ? selectedHeroes : ALL_HERO_IDS.slice(0, 3);
+      const p2 = selectedVillains.length >= 1 ? selectedVillains : ALL_VILLAIN_IDS.slice(0, 3);
+      state = createGameState(state.mode, selectedMapId, p1, p2, { heroPointLimit, villainPointLimit });
       initRigs();
       cam.targetDist = getBoardCamDist() * (viewW < 520 ? 1.88 : 1.18);
       cam.targetPitch = 0.86;
@@ -5375,17 +5519,43 @@
     syncCanvasSize();
   }
 
+  function refreshMobileAiPreview() {
+    const pick = chooseAiSquad(selectedHeroes, lastAiEnemyIds, villainPointLimit);
+    selectedVillains = pick.ids;
+    enemyStrategyLabel = `${pick.strategyLabel} • ${pick.totalPoints}/${villainPointLimit}pt`;
+  }
+
+  function setMobilePointLimit(nextPts) {
+    const clamped = clampTeamPoints(nextPts);
+    if (syncTeamBudgets) {
+      heroPointLimit = clamped;
+      villainPointLimit = clamped;
+    } else if (mEditingTeam === 'heroes') {
+      heroPointLimit = clamped;
+    } else {
+      villainPointLimit = clamped;
+    }
+    if (aiDynamicEnemy) refreshMobileAiPreview();
+    sound.select();
+    renderSquadDraft();
+    if (mStageMode === 'arena') updateMobileStudioStage();
+  }
+
   function toggleMobileDraftCard(bpId) {
     const isP1 = mEditingTeam === 'heroes';
     const list = isP1 ? selectedHeroes : selectedVillains;
+    const limit = isP1 ? heroPointLimit : villainPointLimit;
     const idx = list.indexOf(bpId);
-    if (idx >= 0) list.splice(idx, 1);
-    else { if (list.length >= 3) list.shift(); list.push(bpId); }
+    if (idx >= 0) {
+      list.splice(idx, 1);
+    } else {
+      const cost = ROSTER[bpId]?.points || 0;
+      if (getSquadPoints(list) + cost > limit) return;
+      list.push(bpId);
+    }
 
-    if (isP1 && aiDynamicEnemy && selectedHeroes.length === 3) {
-      const pick = chooseAiSquad(selectedHeroes, lastAiEnemyIds);
-      selectedVillains = pick.ids;
-      enemyStrategyLabel = `${pick.strategyLabel} • ${pick.totalPoints}pt`;
+    if (isP1 && aiDynamicEnemy && selectedHeroes.length >= 1) {
+      refreshMobileAiPreview();
     }
     sound.select();
     renderSquadDraft();
@@ -5419,12 +5589,21 @@
       </div>`;
     }).join('');
 
+    const activeLimit = mEditingTeam === 'heroes' ? heroPointLimit : villainPointLimit;
+    const activeSpent = getSquadPoints(activeList);
+    const activeRem = activeLimit - activeSpent;
+    const canAfford = inEditing || activeSpent + bp.points <= activeLimit;
+
     const draftBtnCls = inEditing
       ? (mEditingTeam === 'heroes' ? 'bg-[#16a34a]/25 border-[#4ade80] text-[#bbf7d0]' : 'bg-[#dc2626]/25 border-[#f87171] text-[#fecaca]')
-      : 'bg-[var(--primary)] border-[var(--primary)] text-[var(--primary-foreground)]';
+      : canAfford
+      ? 'bg-[var(--primary)] border-[var(--primary)] text-[var(--primary-foreground)]'
+      : 'bg-[#7f1d1d]/55 border-[#f87171]/60 text-[#fecaca] opacity-80';
     const draftBtnTxt = inEditing
-      ? (mEditingTeam === 'heroes' ? `✓ On Your Squad (${selectedHeroes.length}/3) — Remove` : `✓ On Enemy Squad (${selectedVillains.length}/3) — Remove`)
-      : (mEditingTeam === 'heroes' ? `+ Draft ${bp.shortName} to Your Team (${selectedHeroes.length}/3)` : `+ Draft ${bp.shortName} to Enemy (${selectedVillains.length}/3)`);
+      ? (mEditingTeam === 'heroes' ? `✓ On Your Squad (${bp.points}pt) — Remove` : `✓ On Enemy Squad (${bp.points}pt) — Remove`)
+      : !canAfford
+      ? `Over Budget (${bp.points}pt > ${Math.max(0, activeRem)}pt left)`
+      : (mEditingTeam === 'heroes' ? `+ Draft ${bp.shortName} (+${bp.points}pt • ${activeRem - bp.points}pt left)` : `+ Draft ${bp.shortName} to Enemy (+${bp.points}pt)`);
 
     document.getElementById('m-spotlight-card').innerHTML = `
       <div class="px-2.5 py-1.5 flex items-center justify-between gap-2" style="background:linear-gradient(135deg, ${bp.ring}dd, ${bp.secondary}99)">
@@ -5439,7 +5618,7 @@
       <div class="p-2 space-y-1.5">
         <div class="grid grid-cols-4 gap-1">${statsHtml}</div>
         <div class="max-h-[76px] overflow-y-auto space-y-1 pr-0.5">${abilitiesHtml}</div>
-        <button id="btn-m-card-draft" data-card-id="${bpId}" class="w-full py-1.5 px-2 rounded-lg border text-xs font-black active:scale-95 transition ${draftBtnCls}">${draftBtnTxt}</button>
+        <button id="btn-m-card-draft" data-card-id="${bpId}" ${canAfford ? '' : 'disabled'} class="w-full py-1.5 px-2 rounded-lg border text-xs font-black active:scale-95 transition ${draftBtnCls}">${draftBtnTxt}</button>
       </div>
     `;
     document.getElementById('btn-m-card-draft').onclick = () => toggleMobileDraftCard(bpId);
@@ -5521,38 +5700,72 @@
   }
 
   function renderSquadDraft() {
-    const hPts = selectedHeroes.reduce((s, id) => s + (ROSTER[id]?.points || 0), 0);
-    const vPts = selectedVillains.reduce((s, id) => s + (ROSTER[id]?.points || 0), 0);
-    document.getElementById('m-hero-pts').textContent = `${hPts}pt (${selectedHeroes.length}/3)`;
-    document.getElementById('m-villain-pts').textContent = aiDynamicEnemy ? 'AI' : `${vPts}pt (${selectedVillains.length}/3)`;
+    const hPts = getSquadPoints(selectedHeroes);
+    const vPts = getSquadPoints(selectedVillains);
+    const hOver = hPts > heroPointLimit;
+    const vOver = !aiDynamicEnemy && vPts > villainPointLimit;
+    const hPtsEl = document.getElementById('m-hero-pts');
+    const vPtsEl = document.getElementById('m-villain-pts');
+    hPtsEl.textContent = `${hPts}/${heroPointLimit} (${selectedHeroes.length})`;
+    hPtsEl.style.color = hOver ? '#f87171' : '';
+    vPtsEl.textContent = aiDynamicEnemy ? `AI ${vPts}/${villainPointLimit}` : `${vPts}/${villainPointLimit} (${selectedVillains.length})`;
+    vPtsEl.style.color = vOver ? '#f87171' : '';
+
+    const activeLimit = mEditingTeam === 'heroes' ? heroPointLimit : villainPointLimit;
+    const selPts = document.getElementById('select-m-pts');
+    if (selPts && !selPts.options.length) {
+      let opts = '';
+      for (let p = MIN_TEAM_POINTS; p <= MAX_TEAM_POINTS; p += TEAM_POINT_STEP) opts += `<option value="${p}">${p}pt</option>`;
+      selPts.innerHTML = opts;
+    }
+    if (selPts) selPts.value = String(activeLimit);
+    document.getElementById('m-budget-label').textContent = syncTeamBudgets ? 'Team Budget' : (mEditingTeam === 'heroes' ? 'Your Budget' : 'Enemy Budget');
+    const bDec = document.getElementById('btn-m-pts-dec');
+    const bInc = document.getElementById('btn-m-pts-inc');
+    bDec.disabled = activeLimit <= MIN_TEAM_POINTS;
+    bInc.disabled = activeLimit >= MAX_TEAM_POINTS;
+    bDec.style.opacity = bDec.disabled ? '0.35' : '1';
+    bInc.style.opacity = bInc.disabled ? '0.35' : '1';
+    const bSync = document.getElementById('btn-m-sync-pts');
+    bSync.textContent = syncTeamBudgets ? '🔗 Both' : '🔓 Split';
+    bSync.style.borderColor = syncTeamBudgets ? 'var(--warning)' : 'var(--border)';
+    bSync.style.color = syncTeamBudgets ? 'var(--warning)' : 'var(--muted-foreground)';
 
     const bP1 = document.getElementById('btn-m-edit-p1');
     const bP2 = document.getElementById('btn-m-edit-p2');
-    bP1.style.borderColor = mEditingTeam === 'heroes' ? 'var(--warning)' : 'var(--border)';
-    bP2.style.borderColor = mEditingTeam === 'villains' ? 'var(--warning)' : 'var(--border)';
+    bP1.style.borderColor = hOver ? '#ef4444' : mEditingTeam === 'heroes' ? 'var(--warning)' : 'var(--border)';
+    bP2.style.borderColor = vOver ? '#ef4444' : mEditingTeam === 'villains' ? 'var(--warning)' : 'var(--border)';
 
     const bAi = document.getElementById('btn-m-enemy-ai');
-    bAi.textContent = aiDynamicEnemy ? '🤖 AI Picks' : '✏️ Custom';
+    bAi.textContent = aiDynamicEnemy ? '🤖 AI' : '✏️ Custom';
     bAi.style.borderColor = aiDynamicEnemy ? 'var(--warning)' : 'var(--border)';
-    document.getElementById('m-ai-launch-sub').textContent = aiDynamicEnemy ? 'AI picks rival squad' : 'Fight custom enemy';
+    document.getElementById('m-ai-launch-sub').textContent = aiDynamicEnemy ? `AI drafts up to ${villainPointLimit}pt` : `Custom ${vPts}/${villainPointLimit}pt`;
 
     const slotsEl = document.getElementById('m-active-squad-slots');
     if (mEditingTeam === 'villains' && aiDynamicEnemy) {
-      slotsEl.innerHTML = [0, 1, 2].map(i => {
-        const bp = selectedVillains[i] ? ROSTER[selectedVillains[i]] : null;
-        return `<div class="px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-bold truncate" style="border-left:3px solid ${bp?.ring || '#f87171'}">🤖 ${bp ? bp.shortName : 'AI'}</div>`;
+      slotsEl.innerHTML = selectedVillains.map(id => {
+        const bp = ROSTER[id];
+        return `<div class="px-2 py-0.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-bold flex items-center gap-1" style="border-left:3px solid ${bp?.ring || '#f87171'}"><span>🤖 ${bp ? bp.shortName : 'AI'}</span><span class="text-[#fde047]">${bp ? bp.points : ''}</span></div>`;
       }).join('');
     } else {
       const list = mEditingTeam === 'heroes' ? selectedHeroes : selectedVillains;
-      slotsEl.innerHTML = [0, 1, 2].map(i => {
-        const id = list[i];
-        if (!id || !ROSTER[id]) return `<div class="px-2 py-1 rounded-lg border border-dashed border-[var(--border)] text-xs text-center text-[var(--muted-foreground)]">+ Slot ${i + 1}</div>`;
+      const spent = getSquadPoints(list);
+      const rem = activeLimit - spent;
+      const chips = list.map(id => {
         const bp = ROSTER[id];
-        return `<div data-mslot="${id}" class="px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-extrabold flex items-center justify-between gap-1" style="border-left:3px solid ${bp.ring}">
-          <span class="truncate">${bp.shortName}</span>
+        if (!bp) return '';
+        return `<div data-mslot="${id}" class="px-2 py-0.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-extrabold flex items-center gap-1" style="border-left:3px solid ${bp.ring}">
+          <span>${bp.shortName}</span>
+          <span class="text-[#fde047] font-mono">${bp.points}</span>
           <button data-mslot-rm="${id}" class="text-xs text-[var(--muted-foreground)] px-0.5">✕</button>
         </div>`;
-      }).join('');
+      });
+      if (list.length === 0) {
+        chips.push(`<div class="px-2 py-0.5 rounded-lg border border-dashed border-[var(--border)] text-xs text-[var(--muted-foreground)]">+ Draft heroes (up to ${activeLimit}pt)</div>`);
+      } else if (rem >= 85 && list.length < ALL_ROSTER_IDS.length) {
+        chips.push(`<div class="px-2 py-0.5 rounded-lg border border-dashed border-[var(--border)] text-xs text-[var(--muted-foreground)]">+${rem}pt left</div>`);
+      }
+      slotsEl.innerHTML = chips.join('');
       slotsEl.querySelectorAll('[data-mslot]').forEach(el => {
         el.onclick = (e) => {
           if (e.target.dataset.mslotRm) return;
@@ -5567,27 +5780,32 @@
           const arr = mEditingTeam === 'heroes' ? selectedHeroes : selectedVillains;
           const pos = arr.indexOf(id);
           if (pos >= 0) arr.splice(pos, 1);
+          if (mEditingTeam === 'heroes' && aiDynamicEnemy && selectedHeroes.length >= 1) refreshMobileAiPreview();
           sound.select(); renderSquadDraft();
         };
       });
     }
 
-    const p1Ok = selectedHeroes.length === 3;
-    const p2Ok = aiDynamicEnemy || selectedVillains.length === 3;
+    const p1Ok = isSquadValid(selectedHeroes, heroPointLimit);
+    const p2Ok = aiDynamicEnemy || isSquadValid(selectedVillains, villainPointLimit);
     const btnNextArena = document.getElementById('btn-m-next-arena');
     const nextArenaSub = document.getElementById('m-next-arena-sub');
     btnNextArena.disabled = !p1Ok || !p2Ok;
     btnNextArena.style.opacity = btnNextArena.disabled ? '0.4' : '1';
-    nextArenaSub.textContent = !p1Ok
-      ? `Pick ${3 - selectedHeroes.length} more`
-      : !p2Ok
-      ? `Pick ${3 - selectedVillains.length} foe`
+    nextArenaSub.textContent = selectedHeroes.length === 0
+      ? 'Pick ≥1 hero'
+      : hOver
+      ? `Over +${hPts - heroPointLimit}pt`
+      : !aiDynamicEnemy && selectedVillains.length === 0
+      ? 'Pick ≥1 foe'
+      : vOver
+      ? `Foe +${vPts - villainPointLimit}pt`
       : `${MAPS[selectedMapId].shortName} →`;
     const btnPlayAi = document.getElementById('btn-play-ai');
     const btnPlay2p = document.getElementById('btn-play-2p');
     btnPlayAi.disabled = !p1Ok || !p2Ok;
     btnPlayAi.style.opacity = btnPlayAi.disabled ? '0.4' : '1';
-    btnPlay2p.disabled = !p1Ok || selectedVillains.length !== 3;
+    btnPlay2p.disabled = !p1Ok || !isSquadValid(selectedVillains, villainPointLimit);
     btnPlay2p.style.opacity = btnPlay2p.disabled ? '0.4' : '1';
 
     renderMobileCardHand();
@@ -5595,17 +5813,17 @@
   }
 
   function startMatch(gameMode) {
-    if (selectedHeroes.length < 3) return;
+    if (!isSquadValid(selectedHeroes, heroPointLimit)) return;
     let enemyIds = [...selectedVillains];
     let aiNote = null;
     if (gameMode === 'vs_ai' && aiDynamicEnemy) {
-      const pick = chooseAiSquad(selectedHeroes, lastAiEnemyIds);
+      const pick = chooseAiSquad(selectedHeroes, lastAiEnemyIds, villainPointLimit);
       enemyIds = pick.ids;
       selectedVillains = [...pick.ids];
       lastAiEnemyIds = [...pick.ids];
-      enemyStrategyLabel = `${pick.strategyLabel} • ${pick.totalPoints}pt`;
-      aiNote = `🤖 Enemy AI drafted [${pick.strategyLabel} • ${pick.totalPoints}pt]: ${pick.ids.map(id => ROSTER[id].shortName).join(', ')}!`;
-    } else if (enemyIds.length < 3) {
+      enemyStrategyLabel = `${pick.strategyLabel} • ${pick.totalPoints}/${villainPointLimit}pt`;
+      aiNote = `🤖 Enemy AI drafted [${pick.strategyLabel} • ${pick.totalPoints}/${villainPointLimit}pt]: ${pick.ids.map(id => ROSTER[id].shortName).join(', ')}!`;
+    } else if (!isSquadValid(enemyIds, villainPointLimit)) {
       return;
     }
 
@@ -5616,7 +5834,7 @@
     closeHeroCardModal();
     mode = 'idle';
     loadMapGpuAssets(selectedMapId);
-    state = createGameState(gameMode, selectedMapId, selectedHeroes, enemyIds);
+    state = createGameState(gameMode, selectedMapId, selectedHeroes, enemyIds, { heroPointLimit, villainPointLimit });
     if (aiNote) state.log.unshift(aiNote);
     started = true; animating = false;
     initRigs();
@@ -5633,24 +5851,44 @@
   }
 
   // Wire Controls
+  document.getElementById('btn-m-pts-dec').onclick = () => {
+    const cur = mEditingTeam === 'heroes' ? heroPointLimit : villainPointLimit;
+    setMobilePointLimit(cur - TEAM_POINT_STEP);
+  };
+  document.getElementById('btn-m-pts-inc').onclick = () => {
+    const cur = mEditingTeam === 'heroes' ? heroPointLimit : villainPointLimit;
+    setMobilePointLimit(cur + TEAM_POINT_STEP);
+  };
+  document.getElementById('select-m-pts').onchange = (e) => setMobilePointLimit(Number(e.target.value));
+  document.getElementById('btn-m-sync-pts').onclick = () => {
+    syncTeamBudgets = !syncTeamBudgets;
+    if (syncTeamBudgets) {
+      villainPointLimit = heroPointLimit;
+      if (aiDynamicEnemy) refreshMobileAiPreview();
+    }
+    sound.select(); renderSquadDraft();
+  };
   document.getElementById('btn-m-classic').onclick = () => {
+    heroPointLimit = DEFAULT_TEAM_POINTS;
+    villainPointLimit = DEFAULT_TEAM_POINTS;
     selectedHeroes = ['hero_thor', 'hero_ironman', 'hero_spiderman'];
     selectedVillains = ['villain_doom', 'villain_magneto', 'villain_venom'];
     aiDynamicEnemy = false;
     sound.select(); renderSquadDraft(); if (mStageMode === 'arena') updateMobileStudioStage();
   };
   document.getElementById('btn-m-wave2').onclick = () => {
+    heroPointLimit = Math.max(350, heroPointLimit);
+    villainPointLimit = Math.max(350, villainPointLimit);
     selectedHeroes = ['hero_hulk', 'hero_captain_america', 'hero_wolverine'];
     selectedVillains = ['villain_thanos', 'villain_goblin', 'villain_loki'];
     aiDynamicEnemy = false;
     sound.select(); renderSquadDraft(); if (mStageMode === 'arena') updateMobileStudioStage();
   };
   document.getElementById('btn-m-random').onclick = () => {
-    const pool = [...ALL_ROSTER_IDS].sort(() => Math.random() - 0.5);
-    selectedHeroes = pool.slice(0, 3);
-    const pick = chooseAiSquad(selectedHeroes, selectedVillains);
+    selectedHeroes = buildRandomSquad(heroPointLimit);
+    const pick = chooseAiSquad(selectedHeroes, selectedVillains, villainPointLimit);
     selectedVillains = pick.ids;
-    enemyStrategyLabel = `${pick.strategyLabel} • ${pick.totalPoints}pt`;
+    enemyStrategyLabel = `${pick.strategyLabel} • ${pick.totalPoints}/${villainPointLimit}pt`;
     sound.select(); renderSquadDraft(); if (mStageMode === 'arena') updateMobileStudioStage();
   };
   document.getElementById('btn-m-edit-p1').onclick = () => { mEditingTeam = 'heroes'; sound.select(); renderSquadDraft(); };
@@ -5659,18 +5897,16 @@
     aiDynamicEnemy = !aiDynamicEnemy;
     if (aiDynamicEnemy) {
       mEditingTeam = 'heroes';
-      const pick = chooseAiSquad(selectedHeroes, lastAiEnemyIds);
-      selectedVillains = pick.ids;
-      enemyStrategyLabel = `${pick.strategyLabel} • ${pick.totalPoints}pt`;
+      refreshMobileAiPreview();
     } else {
       mEditingTeam = 'villains';
     }
     sound.select(); renderSquadDraft(); if (mStageMode === 'arena') updateMobileStudioStage();
   };
   document.getElementById('btn-m-enemy-reroll').onclick = () => {
-    const pick = chooseAiSquad(selectedHeroes, selectedVillains);
+    const pick = chooseAiSquad(selectedHeroes, selectedVillains, villainPointLimit);
     selectedVillains = pick.ids;
-    enemyStrategyLabel = `${pick.strategyLabel} • ${pick.totalPoints}pt`;
+    enemyStrategyLabel = `${pick.strategyLabel} • ${pick.totalPoints}/${villainPointLimit}pt`;
     sound.select(); renderSquadDraft(); if (mStageMode === 'arena') updateMobileStudioStage();
   };
   document.getElementById('btn-m-stage-hero').onclick = () => {
@@ -5829,9 +6065,9 @@
   }
   // Seed initial varied AI rival pick & boot directly into the 3D Hero-Tabletop Card-Hand Showcase Studio!
   {
-    const initAi = chooseAiSquad(selectedHeroes, []);
+    const initAi = chooseAiSquad(selectedHeroes, [], villainPointLimit);
     selectedVillains = initAi.ids;
-    enemyStrategyLabel = `${initAi.strategyLabel} • ${initAi.totalPoints}pt`;
+    enemyStrategyLabel = `${initAi.strategyLabel} • ${initAi.totalPoints}/${villainPointLimit}pt`;
   }
   syncCanvasSize();
   initRigs();
@@ -5877,6 +6113,9 @@
       aiDynamicEnemy,
       p1Draft: [...selectedHeroes],
       p2Draft: [...selectedVillains],
+      heroPointLimit,
+      villainPointLimit,
+      syncTeamBudgets,
       heroCardModalOpen: !document.getElementById('m-hero-card-modal').classList.contains('hidden'),
       heroCardFigureId: mCardModalFigId,
       figures: state.figures.map(f => ({

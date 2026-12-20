@@ -1,6 +1,6 @@
 import './style.css';
 import { sound } from './audio/sound';
-import { chooseAiSquad, chooseNextAiAction } from './game/ai';
+import { buildRandomSquad, chooseAiSquad, chooseNextAiAction } from './game/ai';
 import {
   canFigureTakeCostedAction,
   coordKey,
@@ -43,7 +43,22 @@ import {
   WAVE2_HERO_IDS,
   WAVE2_VILLAIN_IDS,
 } from './game/roster';
-import type { ActionMode, CombatEvent, FigureState, GameMode, GameState, GridCoord, MapId, PowerId, StatKey } from './game/types';
+import {
+  clampTeamPoints,
+  DEFAULT_TEAM_POINTS,
+  MAX_TEAM_POINTS,
+  MIN_TEAM_POINTS,
+  TEAM_POINT_STEP,
+  type ActionMode,
+  type CombatEvent,
+  type FigureState,
+  type GameMode,
+  type GameState,
+  type GridCoord,
+  type MapId,
+  type PowerId,
+  type StatKey,
+} from './game/types';
 import { TabletopScene } from './scene/TabletopScene';
 
 // ---------------------------------------------------------------------------
@@ -104,6 +119,13 @@ const p1SquadSlots = document.getElementById('p1-squad-slots')!;
 const p2SquadSlots = document.getElementById('p2-squad-slots')!;
 const btnEditP1 = document.getElementById('btn-edit-p1') as HTMLButtonElement;
 const btnEditP2 = document.getElementById('btn-edit-p2') as HTMLButtonElement;
+const btnP1PtsDec = document.getElementById('btn-p1-pts-dec') as HTMLButtonElement;
+const btnP1PtsInc = document.getElementById('btn-p1-pts-inc') as HTMLButtonElement;
+const selectP1Pts = document.getElementById('select-p1-pts') as HTMLSelectElement;
+const btnSyncBudgets = document.getElementById('btn-sync-budgets') as HTMLButtonElement;
+const btnP2PtsDec = document.getElementById('btn-p2-pts-dec') as HTMLButtonElement;
+const btnP2PtsInc = document.getElementById('btn-p2-pts-inc') as HTMLButtonElement;
+const selectP2Pts = document.getElementById('select-p2-pts') as HTMLSelectElement;
 const btnEnemyAiToggle = document.getElementById('btn-enemy-ai-toggle') as HTMLButtonElement;
 const btnEnemyReroll = document.getElementById('btn-enemy-reroll') as HTMLButtonElement;
 const btnStageHero = document.getElementById('btn-stage-hero') as HTMLButtonElement;
@@ -138,6 +160,9 @@ const btnVictoryMenu = document.getElementById('btn-victory-menu') as HTMLButton
 
 const tabletop = new TabletopScene(viewportEl);
 let selectedMapId: MapId = DEFAULT_MAP_ID;
+let heroPointLimit = DEFAULT_TEAM_POINTS;
+let villainPointLimit = DEFAULT_TEAM_POINTS;
+let syncTeamBudgets = true;
 let selectedHeroes: string[] = [...HERO_SQUAD_IDS];
 let selectedVillains: string[] = [...VILLAIN_SQUAD_IDS];
 let aiDynamicEnemy = true;
@@ -1016,11 +1041,15 @@ function renderHud(): void {
   turnTitle.className = `turn-title ${state.activeTeam}`;
 
   const totalPips = Math.max(state.actionsRemaining, getTeamTurnActionLimit(state));
-  actionPipsEl.innerHTML =
-    '<span>ACTIONS:</span>' +
-    Array.from({ length: totalPips }, (_, idx) => {
-      return `<span class="act-pip${idx < state.actionsRemaining ? '' : ' used'}"></span>`;
-    }).join('');
+  if (totalPips <= 6) {
+    actionPipsEl.innerHTML =
+      '<span>ACTIONS:</span>' +
+      Array.from({ length: totalPips }, (_, idx) => {
+        return `<span class="act-pip${idx < state.actionsRemaining ? '' : ' used'}"></span>`;
+      }).join('');
+  } else {
+    actionPipsEl.innerHTML = `<span>ACTIONS:</span><span class="act-count-pill">⚡ ${state.actionsRemaining} / ${totalPips}</span>`;
+  }
 
   const isAiTurn = state.mode === 'vs_ai' && state.activeTeam === 'villains';
   btnEndTurn.disabled = isAnimating || isAiTurn || Boolean(state.winner) || isComboLocked();
@@ -1285,11 +1314,61 @@ function drawArenaBlueprint(mapId: MapId): void {
   ctx.strokeRect(ox, oy, cell * m.width, cell * m.height);
 }
 
+function getSquadPoints(ids: readonly string[]): number {
+  return ids.reduce((s, id) => s + (ROSTER[id]?.points ?? 0), 0);
+}
+
+function isSquadValid(ids: readonly string[], limit: number): boolean {
+  return ids.length >= 1 && getSquadPoints(ids) <= limit;
+}
+
+function populateBudgetSelect(sel: HTMLSelectElement): void {
+  const opts: string[] = [];
+  for (let p = MIN_TEAM_POINTS; p <= MAX_TEAM_POINTS; p += TEAM_POINT_STEP) {
+    opts.push(`<option value="${p}">${p}pt</option>`);
+  }
+  sel.innerHTML = opts.join('');
+}
+populateBudgetSelect(selectP1Pts);
+populateBudgetSelect(selectP2Pts);
+
+function refreshAiPreviewSquad(): void {
+  const pick = chooseAiSquad(selectedHeroes, {
+    targetPoints: villainPointLimit,
+    prevEnemyIds: lastAiEnemyIds,
+  });
+  selectedVillains = pick.ids;
+  enemyStrategyLabel = `${pick.strategyLabel} • ${pick.totalPoints}/${villainPointLimit}pt`;
+}
+
+function setTeamPointLimit(team: 'heroes' | 'villains', nextLimit: number): void {
+  const clamped = clampTeamPoints(nextLimit);
+  if (syncTeamBudgets) {
+    heroPointLimit = clamped;
+    villainPointLimit = clamped;
+  } else if (team === 'heroes') {
+    heroPointLimit = clamped;
+  } else {
+    villainPointLimit = clamped;
+  }
+  if (aiDynamicEnemy) {
+    refreshAiPreviewSquad();
+  }
+  sound.playUiSelect();
+  renderSquadDraft();
+  if (studioStep === 'arena') {
+    renderArenaMatchupSummary();
+    refreshPreviewDiorama();
+  }
+}
+
 function renderArenaMatchupSummary(): void {
-  const p1Names = selectedHeroes.map((id) => ROSTER[id]?.name ?? id).join(' • ');
+  const hPts = getSquadPoints(selectedHeroes);
+  const vPts = getSquadPoints(selectedVillains);
+  const p1Names = `${selectedHeroes.map((id) => ROSTER[id]?.name ?? id).join(' • ')} (${hPts}/${heroPointLimit}pt)`;
   const p2Text = aiDynamicEnemy
     ? `🤖 Enemy AI (${enemyStrategyLabel})`
-    : selectedVillains.map((id) => ROSTER[id]?.name ?? id).join(' • ');
+    : `${selectedVillains.map((id) => ROSTER[id]?.name ?? id).join(' • ')} (${vPts}/${villainPointLimit}pt)`;
   arenaMatchupSummary.innerHTML = `
     <span class="matchup-team-p1">${p1Names}</span>
     <span class="matchup-vs">VS</span>
@@ -1325,8 +1404,8 @@ function syncStudioViewportFraming(resetArenaDist = false): void {
 }
 
 function setStudioStep(step: 'heroes' | 'arena'): void {
-  const readyP1 = selectedHeroes.length === 3;
-  const readyP2 = aiDynamicEnemy || selectedVillains.length === 3;
+  const readyP1 = isSquadValid(selectedHeroes, heroPointLimit);
+  const readyP2 = aiDynamicEnemy || isSquadValid(selectedVillains, villainPointLimit);
   if (step === 'arena' && (!readyP1 || !readyP2)) return;
 
   studioStep = step;
@@ -1383,9 +1462,12 @@ function updateStudio3DStage(resetArenaDist = false): void {
 
 function refreshPreviewDiorama(): void {
   if (!assetsLoaded) return;
-  const p1 = selectedHeroes.length === 3 ? selectedHeroes : [...HERO_SQUAD_IDS];
-  const p2 = selectedVillains.length === 3 ? selectedVillains : [...VILLAIN_SQUAD_IDS];
-  state = createInitialGameState(state.mode, selectedMapId, p1, p2);
+  const p1 = selectedHeroes.length >= 1 ? selectedHeroes : [...HERO_SQUAD_IDS];
+  const p2 = selectedVillains.length >= 1 ? selectedVillains : [...VILLAIN_SQUAD_IDS];
+  state = createInitialGameState(state.mode, selectedMapId, p1, p2, {
+    heroPointLimit,
+    villainPointLimit,
+  });
   tabletop.buildFromState(state);
   if (studioStep === 'arena') {
     syncStudioViewportFraming(false);
@@ -1397,20 +1479,21 @@ function refreshPreviewDiorama(): void {
 function toggleCardInEditingSquad(bpId: string): void {
   const isP1 = editingTeam === 'heroes';
   const list = isP1 ? selectedHeroes : selectedVillains;
+  const limit = isP1 ? heroPointLimit : villainPointLimit;
   const idx = list.indexOf(bpId);
 
   if (idx >= 0) {
     list.splice(idx, 1);
   } else {
-    if (list.length >= 3) list.shift();
+    const cost = ROSTER[bpId]?.points ?? 0;
+    const spent = getSquadPoints(list);
+    if (spent + cost > limit) return;
     list.push(bpId);
   }
 
-  // If player picks heroes while AI Dynamic Enemy is on, refresh AI preview avoiding overlaps!
-  if (isP1 && aiDynamicEnemy && selectedHeroes.length === 3) {
-    const pick = chooseAiSquad(selectedHeroes, { prevEnemyIds: lastAiEnemyIds });
-    selectedVillains = pick.ids;
-    enemyStrategyLabel = `${pick.strategyLabel} • ${pick.totalPoints}pt`;
+  // If player updates squad while AI Dynamic Enemy is on, refresh AI preview avoiding overlaps where possible!
+  if (isP1 && aiDynamicEnemy && selectedHeroes.length >= 1) {
+    refreshAiPreviewSquad();
   }
 
   sound.playUiSelect();
@@ -1462,18 +1545,27 @@ function renderCardHand(): void {
     })
     .join('');
 
+  const activeLimit = editingTeam === 'heroes' ? heroPointLimit : villainPointLimit;
+  const activeSpent = getSquadPoints(activeList);
+  const activeRemaining = activeLimit - activeSpent;
+  const canAfford = inEditing || activeSpent + bp.points <= activeLimit;
+
   const draftBtnClass = inEditing
     ? editingTeam === 'heroes'
       ? 'hc-draft-btn drafted'
       : 'hc-draft-btn drafted-enemy'
-    : 'hc-draft-btn';
+    : canAfford
+    ? 'hc-draft-btn'
+    : 'hc-draft-btn over-budget';
   const draftBtnLabel = inEditing
     ? editingTeam === 'heroes'
-      ? `✓ In Your Squad (${selectedHeroes.length}/3) — Click to Remove`
-      : `✓ In Enemy Squad (${selectedVillains.length}/3) — Click to Remove`
+      ? `✓ In Your Squad (${bp.points}pt) — Click to Remove`
+      : `✓ In Enemy Squad (${bp.points}pt) — Click to Remove`
+    : !canAfford
+    ? `Over Budget — Needs ${bp.points}pt (${Math.max(0, activeRemaining)}pt left of ${activeLimit}pt)`
     : editingTeam === 'heroes'
-    ? `+ Draft ${bp.name} to Your Squad (${selectedHeroes.length}/3)`
-    : `+ Draft ${bp.name} to Enemy Squad (${selectedVillains.length}/3)`;
+    ? `+ Draft ${bp.name} (+${bp.points}pt • ${activeRemaining - bp.points}pt left)`
+    : `+ Draft ${bp.name} to Enemy (+${bp.points}pt • ${activeRemaining - bp.points}pt left)`;
 
   // Build fanned wing cards (-4..-1 on left, +1..+4 on right) curving out from center spotlight!
   const wingsHtml: string[] = [];
@@ -1543,7 +1635,7 @@ function renderCardHand(): void {
         <div class="hc-card-flavor">${bp.flavor}</div>
       </div>
       <div class="hc-card-footer">
-        <button id="btn-card-draft-toggle" class="${draftBtnClass}">${draftBtnLabel}</button>
+        <button id="btn-card-draft-toggle" class="${draftBtnClass}" ${canAfford ? '' : 'disabled'}>${draftBtnLabel}</button>
       </div>
     </article>
   `;
@@ -1566,45 +1658,85 @@ function renderCardHand(): void {
 }
 
 function renderSquadDraft(): void {
-  const hPts = selectedHeroes.reduce((s, id) => s + (ROSTER[id]?.points ?? 0), 0);
-  const vPts = selectedVillains.reduce((s, id) => s + (ROSTER[id]?.points ?? 0), 0);
-  heroDraftPts.textContent = `${hPts}pt (${selectedHeroes.length}/3)`;
+  const hPts = getSquadPoints(selectedHeroes);
+  const vPts = getSquadPoints(selectedVillains);
+  const hOver = hPts > heroPointLimit;
+  const vOver = !aiDynamicEnemy && vPts > villainPointLimit;
+  const cheapestCost = 85;
+
+  heroDraftPts.textContent = hOver
+    ? `${hPts}/${heroPointLimit}pt (OVER +${hPts - heroPointLimit}pt)`
+    : `${hPts}/${heroPointLimit}pt (${selectedHeroes.length})`;
+  heroDraftPts.classList.toggle('over-budget-text', hOver);
+
   villainDraftPts.textContent = aiDynamicEnemy
     ? `🤖 ${enemyStrategyLabel}`
-    : `${vPts}pt (${selectedVillains.length}/3)`;
+    : vOver
+    ? `${vPts}/${villainPointLimit}pt (OVER +${vPts - villainPointLimit}pt)`
+    : `${vPts}/${villainPointLimit}pt (${selectedVillains.length})`;
+  villainDraftPts.classList.toggle('over-budget-text', vOver);
+
+  selectP1Pts.value = String(heroPointLimit);
+  selectP2Pts.value = String(villainPointLimit);
+  btnP1PtsDec.disabled = heroPointLimit <= MIN_TEAM_POINTS;
+  btnP1PtsInc.disabled = heroPointLimit >= MAX_TEAM_POINTS;
+  btnP2PtsDec.disabled = villainPointLimit <= MIN_TEAM_POINTS;
+  btnP2PtsInc.disabled = villainPointLimit >= MAX_TEAM_POINTS;
+  btnSyncBudgets.classList.toggle('active', syncTeamBudgets);
+  btnSyncBudgets.textContent = syncTeamBudgets ? '🔗' : '🔓';
+  btnSyncBudgets.title = syncTeamBudgets
+    ? 'Point budgets synced (click to set each team independently)'
+    : 'Independent per-team budgets (click to sync both teams)';
 
   trayP1.classList.toggle('editing-active', editingTeam === 'heroes');
   trayP2.classList.toggle('editing-active', editingTeam === 'villains');
+  trayP1.classList.toggle('over-budget', hOver);
+  trayP2.classList.toggle('over-budget', vOver);
   btnEnemyAiToggle.classList.toggle('active', aiDynamicEnemy);
   btnEnemyAiToggle.textContent = aiDynamicEnemy ? '🤖 AI Picks' : '✏️ Custom';
-  aiLaunchSub.textContent = aiDynamicEnemy ? 'Enemy AI picks fresh squad' : 'Fight custom enemy squad';
+  aiLaunchSub.textContent = aiDynamicEnemy
+    ? `AI drafts up to ${villainPointLimit}pt`
+    : `Fight custom ${vPts}/${villainPointLimit}pt squad`;
 
-  const renderSlots = (container: HTMLElement, list: string[], team: 'heroes' | 'villains', hiddenByAi: boolean) => {
+  const renderSlots = (
+    container: HTMLElement,
+    list: string[],
+    team: 'heroes' | 'villains',
+    limit: number,
+    hiddenByAi: boolean,
+  ) => {
     if (hiddenByAi) {
-      container.innerHTML = [0, 1, 2]
-        .map((i) => {
-          const previewBp = selectedVillains[i] ? ROSTER[selectedVillains[i]] : null;
-          return `<div class="squad-slot-chip" style="border-left:3px solid ${previewBp?.accentColor ?? '#f87171'};opacity:0.88" title="Enemy AI dynamically drafts a varied team each match">
+      container.innerHTML = list
+        .map((id) => {
+          const previewBp = ROSTER[id];
+          return `<div class="squad-slot-chip" style="border-left:3px solid ${previewBp?.accentColor ?? '#f87171'};opacity:0.88" title="Enemy AI dynamically drafts up to ${limit}pt each match">
             <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">🤖 ${previewBp ? previewBp.name : 'AI Pick'}</span>
+            <span class="slot-pts">${previewBp ? `${previewBp.points}pt` : ''}</span>
           </div>`;
         })
         .join('');
       return;
     }
 
-    container.innerHTML = [0, 1, 2]
-      .map((i) => {
-        const id = list[i];
-        if (!id || !ROSTER[id]) {
-          return `<div class="squad-slot-chip empty">+ Pick Hero #${i + 1}</div>`;
-        }
-        const bp = ROSTER[id];
-        return `<div class="squad-slot-chip" data-slot-focus="${id}" style="border-left:3px solid ${bp.accentColor}">
-          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${bp.name}</span>
-          <span class="slot-rm" data-slot-rm="${team}:${id}" title="Remove from squad">✕</span>
-        </div>`;
-      })
-      .join('');
+    const spent = getSquadPoints(list);
+    const remaining = limit - spent;
+    const chips = list.map((id) => {
+      const bp = ROSTER[id];
+      if (!bp) return '';
+      return `<div class="squad-slot-chip" data-slot-focus="${id}" style="border-left:3px solid ${bp.accentColor}">
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${bp.name}</span>
+        <span class="slot-pts">${bp.points}</span>
+        <span class="slot-rm" data-slot-rm="${team}:${id}" title="Remove from squad">✕</span>
+      </div>`;
+    });
+
+    if (list.length === 0) {
+      chips.push(`<div class="squad-slot-chip empty">+ Draft heroes (up to ${limit}pt)</div>`);
+    } else if (remaining >= cheapestCost && list.length < ALL_ROSTER_IDS.length) {
+      chips.push(`<div class="squad-slot-chip empty">+ ${remaining}pt left</div>`);
+    }
+
+    container.innerHTML = chips.join('');
 
     container.querySelectorAll<HTMLElement>('[data-slot-focus]').forEach((el) => {
       el.onclick = (e) => {
@@ -1628,32 +1760,43 @@ function renderSquadDraft(): void {
         const arr = t === 'heroes' ? selectedHeroes : selectedVillains;
         const pos = arr.indexOf(id);
         if (pos >= 0) arr.splice(pos, 1);
+        if (t === 'heroes' && aiDynamicEnemy && selectedHeroes.length >= 1) {
+          refreshAiPreviewSquad();
+        }
         sound.playUiSelect();
         renderSquadDraft();
       };
     });
   };
 
-  renderSlots(p1SquadSlots, selectedHeroes, 'heroes', false);
-  renderSlots(p2SquadSlots, selectedVillains, 'villains', aiDynamicEnemy);
+  renderSlots(p1SquadSlots, selectedHeroes, 'heroes', heroPointLimit, false);
+  renderSlots(p2SquadSlots, selectedVillains, 'villains', villainPointLimit, aiDynamicEnemy);
 
-  const readyP1 = selectedHeroes.length === 3;
-  const readyP2 = aiDynamicEnemy || selectedVillains.length === 3;
+  const readyP1 = isSquadValid(selectedHeroes, heroPointLimit);
+  const readyP2 = aiDynamicEnemy || isSquadValid(selectedVillains, villainPointLimit);
   const canAdvance = assetsLoaded && readyP1 && readyP2;
   btnNextArena.disabled = !canAdvance;
   btnStepArena.disabled = !canAdvance;
-  nextArenaSub.textContent = !readyP1
-    ? `Pick ${3 - selectedHeroes.length} more hero${3 - selectedHeroes.length === 1 ? '' : 'es'} first`
-    : !readyP2
-    ? `Pick ${3 - selectedVillains.length} more enemy hero${3 - selectedVillains.length === 1 ? '' : 'es'}`
-    : `Next: Pick from 10 arenas (${getMapDefinition(selectedMapId).name})`;
+  nextArenaSub.textContent =
+    selectedHeroes.length === 0
+      ? `Draft at least 1 hero (up to ${heroPointLimit}pt)`
+      : hOver
+      ? `Your Squad over by ${hPts - heroPointLimit}pt — remove a hero or raise limit`
+      : !aiDynamicEnemy && selectedVillains.length === 0
+      ? `Draft at least 1 enemy (up to ${villainPointLimit}pt)`
+      : vOver
+      ? `Enemy Squad over by ${vPts - villainPointLimit}pt — remove a foe or raise limit`
+      : `Next: Pick from 10 arenas (${getMapDefinition(selectedMapId).name})`;
   if (assetsLoaded) {
     btnStartAi.disabled = !readyP1 || !readyP2;
-    btnStartHotseat.disabled = !readyP1 || selectedVillains.length !== 3;
+    btnStartHotseat.disabled = !readyP1 || !isSquadValid(selectedVillains, villainPointLimit);
   }
 
   renderCardHand();
   renderArenaMatchupSummary();
+  if (studioStep === 'heroes') {
+    requestAnimationFrame(() => syncStudioViewportFraming(false));
+  }
 }
 
 function renderMapPicker(): void {
@@ -1698,26 +1841,32 @@ function renderMapPicker(): void {
 }
 
 function startNewMatch(mode: GameMode): void {
-  if (selectedHeroes.length < 3) return;
+  if (!isSquadValid(selectedHeroes, heroPointLimit)) return;
   let enemyIds = [...selectedVillains];
   let aiDraftLog: string | null = null;
 
   if (mode === 'vs_ai' && aiDynamicEnemy) {
-    const aiPick = chooseAiSquad(selectedHeroes, { prevEnemyIds: lastAiEnemyIds });
+    const aiPick = chooseAiSquad(selectedHeroes, {
+      targetPoints: villainPointLimit,
+      prevEnemyIds: lastAiEnemyIds,
+    });
     enemyIds = aiPick.ids;
     selectedVillains = [...aiPick.ids];
     lastAiEnemyIds = [...aiPick.ids];
-    enemyStrategyLabel = `${aiPick.strategyLabel} • ${aiPick.totalPoints}pt`;
+    enemyStrategyLabel = `${aiPick.strategyLabel} • ${aiPick.totalPoints}/${villainPointLimit}pt`;
     const names = aiPick.ids.map((id) => ROSTER[id].name).join(', ');
-    aiDraftLog = `🤖 Enemy AI drafted [${aiPick.strategyLabel} • ${aiPick.totalPoints}pt]: ${names}!`;
-  } else if (enemyIds.length < 3) {
+    aiDraftLog = `🤖 Enemy AI drafted [${aiPick.strategyLabel} • ${aiPick.totalPoints}/${villainPointLimit}pt]: ${names}!`;
+  } else if (!isSquadValid(enemyIds, villainPointLimit)) {
     return;
   }
 
   tabletop.setArenaPreviewFraming(null);
   tabletop.setShowcaseModel(null);
   closeHeroCardModal();
-  state = createInitialGameState(mode, selectedMapId, selectedHeroes, enemyIds);
+  state = createInitialGameState(mode, selectedMapId, selectedHeroes, enemyIds, {
+    heroPointLimit,
+    villainPointLimit,
+  });
   if (aiDraftLog) state.log.unshift(aiDraftLog);
   matchStarted = true;
   isAnimating = false;
@@ -1805,13 +1954,27 @@ btnEditP2.onclick = () => {
   sound.playUiSelect();
   renderSquadDraft();
 };
+btnP1PtsDec.onclick = () => setTeamPointLimit('heroes', heroPointLimit - TEAM_POINT_STEP);
+btnP1PtsInc.onclick = () => setTeamPointLimit('heroes', heroPointLimit + TEAM_POINT_STEP);
+selectP1Pts.onchange = () => setTeamPointLimit('heroes', Number(selectP1Pts.value));
+btnP2PtsDec.onclick = () => setTeamPointLimit('villains', villainPointLimit - TEAM_POINT_STEP);
+btnP2PtsInc.onclick = () => setTeamPointLimit('villains', villainPointLimit + TEAM_POINT_STEP);
+selectP2Pts.onchange = () => setTeamPointLimit('villains', Number(selectP2Pts.value));
+btnSyncBudgets.onclick = () => {
+  syncTeamBudgets = !syncTeamBudgets;
+  if (syncTeamBudgets) {
+    villainPointLimit = heroPointLimit;
+    if (aiDynamicEnemy) refreshAiPreviewSquad();
+  }
+  sound.playUiSelect();
+  renderSquadDraft();
+};
+
 btnEnemyAiToggle.onclick = () => {
   aiDynamicEnemy = !aiDynamicEnemy;
   if (aiDynamicEnemy) {
     editingTeam = 'heroes';
-    const pick = chooseAiSquad(selectedHeroes, { prevEnemyIds: lastAiEnemyIds });
-    selectedVillains = pick.ids;
-    enemyStrategyLabel = `${pick.strategyLabel} • ${pick.totalPoints}pt`;
+    refreshAiPreviewSquad();
   } else {
     editingTeam = 'villains';
   }
@@ -1820,9 +1983,12 @@ btnEnemyAiToggle.onclick = () => {
   if (studioStep === 'arena') refreshPreviewDiorama();
 };
 btnEnemyReroll.onclick = () => {
-  const pick = chooseAiSquad(selectedHeroes, { prevEnemyIds: selectedVillains });
+  const pick = chooseAiSquad(selectedHeroes, {
+    targetPoints: villainPointLimit,
+    prevEnemyIds: selectedVillains,
+  });
   selectedVillains = pick.ids;
-  enemyStrategyLabel = `${pick.strategyLabel} • ${pick.totalPoints}pt`;
+  enemyStrategyLabel = `${pick.strategyLabel} • ${pick.totalPoints}/${villainPointLimit}pt`;
   sound.playUiSelect();
   renderSquadDraft();
   if (studioStep === 'arena') refreshPreviewDiorama();
@@ -2007,6 +2173,9 @@ window.addEventListener('keydown', (e) => {
     aiDynamicEnemy,
     p1Draft: [...selectedHeroes],
     p2Draft: [...selectedVillains],
+    heroPointLimit,
+    villainPointLimit,
+    syncTeamBudgets,
     heroCardModalOpen: !heroCardModal.classList.contains('hidden'),
     heroCardFigureId: heroCardModalFigId,
     figures: state.figures.map((f) => ({
@@ -2031,6 +2200,8 @@ window.addEventListener('keydown', (e) => {
 };
 
 btnPresetClassic.onclick = () => {
+  heroPointLimit = DEFAULT_TEAM_POINTS;
+  villainPointLimit = DEFAULT_TEAM_POINTS;
   selectedHeroes = [...HERO_SQUAD_IDS];
   selectedVillains = [...VILLAIN_SQUAD_IDS];
   aiDynamicEnemy = false;
@@ -2039,6 +2210,8 @@ btnPresetClassic.onclick = () => {
   if (studioStep === 'arena') refreshPreviewDiorama();
 };
 btnPresetWave2.onclick = () => {
+  heroPointLimit = Math.max(350, heroPointLimit);
+  villainPointLimit = Math.max(350, villainPointLimit);
   selectedHeroes = [...WAVE2_HERO_IDS];
   selectedVillains = [...WAVE2_VILLAIN_IDS];
   aiDynamicEnemy = false;
@@ -2047,11 +2220,13 @@ btnPresetWave2.onclick = () => {
   if (studioStep === 'arena') refreshPreviewDiorama();
 };
 btnPresetRandom.onclick = () => {
-  const pool = [...ALL_ROSTER_IDS].sort(() => Math.random() - 0.5);
-  selectedHeroes = pool.slice(0, 3);
-  const aiPick = chooseAiSquad(selectedHeroes, { prevEnemyIds: selectedVillains });
+  selectedHeroes = buildRandomSquad(heroPointLimit);
+  const aiPick = chooseAiSquad(selectedHeroes, {
+    targetPoints: villainPointLimit,
+    prevEnemyIds: selectedVillains,
+  });
   selectedVillains = aiPick.ids;
-  enemyStrategyLabel = `${aiPick.strategyLabel} • ${aiPick.totalPoints}pt`;
+  enemyStrategyLabel = `${aiPick.strategyLabel} • ${aiPick.totalPoints}/${villainPointLimit}pt`;
   sound.playUiSelect();
   renderSquadDraft();
   if (studioStep === 'arena') refreshPreviewDiorama();
@@ -2059,9 +2234,9 @@ btnPresetRandom.onclick = () => {
 
 // Seed initial varied AI enemy preview on boot
 {
-  const initialAi = chooseAiSquad(selectedHeroes);
+  const initialAi = chooseAiSquad(selectedHeroes, { targetPoints: villainPointLimit });
   selectedVillains = initialAi.ids;
-  enemyStrategyLabel = `${initialAi.strategyLabel} • ${initialAi.totalPoints}pt`;
+  enemyStrategyLabel = `${initialAi.strategyLabel} • ${initialAi.totalPoints}/${villainPointLimit}pt`;
 }
 
 renderMapPicker();

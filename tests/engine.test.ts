@@ -7,6 +7,7 @@ import {
   createInitialGameState,
   endTurn,
   finishComboWithoutAttack,
+  getActionsForPointBudget,
   getBlueprint,
   getCurrentClick,
   getEffectiveStats,
@@ -42,7 +43,8 @@ import {
   WAVE2_HERO_IDS,
   WAVE2_VILLAIN_IDS,
 } from '../src/game/roster';
-import { chooseAiSquad, chooseNextAiAction } from '../src/game/ai';
+import { buildRandomSquad, chooseAiSquad, chooseNextAiAction } from '../src/game/ai';
+import { clampTeamPoints, DEFAULT_TEAM_POINTS, MAX_TEAM_POINTS, MIN_TEAM_POINTS } from '../src/game/types';
 
 function sequenceRng(values: number[]): () => number {
   let idx = 0;
@@ -861,5 +863,93 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
     expect(mobileTemplateHtml).toContain('getTeamActionLimit');
     expect(mobileTemplateHtml).toContain('function hasUsableCosted(');
     expect(mobileTemplateHtml).toContain('function hasRemainingTeamActions(');
+  });
+
+  it('supports variable 100pt-1000pt team point budgets, dynamic squad sizes, multi-row spawns, and asymmetric action limits', () => {
+    expect(DEFAULT_TEAM_POINTS).toBe(300);
+    expect(MIN_TEAM_POINTS).toBe(100);
+    expect(MAX_TEAM_POINTS).toBe(1000);
+    expect(clampTeamPoints(25)).toBe(100);
+    expect(clampTeamPoints(1500)).toBe(1000);
+    expect(clampTeamPoints(450)).toBe(450);
+
+    expect(getActionsForPointBudget(100)).toBe(1);
+    expect(getActionsForPointBudget(300)).toBe(3);
+    expect(getActionsForPointBudget(500)).toBe(5);
+    expect(getActionsForPointBudget(1000)).toBe(10);
+
+    // 1. 100pt 1v1 solo skirmish
+    const soloHero = ['hero_ironman']; // 100pt
+    const soloAi = chooseAiSquad(soloHero, { targetPoints: 100, rng: sequenceRng([0.2, 0.7, 0.4]) });
+    expect(soloAi.ids.length).toBe(1);
+    expect(soloAi.totalPoints).toBeLessThanOrEqual(100);
+    expect(soloAi.ids[0]).not.toBe('hero_ironman');
+
+    const soloState = createInitialGameState('vs_ai', 'manhattan', soloHero, soloAi.ids, {
+      heroPointLimit: 100,
+      villainPointLimit: 100,
+    });
+    expect(soloState.figures).toHaveLength(2);
+    expect(soloState.actionsRemaining).toBe(1);
+    expect(soloState.maxActionsPerTurn).toBe(1);
+
+    // 2. 1000pt mega-battle (9+ vs 9+ figures) even on the smallest 8x6 Alleyway Ambush map!
+    const megaHeroes = buildRandomSquad(1000, { rng: sequenceRng([0.1, 0.6, 0.3, 0.8, 0.2, 0.9]) });
+    const megaHeroPts = megaHeroes.reduce((s, id) => s + ROSTER[id].points, 0);
+    expect(megaHeroes.length).toBeGreaterThanOrEqual(8);
+    expect(megaHeroPts).toBeLessThanOrEqual(1000);
+
+    const megaAi = chooseAiSquad(megaHeroes, { targetPoints: 1000, rng: sequenceRng([0.4, 0.1, 0.8, 0.3, 0.6]) });
+    expect(megaAi.ids.length).toBeGreaterThanOrEqual(8);
+    expect(megaAi.totalPoints).toBeLessThanOrEqual(1000);
+    expect(megaAi.totalPoints).toBeGreaterThanOrEqual(880);
+
+    const megaState = createInitialGameState('vs_ai', 'alley', megaHeroes, megaAi.ids, {
+      heroPointLimit: 1000,
+      villainPointLimit: 1000,
+    });
+    expect(megaState.figures).toHaveLength(megaHeroes.length + megaAi.ids.length);
+    // Verify EVERY single spawned figure is on a unique non-blocking in-bounds tile
+    const occupied = new Set<string>();
+    for (const fig of megaState.figures) {
+      const tile = megaState.tiles[fig.pos.y][fig.pos.x];
+      expect(tile).toBeDefined();
+      expect(tile.terrain).not.toBe('blocking');
+      const key = `${fig.pos.x},${fig.pos.y}`;
+      expect(occupied.has(key)).toBe(false);
+      occupied.add(key);
+    }
+    expect(megaState.actionsRemaining).toBe(Math.min(10, megaHeroes.length));
+
+    // 3. Asymmetric per-team budgets (200pt vs 500pt) allocate independent per-team action limits!
+    const asymHeroes = ['hero_ironman', 'hero_spiderman']; // 185pt <= 200pt
+    const asymVillains = ['villain_doom', 'villain_magneto', 'villain_venom', 'villain_loki', 'villain_goblin']; // 490pt <= 500pt
+    const asymState = createInitialGameState('hotseat', 'manhattan', asymHeroes, asymVillains, {
+      heroPointLimit: 200,
+      villainPointLimit: 500,
+    });
+    expect(asymState.heroPointLimit).toBe(200);
+    expect(asymState.villainPointLimit).toBe(500);
+    expect(asymState.actionsRemaining).toBe(2);
+    expect(getTeamTurnActionLimit(asymState, 'heroes')).toBe(2);
+    expect(getTeamTurnActionLimit(asymState, 'villains')).toBe(5);
+    endTurn(asymState);
+    expect(asymState.activeTeam).toBe('villains');
+    expect(asymState.actionsRemaining).toBe(5);
+    expect(asymState.maxActionsPerTurn).toBe(5);
+
+    // 4. Verify random squad builder strictly respects every tier from 100pt to 1000pt
+    for (const limit of [100, 200, 300, 500, 750, 1000]) {
+      const squad = buildRandomSquad(limit, { rng: sequenceRng([0.3, 0.7, 0.1, 0.9, 0.5]) });
+      const pts = squad.reduce((s, id) => s + ROSTER[id].points, 0);
+      expect(squad.length).toBeGreaterThanOrEqual(1);
+      expect(pts).toBeLessThanOrEqual(limit);
+    }
+
+    // 5. Verify 1:1 mobile template parity for variable point budgets & multi-row spawns
+    expect(mobileTemplateHtml).toContain('const MIN_TEAM_POINTS = 100;');
+    expect(mobileTemplateHtml).toContain('const MAX_TEAM_POINTS = 1000;');
+    expect(mobileTemplateHtml).toContain('function getTeamSpawnPositions(');
+    expect(mobileTemplateHtml).toContain('select-m-pts');
   });
 });
