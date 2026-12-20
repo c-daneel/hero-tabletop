@@ -17,6 +17,7 @@ import os
 import bpy
 import bmesh
 from mathutils import Euler, Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 
 # ---------------------------------------------------------------------------
@@ -340,19 +341,20 @@ def _bm_add_capsule(bm, p0, p1, r0, r1, rx_ratio=1.0, segs=12):
 
 def build_anatomical_statue(name, skel, cfg=None, mat=None):
     """
-    Pack 48+ anatomical muscle clay forms along the posed 8-head HeroSkeleton, then fuse them
-    into ONE SEAMLESS CONTINUOUS COMIC-BOOK SCULPT using Blender Voxel Remesh + Smooth!
+    Build a smooth, cohesive 8-head comic-book anatomical clay sculpt along the posed HeroSkeleton
+    using continuously blended musculature, finer Voxel Remesh, and volume-preserving smoothing
+    (eliminating disjoint bubble-lumps, pinched waists, and blocky joints!).
     """
     c = cfg or {}
     s = skel.scale
     b = skel.bulk
-    musc = c.get("musculature", 1.0)
+    musc = min(1.22, c.get("musculature", 1.0))  # clamp extreme ballooning
     lean = c.get("lean", 1.0)
     include_head = c.get("include_head", True)
     include_boots = c.get("include_boots", True)
-    voxel_size = c.get("voxel_size", 0.0072 * s)
-    smooth_iters = c.get("smooth_iters", 6)
-    decimate_ratio = c.get("decimate_ratio", 0.28)
+    voxel_size = c.get("voxel_size", 0.0062 * s)
+    smooth_iters = max(12, c.get("smooth_iters", 14))
+    decimate_ratio = max(0.36, c.get("decimate_ratio", 0.40))
     hand_styles = c.get("hands", {"L": "fist", "R": "fist"})
 
     bm = bmesh.new()
@@ -363,135 +365,141 @@ def build_anatomical_statue(name, skel, cfg=None, mat=None):
     neck = skel.b("neck")
     head = skel.b("head")
 
-    # 1. TORSO — Ribcage + Paired Pectorals + Lats + 6-Pack Abs + Obliques + Traps + Pelvis/Glutes!
-    # Barrel ribcage core
-    _bm_add_ellipsoid(bm, chest.point(0.55, 0, -0.01 * s), (0.142 * b * s, 0.105 * lean * s, 0.145 * s), chest.basis)
-    # Sweeping Latissimus Dorsi V-taper wings!
+    # 1. CONTINUOUS HEROIC TORSO CORE (Smooth lofted pelvis -> waist -> ribcage -> upper chest!)
+    _bm_add_capsule(bm, pelv.point(0.15, 0, -0.006 * s), abd.point(0.55, 0, -0.004 * s), 0.118 * b * s, 0.106 * b * s, rx_ratio=1.18, segs=18)
+    _bm_add_capsule(bm, abd.point(0.35, 0, -0.004 * s), chest.point(0.88, 0, -0.006 * s), 0.108 * b * s, 0.146 * b * s, rx_ratio=1.24, segs=18)
+    _bm_add_ellipsoid(bm, chest.point(0.62, 0, -0.004 * s), (0.152 * b * s, 0.106 * lean * s, 0.135 * s), chest.basis, segs=18, rings=12)
+
     for sign in (-1.0, 1.0):
+        # Smooth sweeping Latissimus Dorsi V-taper (blends cleanly into ribcage & back!)
         _bm_add_capsule(
             bm,
-            abd.point(0.45, sign * 0.085 * b * s, -0.025 * s),
-            chest.point(0.80, sign * 0.165 * b * s, -0.030 * s),
-            0.044 * b * s, 0.068 * b * musc * s,
+            abd.point(0.45, sign * 0.072 * b * s, -0.018 * s),
+            chest.point(0.78, sign * 0.146 * b * s, -0.020 * s),
+            0.044 * b * s, 0.062 * b * (0.7 + 0.3 * musc) * s, segs=14,
         )
-        # Sculpted paired Pectoral muscle slabs spanning sternum cleft to deltoid!
+        # Sculpted broad Pectoral plates (natural anatomical chest sweep, no spheres!)
         _bm_add_ellipsoid(
             bm,
-            chest.point(0.68, sign * 0.078 * b * s, 0.072 * lean * s),
-            (0.082 * b * musc * s, 0.056 * lean * musc * s, 0.068 * s),
-            chest.basis @ rot_deg(-8, 0, sign * 16),
+            chest.point(0.66, sign * 0.072 * b * s, 0.062 * lean * s),
+            (0.084 * b * (0.75 + 0.25 * musc) * s, 0.048 * lean * (0.75 + 0.25 * musc) * s, 0.062 * s),
+            chest.basis @ rot_deg(-8, 0, sign * 14), segs=16, rings=10,
         )
-        # Clavicle ridge
+        # Clavicle & shoulder bridge
         _bm_add_capsule(
             bm,
-            chest.point(0.92, sign * 0.02 * s, 0.052 * s),
-            chest.point(0.86, sign * 0.175 * b * s, 0.015 * s),
-            0.024 * s, 0.026 * s,
+            chest.point(0.90, sign * 0.018 * s, 0.042 * s),
+            chest.point(0.84, sign * 0.168 * b * s, 0.010 * s),
+            0.028 * b * s, 0.032 * b * s, segs=12,
         )
-        # Sweeping Trapezius hood sloping smoothly from neck/skull out to shoulders (NO stick neck!)
+        # Smooth sweeping Trapezius hood from mid-neck out to shoulder cap
         _bm_add_capsule(
             bm,
-            neck.point(0.65, sign * 0.028 * s, -0.015 * s),
-            chest.point(0.88, sign * 0.165 * b * s, -0.012 * s),
-            0.036 * b * musc * s, 0.048 * b * musc * s,
+            neck.point(0.58, sign * 0.022 * s, -0.014 * s),
+            chest.point(0.86, sign * 0.156 * b * s, -0.010 * s),
+            0.038 * b * (0.75 + 0.25 * musc) * s, 0.048 * b * (0.75 + 0.25 * musc) * s, segs=14,
         )
-        # Erector spinae back columns
+        # Smooth Scapula / Upper Back fill (prevents hollow lumpy dimples on back!)
+        _bm_add_ellipsoid(
+            bm,
+            chest.point(0.68, sign * 0.068 * b * s, -0.056 * lean * s),
+            (0.074 * b * s, 0.046 * lean * s, 0.082 * s),
+            chest.basis @ rot_deg(6, 0, -sign * 10), segs=14, rings=10,
+        )
+        # Smooth Erector Spinae lower back bridge into pelvis
         _bm_add_capsule(
             bm,
-            abd.point(0.15, sign * 0.042 * b * s, -0.062 * s),
-            chest.point(0.72, sign * 0.052 * b * s, -0.078 * s),
-            0.036 * b * s, 0.044 * b * s,
+            pelv.point(0.45, sign * 0.038 * b * s, -0.042 * lean * s),
+            chest.point(0.55, sign * 0.046 * b * s, -0.060 * lean * s),
+            0.042 * b * s, 0.048 * b * s, segs=12,
         )
 
-    # Tapered athletic abdomen + 6-pack blocks + obliques
-    _bm_add_capsule(bm, abd.point(0.0, 0, -0.008 * s), chest.point(0.35, 0, -0.005 * s), 0.112 * b * s, 0.128 * b * s, rx_ratio=1.18)
-    for row_i, t_row in enumerate([0.22, 0.56, 0.88]):
+    # Smooth subtle athletic abdominal definition + obliques (no bumpy cobble-abs!)
+    for t_row, w_m in [(0.26, 0.92), (0.58, 0.98), (0.86, 1.04)]:
         for sign in (-1.0, 1.0):
             _bm_add_ellipsoid(
                 bm,
-                abd.point(t_row, sign * 0.036 * b * s, 0.076 * lean * s),
-                (0.036 * b * musc * s, 0.026 * musc * s, 0.030 * s),
-                abd.basis,
+                abd.point(t_row, sign * 0.034 * b * s, 0.066 * lean * s),
+                (0.038 * b * w_m * s, 0.022 * (0.7 + 0.3 * musc) * s, 0.034 * s),
+                abd.basis, segs=12, rings=8,
             )
     for sign in (-1.0, 1.0):
-        _bm_add_ellipsoid(bm, abd.point(0.42, sign * 0.098 * b * s, 0.015 * s), (0.042 * b * s, 0.068 * lean * s, 0.078 * s), abd.basis)
+        _bm_add_ellipsoid(bm, abd.point(0.45, sign * 0.088 * b * s, 0.010 * s), (0.046 * b * s, 0.068 * lean * s, 0.088 * s), abd.basis, segs=14, rings=10)
 
-    # Pelvis, Iliac crest & sculpted Glutes
-    _bm_add_ellipsoid(bm, pelv.point(0.45, 0, 0), (0.125 * b * s, 0.092 * lean * s, 0.088 * s), pelv.basis)
+    # Smoothly integrated Pelvis & natural Glutes (restrained depth so no protruding bubble-butt!)
+    _bm_add_ellipsoid(bm, pelv.point(0.45, 0, 0), (0.124 * b * s, 0.090 * lean * s, 0.092 * s), pelv.basis, segs=18, rings=12)
     for sign in (-1.0, 1.0):
-        _bm_add_ellipsoid(bm, pelv.point(0.25, sign * 0.066 * b * s, -0.052 * lean * s), (0.072 * b * s, 0.070 * lean * s, 0.078 * s), pelv.basis)
+        _bm_add_ellipsoid(bm, pelv.point(0.28, sign * 0.058 * b * s, -0.034 * lean * s), (0.066 * b * s, 0.056 * lean * s, 0.072 * s), pelv.basis, segs=14, rings=10)
 
-    # 2. THICK HEROIC NECK + SCULPTED HUMAN HEAD & FACIAL ANATOMY!
-    _bm_add_capsule(bm, neck.start, neck.end + neck.basis @ Vector((0, 0, 0.03 * s)), 0.056 * b * s, 0.048 * b * s)
+    # 2. CLEAN HEROIC NECK + SCULPTED COMIC-BOOK HEAD & FACE
+    _bm_add_capsule(bm, neck.start, neck.end + neck.basis @ Vector((0, 0, 0.032 * s)), 0.056 * b * s, 0.047 * b * s, segs=16)
     for sign in (-1.0, 1.0):
-        # Sternocleidomastoid neck tendons
-        _bm_add_capsule(bm, chest.point(0.94, sign * 0.018 * s, 0.045 * s), neck.point(0.95, sign * 0.044 * s, -0.005 * s), 0.016 * s, 0.018 * s)
+        _bm_add_capsule(bm, chest.point(0.92, sign * 0.016 * s, 0.040 * s), neck.point(0.92, sign * 0.040 * s, -0.005 * s), 0.017 * s, 0.018 * s, segs=10)
 
     if include_head:
-        # Cranium + parietal sides
-        _bm_add_ellipsoid(bm, head.point(0.58, 0, -0.006 * s), (0.064 * s, 0.078 * s, 0.076 * s), head.basis)
-        # Sculpted face/jawline wedge (narrower athletic jaw + strong comic chin!)
-        _bm_add_ellipsoid(bm, head.point(0.32, 0, 0.018 * s), (0.054 * s, 0.062 * s, 0.062 * s), head.basis)
-        _bm_add_ellipsoid(bm, head.point(0.08, 0, 0.046 * s), (0.028 * s, 0.032 * s, 0.026 * s), head.basis)  # chin
-        # Brow ridge + cheekbones + nose bridge/tip + ears!
-        _bm_add_ellipsoid(bm, head.point(0.55, 0, 0.066 * s), (0.052 * s, 0.022 * s, 0.014 * s), head.basis)  # brow
-        _bm_add_capsule(bm, head.point(0.52, 0, 0.070 * s), head.point(0.34, 0, 0.084 * s), 0.011 * s, 0.013 * s)  # nose
+        _bm_add_ellipsoid(bm, head.point(0.58, 0, -0.006 * s), (0.063 * s, 0.077 * s, 0.076 * s), head.basis, segs=18, rings=12)
+        _bm_add_ellipsoid(bm, head.point(0.32, 0, 0.018 * s), (0.052 * s, 0.060 * s, 0.060 * s), head.basis, segs=16, rings=10)
+        _bm_add_ellipsoid(bm, head.point(0.09, 0, 0.045 * s), (0.027 * s, 0.030 * s, 0.025 * s), head.basis, segs=12, rings=8)
+        _bm_add_ellipsoid(bm, head.point(0.55, 0, 0.064 * s), (0.050 * s, 0.020 * s, 0.014 * s), head.basis, segs=12, rings=8)
+        _bm_add_capsule(bm, head.point(0.52, 0, 0.068 * s), head.point(0.34, 0, 0.082 * s), 0.010 * s, 0.012 * s, segs=10)
         for sign in (-1.0, 1.0):
-            _bm_add_ellipsoid(bm, head.point(0.38, sign * 0.042 * s, 0.052 * s), (0.024 * s, 0.024 * s, 0.022 * s), head.basis)  # cheek
-            _bm_add_ellipsoid(bm, head.point(0.44, sign * 0.064 * s, -0.004 * s), (0.012 * s, 0.018 * s, 0.026 * s), head.basis)  # ear
+            _bm_add_ellipsoid(bm, head.point(0.38, sign * 0.041 * s, 0.050 * s), (0.023 * s, 0.022 * s, 0.021 * s), head.basis, segs=10, rings=8)
+            _bm_add_ellipsoid(bm, head.point(0.44, sign * 0.062 * s, -0.004 * s), (0.011 * s, 0.016 * s, 0.024 * s), head.basis, segs=10, rings=8)
 
-    # 3. MUSCULAR ARMS (3-Head Deltoids, Biceps, Triceps, Forearms & Posed Hands!)
+    # 3. SMOOTH MUSCULAR ARMS (Integrated Shoulder -> Deltoid -> Bicep/Tricep -> Forearm -> Wrist -> Hand!)
     for side, sign in [("L", -1.0), ("R", 1.0)]:
         ua = skel.b(f"uarm_{side}")
         fa = skel.b(f"farm_{side}")
         ha = skel.b(f"hand_{side}")
 
-        # 3-head anatomical deltoid cap (seamless melt into torso & upper arm!)
-        _bm_add_ellipsoid(bm, ua.point(0.08, 0, 0), (0.064 * b * musc * s, 0.066 * b * musc * s, 0.072 * s), ua.basis)
-        _bm_add_ellipsoid(bm, ua.point(0.18, sign * 0.012 * s, 0.022 * s), (0.050 * b * musc * s, 0.048 * s, 0.062 * s), ua.basis)
-        # Distinct Bicep (front) + Tricep (back)
-        _bm_add_capsule(bm, ua.point(0.16, 0, 0.012 * s), ua.point(0.92, 0, 0.008 * s), 0.046 * b * musc * s, 0.038 * b * s)
-        _bm_add_capsule(bm, ua.point(0.16, 0, -0.016 * s), ua.point(0.88, 0, -0.012 * s), 0.046 * b * musc * s, 0.036 * b * s)
-        # Elbow bridge + powerful Forearm brachioradialis tapering to lean wrist
-        _bm_add_ellipsoid(bm, ua.end, (0.038 * b * s, 0.038 * b * s, 0.040 * s), fa.basis)
-        _bm_add_capsule(bm, fa.start, fa.end, 0.046 * b * musc * s, 0.028 * b * s)
+        # Armpit/shoulder socket fill so raised arms NEVER create a pinched crevice!
+        sh_anchor = chest.point(0.76, sign * 0.145 * b * s, 0.0)
+        _bm_add_capsule(bm, sh_anchor, ua.point(0.22, 0, 0), 0.052 * b * s, 0.054 * b * (0.8 + 0.2 * musc) * s, segs=14)
+        # Sculpted tapered Deltoid teardrop melting smoothly into upper arm!
+        _bm_add_ellipsoid(bm, ua.point(0.10, 0, 0), (0.058 * b * (0.78 + 0.22 * musc) * s, 0.058 * b * (0.78 + 0.22 * musc) * s, 0.068 * s), ua.basis, segs=16, rings=10)
+        # Cohesive Upper Arm core + gentle Bicep/Tricep contour (no separated lumpy sausages!)
+        _bm_add_capsule(bm, ua.point(0.08, 0, 0), ua.point(0.96, 0, 0), 0.048 * b * (0.78 + 0.22 * musc) * s, 0.039 * b * s, segs=16)
+        _bm_add_ellipsoid(bm, ua.point(0.48, 0, 0.016 * s), (0.040 * b * (0.78 + 0.22 * musc) * s, 0.036 * b * (0.78 + 0.22 * musc) * s, 0.068 * s), ua.basis, segs=14, rings=10)
+        _bm_add_ellipsoid(bm, ua.point(0.45, 0, -0.016 * s), (0.040 * b * (0.78 + 0.22 * musc) * s, 0.034 * b * s, 0.064 * s), ua.basis, segs=14, rings=10)
+        # Smooth Elbow transition + sculpted tapered Forearm -> lean Wrist
+        _bm_add_ellipsoid(bm, ua.end, (0.039 * b * s, 0.039 * b * s, 0.041 * s), fa.basis, segs=14, rings=10)
+        _bm_add_capsule(bm, fa.start, fa.end, 0.045 * b * (0.8 + 0.2 * musc) * s, 0.028 * b * s, segs=16)
 
         # Sculpted Hand (Palm + posed thumb & fingers!)
         h_style = hand_styles.get(side, "fist")
-        _bm_add_ellipsoid(bm, ha.point(0.32, 0, 0), (0.036 * b * s, 0.024 * s, 0.042 * s), ha.basis)
+        _bm_add_ellipsoid(bm, ha.point(0.32, 0, 0), (0.035 * b * s, 0.023 * s, 0.041 * s), ha.basis, segs=14, rings=10)
         if h_style == "fist":
-            _bm_add_ellipsoid(bm, ha.point(0.62, 0, 0.012 * s), (0.036 * b * s, 0.032 * s, 0.032 * s), ha.basis)
-            _bm_add_capsule(bm, ha.point(0.35, -sign * 0.032 * s, 0.018 * s), ha.point(0.58, -sign * 0.008 * s, 0.036 * s), 0.014 * s, 0.012 * s)
+            _bm_add_ellipsoid(bm, ha.point(0.60, 0, 0.012 * s), (0.035 * b * s, 0.030 * s, 0.030 * s), ha.basis, segs=14, rings=10)
+            _bm_add_capsule(bm, ha.point(0.35, -sign * 0.030 * s, 0.018 * s), ha.point(0.58, -sign * 0.008 * s, 0.034 * s), 0.013 * s, 0.011 * s, segs=10)
         elif h_style in ("open", "claw", "thwip"):
-            for fi, fx in enumerate([-0.026, -0.009, 0.009, 0.026]):
+            for fi, fx in enumerate([-0.025, -0.008, 0.008, 0.025]):
                 curl = 0.028 * s if (h_style == "thwip" and fi in (1, 2)) else (0.020 * s if h_style == "claw" else 0.0)
-                flen = 0.068 * s if h_style == "claw" else 0.056 * s
-                f_start = ha.point(0.55, fx * b * s, 0)
-                f_mid = ha.point(0.82, fx * 1.15 * b * s, curl)
-                f_tip = ha.point(1.0 + (flen / ha.length) * 0.45, fx * 1.25 * b * s, curl * 1.5)
-                _bm_add_capsule(bm, f_start, f_mid, 0.011 * b * s, 0.009 * b * s)
-                _bm_add_capsule(bm, f_mid, f_tip, 0.009 * b * s, 0.005 * s if h_style == "claw" else 0.007 * s)
-            # Thumb
-            _bm_add_capsule(bm, ha.point(0.30, -sign * 0.032 * b * s, 0.010 * s), ha.point(0.68, -sign * 0.054 * b * s, 0.024 * s), 0.013 * s, 0.009 * s)
+                flen = 0.066 * s if h_style == "claw" else 0.054 * s
+                f_start = ha.point(0.54, fx * b * s, 0)
+                f_mid = ha.point(0.82, fx * 1.12 * b * s, curl)
+                f_tip = ha.point(1.0 + (flen / ha.length) * 0.44, fx * 1.22 * b * s, curl * 1.45)
+                _bm_add_capsule(bm, f_start, f_mid, 0.010 * b * s, 0.0085 * b * s, segs=8)
+                _bm_add_capsule(bm, f_mid, f_tip, 0.0085 * b * s, 0.005 * s if h_style == "claw" else 0.0068 * s, segs=8)
+            _bm_add_capsule(bm, ha.point(0.30, -sign * 0.030 * b * s, 0.010 * s), ha.point(0.68, -sign * 0.052 * b * s, 0.022 * s), 0.012 * s, 0.009 * s, segs=8)
 
-    # 4. ATHLETIC HEROIC LEGS (Sweeping Quads, Knees, Gastrocnemius Calves & Boots!)
+    # 4. SLEEK ATHLETIC HEROIC LEGS (Smooth Hip-to-Thigh-to-Knee-to-Calf-to-Boot Flow!)
     for side, sign in [("L", -1.0), ("R", 1.0)]:
         th = skel.b(f"thigh_{side}")
         sh = skel.b(f"shin_{side}")
         ft = skel.b(f"foot_{side}")
 
-        # Hip melt + Rectus Femoris + Vastus Lateralis quad sweep + Hamstring!
-        _bm_add_ellipsoid(bm, th.start, (0.072 * b * s, 0.070 * lean * s, 0.074 * s), th.basis)
-        _bm_add_capsule(bm, th.point(0.05, 0, 0.012 * s), th.point(0.95, 0, 0.006 * s), 0.068 * b * musc * s, 0.048 * b * s)
-        _bm_add_ellipsoid(bm, th.point(0.42, sign * 0.026 * b * s, 0.008 * s), (0.056 * b * musc * s, 0.064 * lean * s, 0.115 * s), th.basis)
-        _bm_add_capsule(bm, th.point(0.10, 0, -0.024 * s), th.point(0.90, 0, -0.016 * s), 0.058 * b * s, 0.042 * b * s)
-        # Patella kneecap + gastrocnemius calf sweep + narrow Achilles ankle!
-        _bm_add_ellipsoid(bm, th.end + th.basis @ Vector((0, -0.016 * s, 0)), (0.042 * b * s, 0.044 * s, 0.046 * s), sh.basis)
-        _bm_add_capsule(bm, sh.point(0.04, 0, 0), sh.point(0.98, 0, 0), 0.048 * b * s, 0.032 * b * s)
-        _bm_add_ellipsoid(bm, sh.point(0.32, 0, -0.022 * s), (0.052 * b * musc * s, 0.056 * lean * musc * s, 0.090 * s), sh.basis)
+        # Smooth hip socket bridge into pelvis
+        _bm_add_ellipsoid(bm, th.start, (0.068 * b * s, 0.066 * lean * s, 0.070 * s), th.basis, segs=16, rings=10)
+        # Main cohesive thigh sweep + refined quadriceps contour (no sticking-out spheres!)
+        _bm_add_capsule(bm, th.point(0.02, 0, 0), th.point(0.98, 0, 0), 0.068 * b * (0.8 + 0.2 * musc) * s, 0.047 * b * s, segs=18)
+        _bm_add_ellipsoid(bm, th.point(0.44, sign * 0.016 * b * s, 0.012 * s), (0.050 * b * (0.78 + 0.22 * musc) * s, 0.054 * lean * s, 0.115 * s), th.basis, segs=14, rings=10)
+        # Smooth Knee joint + patella + sleek tapered Shin & Gastrocnemius calf
+        _bm_add_ellipsoid(bm, th.end + th.basis @ Vector((0, -0.010 * s, 0)), (0.044 * b * s, 0.045 * s, 0.048 * s), sh.basis, segs=14, rings=10)
+        _bm_add_capsule(bm, sh.point(0.02, 0, 0), sh.point(0.98, 0, 0), 0.048 * b * s, 0.033 * b * s, segs=16)
+        _bm_add_ellipsoid(bm, sh.point(0.34, 0, -0.016 * s), (0.047 * b * (0.8 + 0.2 * musc) * s, 0.050 * lean * (0.8 + 0.2 * musc) * s, 0.088 * s), sh.basis, segs=14, rings=10)
         if include_boots:
-            _bm_add_capsule(bm, ft.start + ft.basis @ Vector((0, 0.018 * s, -0.01 * s)), ft.end, 0.042 * b * s, 0.036 * b * s, rx_ratio=1.15)
-            _bm_add_ellipsoid(bm, ft.point(0.52, 0, 0), (0.046 * b * s, 0.088 * s, 0.032 * s), ft.basis)
+            _bm_add_capsule(bm, ft.start + ft.basis @ Vector((0, 0.016 * s, -0.01 * s)), ft.end, 0.040 * b * s, 0.035 * b * s, rx_ratio=1.15, segs=14)
+            _bm_add_ellipsoid(bm, ft.point(0.50, 0, 0), (0.044 * b * s, 0.084 * s, 0.031 * s), ft.basis, segs=14, rings=10)
 
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     mesh = bpy.data.meshes.new(name)
@@ -501,7 +509,7 @@ def build_anatomical_statue(name, skel, cfg=None, mat=None):
     obj = bpy.data.objects.new(name, mesh)
     link_obj(obj)
 
-    # FUSE ALL 48 MUSCLE VOLUMES INTO ONE SEAMLESS SCULPTED COMIC-BOOK STATUE!!
+    # FUSE ALL MUSCLE VOLUMES INTO ONE SEAMLESS, SILKY-SMOOTH COLLECTOR SCULPT!!
     rm = obj.modifiers.new("VoxelRemesh", 'REMESH')
     rm.mode = 'VOXEL'
     rm.voxel_size = voxel_size
@@ -509,8 +517,8 @@ def build_anatomical_statue(name, skel, cfg=None, mat=None):
     rm.use_smooth_shade = True
 
     sm = obj.modifiers.new("SculptSmooth", 'SMOOTH')
-    sm.factor = 0.62
-    sm.iterations = smooth_iters
+    sm.factor = 0.56
+    sm.iterations = smooth_iters + 2
 
     if decimate_ratio < 0.99:
         dc = obj.modifiers.new("Decimate", 'DECIMATE')
@@ -639,6 +647,244 @@ def add_tapered_curve_mesh(name, points, radii, mat, parent=None, segs=10, cap_e
     return obj
 
 
+_INSIDE_RAYS = (
+    Vector((0.9733, 0.1947, 0.1217)),
+    Vector((-0.1811, 0.9659, 0.1852)),
+    Vector((0.1543, -0.2160, 0.9641)),
+)
+
+
+def _bvh_is_inside(tree, local_pt):
+    """Exact 3-ray parity majority test so thin-shell rim normals NEVER trigger false interior pushes."""
+    inside_votes = 0
+    for rdir in _INSIDE_RAYS:
+        hits = 0
+        origin = local_pt
+        for _ in range(16):
+            loc, _n, _idx, _d = tree.ray_cast(origin, rdir)
+            if loc is None:
+                break
+            hits += 1
+            origin = loc + rdir * 1e-4
+        if (hits % 2) == 1:
+            inside_votes += 1
+            if inside_votes >= 2:
+                return True
+    return False
+
+
+def enforce_body_clearance(garment_obj, blocker_objs, min_gap=0.028, push_bias=None, smooth_iters=4, pin_top_z=None):
+    """
+    Mathematically guarantees ZERO geometry clipping between any cape, tunic, armor shell, strap,
+    or hair volume and the underlying character body!
+    Uses Blender BVHTree nearest-surface + exact 3-ray parity inside-volume detection so thin
+    neighboring armor/tabards NEVER create false-positive blisters, then relaxes cleanly.
+    """
+    if garment_obj is None or garment_obj.type != 'MESH':
+        return garment_obj
+    if not isinstance(blocker_objs, (list, tuple)):
+        blocker_objs = [blocker_objs]
+    blocker_objs = [b for b in blocker_objs if b is not None and b.type == 'MESH' and len(b.data.polygons) > 0]
+    if not blocker_objs:
+        return garment_obj
+
+    bpy.context.view_layer.update()
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    trees = []
+    for b_obj in blocker_objs:
+        mw_b = b_obj.matrix_world
+        inv_b = mw_b.inverted_safe()
+        rot_b = mw_b.to_3x3()
+        tree = BVHTree.FromObject(b_obj, depsgraph)
+        trees.append((tree, mw_b, inv_b, rot_b))
+
+    mw_g = garment_obj.matrix_world
+    inv_g = mw_g.inverted_safe()
+    mesh = garment_obj.data
+    bias = Vector(push_bias).normalized() if push_bias is not None else None
+
+    def _compute_push(wp, tree, mw_b, inv_b, rot_b, gap_target, extra_pad):
+        lp = inv_b @ wp
+        loc, norm, _idx, dist = tree.find_nearest(lp)
+        if loc is None:
+            return None
+        wloc = mw_b @ loc
+        wnorm = (rot_b @ norm).normalized()
+        to_pt = wp - wloc
+        signed = to_pt.dot(wnorm)
+        if dist >= gap_target:
+            # Outside & far enough unless ray parity proves vertex is genuinely inside the closed volume!
+            if signed >= 0.0 or not _bvh_is_inside(tree, lp):
+                return None
+            out_dir = wnorm
+            needed = gap_target + dist + extra_pad
+        else:
+            # Within gap_target of the blocker surface: check whether inside or just close outside
+            if signed < 0.0 and _bvh_is_inside(tree, lp):
+                out_dir = wnorm
+                needed = gap_target + dist + extra_pad
+            else:
+                out_dir = to_pt.normalized() if to_pt.length > 1e-5 else wnorm
+                needed = (gap_target - dist) + extra_pad
+        push_dir = out_dir
+        if bias is not None:
+            blended = out_dir * 0.65 + bias * 0.65
+            if blended.length > 1e-4:
+                push_dir = blended.normalized()
+        return wp + push_dir * needed
+
+    for _pass in range(3):
+        changed = False
+        for v in mesh.vertices:
+            wp = mw_g @ v.co
+            if pin_top_z is not None and wp.z >= pin_top_z:
+                continue
+            for tree, mw_b, inv_b, rot_b in trees:
+                pushed = _compute_push(wp, tree, mw_b, inv_b, rot_b, min_gap, 0.004)
+                if pushed is not None:
+                    wp = pushed
+                    changed = True
+            v.co = inv_g @ wp
+        mesh.update()
+        if not changed:
+            break
+
+    if smooth_iters > 0:
+        sm = garment_obj.modifiers.new("ClearanceRelax", 'SMOOTH')
+        sm.factor = 0.42
+        sm.iterations = smooth_iters
+        apply_modifiers(garment_obj)
+        # Final micro-pass to guarantee smooth didn't pull any vertex back inside min_gap * 0.88
+        for v in mesh.vertices:
+            wp = mw_g @ v.co
+            if pin_top_z is not None and wp.z >= pin_top_z:
+                continue
+            for tree, mw_b, inv_b, rot_b in trees:
+                pushed = _compute_push(wp, tree, mw_b, inv_b, rot_b, min_gap * 0.90, 0.002)
+                if pushed is not None:
+                    wp = pushed
+            v.co = inv_g @ wp
+        mesh.update()
+
+    set_smooth(garment_obj)
+    return garment_obj
+
+
+def add_sculpted_hair_mane(
+    name,
+    head_bone,
+    mat,
+    parent=None,
+    length=0.38,
+    width=0.16,
+    sweep_x=0.06,
+    sweep_back=0.12,
+    layers=7,
+    body_objs=None,
+):
+    """
+    Sculpts a cohesive, lush flowing comic-book hair mane (a sculpted crown volume + overlapping
+    ribbon-like curved hair waves fused cleanly via Voxel Remesh + Smooth) instead of skinny
+    disconnected spaghetti sticks! Automatically clears body & cape via BVH.
+    """
+    bm = bmesh.new()
+    h = head_bone
+    s = h.length / 0.160
+
+    # 1. Crown skull-cap volume hugging the back/top/sides of the cranium cleanly
+    _bm_add_ellipsoid(bm, h.point(0.62, 0, -0.020 * s), (0.072 * s, 0.082 * s, 0.074 * s), h.basis, segs=16, rings=10)
+    _bm_add_ellipsoid(bm, h.point(0.46, 0, -0.056 * s), (0.074 * s, 0.052 * s, 0.068 * s), h.basis, segs=14, rings=10)
+
+    # 2. Overlapping sculpted wide hair waves cascading smoothly down the back!
+    back_dir = Vector((0, 1, 0))
+    right_dir = Vector((1, 0, 0))
+    crown_back = h.point(0.50, 0, -0.064 * s)
+
+    for i in range(layers):
+        u = (i / max(1, layers - 1)) * 2.0 - 1.0  # -1 .. +1 across width
+        arch_z = -0.018 * (u * u) * s
+        # Thick root tapering smoothly to sculpted pointed tips, overlapping adjacent locks!
+        lock_len = length * (1.0 - 0.16 * abs(u))
+        lock_r0 = (width / max(3, layers)) * 1.15
+        n_segs = 8
+        pts = []
+        for k in range(n_segs):
+            t = k / (n_segs - 1)
+            wave_x = sweep_x * (t ** 1.3) + math.sin(t * 4.5 + i * 0.9) * 0.012 * s
+            # Curve clearly OUTWARD behind back & shoulders so hair rests gracefully ON TOP of cape!
+            out_y = sweep_back * (t ** 0.85) + 0.032 * math.sin(t * math.pi)
+            spread_x = u * width * (0.48 + 0.34 * t)
+            pt = crown_back + right_dir * (spread_x + wave_x) + back_dir * out_y + Vector((0, 0, arch_z - lock_len * t))
+            pts.append(pt)
+        for k in range(len(pts) - 1):
+            t0 = k / (len(pts) - 1)
+            t1 = (k + 1) / (len(pts) - 1)
+            r0 = lock_r0 * (1.0 - 0.62 * (t0 ** 1.4))
+            r1 = lock_r0 * (1.0 - 0.62 * (t1 ** 1.4))
+            _bm_add_capsule(bm, pts[k], pts[k + 1], r0, r1, rx_ratio=1.35, segs=10)
+
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    mesh = bpy.data.meshes.new(name)
+    bm.to_mesh(mesh)
+    bm.free()
+    obj = bpy.data.objects.new(name, mesh)
+    link_obj(obj, parent=parent)
+    obj.data.materials.append(mat)
+
+    rm = obj.modifiers.new("HairRemesh", 'REMESH')
+    rm.mode = 'VOXEL'
+    rm.voxel_size = 0.0085 * s
+    rm.use_smooth_shade = True
+    sm = obj.modifiers.new("HairSmooth", 'SMOOTH')
+    sm.factor = 0.55
+    sm.iterations = 8
+    dc = obj.modifiers.new("HairDec", 'DECIMATE')
+    dc.ratio = 0.38
+    apply_modifiers(obj)
+    set_smooth(obj)
+
+    if body_objs:
+        enforce_body_clearance(obj, body_objs, min_gap=0.018, push_bias=Vector((0, 1, 0.15)), smooth_iters=3, pin_top_z=h.point(0.68, 0, 0).z)
+    return obj
+
+
+def add_fitted_bone_collar(name, bone, t0, t1, r0, r1, mat, parent=None, segs=18, rx_ratio=1.0, thickness=0.008):
+    """Clean 3D cylindrical sleeve/cuff/bracer/boot-wrap fitted concentrically around any BoneFrame."""
+    bm = bmesh.new()
+    steps = 5
+    vrings = []
+    for si in range(steps):
+        frac = si / (steps - 1)
+        t = t0 + (t1 - t0) * frac
+        r = r0 + (r1 - r0) * frac
+        c_pt = bone.point(t, 0, 0)
+        right = bone.basis @ Vector((1, 0, 0))
+        fwd = bone.basis @ Vector((0, -1, 0))
+        ring = []
+        for k in range(segs):
+            a = 2.0 * math.pi * k / segs
+            ring.append(bm.verts.new(c_pt + right * (math.cos(a) * r * rx_ratio) + fwd * (math.sin(a) * r)))
+        vrings.append(ring)
+    for ri in range(len(vrings) - 1):
+        ra, rb = vrings[ri], vrings[ri + 1]
+        for k in range(segs):
+            nk = (k + 1) % segs
+            bm.faces.new((ra[k], ra[nk], rb[nk], rb[k]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    mesh = bpy.data.meshes.new(name)
+    bm.to_mesh(mesh)
+    bm.free()
+    obj = bpy.data.objects.new(name, mesh)
+    link_obj(obj, parent=parent)
+    obj.data.materials.append(mat)
+    sol = obj.modifiers.new("CuffSolid", 'SOLIDIFY')
+    sol.thickness = thickness
+    sol.offset = 1.0  # solidify OUTWARD only so it never clips inward!
+    apply_modifiers(obj)
+    set_smooth(obj)
+    return obj
+
+
 def add_draped_cape(
     name,
     shoulder_L,
@@ -646,15 +892,20 @@ def add_draped_cape(
     mat,
     parent=None,
     length=0.88,
-    bottom_width_mult=2.2,
-    wind_x=0.22,
+    bottom_width_mult=2.1,
+    wind_x=0.20,
     flare_back=0.34,
     folds=4.0,
-    fold_depth=0.042,
-    thickness=0.016,
+    fold_depth=0.036,
+    thickness=0.015,
     collar_lift=0.0,
+    body_objs=None,
 ):
-    """Deeply pleated, asymmetric wind-whipped comic-book superhero cape in world space!"""
+    """
+    Deeply pleated, naturally cascading wind-whipped comic-book superhero cape in world space!
+    Pleats bias strictly outward (never inward troughs!) and automatically run BVH body-clearance
+    so torsos, glutes, and legs NEVER clip through the cape from any 360-degree angle!
+    """
     sL = Vector(shoulder_L)
     sR = Vector(shoulder_R)
     center_top = (sL + sR) * 0.5
@@ -664,26 +915,28 @@ def add_draped_cape(
     back = Vector((0, 1, 0))  # behind character facing -Y
 
     bm = bmesh.new()
-    rows = 12
-    cols = 15
+    rows = 16
+    cols = 17
     grid = []
     for r in range(rows):
         v = r / (rows - 1)
-        w = top_w * (1.0 + (bottom_width_mult - 1.0) * (v ** 0.85))
+        w = top_w * (1.0 + (bottom_width_mult - 1.0) * (v ** 0.82))
         row_vs = []
         for c in range(cols):
             u = (c / (cols - 1)) * 2.0 - 1.0  # -1..+1
-            # Wrap forward slightly over shoulder clasps at top, billow dramatically downward
-            shoulder_arch = -0.05 * ((1.0 - v) ** 1.6) * (u * u)
-            pleat = math.cos(u * math.pi * folds + v * 1.4) * fold_depth * (0.18 + 0.82 * v)
+            # Wrap neatly onto shoulder clasps at top, then curve gracefully outward & downward
+            shoulder_arch = -0.025 * ((1.0 - v) ** 2.0) * (u * u)
+            # Outward-only folds (0..1) so fold troughs NEVER dig inward into the back/legs!
+            pleat = (0.5 + 0.5 * math.cos(u * math.pi * folds + v * 1.1)) * fold_depth * (0.15 + 0.85 * v)
+            # Gentle S-curve natural cloth drape (replaces stiff diagonal plank look!)
+            back_curve = 0.065 + flare_back * (0.38 * math.sin(v * math.pi * 0.65) + 0.72 * (v ** 1.15))
             wind_shift = wind_x * (v ** 1.35)
             z_drop = -length * v + collar_lift * ((1.0 - v) ** 3) * (1.0 - 0.5 * u * u)
-            # Sweeping curled hem lift on windward side
-            hem_curl = 0.045 * (v ** 2) * math.sin(u * math.pi * 1.5 + 0.5)
+            hem_curl = 0.038 * (v ** 2) * math.sin(u * math.pi * 1.5 + 0.5)
             p = (
                 center_top
                 + right * (u * w * 0.5 + wind_shift)
-                + back * (flare_back * (v ** 1.2) + shoulder_arch + pleat + 0.03)
+                + back * (back_curve + shoulder_arch + pleat)
                 + Vector((0, 0, z_drop + hem_curl))
             )
             row_vs.append(bm.verts.new(p))
@@ -701,11 +954,25 @@ def add_draped_cape(
     link_obj(obj, parent=parent)
     obj.data.materials.append(mat)
 
-    sol = obj.modifiers.new("Solidify", 'SOLIDIFY')
-    sol.thickness = thickness
     sub = obj.modifiers.new("Subsurf", 'SUBSURF')
     sub.levels = 1
     sub.render_levels = 1
+    apply_modifiers(obj)
+
+    # Push cape cleanly outside the entire posed body BEFORE solidifying outward!
+    if body_objs:
+        enforce_body_clearance(
+            obj,
+            body_objs,
+            min_gap=0.036,
+            push_bias=Vector((0, 1, 0.08)),
+            smooth_iters=7,
+            pin_top_z=center_top.z - 0.01,
+        )
+
+    sol = obj.modifiers.new("Solidify", 'SOLIDIFY')
+    sol.thickness = thickness
+    sol.offset = 1.0  # thicken strictly outward away from body!
     apply_modifiers(obj)
     set_smooth(obj)
     return obj

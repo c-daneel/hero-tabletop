@@ -309,30 +309,44 @@ def main():
     argv = sys.argv
     args = argv[argv.index("--") + 1:] if "--" in argv else []
     wave2_only = "--wave2-only" in args
+    only_ids = None
+    for a in args:
+        if a.startswith("--only="):
+            only_ids = set(x.strip() for x in a.split("=", 1)[1].split(",") if x.strip())
     pos_args = [a for a in args if not a.startswith("--")]
     models_dir = pos_args[0] if len(pos_args) > 0 else os.path.abspath("public/models")
     mobile_dir = pos_args[1] if len(pos_args) > 1 else os.path.abspath("blender/mobile_meshes")
     preview_path = pos_args[2] if len(pos_args) > 2 else ""
 
-    print(f"[HERO-TABLETOP] Sculpting ZBrush-Style 8-Head Hero-Tabletop Miniatures -> {models_dir}")
-    if not wave2_only:
-        build_clix_base(models_dir, mobile_dir)
-        build_action_token(models_dir, mobile_dir)
-        build_terrain_props(models_dir, mobile_dir)
+    builders = [
+        ("hero_spiderman", build_hero_spiderman),
+        ("hero_ironman", build_hero_ironman),
+        ("hero_thor", build_hero_thor),
+        ("villain_doom", build_villain_doom),
+        ("villain_magneto", build_villain_magneto),
+        ("villain_venom", build_villain_venom),
+        ("hero_captain_america", build_hero_captain_america),
+        ("hero_hulk", build_hero_hulk),
+        ("hero_wolverine", build_hero_wolverine),
+        ("villain_loki", build_villain_loki),
+        ("villain_goblin", build_villain_goblin),
+        ("villain_thanos", build_villain_thanos),
+    ]
 
-        build_hero_spiderman(models_dir, mobile_dir)
-        build_hero_ironman(models_dir, mobile_dir)
-        build_hero_thor(models_dir, mobile_dir)
-        build_villain_doom(models_dir, mobile_dir)
-        build_villain_magneto(models_dir, mobile_dir)
-        build_villain_venom(models_dir, mobile_dir)
-
-    build_hero_captain_america(models_dir, mobile_dir)
-    build_hero_hulk(models_dir, mobile_dir)
-    build_hero_wolverine(models_dir, mobile_dir)
-    build_villain_loki(models_dir, mobile_dir)
-    build_villain_goblin(models_dir, mobile_dir)
-    build_villain_thanos(models_dir, mobile_dir)
+    print(f"[HERO-TABLETOP] Sculpting Collector-Grade 8-Head Miniatures -> {models_dir}")
+    if only_ids is not None:
+        for hid, fn in builders:
+            if hid in only_ids:
+                fn(models_dir, mobile_dir)
+    else:
+        if not wave2_only:
+            build_clix_base(models_dir, mobile_dir)
+            build_action_token(models_dir, mobile_dir)
+            build_terrain_props(models_dir, mobile_dir)
+            for hid, fn in builders[:6]:
+                fn(models_dir, mobile_dir)
+        for hid, fn in builders[6:]:
+            fn(models_dir, mobile_dir)
 
     if preview_path:
         render_superhero_closeup_lineup(models_dir, preview_path, wave="wave2" if wave2_only else "wave1")
