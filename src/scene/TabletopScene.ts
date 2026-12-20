@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { sound } from '../audio/sound';
-import { createBattleMatTexture, createWoodTableTexture } from './dialTexture';
+import { createBattleMatTexture, createWoodTableTexture, type BaseDialModifiers } from './dialTexture';
 import { MiniatureRig } from './MiniatureRig';
 import { checkLineOfSight, faceToward, getBlueprint, getFigure } from '../game/engine';
 import { getMapDefinition } from '../game/map';
@@ -799,7 +799,17 @@ export class TabletopScene {
     for (const fig of state.figures) {
       const rig = this.rigs.get(fig.instanceId);
       if (!rig) continue;
-      rig.syncDialInstant(fig.clickIndex, fig.ko);
+      const mods: BaseDialModifiers = {};
+      for (const m of state.modifiers) {
+        if (m.targetId !== fig.instanceId) continue;
+        if (m.stat === 'speed') mods.speedDelta = (mods.speedDelta ?? 0) + m.delta;
+        else if (m.stat === 'attack') mods.attackDelta = (mods.attackDelta ?? 0) + m.delta;
+        else if (m.stat === 'defense') mods.defenseDelta = (mods.defenseDelta ?? 0) + m.delta;
+        else if (m.stat === 'damage') mods.damageDelta = (mods.damageDelta ?? 0) + m.delta;
+      }
+      const ow = state.outwits.find((o) => o.targetId === fig.instanceId);
+      if (ow) mods.outwittedPower = ow.powerId;
+      rig.syncDialInstant(fig.clickIndex, fig.ko, mods);
       rig.syncActionTokens(fig.actionTokens, false);
       if (!fig.ko) {
         rig.root.visible = true;

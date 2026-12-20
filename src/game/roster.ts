@@ -3,6 +3,14 @@ import type { CharacterBlueprint, PowerId } from './types';
 export const ROSTER: Record<string, CharacterBlueprint> = {
   hero_thor: {
     id: 'hero_thor',
+    collectorNumber: '001',
+    setCode: 'HT01',
+    rarity: 'super_rare',
+    faction: 'avengers',
+    factionName: 'AVENGERS',
+    moveSymbol: 'wing',
+    defenseSymbol: 'indomitable',
+    damageSymbol: 'starburst',
     name: 'Thor',
     title: 'God of Thunder',
     team: 'heroes',
@@ -26,6 +34,14 @@ export const ROSTER: Record<string, CharacterBlueprint> = {
 
   hero_ironman: {
     id: 'hero_ironman',
+    collectorNumber: '002',
+    setCode: 'HT01',
+    rarity: 'rare',
+    faction: 'avengers',
+    factionName: 'AVENGERS',
+    moveSymbol: 'wing',
+    defenseSymbol: 'indomitable',
+    damageSymbol: 'starburst',
     name: 'Iron Man',
     title: 'Armored Avenger',
     team: 'heroes',
@@ -49,6 +65,14 @@ export const ROSTER: Record<string, CharacterBlueprint> = {
 
   hero_spiderman: {
     id: 'hero_spiderman',
+    collectorNumber: '003',
+    setCode: 'HT01',
+    rarity: 'uncommon',
+    faction: 'spider',
+    factionName: 'SPIDER-ALLY',
+    moveSymbol: 'boot',
+    defenseSymbol: 'shield',
+    damageSymbol: 'starburst',
     name: 'Spider-Man',
     title: 'Friendly Neighborhood Web-Slinger',
     team: 'heroes',
@@ -71,6 +95,14 @@ export const ROSTER: Record<string, CharacterBlueprint> = {
 
   villain_doom: {
     id: 'villain_doom',
+    collectorNumber: '007',
+    setCode: 'HT01',
+    rarity: 'super_rare',
+    faction: 'latveria',
+    factionName: 'LATVERIA',
+    moveSymbol: 'boot',
+    defenseSymbol: 'indomitable',
+    damageSymbol: 'starburst',
     name: 'Doctor Doom',
     title: 'Monarch of Latveria',
     team: 'villains',
@@ -94,6 +126,14 @@ export const ROSTER: Record<string, CharacterBlueprint> = {
 
   villain_magneto: {
     id: 'villain_magneto',
+    collectorNumber: '008',
+    setCode: 'HT01',
+    rarity: 'rare',
+    faction: 'brotherhood',
+    factionName: 'BROTHERHOOD',
+    moveSymbol: 'wing',
+    defenseSymbol: 'shield',
+    damageSymbol: 'starburst',
     name: 'Magneto',
     title: 'Master of Magnetism',
     team: 'villains',
@@ -117,6 +157,14 @@ export const ROSTER: Record<string, CharacterBlueprint> = {
 
   villain_venom: {
     id: 'villain_venom',
+    collectorNumber: '009',
+    setCode: 'HT01',
+    rarity: 'uncommon',
+    faction: 'symbiote',
+    factionName: 'SYMBIOTE',
+    moveSymbol: 'boot',
+    defenseSymbol: 'shield',
+    damageSymbol: 'starburst',
     name: 'Venom',
     title: 'Lethal Symbiote',
     team: 'villains',
@@ -140,6 +188,14 @@ export const ROSTER: Record<string, CharacterBlueprint> = {
 
   hero_captain_america: {
     id: 'hero_captain_america',
+    collectorNumber: '004',
+    setCode: 'HT01',
+    rarity: 'rare',
+    faction: 'avengers',
+    factionName: 'AVENGERS',
+    moveSymbol: 'boot',
+    defenseSymbol: 'indomitable',
+    damageSymbol: 'starburst',
     name: 'Captain America',
     title: 'Sentinel of Liberty',
     team: 'heroes',
@@ -163,6 +219,14 @@ export const ROSTER: Record<string, CharacterBlueprint> = {
 
   hero_wolverine: {
     id: 'hero_wolverine',
+    collectorNumber: '005',
+    setCode: 'HT01',
+    rarity: 'super_rare',
+    faction: 'xmen',
+    factionName: 'X-MEN',
+    moveSymbol: 'boot',
+    defenseSymbol: 'shield',
+    damageSymbol: 'starburst',
     name: 'Wolverine',
     title: 'Adamantium Berserker',
     team: 'heroes',
@@ -186,6 +250,14 @@ export const ROSTER: Record<string, CharacterBlueprint> = {
 
   hero_hulk: {
     id: 'hero_hulk',
+    collectorNumber: '006',
+    setCode: 'HT01',
+    rarity: 'super_rare',
+    faction: 'avengers',
+    factionName: 'AVENGERS',
+    moveSymbol: 'boot',
+    defenseSymbol: 'indomitable',
+    damageSymbol: 'giant',
     name: 'Hulk',
     title: 'Incredible Gamma Titan',
     team: 'heroes',
@@ -210,6 +282,14 @@ export const ROSTER: Record<string, CharacterBlueprint> = {
 
   villain_loki: {
     id: 'villain_loki',
+    collectorNumber: '010',
+    setCode: 'HT01',
+    rarity: 'rare',
+    faction: 'asgard',
+    factionName: 'ASGARD',
+    moveSymbol: 'boot',
+    defenseSymbol: 'shield',
+    damageSymbol: 'starburst',
     name: 'Loki',
     title: 'God of Mischief',
     team: 'villains',
@@ -233,6 +313,14 @@ export const ROSTER: Record<string, CharacterBlueprint> = {
 
   villain_goblin: {
     id: 'villain_goblin',
+    collectorNumber: '011',
+    setCode: 'HT01',
+    rarity: 'uncommon',
+    faction: 'sinister',
+    factionName: 'SINISTER',
+    moveSymbol: 'wing',
+    defenseSymbol: 'shield',
+    damageSymbol: 'starburst',
     name: 'Green Goblin',
     title: 'Cackling Glider Menace',
     team: 'villains',
@@ -256,6 +344,14 @@ export const ROSTER: Record<string, CharacterBlueprint> = {
 
   villain_thanos: {
     id: 'villain_thanos',
+    collectorNumber: '012',
+    setCode: 'HT01',
+    rarity: 'chase',
+    faction: 'cosmic',
+    factionName: 'COSMIC',
+    moveSymbol: 'boot',
+    defenseSymbol: 'indomitable',
+    damageSymbol: 'giant',
     name: 'Thanos',
     title: 'Mad Titan of the Infinity Gauntlet',
     team: 'villains',

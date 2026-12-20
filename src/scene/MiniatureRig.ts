@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { sound } from '../audio/sound';
-import { BaseDialWindow } from './dialTexture';
+import { BaseDialWindow, type BaseDialModifiers } from './dialTexture';
 import type { CharacterBlueprint, FigureState } from '../game/types';
 
 export type AnimPose =
@@ -43,26 +43,27 @@ const JOINT_NAMES = [
 
 type JointName = (typeof JOINT_NAMES)[number];
 
-/** Shared curved conical strip matching the exact front & rear bezel apertures in clix_base.glb. */
-let sharedCurvedDialGeo: THREE.BufferGeometry | null = null;
-function getCurvedDialGeometry(): THREE.BufferGeometry {
-  if (sharedCurvedDialGeo) return sharedCurvedDialGeo;
+/** Shared 360° conical collector collar matching the exact wide 47.6° Oreo bevel in clix_base.glb. */
+let sharedBaseCollarGeo: THREE.BufferGeometry | null = null;
+function getBaseCollarGeometry(): THREE.BufferGeometry {
+  if (sharedBaseCollarGeo) return sharedBaseCollarGeo;
 
-  const z0 = 0.032;
-  const r0 = 0.440;
-  const z1 = 0.132;
-  const r1 = 0.382;
+  const z0 = 0.026;
+  const r0 = 0.466;
+  const z1 = 0.140;
+  const r1 = 0.362;
   const dr = r0 - r1;
   const dz = z1 - z0;
   const slant = Math.hypot(dr, dz);
   const cosA = dz / slant;
   const sinA = dr / slant;
 
-  const phiMax = THREE.MathUtils.degToRad(32.5);
-  const vBot = 0.115;
-  const vTop = 0.875;
-  const off = 0.0075; // 5.5mm proud of dark WindowRecess (+0.002), cleanly recessed inside chrome bezel (+0.013)
-  const segs = 24;
+  const phiStart = THREE.MathUtils.degToRad(-130);
+  const phiSpan = Math.PI * 2;
+  const vBot = 0.065;
+  const vTop = 0.935;
+  const off = 0.0058; // Proud of BaseHousing (0.000), neatly recessed inside chrome bezels (+0.0135) & 180° arc ribs (+0.0095)
+  const segs = 96;
 
   const positions: number[] = [];
   const normals: number[] = [];
@@ -76,7 +77,7 @@ function getCurvedDialGeometry(): THREE.BufferGeometry {
 
   for (let i = 0; i <= segs; i++) {
     const u = i / segs;
-    const phi = -phiMax + u * 2 * phiMax;
+    const phi = phiStart + u * phiSpan;
     const sp = Math.sin(phi);
     const cp = Math.cos(phi);
     const nx = sp * cosA;
@@ -107,8 +108,67 @@ function getCurvedDialGeometry(): THREE.BufferGeometry {
   geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geo.setIndex(indices);
-  sharedCurvedDialGeo = geo;
+  sharedBaseCollarGeo = geo;
   return geo;
+}
+
+function serializeMods(mods: BaseDialModifiers): string {
+  return `${mods.speedDelta ?? 0},${mods.attackDelta ?? 0},${mods.defenseDelta ?? 0},${mods.damageDelta ?? 0},${mods.outwittedPower ?? ''}`;
+}
+
+interface PlinthFit {
+  cx: number;
+  cz: number;
+  scale: number;
+}
+const plinthFitCache = new Map<string, PlinthFit>();
+function computePlinthFit(bpId: string, charTemplate: THREE.Object3D): PlinthFit {
+  const cached = plinthFitCache.get(bpId);
+  if (cached) return cached;
+
+  charTemplate.updateMatrixWorld(true);
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minZ = Infinity;
+  let maxZ = -Infinity;
+  const pts: Array<[number, number]> = [];
+  const v = new THREE.Vector3();
+
+  charTemplate.traverse((child) => {
+    if (!(child as THREE.Mesh).isMesh) return;
+    const mesh = child as THREE.Mesh;
+    const pos = mesh.geometry?.getAttribute('position');
+    if (!pos) return;
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
+      if (v.y < 0.14) {
+        if (v.x < minX) minX = v.x;
+        if (v.x > maxX) maxX = v.x;
+        if (v.z < minZ) minZ = v.z;
+        if (v.z > maxZ) maxZ = v.z;
+        pts.push([v.x, v.z]);
+      }
+    }
+  });
+
+  let cx = 0;
+  let cz = 0;
+  let scale = 1.0;
+  if (pts.length > 0 && Number.isFinite(minX)) {
+    cx = (minX + maxX) * 0.5;
+    cz = (minZ + maxZ) * 0.5;
+    let rLow = 0;
+    for (const [px, pz] of pts) {
+      const r = Math.hypot(px - cx, pz - cz);
+      if (r > rLow) rLow = r;
+    }
+    const maxPlinthR = 0.344; // Strictly inside TeamRing (r=0.360) so 360° Oreo collar is 100% unobstructed!
+    if (rLow > maxPlinthR) scale = maxPlinthR / rLow;
+  }
+
+  const fit: PlinthFit = { cx, cz, scale };
+  plinthFitCache.set(bpId, fit);
+  return fit;
 }
 
 export class MiniatureRig {
@@ -123,8 +183,7 @@ export class MiniatureRig {
 
   private readonly joints = new Map<JointName, JointRest>();
   private readonly dialWindow: BaseDialWindow;
-  private readonly dialFrontMesh: THREE.Mesh;
-  private readonly dialBackMesh: THREE.Mesh;
+  private readonly dialCollarMesh: THREE.Mesh;
   private readonly selectionHalo: THREE.Mesh;
   private readonly targetHalo: THREE.Mesh;
   private readonly tokenMeshes: THREE.Object3D[] = [];
@@ -146,6 +205,8 @@ export class MiniatureRig {
   public targetRingColor = new THREE.Color('#ef4444');
   private currentClickDisplayed = 0;
   private isKoVisual = false;
+  private currentModsKey = '0,0,0,0,';
+  private lastMods: BaseDialModifiers = {};
 
   constructor(
     fig: FigureState,
@@ -190,25 +251,23 @@ export class MiniatureRig {
     this.baseGroup.add(baseClone);
     this.root.add(this.baseGroup);
 
-    // 2. Mount Live Dynamic Curved Combat-Dial Windows inside BOTH the front & back bezels of the 3D base!
+    // 2. Mount Full 360° Oreo Collector Base Collar (Front & Rear Live Combat Dials + Nameplate + Rarity # + Faction + Range/Pts!)
     this.dialWindow = new BaseDialWindow();
-    this.dialWindow.renderClick(blueprint, fig.clickIndex, fig.ko);
-    const windowGeo = getCurvedDialGeometry();
-    const windowMat = new THREE.MeshBasicMaterial({
+    this.dialWindow.renderClick(blueprint, fig.clickIndex, fig.ko, this.lastMods);
+    const collarGeo = getBaseCollarGeometry();
+    const collarMat = new THREE.MeshBasicMaterial({
       map: this.dialWindow.texture,
       toneMapped: false,
     });
-    this.dialFrontMesh = new THREE.Mesh(windowGeo, windowMat);
-    this.dialFrontMesh.userData.figureId = fig.instanceId;
-    this.baseGroup.add(this.dialFrontMesh);
+    this.dialCollarMesh = new THREE.Mesh(collarGeo, collarMat);
+    this.dialCollarMesh.userData.figureId = fig.instanceId;
+    this.baseGroup.add(this.dialCollarMesh);
 
-    this.dialBackMesh = new THREE.Mesh(windowGeo, windowMat);
-    this.dialBackMesh.rotation.y = Math.PI;
-    this.dialBackMesh.userData.figureId = fig.instanceId;
-    this.baseGroup.add(this.dialBackMesh);
-
-    // 3. Clone Sculpted & Articulated Blender Hero/Villain Miniature on top of Clix Base (y = 0.156)
+    // 3. Clone Sculpted & Articulated Blender Hero/Villain Miniature cleanly centered & fitted inside TeamRing on TopPlinth (y = 0.156)
     const charClone = charTemplate.clone(true);
+    const fit = computePlinthFit(blueprint.id, charTemplate);
+    charClone.scale.setScalar(fit.scale);
+    charClone.position.set(-fit.cx * fit.scale, 0, -fit.cz * fit.scale);
     charClone.traverse((child) => {
       child.userData.figureId = fig.instanceId;
       if ((child as THREE.Mesh).isMesh) {
@@ -268,7 +327,7 @@ export class MiniatureRig {
     }
 
     // 5. Crisp Glowing Tabletop Selection & Targeting Halo Rings beneath Base
-    const selGeo = new THREE.RingGeometry(0.455, 0.515, 40);
+    const selGeo = new THREE.RingGeometry(0.474, 0.526, 48);
     const selMat = new THREE.MeshBasicMaterial({
       color: blueprint.team === 'heroes' ? '#38bdf8' : '#fb7185',
       transparent: true,
@@ -281,7 +340,7 @@ export class MiniatureRig {
     this.selectionHalo.visible = false;
     this.root.add(this.selectionHalo);
 
-    const tgtGeo = new THREE.RingGeometry(0.46, 0.53, 36);
+    const tgtGeo = new THREE.RingGeometry(0.478, 0.536, 48);
     const tgtMat = new THREE.MeshBasicMaterial({
       color: '#ef4444',
       transparent: true,
@@ -308,18 +367,21 @@ export class MiniatureRig {
   public triggerDialClick(newClickIndex: number, isKo: boolean): void {
     this.currentClickDisplayed = newClickIndex;
     this.isKoVisual = isKo;
-    this.dialWindow.renderClick(this.blueprint, newClickIndex, isKo);
+    this.dialWindow.renderClick(this.blueprint, newClickIndex, isKo, this.lastMods);
     this.dialSpinVel = 9.5;
     this.dialSpinOffset = -0.28; // crisp twist-snap impulse!
     this.hitFlashTimer = 0.18;
     sound.playDialClick(isKo);
   }
 
-  public syncDialInstant(clickIndex: number, isKo: boolean): void {
-    if (this.currentClickDisplayed !== clickIndex || this.isKoVisual !== isKo) {
+  public syncDialInstant(clickIndex: number, isKo: boolean, mods: BaseDialModifiers = {}): void {
+    const modsKey = serializeMods(mods);
+    if (this.currentClickDisplayed !== clickIndex || this.isKoVisual !== isKo || this.currentModsKey !== modsKey) {
       this.currentClickDisplayed = clickIndex;
       this.isKoVisual = isKo;
-      this.dialWindow.renderClick(this.blueprint, clickIndex, isKo);
+      this.currentModsKey = modsKey;
+      this.lastMods = mods;
+      this.dialWindow.renderClick(this.blueprint, clickIndex, isKo, mods);
     }
   }
 
@@ -705,6 +767,6 @@ export class MiniatureRig {
 
   public dispose(): void {
     this.dialWindow.dispose();
-    (this.dialFrontMesh.material as THREE.Material).dispose();
+    (this.dialCollarMesh.material as THREE.Material).dispose();
   }
 }

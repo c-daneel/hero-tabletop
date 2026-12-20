@@ -500,7 +500,8 @@
   // Synced 1:1 with canonical desktop roster (src/game/roster.ts)
   const ROSTER = {
     hero_spiderman: {
-      id: 'hero_spiderman', name: 'Spider-Man', shortName: 'Spidey', title: 'Friendly Neighborhood Web-Slinger',
+      id: 'hero_spiderman', collectorNumber: '003', setCode: 'HT01', rarity: 'uncommon', faction: 'spider', factionName: 'SPIDER-ALLY', moveSymbol: 'boot', defenseSymbol: 'shield', damageSymbol: 'starburst', targets: 1,
+      name: 'Spider-Man', shortName: 'Spidey', title: 'Friendly Neighborhood Web-Slinger',
       team: 'heroes', points: 85, range: 4, brawler: true,
       style: 'web_shot', ring: '#ef4444', primary: '#dc2626', secondary: '#1d4ed8', accent: '#f8fafc', glow: '#f1f5f9', cape: null,
       scale: 0.96, bulk: 0.92, hover: 0, visual: 'spiderman',
@@ -513,7 +514,8 @@
       ],
     },
     hero_ironman: {
-      id: 'hero_ironman', name: 'Iron Man', shortName: 'Iron Man', title: 'Armored Avenger',
+      id: 'hero_ironman', collectorNumber: '002', setCode: 'HT01', rarity: 'rare', faction: 'avengers', factionName: 'AVENGERS', moveSymbol: 'wing', defenseSymbol: 'indomitable', damageSymbol: 'starburst', targets: 1,
+      name: 'Iron Man', shortName: 'Iron Man', title: 'Armored Avenger',
       team: 'heroes', points: 100, range: 6, brawler: false,
       style: 'repulsor', ring: '#f59e0b', primary: '#b91c1c', secondary: '#eab308', accent: '#38bdf8', glow: '#22d3ee', cape: null,
       scale: 1.03, bulk: 1.05, hover: 0.28, visual: 'ironman',
@@ -527,7 +529,8 @@
       ],
     },
     hero_thor: {
-      id: 'hero_thor', name: 'Thor', shortName: 'Thor', title: 'God of Thunder',
+      id: 'hero_thor', collectorNumber: '001', setCode: 'HT01', rarity: 'super_rare', faction: 'avengers', factionName: 'AVENGERS', moveSymbol: 'wing', defenseSymbol: 'indomitable', damageSymbol: 'starburst', targets: 1,
+      name: 'Thor', shortName: 'Thor', title: 'God of Thunder',
       team: 'heroes', points: 115, range: 4, brawler: true,
       style: 'mjolnir_lightning', ring: '#3b82f6', primary: '#172033', secondary: '#cbd5e1', accent: '#facc15', glow: '#38bdf8', cape: '#b91c1c',
       scale: 1.14, bulk: 1.25, hover: 0, visual: 'thor',
@@ -541,7 +544,8 @@
       ],
     },
     villain_doom: {
-      id: 'villain_doom', name: 'Doctor Doom', shortName: 'Dr. Doom', title: 'Monarch of Latveria',
+      id: 'villain_doom', collectorNumber: '007', setCode: 'HT01', rarity: 'super_rare', faction: 'latveria', factionName: 'LATVERIA', moveSymbol: 'boot', defenseSymbol: 'indomitable', damageSymbol: 'starburst', targets: 1,
+      name: 'Doctor Doom', shortName: 'Dr. Doom', title: 'Monarch of Latveria',
       team: 'villains', points: 110, range: 6, brawler: false,
       style: 'doom_mystic', ring: '#10b981', primary: '#15803d', secondary: '#94a3b8', accent: '#eab308', glow: '#34d399', cape: '#166534',
       scale: 1.07, bulk: 1.12, hover: 0, visual: 'doom',
@@ -555,7 +559,8 @@
       ],
     },
     villain_magneto: {
-      id: 'villain_magneto', name: 'Magneto', shortName: 'Magneto', title: 'Master of Magnetism',
+      id: 'villain_magneto', collectorNumber: '008', setCode: 'HT01', rarity: 'rare', faction: 'brotherhood', factionName: 'BROTHERHOOD', moveSymbol: 'wing', defenseSymbol: 'shield', damageSymbol: 'starburst', targets: 1,
+      name: 'Magneto', shortName: 'Magneto', title: 'Master of Magnetism',
       team: 'villains', points: 100, range: 6, brawler: false,
       style: 'magnetic_storm', ring: '#d946ef', primary: '#991b1b', secondary: '#7e22ce', accent: '#cbd5e1', glow: '#e879f9', cape: '#7e22ce',
       scale: 1.05, bulk: 1.06, hover: 0.30, visual: 'magneto',
@@ -569,7 +574,8 @@
       ],
     },
     villain_venom: {
-      id: 'villain_venom', name: 'Venom', shortName: 'Venom', title: 'Lethal Symbiote',
+      id: 'villain_venom', collectorNumber: '009', setCode: 'HT01', rarity: 'uncommon', faction: 'symbiote', factionName: 'SYMBIOTE', moveSymbol: 'boot', defenseSymbol: 'shield', damageSymbol: 'starburst', targets: 1,
+      name: 'Venom', shortName: 'Venom', title: 'Lethal Symbiote',
       team: 'villains', points: 90, range: 4, brawler: true,
       style: 'symbiote_slash', ring: '#8b5cf6', primary: '#10131c', secondary: '#1e293b', accent: '#f8fafc', glow: '#e11d48', cape: null,
       scale: 1.11, bulk: 1.35, hover: 0, visual: 'venom',
@@ -583,7 +589,8 @@
       ],
     },
     hero_captain_america: {
-      id: 'hero_captain_america', name: 'Captain America', shortName: 'Cap', title: 'Sentinel of Liberty',
+      id: 'hero_captain_america', collectorNumber: '004', setCode: 'HT01', rarity: 'rare', faction: 'avengers', factionName: 'AVENGERS', moveSymbol: 'boot', defenseSymbol: 'indomitable', damageSymbol: 'starburst', targets: 1,
+      name: 'Captain America', shortName: 'Cap', title: 'Sentinel of Liberty',
       team: 'heroes', points: 95, range: 5, brawler: true,
       style: 'shield_ricochet', ring: '#2563eb', primary: '#1d4ed8', secondary: '#dc2626', accent: '#f8fafc', glow: '#38bdf8', cape: null,
       scale: 1.02, bulk: 1.06, hover: 0, visual: 'cap',
@@ -597,7 +604,8 @@
       ],
     },
     hero_wolverine: {
-      id: 'hero_wolverine', name: 'Wolverine', shortName: 'Wolverine', title: 'Adamantium Berserker',
+      id: 'hero_wolverine', collectorNumber: '005', setCode: 'HT01', rarity: 'super_rare', faction: 'xmen', factionName: 'X-MEN', moveSymbol: 'boot', defenseSymbol: 'shield', damageSymbol: 'starburst', targets: 1,
+      name: 'Wolverine', shortName: 'Wolverine', title: 'Adamantium Berserker',
       team: 'heroes', points: 90, range: 0, brawler: true,
       style: 'adamantium_claws', ring: '#eab308', primary: '#eab308', secondary: '#1d4ed8', accent: '#e2e8f0', glow: '#facc15', cape: null,
       scale: 0.96, bulk: 1.16, hover: 0, visual: 'wolverine',
@@ -611,7 +619,8 @@
       ],
     },
     hero_hulk: {
-      id: 'hero_hulk', name: 'Hulk', shortName: 'Hulk', title: 'Incredible Gamma Titan',
+      id: 'hero_hulk', collectorNumber: '006', setCode: 'HT01', rarity: 'super_rare', faction: 'avengers', factionName: 'AVENGERS', moveSymbol: 'boot', defenseSymbol: 'indomitable', damageSymbol: 'giant', targets: 1,
+      name: 'Hulk', shortName: 'Hulk', title: 'Incredible Gamma Titan',
       team: 'heroes', points: 125, range: 0, brawler: true,
       style: 'gamma_smash', ring: '#22c55e', primary: '#16a34a', secondary: '#7e22ce', accent: '#a3e635', glow: '#22c55e', cape: null,
       scale: 1.12, bulk: 1.45, hover: 0, visual: 'hulk',
@@ -626,7 +635,8 @@
       ],
     },
     villain_loki: {
-      id: 'villain_loki', name: 'Loki', shortName: 'Loki', title: 'God of Mischief',
+      id: 'villain_loki', collectorNumber: '010', setCode: 'HT01', rarity: 'rare', faction: 'asgard', factionName: 'ASGARD', moveSymbol: 'boot', defenseSymbol: 'shield', damageSymbol: 'starburst', targets: 1,
+      name: 'Loki', shortName: 'Loki', title: 'God of Mischief',
       team: 'villains', points: 95, range: 6, brawler: false,
       style: 'illusion_bolt', ring: '#10b981', primary: '#15803d', secondary: '#eab308', accent: '#38bdf8', glow: '#34d399', cape: '#166534',
       scale: 1.04, bulk: 0.94, hover: 0, visual: 'loki',
@@ -640,7 +650,8 @@
       ],
     },
     villain_goblin: {
-      id: 'villain_goblin', name: 'Green Goblin', shortName: 'Goblin', title: 'Cackling Glider Menace',
+      id: 'villain_goblin', collectorNumber: '011', setCode: 'HT01', rarity: 'uncommon', faction: 'sinister', factionName: 'SINISTER', moveSymbol: 'wing', defenseSymbol: 'shield', damageSymbol: 'starburst', targets: 1,
+      name: 'Green Goblin', shortName: 'Goblin', title: 'Cackling Glider Menace',
       team: 'villains', points: 95, range: 6, brawler: false,
       style: 'pumpkin_bomb', ring: '#a855f7', primary: '#16a34a', secondary: '#7e22ce', accent: '#f97316', glow: '#f97316', cape: null,
       scale: 1.02, bulk: 0.96, hover: 0.34, visual: 'goblin',
@@ -654,7 +665,8 @@
       ],
     },
     villain_thanos: {
-      id: 'villain_thanos', name: 'Thanos', shortName: 'Thanos', title: 'Mad Titan',
+      id: 'villain_thanos', collectorNumber: '012', setCode: 'HT01', rarity: 'chase', faction: 'cosmic', factionName: 'COSMIC', moveSymbol: 'boot', defenseSymbol: 'indomitable', damageSymbol: 'giant', targets: 1,
+      name: 'Thanos', shortName: 'Thanos', title: 'Mad Titan',
       team: 'villains', points: 125, range: 6, brawler: true,
       style: 'infinity_beam', ring: '#f59e0b', primary: '#7e22ce', secondary: '#eab308', accent: '#a855f7', glow: '#eab308', cape: null,
       scale: 1.12, bulk: 1.38, hover: 0, visual: 'thanos',
@@ -2000,6 +2012,39 @@
         off += 2;
       }
 
+      // Auto-center & fit every hero/villain diorama plinth cleanly inside TeamRing (r <= 0.344)
+      // so the 360° Oreo collector base collar & combat dials are 100% unobstructed from every angle!
+      if (name.startsWith('hero_') || name.startsWith('villain_')) {
+        let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+        for (let i = 0; i < vCount; i++) {
+          const x = positions[i * 3], y = positions[i * 3 + 1], z = positions[i * 3 + 2];
+          if (y < 0.14) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (z < minZ) minZ = z;
+            if (z > maxZ) maxZ = z;
+          }
+        }
+        if (Number.isFinite(minX)) {
+          const cx = (minX + maxX) * 0.5;
+          const cz = (minZ + maxZ) * 0.5;
+          let rLow = 0;
+          for (let i = 0; i < vCount; i++) {
+            const y = positions[i * 3 + 1];
+            if (y < 0.14) {
+              const r = Math.hypot(positions[i * 3] - cx, positions[i * 3 + 2] - cz);
+              if (r > rLow) rLow = r;
+            }
+          }
+          const fitScale = rLow > 0.344 ? (0.344 / rLow) : 1.0;
+          for (let i = 0; i < vCount; i++) {
+            positions[i * 3]     = (positions[i * 3] - cx) * fitScale;
+            positions[i * 3 + 1] = positions[i * 3 + 1] * fitScale;
+            positions[i * 3 + 2] = (positions[i * 3 + 2] - cz) * fitScale;
+          }
+        }
+      }
+
       const normals = new Float32Array(vCount * 3);
       for (let i = 0; i < vCount; i++) {
         let nx = dv.getInt8(off) / 127.0;
@@ -2236,13 +2281,14 @@
   const walnutTablePlane = createTexturedPlane(46, 36);
   const unitQuad = createTexturedPlane(1, 1);
 
-  // Curved Conical 3D Base Combat-Dial Strip matching clix_base.json front & rear bezels
+  // Full 360° Oreo Collector Base Collar matching clix_base.json (47.6° wide bevel + chrome front/rear bezels)
   const curvedDialStrip = (() => {
-    const z0 = 0.032, r0 = 0.440, z1 = 0.132, r1 = 0.382;
+    const z0 = 0.026, r0 = 0.466, z1 = 0.140, r1 = 0.362;
     const dr = r0 - r1, dz = z1 - z0, slant = Math.hypot(dr, dz);
     const cosA = dz / slant, sinA = dr / slant;
-    const phiMax = 32.5 * (Math.PI / 180);
-    const vBot = 0.115, vTop = 0.875, off = 0.0075, segs = 24;
+    const phiStart = -130 * (Math.PI / 180);
+    const phiSpan = Math.PI * 2;
+    const vBot = 0.065, vTop = 0.935, off = 0.0058, segs = 80;
     const rBot = r0 + vBot * (r1 - r0) + off * cosA;
     const yBot = z0 + vBot * (z1 - z0) + off * sinA;
     const rTop = r0 + vTop * (r1 - r0) + off * cosA;
@@ -2251,7 +2297,7 @@
     const pos = [], norm = [], uv = [], idx = [];
     for (let i = 0; i <= segs; i++) {
       const u = i / segs;
-      const phi = -phiMax + u * 2 * phiMax;
+      const phi = phiStart + u * phiSpan;
       const sp = Math.sin(phi), cp = Math.cos(phi);
       const nx = sp * cosA, ny = sinA, nz = cp * cosA;
       // UNPACK_FLIP_Y_WEBGL is false -> top of canvas is v=0, bottom of canvas is v=1
@@ -2283,35 +2329,77 @@
     return { vao, count: idx.length };
   })();
 
-  // Cached 512x96 3D Base Combat-Dial CanvasTexture Generator (live stats + authentic power colors!)
+  // Cached 2048x128 Full 360° Oreo Collector Base Texture Generator (Front & Rear Live Dials + Nameplate + Rarity # + Team Ability + Range/Pts!)
+  const RARITY_STYLES = {
+    common:     { label: 'COMMON',     bg: '#f1f5f9', fg: '#0f172a', border: '#cbd5e1' },
+    uncommon:   { label: 'UNCOMMON',   bg: '#16a34a', fg: '#ffffff', border: '#86efac' },
+    rare:       { label: 'RARE',       bg: '#cbd5e1', fg: '#0f172a', border: '#60a5fa' },
+    super_rare: { label: 'SUPER RARE', bg: '#eab308', fg: '#0f172a', border: '#fef08a' },
+    chase:      { label: 'CHASE',      bg: '#c2410c', fg: '#fef3c7', border: '#fb923c' },
+  };
   const baseDialTexCache = new Map();
-  function drawBaseDialIcon(ctx, slot, cx, cy, r, fg) {
+
+  function drawBaseDialIcon(ctx, slot, cx, cy, r, fg, bp) {
     ctx.save();
     ctx.translate(cx, cy);
+    ctx.scale(0.83, 1.0);
     ctx.fillStyle = fg;
     ctx.strokeStyle = fg;
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = Math.max(2.2, r * 0.16);
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
     if (slot === 'SPD') {
-      ctx.beginPath();
-      ctx.moveTo(-r * 0.95, -r * 0.55); ctx.lineTo(r * 0.15, -r * 0.55); ctx.lineTo(r * 0.95, 0);
-      ctx.lineTo(r * 0.15, r * 0.55); ctx.lineTo(-r * 0.95, r * 0.55); ctx.lineTo(-r * 0.35, 0);
-      ctx.closePath(); ctx.fill();
+      if (bp && bp.moveSymbol === 'wing') {
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.95, r * 0.42);
+        ctx.quadraticCurveTo(-r * 0.25, -r * 0.88, r * 0.96, -r * 0.72);
+        ctx.lineTo(r * 0.34, -r * 0.08); ctx.lineTo(r * 0.78, 0.0);
+        ctx.lineTo(r * 0.18, r * 0.34); ctx.lineTo(r * 0.56, r * 0.48);
+        ctx.quadraticCurveTo(-r * 0.20, r * 0.78, -r * 0.95, r * 0.42);
+        ctx.closePath(); ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.85, -r * 0.65); ctx.lineTo(-r * 0.12, -r * 0.65);
+        ctx.lineTo(0, r * 0.05); ctx.lineTo(r * 0.92, r * 0.12);
+        ctx.quadraticCurveTo(r * 0.98, r * 0.68, r * 0.45, r * 0.68);
+        ctx.lineTo(-r * 0.85, r * 0.68); ctx.closePath(); ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-r * 1.15, -r * 0.25); ctx.lineTo(-r * 0.65, -r * 0.25);
+        ctx.moveTo(-r * 1.08, r * 0.18); ctx.lineTo(-r * 0.65, r * 0.18);
+        ctx.stroke();
+      }
     } else if (slot === 'ATK') {
-      ctx.beginPath(); ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.70, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.30, 0, Math.PI * 2); ctx.fill();
       for (let k = 0; k < 4; k++) {
         const a = (k * Math.PI) / 2;
         ctx.beginPath(); ctx.moveTo(Math.cos(a) * r * 0.48, Math.sin(a) * r * 0.48);
         ctx.lineTo(Math.cos(a) * r * 1.02, Math.sin(a) * r * 1.02); ctx.stroke();
       }
     } else if (slot === 'DEF') {
+      const traceShield = (s) => {
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 0.92 * s); ctx.lineTo(r * 0.84 * s, -r * 0.56 * s);
+        ctx.lineTo(r * 0.74 * s, r * 0.14 * s);
+        ctx.quadraticCurveTo(r * 0.42 * s, r * 0.74 * s, 0, r * 0.96 * s);
+        ctx.quadraticCurveTo(-r * 0.42 * s, r * 0.74 * s, -r * 0.74 * s, r * 0.14 * s);
+        ctx.lineTo(-r * 0.84 * s, -r * 0.56 * s); ctx.closePath();
+      };
+      if (bp && bp.defenseSymbol === 'indomitable') {
+        traceShield(1.06); ctx.stroke();
+        traceShield(0.72); ctx.fill();
+      } else {
+        traceShield(0.95); ctx.fill();
+      }
+    } else if (bp && bp.damageSymbol === 'giant') {
       ctx.beginPath();
-      ctx.moveTo(0, -r * 0.92); ctx.lineTo(r * 0.82, -r * 0.58); ctx.lineTo(r * 0.72, r * 0.12);
-      ctx.quadraticCurveTo(r * 0.42, r * 0.72, 0, r * 0.96);
-      ctx.quadraticCurveTo(-r * 0.42, r * 0.72, -r * 0.72, r * 0.12);
-      ctx.lineTo(-r * 0.82, -r * 0.58); ctx.closePath(); ctx.fill();
+      for (let i = 0; i < 12; i++) {
+        const ang = (i * Math.PI) / 6 - Math.PI / 2;
+        const rad = i % 2 === 0 ? r * 1.02 : r * 0.54;
+        if (i === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+        else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+      }
+      ctx.closePath(); ctx.fill();
     } else {
       ctx.beginPath();
       for (let i = 0; i < 16; i++) {
@@ -2324,113 +2412,323 @@
     }
     ctx.restore();
   }
-  function getBaseDialTexture(bpId, clickIdx, isKo) {
-    const key = `${bpId}:${isKo ? 'KO' : clickIdx}`;
+
+  function drawBaseBolt(ctx, cx, cy, h, fill = '#facc15') {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(0.83, 1.0);
+    const s = h * 0.5;
+    ctx.fillStyle = fill;
+    ctx.strokeStyle = '#713f12';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(s * 0.16, -s); ctx.lineTo(-s * 0.56, s * 0.08); ctx.lineTo(s * 0.02, s * 0.08);
+    ctx.lineTo(-s * 0.22, s); ctx.lineTo(s * 0.58, -s * 0.12); ctx.lineTo(0.0, -s * 0.12);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawBaseFaction(ctx, faction, cx, cy, r, accent) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(0.83, 1.0);
+    const grad = ctx.createRadialGradient(-r * 0.25, -r * 0.25, r * 0.12, 0, 0, r);
+    grad.addColorStop(0, '#1e293b'); grad.addColorStop(1, '#090d16');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = accent; ctx.lineWidth = 5; ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.86, 0, Math.PI * 2); ctx.stroke();
+
+    ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (faction === 'avengers') {
+      ctx.font = `900 ${Math.round(r * 1.25)}px "Segoe UI", system-ui, sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('A', 0, r * 0.06);
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(-r * 0.52, r * 0.14); ctx.lineTo(r * 0.55, r * 0.14); ctx.lineTo(r * 0.36, -r * 0.02); ctx.stroke();
+    } else if (faction === 'spider') {
+      ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3;
+      for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * r * 0.74, Math.sin(a) * r * 0.74); ctx.stroke(); }
+      for (const rr of [0.30, 0.56]) { ctx.beginPath(); ctx.arc(0, 0, r * rr, 0, Math.PI * 2); ctx.stroke(); }
+      ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.16, r * 0.24, 0, 0, Math.PI * 2); ctx.fill();
+    } else if (faction === 'xmen') {
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.moveTo(-r * 0.48, -r * 0.48); ctx.lineTo(r * 0.48, r * 0.48); ctx.moveTo(r * 0.48, -r * 0.48); ctx.lineTo(-r * 0.48, r * 0.48); ctx.stroke();
+    } else if (faction === 'latveria') {
+      ctx.fillStyle = '#22c55e';
+      ctx.beginPath(); ctx.moveTo(-r * 0.52, r * 0.36); ctx.lineTo(-r * 0.58, -r * 0.28); ctx.lineTo(-r * 0.20, r * 0.02);
+      ctx.lineTo(0, -r * 0.52); ctx.lineTo(r * 0.20, r * 0.02); ctx.lineTo(r * 0.58, -r * 0.28); ctx.lineTo(r * 0.52, r * 0.36); ctx.closePath();
+      ctx.fill(); ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3; ctx.stroke();
+    } else if (faction === 'brotherhood') {
+      ctx.strokeStyle = '#e879f9'; ctx.lineWidth = 6.5;
+      ctx.beginPath(); ctx.moveTo(-r * 0.50, r * 0.42); ctx.lineTo(-r * 0.50, -r * 0.38); ctx.lineTo(0, r * 0.12);
+      ctx.lineTo(r * 0.50, -r * 0.38); ctx.lineTo(r * 0.50, r * 0.42); ctx.stroke();
+    } else if (faction === 'symbiote') {
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.moveTo(0, -r * 0.56); ctx.lineTo(r * 0.24, 0); ctx.lineTo(0, r * 0.58); ctx.lineTo(-r * 0.24, 0); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.5;
+      for (const sgn of [-1, 1]) for (const dy of [-0.30, 0.0, 0.30]) { ctx.beginPath(); ctx.moveTo(sgn * r * 0.16, r * dy); ctx.lineTo(sgn * r * 0.62, r * (dy - 0.18)); ctx.stroke(); }
+    } else if (faction === 'asgard') {
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 6;
+      for (const sgn of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sgn * r * 0.18, r * 0.36); ctx.quadraticCurveTo(sgn * r * 0.62, r * 0.05, sgn * r * 0.42, -r * 0.56); ctx.stroke(); }
+      ctx.fillStyle = '#34d399'; ctx.beginPath(); ctx.arc(0, r * 0.24, r * 0.20, 0, Math.PI * 2); ctx.fill();
+    } else if (faction === 'sinister') {
+      ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(0, r * 0.08, r * 0.52, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#22c55e'; ctx.fillRect(-r * 0.08, -r * 0.62, r * 0.16, r * 0.24);
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath(); ctx.moveTo(-r * 0.28, -r * 0.04); ctx.lineTo(-r * 0.08, 0.02); ctx.lineTo(-r * 0.22, r * 0.14);
+      ctx.moveTo(r * 0.28, -r * 0.04); ctx.lineTo(r * 0.08, 0.02); ctx.lineTo(r * 0.22, r * 0.14); ctx.fill();
+    } else {
+      const stoneCols = ['#a855f7', '#3b82f6', '#ef4444', '#f97316', '#22c55e', '#facc15'];
+      for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 3 - Math.PI / 2; ctx.fillStyle = stoneCols[i]; ctx.beginPath(); ctx.arc(Math.cos(a) * r * 0.46, Math.sin(a) * r * 0.46, r * 0.18, 0, Math.PI * 2); ctx.fill(); }
+      ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(0, 0, r * 0.20, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function getBaseDialTexture(bpId, clickIdx, isKo, mods = null) {
+    const sd = mods ? (mods.speed || 0) : 0;
+    const ad = mods ? (mods.attack || 0) : 0;
+    const dd = mods ? (mods.defense || 0) : 0;
+    const gd = mods ? (mods.damage || 0) : 0;
+    const ow = mods && mods.outwit ? mods.outwit : '';
+    const key = `${bpId}:${isKo ? 'KO' : clickIdx}:${sd},${ad},${dd},${gd},${ow}`;
     let tex = baseDialTexCache.get(key);
     if (tex) return tex;
 
     const bp = ROSTER[bpId];
     const c = document.createElement('canvas');
-    c.width = 512; c.height = 96;
+    c.width = 2048; c.height = 128;
     const ctx = c.getContext('2d');
-    const w = 512, h = 96;
+    ctx.scale(0.5, 0.5); // Exact 1:1 coordinate parity with Desktop 4096x256 layout!
+    const W = 4096, H = 256;
+    const phiToX = (deg) => ((deg + 130) / 360) * W;
     const rRect = (x, y, rw, rh, rad) => {
       ctx.beginPath();
       if (ctx.roundRect) ctx.roundRect(x, y, rw, rh, rad); else ctx.rect(x, y, rw, rh);
     };
 
-    ctx.fillStyle = '#070a11';
-    ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = '#334155';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(1, 1, w - 2, h - 2);
-
-    const click = bp && !isKo ? bp.dial[clickIdx] : null;
-    if (!click) {
-      ctx.fillStyle = '#991b1b';
-      rRect(6, 6, w - 12, h - 12, 7); ctx.fill();
-      ctx.strokeStyle = '#fca5a5'; ctx.lineWidth = 2.5; ctx.stroke();
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '900 56px "Segoe UI", system-ui, sans-serif';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('K . O .', w * 0.5, h * 0.5 + 2);
-      tex = uploadCanvasTexture(c, false);
-      baseDialTexCache.set(key, tex);
-      return tex;
-    }
-
-    const remaining = bp.dial.length - clickIdx;
-    const clickBg = remaining <= 1 ? '#dc2626' : remaining <= 2 ? '#d97706' : '#111827';
-    const clickX = 7, clickW = 62, padY = 6, boxH = h - padY * 2;
-    ctx.fillStyle = clickBg;
-    rRect(clickX, padY, clickW, boxH, 6); ctx.fill();
-    ctx.strokeStyle = clickIdx === 0 ? '#22c55e' : '#475569';
-    ctx.lineWidth = clickIdx === 0 ? 3 : 1.5; ctx.stroke();
-    if (clickIdx === 0) {
-      ctx.fillStyle = '#22c55e';
-      rRect(clickX + 2, padY + 2, 6, boxH - 4, 3); ctx.fill();
-    }
-    ctx.fillStyle = clickIdx === 0 ? '#86efac' : '#cbd5e1';
-    ctx.font = '800 12px "Segoe UI", system-ui, sans-serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    ctx.fillText('CLK', clickX + clickW * 0.5 + (clickIdx === 0 ? 2 : 0), padY + 6);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '900 46px "Segoe UI", system-ui, sans-serif';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(String(click.n), clickX + clickW * 0.5 + (clickIdx === 0 ? 2 : 0), padY + boxH * 0.62);
-
-    const cells = [
-      ['SPD', click.s, click.sp],
-      ['ATK', click.a, click.ap],
-      ['DEF', click.d, click.dp],
-      ['DMG', click.g, click.gp],
-    ];
-    const startX = 75, cellW = 104, gap = 5;
-    cells.forEach(([label, val, pid], idx) => {
-      const x = startX + idx * (cellW + gap);
-      const pm = pid ? POWERS[pid] : null;
-      const isDark = pm && (pm.bg === '#1e293b' || pm.bg === '#0f172a');
-      const bg = pm ? (isDark ? '#0f172a' : pm.bg) : '#f8fafc';
-      const fg = pm ? pm.fg : '#090d16';
-
-      ctx.fillStyle = bg;
-      rRect(x, padY, cellW, boxH, 7); ctx.fill();
-      const sheen = ctx.createLinearGradient(x, padY, x, padY + boxH * 0.45);
-      sheen.addColorStop(0, 'rgba(255,255,255,0.24)');
-      sheen.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = sheen;
-      rRect(x + 1, padY + 1, cellW - 2, boxH * 0.45, 6); ctx.fill();
-
-      ctx.strokeStyle = isDark ? '#f8fafc' : 'rgba(15,23,42,0.35)';
-      ctx.lineWidth = isDark ? 2.5 : 1.5;
-      rRect(x + 0.75, padY + 0.75, cellW - 1.5, boxH - 1.5, 6.5); ctx.stroke();
-
-      ctx.globalAlpha = 0.92;
-      drawBaseDialIcon(ctx, label, x + cellW * 0.31, padY + 14, 7.5, fg);
-      ctx.fillStyle = fg;
-      ctx.font = '900 13px "Segoe UI", system-ui, sans-serif';
-      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      ctx.fillText(label, x + cellW * 0.43, padY + 15);
-
-      ctx.globalAlpha = 1.0;
-      ctx.font = '900 54px "Segoe UI", system-ui, sans-serif';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      if (fg === '#ffffff' || fg === '#f8fafc') {
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = 'rgba(0,0,0,0.38)';
-        ctx.strokeText(String(val), x + cellW * 0.5, padY + boxH * 0.66);
+    const drawAperture = (winX, winY, winW, winH) => {
+      ctx.fillStyle = '#060911';
+      ctx.fillRect(winX, winY, winW, winH);
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 3;
+      ctx.strokeRect(winX + 1.5, winY + 1.5, winW - 3, winH - 3);
+      const padX = 12, padY = 10, innerH = winH - padY * 2;
+      const click = bp && !isKo ? bp.dial[clickIdx] : null;
+      if (!click) {
+        ctx.fillStyle = '#991b1b';
+        rRect(winX + padX, winY + padY, winW - padX * 2, innerH, 12); ctx.fill();
+        ctx.strokeStyle = '#fca5a5'; ctx.lineWidth = 5; ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 ${Math.round(innerH * 0.62)}px "Segoe UI", system-ui, sans-serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('K . O .', winX + winW * 0.5, winY + winH * 0.5 + 3);
+        return;
       }
-      ctx.fillStyle = fg;
-      ctx.fillText(String(val), x + cellW * 0.5, padY + boxH * 0.66);
-    });
+
+      const remaining = bp.dial.length - clickIdx;
+      const clickBg = remaining <= 1 ? '#dc2626' : remaining <= 2 ? '#d97706' : '#111827';
+      const clickX = winX + padX, clickW = Math.round(winW * 0.125);
+      ctx.fillStyle = clickBg;
+      rRect(clickX, winY + padY, clickW, innerH, 11); ctx.fill();
+      ctx.strokeStyle = clickIdx === 0 ? '#22c55e' : '#475569';
+      ctx.lineWidth = clickIdx === 0 ? 5 : 2.5; ctx.stroke();
+      if (clickIdx === 0) {
+        ctx.fillStyle = '#22c55e';
+        rRect(clickX + 4, winY + padY + 4, 12, innerH - 8, 5); ctx.fill();
+      }
+      const clkShift = clickIdx === 0 ? 5 : 0;
+      ctx.fillStyle = clickIdx === 0 ? '#86efac' : '#cbd5e1';
+      ctx.font = `800 ${Math.round(innerH * 0.14)}px "Segoe UI", system-ui, sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText('CLK', clickX + clickW * 0.5 + clkShift, winY + padY + 9);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `900 ${Math.round(innerH * 0.54)}px "Segoe UI", system-ui, sans-serif`;
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(click.n), clickX + clickW * 0.5 + clkShift, winY + padY + innerH * 0.62);
+
+      const cells = [
+        ['SPD', click.s, sd, click.sp],
+        ['ATK', click.a, ad, click.ap],
+        ['DEF', click.d, dd, click.dp],
+        ['DMG', click.g, gd, click.gp],
+      ];
+      const startX = clickX + clickW + 12, gap = 10;
+      const availW = winX + winW - padX - startX;
+      const cellW = Math.floor((availW - gap * 3) / 4);
+      cells.forEach(([label, baseVal, delta, pid], idx) => {
+        const x = startX + idx * (cellW + gap), y = winY + padY;
+        const effVal = Math.max(label === 'DMG' ? 1 : 0, baseVal + delta);
+        const pm = pid ? POWERS[pid] : null;
+        const isOut = !!(pid && ow && ow === pid);
+        const isDark = pm && (pm.bg === '#1e293b' || pm.bg === '#0f172a');
+        const bg = pm ? (isDark ? '#0f172a' : pm.bg) : '#f8fafc';
+        const fg = pm ? pm.fg : '#090d16';
+
+        ctx.fillStyle = bg; rRect(x, y, cellW, innerH, 12); ctx.fill();
+        const sheen = ctx.createLinearGradient(x, y, x, y + innerH * 0.44);
+        sheen.addColorStop(0, 'rgba(255,255,255,0.24)'); sheen.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = sheen; rRect(x + 2, y + 2, cellW - 4, innerH * 0.44, 10); ctx.fill();
+
+        ctx.strokeStyle = isOut ? '#f43f5e' : isDark ? '#f8fafc' : 'rgba(15,23,42,0.38)';
+        ctx.lineWidth = isOut || isDark ? 4.5 : 2.5;
+        rRect(x + 1.5, y + 1.5, cellW - 3, innerH - 3, 11); ctx.stroke();
+
+        ctx.globalAlpha = 0.94;
+        const iconR = Math.max(12, innerH * 0.088);
+        drawBaseDialIcon(ctx, label, x + cellW * 0.28, y + innerH * 0.16, iconR, fg, bp);
+        ctx.fillStyle = fg;
+        ctx.font = `900 ${Math.round(innerH * 0.145)}px "Segoe UI", system-ui, sans-serif`;
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText(label, x + cellW * 0.41, y + innerH * 0.17);
+
+        ctx.globalAlpha = 1.0;
+        ctx.font = `900 ${Math.round(innerH * 0.62)}px "Segoe UI", system-ui, sans-serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        if (fg === '#ffffff' || fg === '#f8fafc') {
+          ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,0.42)';
+          ctx.strokeText(String(effVal), x + cellW * 0.5, y + innerH * 0.64);
+        }
+        ctx.fillStyle = fg;
+        ctx.fillText(String(effVal), x + cellW * 0.5, y + innerH * 0.64);
+
+        if (delta !== 0) {
+          const bw = 54, bh = 34, bx = x + cellW - bw - 6, by = y + 6;
+          ctx.fillStyle = delta > 0 ? '#16a34a' : '#dc2626';
+          rRect(bx, by, bw, bh, 7); ctx.fill();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '900 22px "Segoe UI", system-ui, sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(delta > 0 ? `+${delta}` : String(delta), bx + bw * 0.5, by + bh * 0.5 + 1);
+        }
+        if (isOut) {
+          ctx.save(); ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(x + 14, y + 14); ctx.lineTo(x + cellW - 14, y + innerH - 14);
+          ctx.moveTo(x + cellW - 14, y + 14); ctx.lineTo(x + 14, y + innerH - 14); ctx.stroke(); ctx.restore();
+        }
+      });
+    };
+
+    // 1. Matte-black collector Oreo base background + accent hairlines
+    const baseGrad = ctx.createLinearGradient(0, 0, 0, H);
+    baseGrad.addColorStop(0, '#141925'); baseGrad.addColorStop(0.5, '#0b0f18'); baseGrad.addColorStop(1, '#070a11');
+    ctx.fillStyle = baseGrad; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = bp ? bp.ring : '#3b82f6'; ctx.globalAlpha = 0.72; ctx.fillRect(0, 14, W, 5); ctx.globalAlpha = 1.0;
+    ctx.fillStyle = 'rgba(226,232,240,0.35)'; ctx.fillRect(0, H - 18, W, 3);
+
+    // 2. Left Flank: Team Ability Medallion + Rarity Tab + Collector #
+    if (bp) {
+      const rlX0 = phiToX(-126), rlX1 = phiToX(-93);
+      drawBaseFaction(ctx, bp.faction, rlX0 + 96, H * 0.52, 74, bp.ring);
+      const infoX = rlX0 + 188, infoW = rlX1 - infoX - 10;
+      ctx.fillStyle = '#94a3b8'; ctx.font = '800 22px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText('TEAM ABILITY', infoX, 38);
+      ctx.fillStyle = '#f8fafc'; ctx.font = '900 34px "Segoe UI", system-ui, sans-serif';
+      ctx.fillText(bp.factionName || 'HERO', infoX, 68, infoW);
+      ['SPD', 'DEF', 'DMG'].forEach((slot, i) => {
+        const px = infoX + i * 61;
+        if (px + 54 > rlX1 + 6) return;
+        ctx.fillStyle = '#141c2c'; rRect(px, 128, 54, 70, 10); ctx.fill();
+        ctx.strokeStyle = 'rgba(148,163,184,0.45)'; ctx.lineWidth = 2.5; ctx.stroke();
+        drawBaseDialIcon(ctx, slot, px + 27, 163, 19, '#e2e8f0', bp);
+      });
+
+      const flX0 = phiToX(-87), flX1 = phiToX(-51.5), flW = flX1 - flX0;
+      const rStyle = RARITY_STYLES[bp.rarity] || RARITY_STYLES.rare;
+      ctx.fillStyle = rStyle.bg; rRect(flX0 + 12, 30, flW - 24, 52, 10); ctx.fill();
+      ctx.strokeStyle = rStyle.border; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = rStyle.fg; ctx.font = '900 28px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(rStyle.label, flX0 + flW * 0.5, 57);
+
+      const numRowY = 136;
+      ctx.save(); ctx.translate(flX0 + 62, numRowY); ctx.scale(0.83, 1.0);
+      ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(30, -20); ctx.lineTo(26, 12);
+      ctx.quadraticCurveTo(0, 36, 0, 38); ctx.quadraticCurveTo(0, 36, -26, 12); ctx.lineTo(-30, -20); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#facc15'; ctx.font = '900 22px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('HT', 0, 1); ctx.restore();
+
+      ctx.fillStyle = '#ffffff'; ctx.font = '900 66px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(`#${bp.collectorNumber || '001'}`, flX0 + 106, numRowY + 2);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '800 24px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(`${bp.setCode || 'HT01'}  •  ${bp.dial.length} CLICKS  •  ${bp.team === 'heroes' ? 'HERO' : 'VILLAIN'}`, flX0 + flW * 0.5, 206);
+    }
+
+    // 3. Front Combat Dial Aperture (-46.5° to +46.5°)
+    drawAperture(Math.round(phiToX(-46.5)), 18, Math.round(phiToX(46.5)) - Math.round(phiToX(-46.5)), H - 36);
+
+    // 4. Right Flank: Nameplate + Points + Range & Lightning Bolts
+    if (bp) {
+      const frX0 = phiToX(51.5), frX1 = phiToX(87), frW = frX1 - frX0;
+      ctx.fillStyle = '#111827'; rRect(frX0 + 10, 32, frW - 20, 188, 14); ctx.fill();
+      ctx.strokeStyle = bp.ring; ctx.lineWidth = 4; ctx.stroke();
+      ctx.fillStyle = bp.ring; rRect(frX0 + 14, 36, frW - 28, 30, 8); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.font = '900 19px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(bp.team === 'heroes' ? 'HERO TABLETOP • HERO' : 'HERO TABLETOP • VILLAIN', frX0 + frW * 0.5, 51);
+      ctx.font = '900 62px "Segoe UI", system-ui, sans-serif';
+      ctx.fillText(bp.name.toUpperCase(), frX0 + frW * 0.5, 124, frW - 44);
+      ctx.fillStyle = '#cbd5e1'; ctx.font = '700 24px "Segoe UI", system-ui, sans-serif';
+      ctx.fillText(bp.title.toUpperCase(), frX0 + frW * 0.5, 184, frW - 44);
+
+      const rrX0 = phiToX(93), rrX1 = phiToX(126), rrW = rrX1 - rrX0, halfW = (rrW - 24) * 0.5;
+      const ptX = rrX0 + 8;
+      ctx.fillStyle = '#111827'; rRect(ptX, 34, halfW, 184, 14); ctx.fill();
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4; ctx.stroke();
+      ctx.fillStyle = '#facc15'; ctx.font = '900 24px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText('POINTS', ptX + halfW * 0.5, 48);
+      ctx.fillStyle = '#ffffff'; ctx.font = '900 84px "Segoe UI", system-ui, sans-serif'; ctx.textBaseline = 'middle';
+      ctx.fillText(String(bp.points), ptX + halfW * 0.5, 134);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '800 20px "Segoe UI", system-ui, sans-serif';
+      ctx.fillText('FORCE COST', ptX + halfW * 0.5, 196);
+
+      const rngX = ptX + halfW + 10;
+      ctx.fillStyle = '#111827'; rRect(rngX, 34, halfW, 184, 14); ctx.fill();
+      ctx.strokeStyle = bp.range > 0 ? '#38bdf8' : '#f97316'; ctx.lineWidth = 4; ctx.stroke();
+      ctx.fillStyle = bp.range > 0 ? '#7dd3fc' : '#fdba74'; ctx.font = '900 24px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText('RANGE', rngX + halfW * 0.5, 48);
+      if (bp.range > 0) {
+        ctx.fillStyle = '#ffffff'; ctx.font = '900 86px "Segoe UI", system-ui, sans-serif'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(bp.range), rngX + halfW * 0.36, 134);
+        const bolts = Math.max(1, Math.min(3, bp.targets || 1));
+        for (let b = 0; b < bolts; b++) drawBaseBolt(ctx, rngX + halfW * 0.72 + b * 22, 132, 66, '#facc15');
+        ctx.fillStyle = '#94a3b8'; ctx.font = '800 20px "Segoe UI", system-ui, sans-serif';
+        ctx.fillText(`${bolts} TARGET${bolts > 1 ? 'S' : ''}`, rngX + halfW * 0.5, 196);
+      } else {
+        ctx.fillStyle = '#ffffff'; ctx.font = '900 84px "Segoe UI", system-ui, sans-serif'; ctx.textBaseline = 'middle';
+        ctx.fillText('0', rngX + halfW * 0.5, 134);
+        ctx.fillStyle = '#fb923c'; ctx.font = '900 21px "Segoe UI", system-ui, sans-serif';
+        ctx.fillText('CLOSE COMBAT', rngX + halfW * 0.5, 196);
+      }
+    }
+
+    // 5. Rear Combat Dial Aperture (+133.5° to +226.5°): Compact Nameplate + Full Live Dial
+    const bX0 = Math.round(phiToX(133.5)), bX1 = Math.round(phiToX(226.5)), bW = bX1 - bX0;
+    if (bp) {
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(bX0, 18, bW, 42);
+      ctx.fillStyle = bp.ring; ctx.fillRect(bX0, 18, bW, 5);
+      ctx.fillStyle = '#f8fafc'; ctx.font = '900 26px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const rngTxt = bp.range > 0 ? `RNG ${bp.range} ⚡` : 'MELEE';
+      ctx.fillText(`${bp.name.toUpperCase()}   •   #${bp.collectorNumber || '001'}   •   ${bp.points} PTS   •   ${rngTxt}`, bX0 + bW * 0.5, 41, bW - 24);
+    }
+    drawAperture(bX0, 60, bW, H - 78);
+
+    // 6. Crisp 180° Front-Arc White Ticks at -90° and +90°
+    for (const arcDeg of [-90, 90]) {
+      const ax = Math.round(phiToX(arcDeg));
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(ax - 3, 14, 6, H - 28);
+    }
 
     tex = uploadCanvasTexture(c, false);
     baseDialTexCache.set(key, tex);
     return tex;
   }
 
-  function drawCurvedBaseDials(vpMat, x, y, z, rotY, scale, bpId, clickIdx, isKo) {
-    const tex = getBaseDialTexture(bpId, clickIdx, isKo);
+  function drawCurvedBaseDials(vpMat, x, y, z, rotY, scale, bpId, clickIdx, isKo, mods = null) {
+    const tex = getBaseDialTexture(bpId, clickIdx, isKo, mods);
     gl.useProgram(texProg);
     gl.uniformMatrix4fv(texLoc.uViewProj, false, vpMat);
     gl.uniform1i(texLoc.uMode, 4);
@@ -2439,11 +2737,8 @@
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.bindVertexArray(curvedDialStrip.vao);
-    // Front aperture (rotY) & Rear aperture (rotY + PI)
+    // Single draw call renders full 360° Oreo collector collar (Front & Rear Dials + Flanks!)
     mat4TRS(tmpMat4A, x, y, z, 0, rotY, 0, scale, scale, scale);
-    gl.uniformMatrix4fv(texLoc.uModel, false, tmpMat4A);
-    gl.drawElements(gl.TRIANGLES, curvedDialStrip.count, gl.UNSIGNED_SHORT, 0);
-    mat4TRS(tmpMat4A, x, y, z, 0, rotY + Math.PI, 0, scale, scale, scale);
     gl.uniformMatrix4fv(texLoc.uModel, false, tmpMat4A);
     gl.drawElements(gl.TRIANGLES, curvedDialStrip.count, gl.UNSIGNED_SHORT, 0);
   }
@@ -3560,13 +3855,24 @@
     }
 
     // =======================================================================
-    // WEBGL2 PASS 2B: PHYSICAL CURVED 3D BASE COMBAT-DIAL WINDOWS (FRONT & REAR)
+    // WEBGL2 PASS 2B: FULL 360° OREO COLLECTOR BASE COLLAR (FRONT/REAR DIALS + COLLECTOR FLANKS)
     // =======================================================================
     for (const f of state.figures) {
       const r = rigs.get(f.id);
       if (!r || !r.visible) continue;
       const baseRot = r.facing + r.dialTwist;
-      drawCurvedBaseDials(viewProjMat, r.x, r.y, r.z, baseRot, r.scale, f.bpId, r.displayClick, r.displayKo);
+      let figMods = null;
+      for (const m of state.mods) {
+        if (m.targetId !== f.id) continue;
+        if (!figMods) figMods = { speed: 0, attack: 0, defense: 0, damage: 0, outwit: '' };
+        figMods[m.stat] = (figMods[m.stat] || 0) + m.delta;
+      }
+      const ow = state.outwits.find(o => o.targetId === f.id);
+      if (ow) {
+        if (!figMods) figMods = { speed: 0, attack: 0, defense: 0, damage: 0, outwit: '' };
+        figMods.outwit = ow.powerId;
+      }
+      drawCurvedBaseDials(viewProjMat, r.x, r.y, r.z, baseRot, r.scale, f.bpId, r.displayClick, r.displayKo, figMods);
     }
 
     // =======================================================================
@@ -3615,14 +3921,14 @@
       const r = rigs.get(f.id);
       if (!r || !r.visible || f.ko) continue;
       if (f.id === selectedId && !inspectMode) {
-        const s = (1.06 + Math.sin(elapsed * 5.0) * 0.05) * r.scale;
+        const s = (1.11 + Math.sin(elapsed * 5.0) * 0.05) * r.scale;
         mat4TRS(tmpMat4A, r.x, r.y + 0.015, r.z, 0, 0, 0, s, 1, s);
         gl.uniformMatrix4fv(texLoc.uModel, false, tmpMat4A);
         gl.uniform4f(texLoc.uColor, 0.98, 0.80, 0.08, 0.95);
         gl.drawElements(gl.TRIANGLES, unitQuad.count, gl.UNSIGNED_SHORT, 0);
       }
       if (targetSet.has(f.id)) {
-        const s = (1.12 + Math.sin(elapsed * 7.5) * 0.07) * r.scale;
+        const s = (1.17 + Math.sin(elapsed * 7.5) * 0.07) * r.scale;
         const col = mode === 'perplex_target' ? [0.52, 0.80, 0.09] : mode === 'outwit_target' ? [0.96, 0.25, 0.37] : [0.94, 0.27, 0.27];
         mat4TRS(tmpMat4A, r.x, r.y + 0.018, r.z, 0, 0, 0, s, 1, s);
         gl.uniformMatrix4fv(texLoc.uModel, false, tmpMat4A);

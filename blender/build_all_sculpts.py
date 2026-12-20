@@ -158,74 +158,74 @@ def _add_curved_cone_slab(
 
 def build_clix_base(models_dir, mobile_dir):
     clear_scene()
-    m_plastic = make_pbr_mat("ClixBlackPlastic", "#13161e", metallic=0.10, roughness=0.25, coat=0.38, mobile_mat_type=0)
-    m_inner = make_pbr_mat("ClixInnerDeck", "#1e2330", metallic=0.14, roughness=0.48, mobile_mat_type=0)
-    m_ring = make_pbr_mat("ClixTeamRing", "#3b82f6", metallic=0.45, roughness=0.22, coat=0.45, mobile_mat_type=1)
-    m_trim = make_pbr_mat("ClixWindowTrim", "#d5deea", metallic=0.84, roughness=0.22, mobile_mat_type=1)
-    m_recess = make_pbr_mat("ClixWindowRecess", "#090c12", metallic=0.05, roughness=0.36, mobile_mat_type=0)
+    m_plastic = make_pbr_mat("ClixBlackPlastic", "#12151e", metallic=0.10, roughness=0.34, coat=0.22, mobile_mat_type=0)
+    m_inner = make_pbr_mat("ClixInnerDeck", "#1d2230", metallic=0.14, roughness=0.50, mobile_mat_type=0)
+    m_ring = make_pbr_mat("ClixTeamRing", "#3b82f6", metallic=0.42, roughness=0.24, coat=0.35, mobile_mat_type=1)
+    m_trim = make_pbr_mat("ClixWindowTrim", "#d8e1ee", metallic=0.84, roughness=0.22, mobile_mat_type=1)
+    m_arc = make_pbr_mat("ClixArcDivider", "#e2e8f0", metallic=0.65, roughness=0.28, mobile_mat_type=1)
 
-    # Exact conical combat-dial skirt parameters (mirrored in MiniatureRig.ts & mobile_webgl2_template.html!)
-    z0, r0 = 0.032, 0.440
-    z1, r1 = 0.132, 0.382
+    # Wide 47.6-deg "Oreo" collector combat-dial collar (mirrored in MiniatureRig.ts & mobile_webgl2_template.html!)
+    z0, r0 = 0.026, 0.466
+    z1, r1 = 0.140, 0.362
 
     objs = []
     objs.append(_add_loft_ring("BaseHousing", [
-        (0.0, 0.436, 0.436), (0.028, 0.442, 0.442), (z0, r0, r0),
-        (z1, r1, r1), (0.148, 0.370, 0.370),
-    ], m_plastic, segs=48))
-    for i in range(24):
-        a = 2.0 * math.pi * i / 24.0
+        (0.0, 0.460, 0.460), (0.022, 0.468, 0.468), (z0, r0, r0),
+        (z1, r1, r1), (0.149, 0.355, 0.355),
+    ], m_plastic, segs=64))
+    for i in range(28):
+        a = 2.0 * math.pi * i / 28.0
         objs.append(add_faceted_box(
             f"ClickTooth_{i}",
-            Vector((math.cos(a) * 0.441, math.sin(a) * 0.441, 0.015)),
-            (0.025, 0.022, 0.028),
+            Vector((math.cos(a) * 0.467, math.sin(a) * 0.467, 0.013)),
+            (0.022, 0.020, 0.025),
             Matrix.Rotation(a, 3, 'Z'),
-            m_plastic, bevel=0.003,
+            m_plastic, bevel=0.0025,
         ))
-    objs.append(_add_torus("TeamRing", 0.380, 0.015, m_ring, z=0.142))
-    objs.append(add_faceted_cylinder("TopPlinth", Vector((0, 0, 0.150)), 0.356, 0.348, 0.016, None, m_inner, segs=32, bevel=0.003))
+    objs.append(_add_torus("TeamRing", 0.360, 0.013, m_ring, z=0.145, major_seg=56))
+    objs.append(add_faceted_cylinder("TopPlinth", Vector((0, 0, 0.150)), 0.352, 0.346, 0.016, None, m_inner, segs=36, bevel=0.003))
 
-    # Curved hollow panoramic Hero-Tabletop combat dial bezels on BOTH front (phi=0) and back (phi=pi)
-    # so every figure's live click stats are legible in the 3D Showcase AND across both squads on the board!
-    phi_outer = math.radians(36.0)
-    phi_inner = math.radians(32.5)
-    v_bot_out, v_bot_in = 0.04, 0.115
-    v_top_in, v_top_out = 0.875, 0.945
+    # Molded panoramic metallic bezels framing Front (phi=0) & Rear (phi=pi) recessed combat-dial windows.
+    # The 360-deg printed collector collar sits cleanly at off=+0.0055, tucked inside these bezels (off_out=+0.0135)!
+    phi_outer = math.radians(49.5)
+    phi_inner = math.radians(46.5)
+    v_bot_out, v_bot_in = 0.030, 0.095
+    v_top_in, v_top_out = 0.905, 0.968
 
     for side_name, phi_c in (("Front", 0.0), ("Back", math.pi)):
-        # Bottom chrome sill
         objs.append(_add_curved_cone_slab(
             f"WindowBezel{side_name}Bot", z0, r0, z1, r1,
             phi_c - phi_outer, phi_c + phi_outer,
-            v_bot_out, v_bot_in, -0.006, 0.013, m_trim, u_segs=20,
+            v_bot_out, v_bot_in, -0.005, 0.0135, m_trim, u_segs=24,
         ))
-        # Top chrome lintel
         objs.append(_add_curved_cone_slab(
             f"WindowBezel{side_name}Top", z0, r0, z1, r1,
             phi_c - phi_outer, phi_c + phi_outer,
-            v_top_in, v_top_out, -0.006, 0.013, m_trim, u_segs=20,
+            v_top_in, v_top_out, -0.005, 0.0135, m_trim, u_segs=24,
         ))
-        # Left & right chrome side posts
         objs.append(_add_curved_cone_slab(
             f"WindowBezel{side_name}L", z0, r0, z1, r1,
             phi_c - phi_outer, phi_c - phi_inner,
-            v_bot_in, v_top_in, -0.006, 0.013, m_trim, u_segs=4,
+            v_bot_in, v_top_in, -0.005, 0.0135, m_trim, u_segs=4,
         ))
         objs.append(_add_curved_cone_slab(
             f"WindowBezel{side_name}R", z0, r0, z1, r1,
             phi_c + phi_inner, phi_c + phi_outer,
-            v_bot_in, v_top_in, -0.006, 0.013, m_trim, u_segs=4,
+            v_bot_in, v_top_in, -0.005, 0.0135, m_trim, u_segs=4,
         ))
-        # Dark recessed backing plate strictly behind the live dial strip (+0.002 vs strip at +0.0075!)
+
+    # Molded 180-deg Front-Arc sightline divider ribs on Left (-90 deg) and Right (+90 deg) flanks
+    arc_half = math.radians(0.85)
+    for side_name, phi_arc in (("Left", -math.pi * 0.5), ("Right", math.pi * 0.5)):
         objs.append(_add_curved_cone_slab(
-            f"WindowRecess{side_name}", z0, r0, z1, r1,
-            phi_c - phi_inner - 0.01, phi_c + phi_inner + 0.01,
-            v_bot_in - 0.01, v_top_in + 0.01, -0.005, 0.002, m_recess, u_segs=18,
+            f"FrontArcRib{side_name}", z0, r0, z1, r1,
+            phi_arc - arc_half, phi_arc + arc_half,
+            0.04, 0.96, -0.004, 0.0095, m_arc, u_segs=2,
         ))
 
-    objs.append(add_faceted_cylinder("FrontArrow", Vector((0, -0.340, 0.160)), 0.035, 0.004, 0.016, Matrix.Rotation(math.radians(-30), 3, 'Z'), m_ring, segs=3, bevel=0.0))
+    objs.append(add_faceted_cylinder("FrontArrow", Vector((0, -0.354, 0.159)), 0.036, 0.004, 0.016, Matrix.Rotation(math.radians(-30), 3, 'Z'), m_ring, segs=3, bevel=0.0))
 
-    export_hero_dual("clix_base", objs, models_dir, mobile_dir, mobile_target_tris=900)
+    export_hero_dual("clix_base", objs, models_dir, mobile_dir, mobile_target_tris=1100)
 
 
 def build_action_token(models_dir, mobile_dir):

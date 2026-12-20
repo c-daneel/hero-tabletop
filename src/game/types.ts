@@ -64,8 +64,29 @@ export type AttackStyle =
   | 'pumpkin_bomb'
   | 'infinity_beam';
 
+export type FigureRarity = 'common' | 'uncommon' | 'rare' | 'super_rare' | 'chase';
+
+export type FactionId =
+  | 'avengers'
+  | 'spider'
+  | 'xmen'
+  | 'latveria'
+  | 'brotherhood'
+  | 'symbiote'
+  | 'asgard'
+  | 'sinister'
+  | 'cosmic';
+
 export interface CharacterBlueprint {
   id: string;
+  collectorNumber: string;
+  setCode: string;
+  rarity: FigureRarity;
+  faction: FactionId;
+  factionName: string;
+  moveSymbol: 'wing' | 'boot';
+  defenseSymbol: 'indomitable' | 'shield';
+  damageSymbol: 'giant' | 'starburst';
   name: string;
   title: string;
   team: TeamId;
