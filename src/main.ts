@@ -753,7 +753,7 @@ function renderSquadStrip(container: HTMLElement, team: 'heroes' | 'villains'): 
     const pipsHtml = Array.from({ length: totalClicks }, (_, idx) => {
       const active = idx < remaining;
       const cls = !active ? 'spent' : remaining <= 1 ? 'crit' : remaining <= 2 ? 'warn' : '';
-      return `<span class="hp-pip ${cls}"></span>`;
+      return `<span class="hp-pip ${cls}"${totalClicks > 8 ? ' style="width:5px"' : ''}></span>`;
     }).join('');
 
     const tokensHtml = Array.from({ length: fig.actionTokens }, (_, idx) => {
@@ -868,6 +868,7 @@ function renderFigureCard(): void {
   const dialLabelRight = !isOwned ? 'Read-only (hidden clicks)' : 'Tap # to peek only';
 
   const symBadges = [
+    bp.cosmicEntity ? '✦ Power Cosmic' : '',
     hasFlight(fig) ? '✈ Fly' : '',
     indom ? '🛡 Indom' : '',
     isGiant(fig) ? '👊 Reach 2' : '',
@@ -891,7 +892,7 @@ function renderFigureCard(): void {
         <span>${dialLabelLeft}</span>
         <span>${dialLabelRight}</span>
       </div>
-      <div class="dial-strip">${dialSlotsHtml}</div>
+      <div class="dial-strip${bp.dial.length > 8 ? ' compact' : ''}">${dialSlotsHtml}</div>
     </div>
     <button id="btn-open-hero-card" class="btn-card-peek">🃏 Full Hero-Tabletop Card &amp; Abilities</button>
   `;
@@ -2051,7 +2052,7 @@ function renderCardHand(): void {
     <article class="hc-spotlight-card" id="hc-spotlight-card" data-card-id="${bp.id}">
       <div class="hc-card-banner" style="background:linear-gradient(135deg, ${bp.accentColor}dd, ${bp.secondaryColor}88)">
         <div class="hc-card-title-group">
-          <div class="hc-card-num">#${bp.collectorNumber} • ${bp.team === 'heroes' ? 'HERO' : 'VILLAIN'}${spotlightBadge}</div>
+          <div class="hc-card-num">#${bp.collectorNumber} • ${bp.cosmicEntity ? '✦ COSMIC ENTITY' : bp.team === 'heroes' ? 'HERO' : 'VILLAIN'}${spotlightBadge}</div>
           <div class="hc-card-name">${bp.name}</div>
           <div class="hc-card-sub">${bp.title}</div>
         </div>

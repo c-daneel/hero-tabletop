@@ -44,6 +44,18 @@ const MESH_NAMES = [
   'hero_captain_marvel',
   'hero_black_panther',
   'hero_deadpool',
+  // Wave 4: 8 new sculpted heroes/villains + 3 Colossal 300pt Cosmic Entities (#032..#042)
+  'villain_juggernaut',
+  'hero_she_hulk',
+  'hero_thing',
+  'hero_quicksilver',
+  'hero_valkyrie',
+  'hero_war_machine',
+  'villain_sandman',
+  'hero_mantis',
+  'villain_celestial',
+  'villain_galactus',
+  'villain_ego',
   'clix_base',
   'action_token',
   // 40 bespoke map-tailored terrain props (4 per arena across all 10 arenas!)

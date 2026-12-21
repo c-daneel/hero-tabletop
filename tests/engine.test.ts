@@ -27,6 +27,7 @@ import {
   hasRemainingFigureActions,
   hasRemainingTeamActions,
   hasTacticalFreeActions,
+  isCosmicEntity,
   isGiant,
   isIndomitable,
   needsBreakAway,
@@ -381,10 +382,10 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
     expect(hasRemainingCostedActions(st)).toBe(false);
   });
 
-  it('validates all 31 heroes & villains dials, collector numbers, and Wave 2/3 squad drafting', () => {
-    expect(ALL_HERO_IDS).toHaveLength(23);
-    expect(ALL_VILLAIN_IDS).toHaveLength(8);
-    expect(Object.keys(ROSTER)).toHaveLength(31);
+  it('validates all 42 heroes & villains dials, collector numbers, and Wave 2/3/4 squad drafting', () => {
+    expect(ALL_HERO_IDS).toHaveLength(29);
+    expect(ALL_VILLAIN_IDS).toHaveLength(13);
+    expect(Object.keys(ROSTER)).toHaveLength(42);
 
     const seenCollectors = new Set<string>();
     for (const bp of Object.values(ROSTER)) {
@@ -1155,9 +1156,98 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
     expect(mobileTemplateHtml).toContain('const hasFlight =');
     expect(mobileTemplateHtml).toContain('const isIndomitable =');
     expect(mobileTemplateHtml).toContain('const isGiant =');
+    expect(mobileTemplateHtml).toContain('const isCosmicEntity =');
     expect(mobileTemplateHtml).toContain('const needsBreakAway =');
     expect(mobileTemplateHtml).toContain('function getOutwitPowers(');
     expect(mobileTemplateHtml).toContain('function hasTacticalFreeActions(');
     expect(mobileTemplateHtml).toContain('action-subrow');
+  });
+
+  it('supports 300pt Colossal Cosmic Entities (Power Cosmic Outwit immunity, Colossal Stamina, 12-click dials, 3-target volleys) and Wave 4 heroes', () => {
+    // 1. All 3 Cosmic Entities cost 300pt, have 12-click dials, cosmicEntity flag, and Giant Reach
+    for (const id of ['villain_celestial', 'villain_galactus', 'villain_ego'] as const) {
+      const bp = ROSTER[id];
+      expect(bp.points).toBe(300);
+      expect(bp.cosmicEntity).toBe(true);
+      expect(bp.dial).toHaveLength(12);
+      expect(bp.moveSymbol).toBe('wing');
+      expect(bp.defenseSymbol).toBe('indomitable');
+    }
+    expect(ROSTER.hero_thing.faction).toBe('fantastic4');
+
+    // 2. Power Cosmic makes Cosmic Entities immune to Outwit (both getOutwittablePowers and resolveOutwit)
+    const stBoss = createInitialGameState(
+      'hotseat',
+      'manhattan',
+      ['hero_war_machine', 'hero_valkyrie', 'hero_mantis'],
+      ['villain_galactus'],
+      { heroPointLimit: 300, villainPointLimit: 300 },
+    );
+    const galactus = getFigure(stBoss, 'villain_galactus_1')!;
+    expect(isCosmicEntity(galactus)).toBe(true);
+    expect(getMaxTargets(galactus)).toBe(3);
+
+    const stOut = createInitialGameState(
+      'hotseat',
+      'alley',
+      ['villain_doom', 'hero_she_hulk', 'hero_quicksilver'],
+      ['villain_celestial'],
+      { heroPointLimit: 300, villainPointLimit: 300 },
+    );
+    const doom = getFigure(stOut, 'villain_doom_1')!; // Outwit on Click 1
+    const arishem = getFigure(stOut, 'villain_celestial_1')!;
+    doom.pos = { x: 2, y: 3 };
+    arishem.pos = { x: 2, y: 1 };
+    expect(getOutwittablePowers(stOut, arishem)).toEqual([]);
+    expect(getValidOutwitTargets(stOut, doom).some((t) => t.instanceId === arishem.instanceId)).toBe(false);
+    expect(resolveOutwit(stOut, doom.instanceId, arishem.instanceId)).toHaveLength(0);
+
+    // 3. Colossal Stamina: solo 300pt Cosmic Entity acts every single turn without ever reaching 2 action tokens or taking pushing damage!
+    stBoss.activeTeam = 'villains';
+    stBoss.actionsRemaining = getTeamTurnActionLimit(stBoss, 'villains');
+    expect(stBoss.actionsRemaining).toBe(1);
+    resolveMove(stBoss, galactus.instanceId, { x: 4, y: 2 });
+    expect(galactus.actionTokens).toBe(1);
+    expect(galactus.clickIndex).toBe(0);
+
+    // Next villain turn: Galactus acts AGAIN while already having 1 token -> stays at 1 token, 0 pushing damage!
+    endTurn(stBoss); // heroes
+    endTurn(stBoss); // villains turn 2
+    expect(galactus.actionTokens).toBe(1);
+    const turn2Evts = resolveMove(stBoss, galactus.instanceId, { x: 4, y: 3 });
+    expect(galactus.actionTokens).toBe(1);
+    expect(galactus.clickIndex).toBe(0);
+    expect(turn2Evts.some((e) => e.type === 'push_damage')).toBe(false);
+
+    // 4. Galactus 3-target Power Cosmic volley splits damage cleanly across 3 hit heroes!
+    const [wm, valk, mantis] = stBoss.figures.filter((f) => f.team === 'heroes');
+    galactus.pos = { x: 6, y: 2 };
+    galactus.actedThisTurn = false;
+    stBoss.actionsRemaining = 1;
+    wm.pos = { x: 6, y: 5 };
+    valk.pos = { x: 7, y: 5 };
+    mantis.pos = { x: 5, y: 5 };
+    // Roll 6+5 = 11 + 12 ATK = 23 (hits all 3!) -> Click 1 printed 5 dmg split 2/2/1!
+    const volley = resolveAttack(stBoss, galactus.instanceId, [wm.instanceId, valk.instanceId, mantis.instanceId], {
+      isRanged: true,
+      expertSplit: 'balanced',
+      rng: sequenceRng([0.9, 0.75, 0.1, 0.1, 0.1]), // d1=6, d2=5, any Impervious/SS rolls fail (1)
+    });
+    expect(volley[0].multiTargetHits).toHaveLength(3);
+    expect(volley[0].multiTargetHits!.every((h) => h.hit)).toBe(true);
+    expect(volley[0].multiTargetHits!.map((h) => h.rawDamage)).toEqual([2, 2, 1]);
+
+    // 5. Wave 4 bruisers/elementals (Juggernaut, Thing, Sandman, Ego) spawn & navigate cleanly
+    const stWave4 = createInitialGameState(
+      'hotseat',
+      'titan_crater',
+      ['villain_juggernaut', 'hero_thing', 'villain_sandman'],
+      ['villain_ego'],
+      { heroPointLimit: 350, villainPointLimit: 300 },
+    );
+    expect(stWave4.figures).toHaveLength(4);
+    for (const f of stWave4.figures) {
+      expect(getReachableTiles(stWave4, f).paths.size).toBeGreaterThan(3);
+    }
   });
 });

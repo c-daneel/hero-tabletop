@@ -167,6 +167,8 @@ export function chooseAiSquad(
     const overlapCount = ids.filter((id) => taken.has(id)).length;
 
     let score = 100 - unusedPts * 1.45 - overlapCount * 14;
+    const isSoloCosmic = ids.length === 1 && Boolean(ROSTER[ids[0]].cosmicEntity);
+    if (isSoloCosmic) score += 16;
     if (ids.length >= 2 && brawlers >= 1 && blasters >= 1) score += 20;
     if (supports >= 1) score += 10;
     if (villainCount >= Math.ceil(ids.length * 0.5)) score += 6;
@@ -196,7 +198,9 @@ export function chooseAiSquad(
   const blasters = shuffled.filter(isBlaster).length;
   const supports = shuffled.filter(isSupport).length;
   const strategyLabel =
-    shuffled.length === 1
+    shuffled.length === 1 && ROSTER[shuffled[0]]?.cosmicEntity
+      ? 'Cosmic Entity Boss'
+      : shuffled.length === 1
       ? 'Solo Champion'
       : shuffled.length >= 7
       ? 'Mega-Force Legion'
@@ -403,24 +407,31 @@ export function chooseNextAiAction(state: GameState): AiDecision | null {
       }
     }
 
-    // Multi-Target Ranged Blast (2 targets when bp.targets >= 2!)
-    if (getMaxTargets(fig) >= 2 && rangedTargets.length >= 2) {
+    // Multi-Target Ranged Blast (2 or 3 targets when bp.targets >= 2!)
+    const maxRangedT = getMaxTargets(fig);
+    if (maxRangedT >= 2 && rangedTargets.length >= 2) {
       const sortedR = [...rangedTargets].sort((a, b) => scoreTarget(state, b.target) - scoreTarget(state, a.target));
-      const [t1, t2] = sortedR;
-      const useEeMulti = hasEE && stats.damage <= 2;
+      const picked = sortedR.slice(0, Math.min(maxRangedT, sortedR.length));
+      const useEeMulti = hasEE && (stats.damage <= 2 || picked.length >= 3);
+      const sumTargetScore = picked.reduce((acc, item) => acc + scoreTarget(state, item.target), 0);
       const multiScore =
         (useEeMulti ? 76 : 68) +
-        (scoreTarget(state, t1.target) + scoreTarget(state, t2.target)) * 0.62 -
+        sumTargetScore * (picked.length >= 3 ? 0.52 : 0.62) -
         pushPenalty;
       candidates.push({
         score: multiScore,
         decision: {
-          description: `${fig.name} Multi-Blasts ${t1.target.name} & ${t2.target.name}`,
+          description: `${fig.name} Multi-Blasts ${picked.map((p) => p.target.name).join(' & ')}`,
           execute: (s) =>
-            resolveAttack(s, fig.instanceId, [t1.target.instanceId, t2.target.instanceId], {
-              isRanged: true,
-              useEnergyExplosion: useEeMulti,
-            }),
+            resolveAttack(
+              s,
+              fig.instanceId,
+              picked.map((p) => p.target.instanceId),
+              {
+                isRanged: true,
+                useEnergyExplosion: useEeMulti,
+              },
+            ),
         },
       });
     }

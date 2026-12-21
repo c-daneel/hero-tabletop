@@ -512,6 +512,16 @@ body,
   gap: 4px;
 }
 
+.dial-strip.compact {
+  gap: 2px;
+}
+
+.dial-strip.compact .dial-slot {
+  font-size: 9.5px;
+  padding: 4px 0;
+  border-radius: 5px;
+}
+
 .dial-slot {
   flex: 1;
   border-radius: 6px;

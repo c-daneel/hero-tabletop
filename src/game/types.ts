@@ -81,7 +81,17 @@ export type AttackStyle =
   | 'cosmic_surf'
   | 'photon_blast'
   | 'vibranium_claws'
-  | 'katana_barrage';
+  | 'katana_barrage'
+  | 'juggernaut_charge'
+  | 'clobberin_slam'
+  | 'sonic_blitz'
+  | 'dragonfang_slash'
+  | 'war_machine_barrage'
+  | 'sand_hammer'
+  | 'empath_strike'
+  | 'celestial_judgment'
+  | 'power_cosmic'
+  | 'planetary_wrath';
 
 export type FigureRarity = 'common' | 'uncommon' | 'rare' | 'super_rare' | 'chase';
 
@@ -97,7 +107,8 @@ export type FactionId =
   | 'cosmic'
   | 'guardians'
   | 'wakanda'
-  | 'xforce';
+  | 'xforce'
+  | 'fantastic4';
 
 export interface CharacterBlueprint {
   id: string;
@@ -109,6 +120,7 @@ export interface CharacterBlueprint {
   moveSymbol: 'wing' | 'boot';
   defenseSymbol: 'indomitable' | 'shield';
   damageSymbol: 'giant' | 'starburst';
+  cosmicEntity?: boolean;
   name: string;
   title: string;
   team: TeamId;

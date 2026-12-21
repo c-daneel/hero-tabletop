@@ -251,7 +251,15 @@ class TabletopSoundEngine {
       return;
     }
 
-    if (style === 'mjolnir_lightning' || style === 'gamma_smash' || style === 'lightning_tempest' || style === 'vine_smash') {
+    if (
+      style === 'mjolnir_lightning' ||
+      style === 'gamma_smash' ||
+      style === 'lightning_tempest' ||
+      style === 'vine_smash' ||
+      style === 'juggernaut_charge' ||
+      style === 'clobberin_slam' ||
+      style === 'sand_hammer'
+    ) {
       this.playThunderStrike();
       return;
     }
@@ -262,7 +270,9 @@ class TabletopSoundEngine {
       style === 'vibranium_claws' ||
       style === 'katana_barrage' ||
       style === 'bamf_slash' ||
-      style === 'beast_pounce'
+      style === 'beast_pounce' ||
+      style === 'dragonfang_slash' ||
+      style === 'sonic_blitz'
     ) {
       // Metallic Vibranium / Adamantium / Katana *SNIKT!* high harmonic chime
       const freqs =
@@ -284,7 +294,13 @@ class TabletopSoundEngine {
       return;
     }
 
-    if (style === 'pumpkin_bomb' || style === 'heavy_cannon' || style === 'kinetic_cards' || style === 'phoenix_fire') {
+    if (
+      style === 'pumpkin_bomb' ||
+      style === 'heavy_cannon' ||
+      style === 'war_machine_barrage' ||
+      style === 'kinetic_cards' ||
+      style === 'phoenix_fire'
+    ) {
       // Whistle / kinetic charge + fiery plasma detonation
       const osc = ctx.createOscillator();
       osc.type = 'sawtooth';
@@ -304,7 +320,11 @@ class TabletopSoundEngine {
       style === 'cosmic_surf' ||
       style === 'photon_blast' ||
       style === 'solar_beam' ||
-      style === 'optic_blast'
+      style === 'optic_blast' ||
+      style === 'celestial_judgment' ||
+      style === 'power_cosmic' ||
+      style === 'planetary_wrath' ||
+      style === 'empath_strike'
     ) {
       // Cosmic / optic / solar harmonic chord + sub-bass surge
       const chord = style === 'optic_blast' ? [180, 360, 720, 1080] : [110, 220, 330, 554, 880];

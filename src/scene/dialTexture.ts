@@ -379,6 +379,20 @@ export class BaseDialWindow {
       ctx.lineTo(r * 0.18, r * 0.04);
       ctx.lineTo(r * 0.44, r * 0.14);
       ctx.fill();
+    } else if (faction === 'fantastic4') {
+      // Iconic Fantastic Four Blue Circle + Crisp White "4"
+      ctx.fillStyle = '#1d4ed8';
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.68, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `900 ${Math.round(r * 1.18)}px "Segoe UI", system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('4', 0, r * 0.05);
     } else {
       // Cosmic 6-Stone Infinity Star
       const stoneCols = ['#a855f7', '#3b82f6', '#ef4444', '#f97316', '#22c55e', '#facc15'];

@@ -1,6 +1,6 @@
 """
-HERO-TABLETOP — Master Studio Hero Rebuild Runner (All 31 Heroes & Villains, Groups 1-10)
-Runs all ten production Studio character scripts on top of `studio_hero_engine.py`:
+HERO-TABLETOP — Master Studio Hero Rebuild Runner (All 42 Heroes & Villains, Groups 1-14)
+Runs all fourteen production Studio character scripts on top of `studio_hero_engine.py`:
   - Group 1: hero_captain_america, hero_spiderman, hero_hulk
   - Group 2: hero_thor, hero_wolverine, villain_loki
   - Group 3: villain_doom, hero_ironman, villain_magneto
@@ -11,6 +11,10 @@ Runs all ten production Studio character scripts on top of `studio_hero_engine.p
   - Group 8: hero_hawkeye, hero_scarlet_witch, hero_vision
   - Group 9: hero_starlord, hero_rocket, hero_groot
   - Group 10: hero_silver_surfer, hero_captain_marvel, hero_black_panther, hero_deadpool
+  - Group 11: villain_juggernaut, hero_she_hulk, hero_thing
+  - Group 12: hero_quicksilver, hero_valkyrie, hero_war_machine
+  - Group 13: villain_sandman, hero_mantis
+  - Group 14: villain_celestial, villain_galactus, villain_ego
 """
 
 import os
@@ -28,6 +32,10 @@ import studio_heroes_group7
 import studio_heroes_group8
 import studio_heroes_group9
 import studio_heroes_group10
+import studio_heroes_group11
+import studio_heroes_group12
+import studio_heroes_group13
+import studio_heroes_group14
 
 
 def main():
@@ -42,10 +50,14 @@ def main():
         ("Group 8", studio_heroes_group8),
         ("Group 9", studio_heroes_group9),
         ("Group 10", studio_heroes_group10),
+        ("Group 11", studio_heroes_group11),
+        ("Group 12", studio_heroes_group12),
+        ("Group 13", studio_heroes_group13),
+        ("Group 14", studio_heroes_group14),
     ]:
         print(f"=== Running {label} ===")
         mod.main()
-    print("=== ALL 31 STUDIO HEROES BUILT & AUDITED ===")
+    print("=== ALL 42 STUDIO HEROES BUILT & AUDITED ===")
 
 
 if __name__ == "__main__":

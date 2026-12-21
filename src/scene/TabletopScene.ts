@@ -2469,18 +2469,38 @@ export class TabletopScene {
         this.spawnShockwave(defenderRig.root.position, '#f97316', evt.hit ? 1.95 : 1.1, 0.48);
         this.spawnSparks(endPt, ['#f97316', '#facc15', '#ef4444', '#a855f7'], evt.hit ? 28 : 12, 4.8, 0.06);
         if (evt.hit) this.shakeIntensity = evt.isCritHit ? 0.34 : 0.22;
-      } else if (style === 'infinity_beam' || style === 'cosmic_surf') {
-        // Thanos / Silver Surfer: Prismatic Infinity or Power Cosmic Beam!
+      } else if (
+        style === 'infinity_beam' ||
+        style === 'cosmic_surf' ||
+        style === 'celestial_judgment' ||
+        style === 'power_cosmic' ||
+        style === 'planetary_wrath'
+      ) {
+        // Thanos / Silver Surfer / 300pt Cosmic Entities: Monumental Cosmic Beam & Vortex!
         await this.spawnRepulsorAndUnibeam(leftStart, rightStart, chestStart, endPt, Boolean(evt.hit));
-        this.spawnMagneticVortex(endPt, evt.hit ? 1.8 : 1.0, 0.56);
+        this.spawnMagneticVortex(endPt, evt.hit ? 2.1 : 1.15, 0.62);
         const cols =
           style === 'cosmic_surf'
             ? ['#e0f2fe', '#38bdf8', '#cbd5e1', '#ffffff']
+            : style === 'celestial_judgment'
+            ? ['#ef4444', '#facc15', '#fef08a', '#f97316']
+            : style === 'power_cosmic'
+            ? ['#c026d3', '#a855f7', '#3b82f6', '#e9d5ff']
+            : style === 'planetary_wrath'
+            ? ['#9333ea', '#f59e0b', '#dc2626', '#fde047']
             : ['#a855f7', '#3b82f6', '#ef4444', '#f97316', '#22c55e', '#facc15'];
-        this.spawnSparks(endPt, cols, evt.hit ? 34 : 14, 5.2, 0.065);
+        const ringCol =
+          style === 'cosmic_surf'
+            ? '#38bdf8'
+            : style === 'power_cosmic'
+            ? '#c026d3'
+            : style === 'planetary_wrath'
+            ? '#a855f7'
+            : '#eab308';
+        this.spawnSparks(endPt, cols, evt.hit ? 38 : 14, 5.5, 0.07);
         if (evt.hit) {
-          this.shakeIntensity = evt.isCritHit ? 0.42 : 0.28;
-          this.spawnShockwave(defenderRig.root.position, style === 'cosmic_surf' ? '#38bdf8' : '#eab308', 2.1, 0.52);
+          this.shakeIntensity = evt.isCritHit ? 0.48 : 0.32;
+          this.spawnShockwave(defenderRig.root.position, ringCol, 2.35, 0.56);
         }
       } else if (style === 'optic_blast' || style === 'solar_beam' || style === 'photon_blast') {
         // Cyclops ruby-quartz visor beam / Vision Mind-Stone solar beam / Captain Marvel photon blast!
@@ -2490,19 +2510,19 @@ export class TabletopScene {
         this.spawnShockwave(defenderRig.root.position, beamCol, evt.hit ? 1.85 : 1.0, 0.45);
         this.spawnSparks(endPt, [beamCol, coreCol, '#ffffff'], evt.hit ? 28 : 12, 4.6, 0.055);
         if (evt.hit) this.shakeIntensity = evt.isCritHit ? 0.34 : 0.22;
-      } else if (style === 'psychic_wave' || style === 'hex_chaos') {
-        // Professor X telepathic waves / Scarlet Witch crimson chaos hex!
-        const c1 = style === 'psychic_wave' ? '#38bdf8' : '#ec4899';
-        const c2 = style === 'psychic_wave' ? '#facc15' : '#dc2626';
+      } else if (style === 'psychic_wave' || style === 'hex_chaos' || style === 'empath_strike') {
+        // Professor X telepathic waves / Scarlet Witch chaos hex / Mantis empath pulse!
+        const c1 = style === 'psychic_wave' ? '#38bdf8' : style === 'empath_strike' ? '#4ade80' : '#ec4899';
+        const c2 = style === 'psychic_wave' || style === 'empath_strike' ? '#facc15' : '#dc2626';
         await this.fireProjectile(startPt, endPt, c1, c2, 0.25, true);
         this.spawnMagneticVortex(endPt, evt.hit ? 1.65 : 0.95, 0.52);
         this.spawnShockwave(defenderRig.root.position, c1, evt.hit ? 1.8 : 1.0, 0.46);
         this.spawnSparks(endPt, [c1, c2, '#ffffff'], evt.hit ? 24 : 10, 4.2, 0.05);
         if (evt.hit) this.shakeIntensity = evt.isCritHit ? 0.30 : 0.18;
-      } else if (style === 'phoenix_fire' || style === 'heavy_cannon' || style === 'quad_blasters') {
-        // Jean Grey Phoenix Fire / Rocket Heavy Plasma Cannon / Star-Lord Twin Quad Blasters!
-        const c1 = style === 'quad_blasters' ? '#38bdf8' : '#f97316';
-        const c2 = style === 'phoenix_fire' ? '#facc15' : '#ef4444';
+      } else if (style === 'phoenix_fire' || style === 'heavy_cannon' || style === 'quad_blasters' || style === 'war_machine_barrage') {
+        // Jean Grey Phoenix Fire / Rocket Heavy Cannon / Star-Lord Quad Blasters / War Machine Gatling & Missiles!
+        const c1 = style === 'quad_blasters' ? '#38bdf8' : style === 'war_machine_barrage' ? '#ef4444' : '#f97316';
+        const c2 = style === 'phoenix_fire' || style === 'war_machine_barrage' ? '#facc15' : '#ef4444';
         await this.fireProjectile(startPt, endPt, c1, c2, 0.22, true);
         this.spawnShockwave(defenderRig.root.position, c1, evt.hit ? 1.9 : 1.05, 0.46);
         this.spawnSparks(endPt, [c1, c2, '#fef08a', '#ffffff'], evt.hit ? 28 : 12, 4.8, 0.058);
@@ -2574,7 +2594,14 @@ export class TabletopScene {
         style === 'photon_blast' ||
         style === 'vibranium_claws' ||
         style === 'katana_barrage' ||
-        style === 'beast_pounce';
+        style === 'beast_pounce' ||
+        style === 'juggernaut_charge' ||
+        style === 'clobberin_slam' ||
+        style === 'dragonfang_slash' ||
+        style === 'sand_hammer' ||
+        style === 'celestial_judgment' ||
+        style === 'power_cosmic' ||
+        style === 'planetary_wrath';
       const impactPt = defenderRig.getWorldChestPosition();
 
       if (evt.hit) {
@@ -2585,21 +2612,45 @@ export class TabletopScene {
           // Thor / Storm: Overhead sky-to-ground jagged blue Lightning Bolt crashes down!
           sound.playThunderStrike();
           this.spawnSkyLightningStrike(defenderRig.root.position, Boolean(evt.isCritHit));
-        } else if (style === 'gamma_smash' || style === 'vine_smash') {
-          // Hulk / Groot: Colossal Earth-Shatter!
+        } else if (
+          style === 'gamma_smash' ||
+          style === 'vine_smash' ||
+          style === 'juggernaut_charge' ||
+          style === 'clobberin_slam' ||
+          style === 'sand_hammer'
+        ) {
+          // Hulk / She-Hulk / Groot / Juggernaut / Thing / Sandman: Colossal Earth-Shatter!
           sound.playThunderStrike();
           this.shakeIntensity = evt.isCritHit ? 0.44 : 0.34;
-          this.spawnShockwave(defenderRig.root.position, '#22c55e', 2.2, 0.52);
-          this.spawnShockwave(defenderRig.root.position, '#a3e635', 1.4, 0.38);
-          this.spawnSparks(impactPt, ['#22c55e', '#a3e635', '#92400e', '#94a3b8'], 32, 5.4, 0.065);
+          const ringA =
+            style === 'juggernaut_charge'
+              ? '#dc2626'
+              : style === 'clobberin_slam'
+              ? '#ea580c'
+              : style === 'sand_hammer'
+              ? '#d97706'
+              : '#22c55e';
+          const ringB =
+            style === 'juggernaut_charge'
+              ? '#f59e0b'
+              : style === 'clobberin_slam'
+              ? '#facc15'
+              : style === 'sand_hammer'
+              ? '#fde68a'
+              : '#a3e635';
+          this.spawnShockwave(defenderRig.root.position, ringA, 2.2, 0.52);
+          this.spawnShockwave(defenderRig.root.position, ringB, 1.4, 0.38);
+          this.spawnSparks(impactPt, [ringA, ringB, '#92400e', '#94a3b8'], 32, 5.4, 0.065);
         } else if (
           style === 'adamantium_claws' ||
           style === 'vibranium_claws' ||
           style === 'katana_barrage' ||
           style === 'bamf_slash' ||
-          style === 'beast_pounce'
+          style === 'beast_pounce' ||
+          style === 'dragonfang_slash' ||
+          style === 'sonic_blitz'
         ) {
-          // Claw / Katana / BAMF melee slash burst!
+          // Claw / Katana / Dragonfang / Sonic Blitz melee slash burst!
           sound.playEnergyBlast(style);
           await this.spawnSymbioteSlash(attackerRig.getWorldChestPosition(), impactPt, false, true);
           const slashCols =
@@ -2607,6 +2658,10 @@ export class TabletopScene {
               ? ['#a855f7', '#e2e8f0', '#ffffff', '#c084fc']
               : style === 'bamf_slash'
               ? ['#a855f7', '#ec4899', '#dc2626', '#ffffff']
+              : style === 'sonic_blitz'
+              ? ['#38bdf8', '#e0f2fe', '#ffffff', '#0284c7']
+              : style === 'dragonfang_slash'
+              ? ['#60a5fa', '#f8fafc', '#facc15', '#ffffff']
               : style === 'beast_pounce'
               ? ['#3b82f6', '#eab308', '#ffffff']
               : ['#f8fafc', '#cbd5e1', '#facc15', '#ef4444'];
@@ -2617,11 +2672,27 @@ export class TabletopScene {
           sound.playEnergyBlast('shield_ricochet');
           this.spawnShockwave(defenderRig.root.position, '#38bdf8', 1.65, 0.42);
           this.spawnSparks(impactPt, ['#ef4444', '#ffffff', '#2563eb', '#38bdf8'], 22, 4.4, 0.05);
-        } else if (style === 'infinity_beam' || style === 'cosmic_surf' || style === 'photon_blast' || style === 'solar_beam') {
-          // Cosmic / Binary / Solar Haymaker!
+        } else if (
+          style === 'infinity_beam' ||
+          style === 'cosmic_surf' ||
+          style === 'photon_blast' ||
+          style === 'solar_beam' ||
+          style === 'celestial_judgment' ||
+          style === 'power_cosmic' ||
+          style === 'planetary_wrath'
+        ) {
+          // Cosmic / Binary / Solar / Colossal Entity Haymaker!
           sound.playEnergyBlast(style);
-          this.spawnShockwave(defenderRig.root.position, style === 'cosmic_surf' ? '#38bdf8' : '#eab308', 2.0, 0.48);
-          this.spawnSparks(impactPt, ['#a855f7', '#38bdf8', '#facc15', '#ffffff'], 28, 5.0, 0.06);
+          const cCol =
+            style === 'cosmic_surf'
+              ? '#38bdf8'
+              : style === 'power_cosmic'
+              ? '#c026d3'
+              : style === 'planetary_wrath'
+              ? '#9333ea'
+              : '#eab308';
+          this.spawnShockwave(defenderRig.root.position, cCol, 2.25, 0.52);
+          this.spawnSparks(impactPt, ['#a855f7', '#38bdf8', '#facc15', '#ffffff'], 34, 5.4, 0.065);
         } else if (style === 'tentacle_crush') {
           sound.playEnergyBlast('tentacle_crush');
           this.spawnMetallicShrapnel(impactPt, 18);

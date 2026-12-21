@@ -789,7 +789,10 @@ export class MiniatureRig {
 
       case 'melee_windup': {
         // Coil back dramatically before smashing! (Thor hoists Mjolnir overhead!)
-        const isHammer = this.blueprint.attackStyle === 'mjolnir_lightning';
+        const isHammer =
+          this.blueprint.attackStyle === 'mjolnir_lightning' ||
+          this.blueprint.attackStyle === 'sand_hammer' ||
+          this.blueprint.attackStyle === 'dragonfang_slash';
         this.setJointDelta('Pelvis', -0.10, -0.38, 0, 0, -0.02, 0, 0.32);
         this.setJointDelta('Torso', -0.18, -0.52, 0, 0, 0, 0, 0.32);
         this.setJointDelta('Head', 0.12, 0.45, 0, 0, 0, 0, 0.32);
@@ -811,7 +814,9 @@ export class MiniatureRig {
           this.blueprint.attackStyle === 'adamantium_claws' ||
           this.blueprint.attackStyle === 'vibranium_claws' ||
           this.blueprint.attackStyle === 'katana_barrage' ||
-          this.blueprint.attackStyle === 'bamf_slash';
+          this.blueprint.attackStyle === 'bamf_slash' ||
+          this.blueprint.attackStyle === 'dragonfang_slash' ||
+          this.blueprint.attackStyle === 'sonic_blitz';
         this.setJointDelta('Pelvis', 0.18, 0.44, 0, 0, -0.03, 0.08, 0.55);
         this.setJointDelta('Torso', 0.34, 0.62, 0, 0, 0, 0, 0.55);
         this.setJointDelta('Head', -0.18, -0.46, 0, 0, 0, 0, 0.55);

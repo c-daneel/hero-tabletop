@@ -62,6 +62,10 @@ export function isGiant(fig: FigureState): boolean {
   return getBlueprint(fig).damageSymbol === 'giant';
 }
 
+export function isCosmicEntity(fig: FigureState): boolean {
+  return Boolean(getBlueprint(fig).cosmicEntity);
+}
+
 export function getCloseReach(fig: FigureState): number {
   return isGiant(fig) ? 2 : 1;
 }
@@ -686,6 +690,8 @@ export function getValidSupportTargets(state: GameState, fig: FigureState, enemi
 }
 
 export function getOutwittablePowers(state: GameState, target: FigureState): PowerId[] {
+  // Power Cosmic: Colossal Cosmic Entities cannot have their powers countered by Outwit!
+  if (isCosmicEntity(target)) return [];
   const click = getCurrentClick(target);
   if (!click) return [];
   const order: Array<PowerId | undefined> = [
@@ -744,8 +750,15 @@ export function applyDamageClicks(state: GameState, target: FigureState, clicks:
 
 function applyActionCostAndPush(state: GameState, actor: FigureState, events: CombatEvent[]): void {
   actor.actedThisTurn = true;
-  actor.actionTokens = Math.min(2, actor.actionTokens + 1);
   state.actionsRemaining = Math.max(0, state.actionsRemaining - 1);
+
+  // Power Cosmic / Colossal Stamina: 300pt Cosmic Entities never take pushing damage and never lock out at 2 tokens!
+  if (isCosmicEntity(actor)) {
+    actor.actionTokens = 1;
+    return;
+  }
+
+  actor.actionTokens = Math.min(2, actor.actionTokens + 1);
 
   // Tabletop Pushing Damage: 2nd action token deals 1 click UNLESS character has Indomitable!
   if (actor.actionTokens === 2 && !actor.ko) {
