@@ -658,7 +658,9 @@ def _build_island_gold_collar(name, cx, cy, bridge_sides, stair_side, mats):
         if stair_side and stair_side[0] == stag:
             gaps.append((stair_side[1], stair_side[2]))
 
-        segs = [(-1.52, +1.52)]
+        # Trim collar segments to (-1.46, +1.46) so N/S and E/W collars never
+        # overlap at island corners while tucking cleanly into CornerClasp!
+        segs = [(-1.46, +1.46)]
         for g0, g1 in gaps:
             nxt = []
             for s0, s1 in segs:
@@ -674,24 +676,33 @@ def _build_island_gold_collar(name, cx, cy, bridge_sides, stair_side, mats):
         for si, (t0, t1) in enumerate(segs):
             tm = (t0 + t1) * 0.5
             tl = (t1 - t0)
+            # Cleanly stepped radial & Z spans (>=14mm separation between all layers,
+            # Board_QuantumGrid walls at 1.496, and CrystalKeel top at 0.372):
+            #   CollarGoldBot: radial 1.450..1.542 (c=1.496, w=0.092), z=0.340..0.358
+            #   CollarSlate:   radial 1.464..1.524 (c=1.494, w=0.060), z=0.358..0.412
+            #   CollarGoldTop: radial 1.482..1.556 (c=1.519, w=0.074), z=0.412..0.438
             if along_x:
-                px_sl, py_sl = cx + tm, cy + ny * 1.508
-                px_gd, py_gd = cx + tm, cy + ny * 1.524
-                sz_sl = (tl, 0.056, 0.056)
-                sz_top = (tl + 0.02, 0.072, 0.030)
-                sz_bot = (tl, 0.060, 0.018)
+                px_sl, py_sl = cx + tm, cy + ny * 1.494
+                px_gd, py_gd = cx + tm, cy + ny * 1.519
+                px_bt, py_bt = cx + tm, cy + ny * 1.496
+                sz_sl = (tl, 0.060, 0.054)
+                sz_top = (tl, 0.074, 0.026)
+                sz_bot = (tl, 0.092, 0.018)
             else:
-                px_sl, py_sl = cx + nx * 1.508, cy + tm
-                px_gd, py_gd = cx + nx * 1.524, cy + tm
-                sz_sl = (0.056, tl, 0.056)
-                sz_top = (0.072, tl + 0.02, 0.030)
-                sz_bot = (0.060, tl, 0.018)
+                px_sl, py_sl = cx + nx * 1.494, cy + tm
+                px_gd, py_gd = cx + nx * 1.519, cy + tm
+                px_bt, py_bt = cx + nx * 1.496, cy + tm
+                sz_sl = (0.060, tl, 0.054)
+                sz_top = (0.074, tl, 0.026)
+                sz_bot = (0.092, tl, 0.018)
 
-            objs.append(add_box(f"{name}_CollarSlate_{stag}_{si}", Vector((px_sl, py_sl, 0.396)), sz_sl, None, mats["obsidian_slate"]))
-            objs.append(add_box(f"{name}_CollarGoldTop_{stag}_{si}", Vector((px_gd, py_gd, 0.424)), sz_top, None, mats["antique_gold"], bevel=0.005))
-            objs.append(add_box(f"{name}_CollarGoldBot_{stag}_{si}", Vector((px_sl, py_sl, 0.366)), sz_bot, None, mats["aged_bronze"]))
+            objs.append(add_box(f"{name}_CollarSlate_{stag}_{si}", Vector((px_sl, py_sl, 0.385)), sz_sl, None, mats["obsidian_slate"]))
+            objs.append(add_box(f"{name}_CollarGoldTop_{stag}_{si}", Vector((px_gd, py_gd, 0.425)), sz_top, None, mats["antique_gold"], bevel=0.004))
+            objs.append(add_box(f"{name}_CollarGoldBot_{stag}_{si}", Vector((px_bt, py_bt, 0.349)), sz_bot, None, mats["aged_bronze"]))
 
     # 4 Heavy Sculpted Antique-Gold & Bronze Corner Clasps anchoring the 3x3 island corners!
+    # CornerClasp top = 0.424 (18mm below walkable z1=0.442, 14mm below CollarGoldTop=0.438, 12mm above CollarSlate=0.412)
+    # CornerClaspLow top = 0.344 (14mm below CollarGoldBot=0.358, 28mm below CrystalKeel=0.372)
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
             ctag = f"{'E' if sx > 0 else 'W'}{'N' if sy > 0 else 'S'}"
@@ -699,13 +710,13 @@ def _build_island_gold_collar(name, cx, cy, bridge_sides, stair_side, mats):
             ky = cy + sy * 1.495
             objs.append(add_box(
                 f"{name}_CornerClasp_{ctag}",
-                Vector((kx, ky, 0.398)),
-                (0.20, 0.20, 0.088), rot_deg(0, 0, 45), mats["antique_gold"], bevel=0.008,
+                Vector((kx, ky, 0.383)),
+                (0.20, 0.20, 0.082), rot_deg(0, 0, 45), mats["antique_gold"], bevel=0.008,
             ))
             objs.append(add_box(
                 f"{name}_CornerClaspLow_{ctag}",
-                Vector((kx, ky, 0.336)),
-                (0.14, 0.14, 0.056), rot_deg(0, 0, 45), mats["aged_bronze"],
+                Vector((kx, ky, 0.317)),
+                (0.14, 0.14, 0.054), rot_deg(0, 0, 45), mats["aged_bronze"],
             ))
 
     return objs
@@ -746,6 +757,8 @@ def _build_single_light_bridge(name, cx, cy, horiz, mats):
         return orig + rm @ Vector((u, v, z))
 
     # 1. Smooth 3-Band Glowing Underside Energy Core Plate (Cyan -> Violet -> Magenta!)
+    #    Under top=0.368, Spine top=0.354 (14mm below Under), Rib top=0.342 (12mm below Spine),
+    #    AnchorSlate top=0.340 (28mm below Under, 14mm below Spine!)
     seg_specs = [
         ("Cyan",   -1.32, 1.32, mats["crys_cyan"],    mats["cyan_glow"]),
         ("Violet",  0.00, 1.32, mats["crys_violet"],  mats["violet_glow"]),
@@ -753,33 +766,34 @@ def _build_single_light_bridge(name, cx, cy, horiz, mats):
     ]
     for stag, uc, ulen, g_mat, e_mat in seg_specs:
         objs.append(add_box(f"{name}_Under_{stag}", wp(uc, 0.0, 0.360), (ulen, 0.88, 0.016), rm, g_mat))
-        objs.append(add_box(f"{name}_Spine_{stag}", wp(uc, 0.0, 0.349), (ulen - 0.02, 0.28, 0.014), rm, e_mat))
+        objs.append(add_box(f"{name}_Spine_{stag}", wp(uc, 0.0, 0.348), (ulen - 0.02, 0.28, 0.012), rm, e_mat))
 
-    # 2. Unbroken Sleek Translucent Plasma Energy Side Rails (strictly at |v| = 0.490 > 0.435!)
+    # 2. Unbroken Sleek Translucent Plasma Energy Side Rails (strictly outside walkable deck!)
+    #    Slab side=0.497, Rail=0.479..0.511 (14mm proud of slab), Beam=0.511..0.527 (16mm proud of Rail!)
     for sv, vtag in [(-1.0, "L"), (+1.0, "R")]:
-        vy = sv * 0.490
+        vy = sv * 0.495
         for stag, uc, ulen, g_mat, e_mat in seg_specs:
             objs.append(add_box(f"{name}_Rail_{stag}_{vtag}", wp(uc, vy, 0.418), (ulen, 0.032, 0.098), rm, g_mat))
-            objs.append(add_box(f"{name}_Beam_{stag}_{vtag}", wp(uc, vy + sv * 0.013, 0.414), (ulen - 0.01, 0.015, 0.024), rm, e_mat))
+            objs.append(add_box(f"{name}_Beam_{stag}_{vtag}", wp(uc, sv * 0.519, 0.414), (ulen - 0.01, 0.016, 0.024), rm, e_mat))
 
-    # 3. Subtle Underside Energy Stabilizer Ribs at tile junctions (strictly below deck z = 0.344!)
+    # 3. Subtle Underside Energy Stabilizer Ribs at tile junctions (strictly below Spine top 0.354!)
     for u_rib, rtag, rmat in [(-1.0, "C", mats["cyan_glow"]), (0.0, "V", mats["violet_glow"]), (+1.0, "M", mats["magenta_glow"])]:
-        objs.append(add_box(f"{name}_Rib_{rtag}", wp(u_rib, 0.0, 0.342), (0.048, 0.94, 0.018), rm, rmat))
+        objs.append(add_box(f"{name}_Rib_{rtag}", wp(u_rib, 0.0, 0.335), (0.048, 0.94, 0.014), rm, rmat))
 
     # 4. Heavy Architectural Antique-Gold & Obsidian Plasma Projector Emitter Clasps at BOTH ends!
     for su, etag, glow_mat in [(-1.0, "CyanEnd", mats["cyan_glow"]), (+1.0, "MagEnd", mats["magenta_glow"])]:
         u_end = su * 1.98
-        # Sculpted underside emitter cradle sweeping smoothly into island rock flank
-        objs.append(add_box(f"{name}_AnchorSlate_{etag}", wp(su * 1.90, 0.0, 0.330), (0.28, 1.12, 0.072), rm, mats["obsidian_slate"], bevel=0.006))
-        objs.append(add_box(f"{name}_AnchorGold_{etag}", wp(su * 1.94, 0.0, 0.280), (0.20, 1.02, 0.036), rm, mats["antique_gold"], bevel=0.004))
-        # Twin stepped antique-gold emitter pylons hugging the island rim (strictly at |v| = 0.54, zero deck intrusion!)
+        # Sculpted underside emitter cradle sweeping smoothly into island rock flank (top=0.340, 28mm below Under!)
+        objs.append(add_box(f"{name}_AnchorSlate_{etag}", wp(su * 1.90, 0.0, 0.312), (0.28, 1.12, 0.056), rm, mats["obsidian_slate"], bevel=0.006))
+        objs.append(add_box(f"{name}_AnchorGold_{etag}", wp(su * 1.94, 0.0, 0.274), (0.20, 1.02, 0.036), rm, mats["antique_gold"], bevel=0.004))
+        # Twin stepped antique-gold emitter pylons hugging the island rim (strictly at |v| = 0.545, zero deck intrusion!)
         for sv, vtag in [(-1.0, "L"), (+1.0, "R")]:
             vy = sv * 0.545
             objs.append(add_box(f"{name}_PylonObs_{etag}_{vtag}", wp(u_end, vy, 0.375), (0.22, 0.16, 0.28), rm, mats["obsidian_frame"], bevel=0.008))
-            objs.append(add_box(f"{name}_PylonGold_{etag}_{vtag}", wp(u_end, vy, 0.485), (0.19, 0.175, 0.125), rm, mats["antique_gold"], bevel=0.006))
+            objs.append(add_box(f"{name}_PylonGold_{etag}_{vtag}", wp(u_end, vy, 0.485), (0.19, 0.192, 0.125), rm, mats["antique_gold"], bevel=0.006))
             objs.append(add_box(f"{name}_PylonFinial_{etag}_{vtag}", wp(u_end - su * 0.025, vy, 0.562), (0.13, 0.115, 0.046), rm, mats["bright_gold"], bevel=0.005))
-            # Glowing emitter projector slit firing the plasma beam down the bridge!
-            objs.append(add_box(f"{name}_Lens_{etag}_{vtag}", wp(u_end - su * 0.105, sv * 0.505, 0.435), (0.042, 0.056, 0.118), rm, glow_mat))
+            # Glowing emitter projector slit firing the plasma beam (v=0.495..0.561: >=16mm clear of Rail/Beam/PylonObs!)
+            objs.append(add_box(f"{name}_Lens_{etag}_{vtag}", wp(u_end - su * 0.105, sv * 0.528, 0.435), (0.042, 0.066, 0.118), rm, glow_mat))
 
     return objs
 
@@ -814,37 +828,75 @@ def _build_quantum_stair(name, bx_edge, by_edge, direction, mats):
         cx, cy = bx_edge - half, by_edge
         sx_sign = -1.0
 
+    # Build stepped crystal core with side_curbs=False so step 0 never overlaps curb front face;
+    # construct clean antique-gold side curbs directly with >=14mm separation from steps & cheeks!
     objs = build_sculpted_staircase(
         name, cx, cy, z0, z1, direction, width, mats["crystal"],
-        steps=steps, run=run, side_curbs=True, curb_mat=mats["antique_gold"],
+        steps=steps, run=run, side_curbs=False,
     )
 
-    # Crisp antique-gold bullnose tread edge strips + glowing subtle riser accents
+    hw = width * 0.5
+    cw = 0.065
+    for sy_c in (-1.0, 1.0):
+        bm_c = bmesh.new()
+        v0 = cy + sy_c * (hw + cw * 0.5)
+        x_front = cx + sx_sign * (half + 0.016)   # 16mm in front of step 0 riser (tucked into NewelBot)
+        x_back = cx - sx_sign * (half + 0.036)    # 36mm into island (clear of Cheek & NewelTop)
+        pts_c = [
+            Vector((x_front, v0 - cw * 0.5, z0 - 0.02)),
+            Vector((x_back,  v0 - cw * 0.5, z0 - 0.02)),
+            Vector((x_back,  v0 + cw * 0.5, z0 - 0.02)),
+            Vector((x_front, v0 + cw * 0.5, z0 - 0.02)),
+            Vector((x_front, v0 - cw * 0.5, z0 + 0.09)),
+            Vector((x_back,  v0 - cw * 0.5, z1 + 0.05)),
+            Vector((x_back,  v0 + cw * 0.5, z1 + 0.05)),
+            Vector((x_front, v0 + cw * 0.5, z0 + 0.09)),
+        ]
+        vs = [bm_c.verts.new(p) for p in pts_c]
+        bm_c.faces.new((vs[4], vs[5], vs[6], vs[7]))
+        bm_c.faces.new((vs[0], vs[3], vs[7], vs[4]))
+        bm_c.faces.new((vs[0], vs[1], vs[5], vs[4]))
+        bm_c.faces.new((vs[2], vs[3], vs[7], vs[6]))
+        bm_c.faces.new((vs[1], vs[2], vs[6], vs[5]))
+        bmesh.ops.recalc_face_normals(bm_c, faces=bm_c.faces)
+        m_c = bpy.data.meshes.new(f"{name}_Curb_{'N' if sy_c > 0 else 'S'}")
+        bm_c.to_mesh(m_c)
+        bm_c.free()
+        o_c = bpy.data.objects.new(m_c.name, m_c)
+        link_obj(o_c)
+        o_c.data.materials.append(mats["antique_gold"])
+        objs.append(o_c)
+
+    # Crisp antique-gold bullnose tread edge strips protruding strictly in front of step risers
+    # (ZERO horizontal overlap with crystal step treads!) + glowing subtle riser accents
     step_d = run / steps
     step_h = (z1 - z0) / steps
     for i in range(steps):
         u_front = -half + i * step_d
         wx = (cx - u_front) if direction == "-X" else (cx + u_front)
-        z_step = z0 + (i + 1) * step_h
+        z_step = min(z0 + (i + 1) * step_h, z1 - 0.008) if i == steps - 1 else (z0 + (i + 1) * step_h)
         objs.append(add_box(
             f"{name}_GoldLip_{i}",
-            Vector((wx, cy, z_step - 0.010)),
-            (0.022, width + 0.016, 0.016), None, mats["bright_gold"],
+            Vector((wx + sx_sign * 0.011, cy, z_step - 0.008)),
+            (0.022, width - 0.008, 0.016), None, mats["bright_gold"],
         ))
         objs.append(add_box(
             f"{name}_RiserGlow_{i}",
-            Vector((wx + sx_sign * 0.008, cy, z_step - 0.036)),
+            Vector((wx + sx_sign * 0.007, cy, z_step - 0.036)),
             (0.014, width - 0.08, 0.014), None, mats["teal_trim"],
         ))
 
     # Top & bottom sculpted obsidian-and-antique-gold newel finials + side fascia skirts
+    # Clean >=14mm clearances: Curb=0.360..0.425, Cheek=0.421..0.441 (16mm proud of Curb),
+    # NewelBot=0.374..0.456 (14mm clear of Curb inner & 15mm proud of Cheek outer!)
     for sy in (-1.0, 1.0):
-        vy = cy + sy * (width * 0.5 + 0.036)
-        objs.append(add_box(f"{name}_NewelTop_{'N' if sy > 0 else 'S'}", Vector((bx_edge - sx_sign * 0.02, vy, z1 + 0.048)), (0.082, 0.082, 0.088), None, mats["antique_gold"], bevel=0.006))
-        objs.append(add_box(f"{name}_NewelBot_{'N' if sy > 0 else 'S'}", Vector((bx_edge + sx_sign * (run + 0.015), vy, z0 + 0.072)), (0.084, 0.084, 0.144), None, mats["obsidian_frame"], bevel=0.006))
-        objs.append(add_box(f"{name}_NewelCap_{'N' if sy > 0 else 'S'}", Vector((bx_edge + sx_sign * (run + 0.015), vy, z0 + 0.150)), (0.092, 0.092, 0.026), None, mats["bright_gold"]))
+        vy_bot = cy + sy * 0.415
+        vy_top = cy + sy * 0.398
+        objs.append(add_box(f"{name}_NewelTop_{'N' if sy > 0 else 'S'}", Vector((bx_edge - sx_sign * 0.02, vy_top, z1 + 0.048)), (0.082, 0.092, 0.088), None, mats["antique_gold"], bevel=0.006))
+        objs.append(add_box(f"{name}_NewelBot_{'N' if sy > 0 else 'S'}", Vector((bx_edge + sx_sign * (run + 0.015), vy_bot, z0 + 0.072)), (0.084, 0.082, 0.144), None, mats["obsidian_frame"], bevel=0.006))
+        objs.append(add_box(f"{name}_NewelCap_{'N' if sy > 0 else 'S'}", Vector((bx_edge + sx_sign * (run + 0.015), vy_bot, z0 + 0.156)), (0.094, 0.092, 0.024), None, mats["bright_gold"]))
         # Solid outer obsidian-bronze cheek skirt unifying stair curb to island flank
-        objs.append(add_box(f"{name}_Cheek_{'N' if sy > 0 else 'S'}", Vector((cx, vy + sy * 0.030, (z0 + z1) * 0.5 - 0.04)), (run + 0.04, 0.028, (z1 - z0) * 0.72), None, mats["obsidian_slate"]))
+        objs.append(add_box(f"{name}_Cheek_{'N' if sy > 0 else 'S'}", Vector((cx + sx_sign * 0.005, cy + sy * 0.431, (z0 + z1) * 0.5 - 0.04)), (run - 0.02, 0.020, (z1 - z0) * 0.72), None, mats["obsidian_slate"]))
 
     return objs
 
@@ -1377,13 +1429,14 @@ def build_perimeter_octagonal_frame(mats):
     ))
 
     # 3. Inner Square Antique-Gold Rim Molding hugging the 14x14 cosmic gallery edge (z = 0.042..0.080)
+    #    Frame_InTeal inner face at 6.993 (15mm proud of Frame_ObsidianBody inner wall 7.008, top=0.031 -> 15mm below 0.046!)
     rail_in = ih + 0.068
     for sy, tag in [(+1.0, "N"), (-1.0, "S")]:
         objs.append(add_box(f"Frame_InGold_{tag}", Vector((0.0, sy * rail_in, 0.061)), (W + 0.27, 0.120, 0.038), None, mats["antique_gold"], bevel=0.006))
-        objs.append(add_box(f"Frame_InTeal_{tag}", Vector((0.0, sy * (ih + 0.008), 0.024)), (W + 0.01, 0.018, 0.014), None, mats["teal_trim"]))
+        objs.append(add_box(f"Frame_InTeal_{tag}", Vector((0.0, sy * 7.0085, 0.024)), (14.014, 0.031, 0.014), None, mats["teal_trim"]))
     for sx, tag in [(+1.0, "E"), (-1.0, "W")]:
-        objs.append(add_box(f"Frame_InGold_{tag}", Vector((sx * rail_in, 0.0, 0.061)), (0.120, H + 0.04, 0.038), None, mats["antique_gold"], bevel=0.006))
-        objs.append(add_box(f"Frame_InTeal_{tag}", Vector((sx * (ih + 0.008), 0.0, 0.024)), (0.018, H + 0.01, 0.014), None, mats["teal_trim"]))
+        objs.append(add_box(f"Frame_InGold_{tag}", Vector((sx * rail_in, 0.0, 0.061)), (0.120, 14.028, 0.038), None, mats["antique_gold"], bevel=0.006))
+        objs.append(add_box(f"Frame_InTeal_{tag}", Vector((sx * 7.0085, 0.0, 0.024)), (0.031, 13.980, 0.014), None, mats["teal_trim"]))
 
     # 4. Outer Octagonal Beveled Antique-Gold Crown Rail (z = 0.042..0.084) + Lower Bronze Foot Trim!
     objs.append(_build_octagonal_outer_band(
@@ -1402,39 +1455,40 @@ def build_perimeter_octagonal_frame(mats):
     mid_r = (rail_in + (oh - 0.155)) * 0.5  # ~7.32
     filigree_xs = (-5.6, -3.5, -1.4, +1.4, +3.5, +5.6)
     for sy, tag in [(+1.0, "N"), (-1.0, "S")]:
-        # Ultra-sleek recessed cosmic-teal hairline channel (tasteful & refined!)
-        objs.append(add_box(f"Frame_ChannelTeal_{tag}", Vector((0.0, sy * mid_r, 0.048)), (13.2, 0.018, 0.010), None, mats["teal_trim"]))
+        # Ultra-sleek recessed cosmic-teal hairline channel (top=0.058 -> 12mm above ObsidianBody 0.046, 12mm below FilBar 0.070!)
+        objs.append(add_box(f"Frame_ChannelTeal_{tag}", Vector((0.0, sy * mid_r, 0.052)), (13.2, 0.018, 0.012), None, mats["teal_trim"]))
         for fx in filigree_xs:
             objs.append(add_box(f"Frame_FilBar_{tag}_{fx:+.1f}", Vector((fx, sy * mid_r, 0.058)), (1.36, 0.22, 0.024), None, mats["aged_bronze"], bevel=0.004))
             objs.append(add_box(f"Frame_FilGold_{tag}_{fx:+.1f}", Vector((fx, sy * mid_r, 0.069)), (1.14, 0.105, 0.018), None, mats["antique_gold"], bevel=0.003))
-            objs.append(add_box(f"Frame_FilDia_{tag}_{fx:+.1f}", Vector((fx, sy * mid_r, 0.074)), (0.16, 0.16, 0.018), rot_deg(0, 0, 45), mats["bright_gold"]))
+            objs.append(add_box(f"Frame_FilDia_{tag}_{fx:+.1f}", Vector((fx, sy * mid_r, 0.082)), (0.16, 0.16, 0.018), rot_deg(0, 0, 45), mats["bright_gold"]))
         # Cross-bridge gold clasps between filigree bars
         for bx_c in (-4.55, -2.45, +2.45, +4.55):
             objs.append(add_box(f"Frame_ClaspBar_{tag}_{bx_c:+.2f}", Vector((bx_c, sy * mid_r, 0.066)), (0.14, 0.36, 0.024), None, mats["antique_gold"], bevel=0.004))
-        # Low sleek center clasp medallion (keeps South center completely clear & low at z=0.080!)
+        # Low sleek center clasp medallion (top=0.081, CenterGem top=0.095 -> 14mm clearance!)
         objs.append(add_box(f"Frame_CenterClasp_{tag}", Vector((0.0, sy * mid_r, 0.066)), (1.06, 0.32, 0.030), None, mats["antique_gold"], bevel=0.006))
-        objs.append(add_box(f"Frame_CenterGem_{tag}", Vector((0.0, sy * mid_r, 0.078)), (0.22, 0.10, 0.012), None, mats["teal_trim"]))
+        objs.append(add_box(f"Frame_CenterGem_{tag}", Vector((0.0, sy * mid_r, 0.086)), (0.22, 0.10, 0.018), None, mats["teal_trim"]))
 
     for sx, tag in [(+1.0, "E"), (-1.0, "W")]:
-        objs.append(add_box(f"Frame_ChannelTeal_{tag}", Vector((sx * mid_r, 0.0, 0.048)), (0.018, 13.2, 0.010), None, mats["teal_trim"]))
+        objs.append(add_box(f"Frame_ChannelTeal_{tag}", Vector((sx * mid_r, 0.0, 0.052)), (0.018, 13.2, 0.012), None, mats["teal_trim"]))
         for fy in filigree_xs:
             objs.append(add_box(f"Frame_FilBar_{tag}_{fy:+.1f}", Vector((sx * mid_r, fy, 0.058)), (0.22, 1.36, 0.024), None, mats["aged_bronze"], bevel=0.004))
             objs.append(add_box(f"Frame_FilGold_{tag}_{fy:+.1f}", Vector((sx * mid_r, fy, 0.069)), (0.105, 1.14, 0.018), None, mats["antique_gold"], bevel=0.003))
-            objs.append(add_box(f"Frame_FilDia_{tag}_{fy:+.1f}", Vector((sx * mid_r, fy, 0.074)), (0.16, 0.16, 0.018), rot_deg(0, 0, 45), mats["bright_gold"]))
+            objs.append(add_box(f"Frame_FilDia_{tag}_{fy:+.1f}", Vector((sx * mid_r, fy, 0.082)), (0.16, 0.16, 0.018), rot_deg(0, 0, 45), mats["bright_gold"]))
         for by_c in (-4.55, -2.45, +2.45, +4.55):
             objs.append(add_box(f"Frame_ClaspBar_{tag}_{by_c:+.2f}", Vector((sx * mid_r, by_c, 0.066)), (0.36, 0.14, 0.024), None, mats["antique_gold"], bevel=0.004))
         objs.append(add_box(f"Frame_CenterClasp_{tag}", Vector((sx * mid_r, 0.0, 0.066)), (0.32, 1.06, 0.030), None, mats["antique_gold"], bevel=0.006))
-        objs.append(add_box(f"Frame_CenterGem_{tag}", Vector((sx * mid_r, 0.0, 0.078)), (0.10, 0.22, 0.012), None, mats["teal_trim"]))
+        objs.append(add_box(f"Frame_CenterGem_{tag}", Vector((sx * mid_r, 0.0, 0.086)), (0.10, 0.22, 0.018), None, mats["teal_trim"]))
 
     # 7. 4 Ornate Beveled Octagonal Corner Clasp Plates crowning the 45-deg corners!
+    #    Plate top=0.086, Crown top=0.098 (+12mm), Gem top=0.112 (+14mm!)
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
             ctag = f"{'E' if sx > 0 else 'W'}{'N' if sy > 0 else 'S'}"
             cx_c, cy_c = sx * 7.26, sy * 7.26
             c_rot = rot_deg(0, 0, 45.0 if sx * sy > 0 else -45.0)
             objs.append(add_box(f"Frame_CornerPlate_{ctag}", Vector((cx_c, cy_c, 0.068)), (0.36, 0.78, 0.036), c_rot, mats["antique_gold"], bevel=0.006))
-            objs.append(add_box(f"Frame_CornerCrown_{ctag}", Vector((cx_c, cy_c, 0.084)), (0.18, 0.44, 0.018), c_rot, mats["bright_gold"], bevel=0.004))
-            objs.append(add_box(f"Frame_CornerGem_{ctag}", Vector((cx_c, cy_c, 0.092)), (0.09, 0.20, 0.010), c_rot, mats["teal_trim"]))
+            objs.append(add_box(f"Frame_CornerCrown_{ctag}", Vector((cx_c, cy_c, 0.088)), (0.18, 0.44, 0.020), c_rot, mats["bright_gold"], bevel=0.004))
+            objs.append(add_box(f"Frame_CornerGem_{ctag}", Vector((cx_c, cy_c, 0.103)), (0.09, 0.20, 0.018), c_rot, mats["teal_trim"]))
 
     return objs
 

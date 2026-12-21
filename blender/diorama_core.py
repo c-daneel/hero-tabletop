@@ -434,21 +434,26 @@ def build_sculpted_staircase(name, bx, by, z_low, z_high, direction, width, mat,
             return Vector((bx - v, by + u, z))
         return Vector((bx + v, by - u, z))  # '-Y'
 
+    hw_s = hw + 0.012 if side_curbs else hw
     for i in range(steps):
         u0 = -run * 0.5 + i * step_d
-        u1 = run * 0.5 + 0.02
+        u1 = -run * 0.5 + (i + 1) * step_d
         zs = z_low + (i + 1) * step_h
+        if i == steps - 1:
+            zs = min(zs, z_high - 0.008)
         zb = z_low - 0.02
         pts = [
-            to_world(u0, -hw, zb), to_world(u1, -hw, zb), to_world(u1, hw, zb), to_world(u0, hw, zb),
-            to_world(u0, -hw, zs), to_world(u1, -hw, zs), to_world(u1, hw, zs), to_world(u0, hw, zs),
+            to_world(u0, -hw_s, zb), to_world(u1, -hw_s, zb), to_world(u1, hw_s, zb), to_world(u0, hw_s, zb),
+            to_world(u0, -hw_s, zs), to_world(u1, -hw_s, zs), to_world(u1, hw_s, zs), to_world(u0, hw_s, zs),
         ]
         vs = [bm.verts.new(p) for p in pts]
         bm.faces.new((vs[4], vs[5], vs[6], vs[7]))
         bm.faces.new((vs[0], vs[3], vs[7], vs[4]))
-        bm.faces.new((vs[0], vs[1], vs[5], vs[4]))
-        bm.faces.new((vs[2], vs[3], vs[7], vs[6]))
-        bm.faces.new((vs[1], vs[2], vs[6], vs[5]))
+        if not side_curbs:
+            bm.faces.new((vs[0], vs[1], vs[5], vs[4]))
+            bm.faces.new((vs[2], vs[3], vs[7], vs[6]))
+        if i == steps - 1:
+            bm.faces.new((vs[1], vs[2], vs[6], vs[5]))
 
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     mesh = bpy.data.meshes.new(name)

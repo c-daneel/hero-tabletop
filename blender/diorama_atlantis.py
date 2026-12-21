@@ -651,7 +651,7 @@ def build_abyssal_trench(mats):
         row = []
         for ix in range(nx + 1):
             px = x0 + (x1 - x0) * (ix / nx)
-            swell = 0.006 * math.sin(py * 1.45 + px * 2.3) * math.cos(py * 0.72 - px * 1.6)
+            swell = 0.004 * math.sin(py * 1.45 + px * 2.3) * math.cos(py * 0.72 - px * 1.6)
             row.append(bm_tr.verts.new(Vector((px, py, CHASM_Z + swell))))
         grid.append(row)
     for iy in range(ny):
@@ -791,46 +791,59 @@ def build_aqueduct_bridge(name, cy, mats):
     bm_verd = bmesh.new()
     bm_glow = bmesh.new()
 
-    # 3A. Parabolic Pearl-Marble Arch Barrel Vault underneath the deck (z = -0.27 .. -0.068)
+    # 3A. Continuous Parabolic Pearl-Marble Arch Barrel Vault underneath the deck (z = -0.263 .. -0.068)
+    # Single stitched solid arch spandrel & barrel — ZERO overlapping segments, lower poly, crisp silhouette!
     arch_segs = 10
-    z_deck_bot = -0.066
-    z_spring = -0.268
+    z_deck_bot = -0.068
     half_y = 0.965
 
-    # Build clean underside barrel arch + North/South spandrel arch cheeks
+    prof_x = []
+    prof_za = []
+    for k in range(arch_segs + 1):
+        t = -1.0 + 2.0 * (k / arch_segs)
+        prof_x.append(t * 1.02)
+        prof_za.append(-0.088 - 0.175 * (t * t))
+
+    top_n, top_s = [], []
+    bot_n, bot_s = [], []
+    for k in range(arch_segs + 1):
+        xk, zk = prof_x[k], prof_za[k]
+        top_s.append(bm_marble.verts.new(Vector((xk, cy - half_y, z_deck_bot))))
+        top_n.append(bm_marble.verts.new(Vector((xk, cy + half_y, z_deck_bot))))
+        bot_s.append(bm_marble.verts.new(Vector((xk, cy - half_y, zk))))
+        bot_n.append(bm_marble.verts.new(Vector((xk, cy + half_y, zk))))
+
     for i in range(arch_segs):
-        t0 = -1.0 + 2.0 * (i / arch_segs)
-        t1 = -1.0 + 2.0 * ((i + 1) / arch_segs)
-        x0, x1 = t0 * 1.02, t1 * 1.02
-        # Parabolic arch opening rising cleanly to -0.088 at crown!
-        za0 = -0.088 - 0.175 * (t0 * t0)
-        za1 = -0.088 - 0.175 * (t1 * t1)
+        # Top soffit deck, bottom curved barrel vault, and North/South spandrel faces
+        bm_marble.faces.new((top_s[i], top_s[i + 1], top_n[i + 1], top_n[i]))
+        bm_marble.faces.new((bot_n[i], bot_n[i + 1], bot_s[i + 1], bot_s[i]))
+        bm_marble.faces.new((bot_s[i], bot_s[i + 1], top_s[i + 1], top_s[i]))
+        bm_marble.faces.new((top_n[i], top_n[i + 1], bot_n[i + 1], bot_n[i]))
+    # End caps at x = +/- 1.02
+    bm_marble.faces.new((bot_n[0], bot_s[0], top_s[0], top_n[0]))
+    bm_marble.faces.new((bot_s[-1], bot_n[-1], top_n[-1], top_s[-1]))
+
+    # Proud carved voussoir arch rib stones protruding cleanly outside cy +/- half_y (non-overlapping!)
+    for i in range(arch_segs):
+        x0, x1 = prof_x[i], prof_x[i + 1]
+        za0, za1 = prof_za[i], prof_za[i + 1]
         xm = 0.5 * (x0 + x1)
         dx = abs(x1 - x0)
         zm_a = 0.5 * (za0 + za1)
-        # Spandrel wall thickness on both N and S bridge edges
-        sp_h = max(0.025, z_deck_bot - zm_a + 0.012)
-        sp_zc = zm_a + sp_h * 0.5 - 0.006
-        for sy in (-1.0, 1.0):
-            _bm_add_box(bm_marble, (xm, cy + sy * (half_y - 0.045), sp_zc), (dx + 0.012, 0.095, sp_h))
-        # Continuous marble barrel soffit skin underneath the walkable deck
-        _bm_add_box(bm_marble, (xm, cy, zm_a + 0.018), (dx + 0.014, half_y * 1.92, 0.038))
-
-        # Proud carved voussoir arch rib stones protruding slightly on N & S faces
         ang = math.atan2(za1 - za0, x1 - x0)
         rot_y = Matrix.Rotation(-ang, 3, 'Y')
         for sy in (-1.0, 1.0):
-            _bm_add_box(bm_marble, (xm, cy + sy * (half_y + 0.008), zm_a + 0.012), (dx * 0.90, 0.056, 0.066), rot_mat3=rot_y)
+            _bm_add_box(bm_marble, (xm, cy + sy * (half_y + 0.022), zm_a + 0.012), (dx * 0.84, 0.044, 0.064), rot_mat3=rot_y)
 
-    # Sturdy stepped marble abutment piers anchoring both bridge ends into the trench walls
+    # Sturdy stepped marble abutment piers anchoring both bridge ends into the trench walls (12mm below arch top!)
     for sx in (-1.0, 1.0):
-        _bm_add_box(bm_marble, (sx * 0.96, cy, -0.185), (0.18, 1.98, 0.24))
-        _bm_add_box(bm_gold, (sx * 0.96, cy, -0.058), (0.20, 2.01, 0.028))
+        _bm_add_box(bm_marble, (sx * 0.96, cy, -0.192), (0.18, 2.04, 0.224))
+        _bm_add_box(bm_gold, (sx * 0.96, cy, -0.067), (0.20, 2.07, 0.026))
 
-    # Proud burnished sea-gold Atlantean keystones at arch crowns (N & S faces!)
+    # Proud burnished sea-gold Atlantean keystones at arch crowns (top +0.012, 20mm proud of bridge surface -0.008!)
     for sy in (-1.0, 1.0):
-        _bm_add_box(bm_gold, (0.0, cy + sy * (half_y + 0.020), -0.064), (0.20, 0.075, 0.115), top_scale=1.18)
-        _bm_add_box(bm_glow, (0.0, cy + sy * (half_y + 0.048), -0.064), (0.075, 0.026, 0.052))
+        _bm_add_box(bm_gold, (0.0, cy + sy * (half_y + 0.036), -0.052), (0.20, 0.075, 0.128), top_scale=1.18)
+        _bm_add_box(bm_glow, (0.0, cy + sy * (half_y + 0.080), -0.052), (0.075, 0.024, 0.052))
 
     # 3B. Low Carved Marble Parapet Curbs + Sea-Gold Coping strictly along outer N & S edges
     # Inner face at |by - cy| = 0.945 -> 0.445m from tile center cy +/- 0.5!
@@ -869,19 +882,19 @@ def build_aqueduct_bridge(name, cy, mats):
             q = Vector((0, 0, 1)).rotation_difference(tan)
             rmat = q.to_matrix()
             is_mid = (k == 5)
-            _bm_add_cyl(bm_gold if is_mid else bm_bronze, p, 0.106 if is_mid else 0.098, 0.106 if is_mid else 0.098, 0.054 if is_mid else 0.042, segs=8, rot_mat3=rmat)
+            _bm_add_cyl(bm_gold if is_mid else bm_bronze, p, 0.118 if is_mid else 0.112, 0.118 if is_mid else 0.112, 0.054 if is_mid else 0.042, segs=8, rot_mat3=rmat)
             if k in (3, 5, 7):
-                _bm_add_cyl(bm_verd, p, 0.088, 0.088, 0.082, segs=8, rot_mat3=rmat)
+                _bm_add_cyl(bm_verd, p, 0.094, 0.094, 0.082, segs=8, rot_mat3=rmat)
             if is_mid:
-                _bm_add_cyl(bm_glow, p, 0.110, 0.110, 0.022, segs=8, rot_mat3=rmat)
+                _bm_add_cyl(bm_glow, p, 0.132, 0.132, 0.022, segs=8, rot_mat3=rmat)
             if k in (3, 7):
                 _bm_add_box(bm_bronze, (p.x, cy + sy * 0.995, p.z - 0.015), (0.075, 0.125, 0.062))
 
-        # Flanged pipe entry wall-plates embedded cleanly into West & East trench cliffs
+        # Flanged pipe entry wall-plates embedded cleanly into West & East trench cliffs (gold 23mm proud of verdigris!)
         for sx in (-1.0, 1.0):
             p_end = pts[0] if sx < 0 else pts[-1]
             _bm_add_box(bm_verd, (sx * 1.02, py_pipe, p_end.z), (0.09, 0.22, 0.22))
-            _bm_add_box(bm_gold, (sx * 1.00, py_pipe, p_end.z), (0.045, 0.17, 0.17))
+            _bm_add_box(bm_gold, (sx * 0.968, py_pipe, p_end.z), (0.032, 0.17, 0.17))
 
     o_m = _new_obj_from_bm(f"Bridge_{name}_Marble", bm_marble, mats["marble_pbr"])
     apply_box_uv(o_m, scale=1.5)
@@ -925,50 +938,80 @@ def build_royal_terrace(name, x_min, x_max, y_min, y_max, outer_edge_x, stair_de
     sy_len = y_max - y_min  # 3.0
 
     # 4A. Stepped Pearl-Marble Retaining Wall Bands + Carved Classical Pilasters
-    # Keep outward protrusion <= 0.048m on interior sides so adjacent ground tiles stay clean!
+    # Keep outward protrusion <= 0.048m on interior sides; trim inner X wall between N/S bands so ZERO corner overlap!
+    # Top cornice stops at top_z - 0.022 = 0.420 (14mm below top stair step 0.434 & 22mm below deck 0.442!)
+    in_sign = -1.0 if outer_edge_x > 0 else 1.0
+    out_sign = 1.0 if outer_edge_x > 0 else -1.0
+    x_in = x_min if outer_edge_x > 0 else x_max
+
     tiers = [
-        (-0.02, 0.115, 0.048),  # Lower stepped plinth skirt
-        (0.115, 0.372, 0.024),  # Main recessed wall drum
-        (0.372, top_z - 0.008, 0.038),  # Overhanging carved marble cornice
+        (-0.02, 0.115, 0.048),        # Lower stepped plinth skirt
+        (0.115, 0.368, 0.024),        # Main recessed wall drum
+        (0.368, top_z - 0.022, 0.038),  # Overhanging carved marble cornice (top = 0.420)
     ]
     for ti, (z0, z1, pad) in enumerate(tiers):
         hz = z1 - z0
         zc = 0.5 * (z0 + z1)
         th = 0.056
-        # North & South faces
+        # North & South faces (stop cleanly at outer_edge_x so zero overlap with outer cornice/slate back!)
+        ns_len = sx_len + pad
+        ns_cx = cx + in_sign * (pad * 0.5)
         for sy_face, y_edge in ((1.0, y_max), (-1.0, y_min)):
-            _bm_add_box(bm_marble, (cx, y_edge + sy_face * (pad - th * 0.5), zc), (sx_len + pad * 2.0, th, hz))
-        # Inner Arena-facing vertical side (+X for West Terrace, -X for East Terrace)
-        in_sign = -1.0 if outer_edge_x > 0 else 1.0
-        x_in = x_min if outer_edge_x > 0 else x_max
-        _bm_add_box(bm_marble, (x_in + in_sign * (pad - th * 0.5), cy, zc), (th, sy_len + pad * 2.0, hz))
+            _bm_add_box(bm_marble, (ns_cx, y_edge + sy_face * (pad - th * 0.5), zc), (ns_len, th, hz))
+        # Inner Arena-facing vertical side trimmed cleanly between N & S boxes (zero corner overlap!)
+        in_len = sy_len + 2.0 * (pad - th)
+        _bm_add_box(bm_marble, (x_in + in_sign * (pad - th * 0.5), cy, zc), (th, in_len, hz))
 
-    # Outer board-edge dark ocean-slate backing wall behind the elevated terrace (matching concept art!)
-    out_sign = 1.0 if outer_edge_x > 0 else -1.0
-    _bm_add_box(bm_slate, (outer_edge_x + out_sign * 0.085, cy, 0.215), (0.17, sy_len + 0.08, 0.45))
-    _bm_add_box(bm_marble, (outer_edge_x + out_sign * 0.065, cy, top_z - 0.022), (0.16, sy_len + 0.10, 0.052))
+    # Outer board-edge dark ocean-slate backing wall (sits cleanly atop frame shelf z=0.044..0.394, marble cornice 0.394..0.420!)
+    _bm_add_box(bm_slate, (outer_edge_x + out_sign * 0.075, cy, 0.219), (0.150, sy_len + 0.06, 0.350))
+    _bm_add_box(bm_marble, (outer_edge_x + out_sign * 0.081, cy, 0.407), (0.162, sy_len + 0.06, 0.026))
 
-    # Ornate Sea-Gold Coping Trim & Lower Base Accent Band wrapping terrace perimeter cleanly
-    cop_z = top_z - 0.016
+    # Ornate Sea-Gold Coping Trim (split cleanly around staircase doorways!) & Lower Base Band (zero corner overlap!)
+    cop_z = 0.422
     base_g_z = 0.116
-    for sy_face, y_edge in ((1.0, y_max), (-1.0, y_min)):
-        _bm_add_box(bm_gold, (cx, y_edge + sy_face * 0.044, cop_z), (sx_len + 0.11, 0.030, 0.032))
-        _bm_add_box(bm_gold, (cx, y_edge + sy_face * 0.050, base_g_z), (sx_len + 0.11, 0.024, 0.022))
-    in_sign = -1.0 if outer_edge_x > 0 else 1.0
-    x_in = x_min if outer_edge_x > 0 else x_max
-    _bm_add_box(bm_gold, (x_in + in_sign * 0.044, cy, cop_z), (0.030, sy_len + 0.11, 0.032))
-    _bm_add_box(bm_gold, (x_in + in_sign * 0.050, cy, base_g_z), (0.024, sy_len + 0.11, 0.022))
-    _bm_add_box(bm_gold, (outer_edge_x + out_sign * 0.155, cy, cop_z), (0.034, sy_len + 0.12, 0.034))
+    x_cop_in = x_in + in_sign * 0.062
+    x_cop_out = outer_edge_x + out_sign * 0.180
+    base_ns_cx = 0.5 * ((x_in + in_sign * 0.063) + outer_edge_x)
+    base_ns_len = abs((x_in + in_sign * 0.063) - outer_edge_x)
 
-    # Recessed Verdigris-Bronze Relief Panels & Marble Pilasters on non-stair wall bays
+    def _split_intervals(a, b, gaps):
+        segs = [(min(a, b), max(a, b))]
+        for g0, g1 in gaps:
+            nxt = []
+            for s0, s1 in segs:
+                if g1 <= s0 or g0 >= s1:
+                    nxt.append((s0, s1))
+                else:
+                    if s0 < g0 - 0.01:
+                        nxt.append((s0, g0))
+                    if g1 + 0.01 < s1:
+                        nxt.append((g1, s1))
+            segs = nxt
+        return segs
+
+    stair_half_open = 0.78 * 0.5 + 0.065  # 0.455m clears stair treads + side curbs
+    for sy_face, y_edge in ((1.0, y_max), (-1.0, y_min)):
+        y_cop = y_edge + sy_face * 0.046
+        gaps_x = [(sbx - stair_half_open, sbx + stair_half_open) for _, sbx, sby, _ in stair_defs if abs(sby - y_edge) < 0.45]
+        for xa, xb in _split_intervals(x_cop_in, x_cop_out, gaps_x):
+            _bm_add_box(bm_gold, (0.5 * (xa + xb), y_cop, cop_z), (xb - xa, 0.032, 0.032))
+        _bm_add_box(bm_gold, (base_ns_cx, y_edge + sy_face * 0.050, base_g_z), (base_ns_len, 0.026, 0.022))
+
+    gaps_y_in = [(sby - stair_half_open, sby + stair_half_open) for _, sbx, sby, _ in stair_defs if abs(sbx - x_in) < 0.45]
+    for ya, yb in _split_intervals(y_min - 0.030, y_max + 0.030, gaps_y_in):
+        _bm_add_box(bm_gold, (x_in + in_sign * 0.046, 0.5 * (ya + yb), cop_z), (0.032, yb - ya, 0.032))
+    _bm_add_box(bm_gold, (x_in + in_sign * 0.050, cy, base_g_z), (0.026, sy_len + 0.074, 0.022))
+    _bm_add_box(bm_gold, (outer_edge_x + out_sign * 0.164, cy, cop_z), (0.032, sy_len + 0.060, 0.032))
+
+    # Recessed Verdigris-Bronze Relief Panels (15mm proud of wall) & Gold Accent Bars (12mm proud of verdigris!) & Pilasters
     for k in (-1.0, 0.0, 1.0):
         # Inner long wall (3 tiles long, center tile k=0 has the E/W staircase!)
         if k != 0.0:
-            _bm_add_box(bm_verd, (x_in + in_sign * 0.030, cy + k, 0.244), (0.018, 0.66, 0.18))
-            _bm_add_box(bm_gold, (x_in + in_sign * 0.036, cy + k, 0.244), (0.012, 0.56, 0.024))
-        # Pilasters at tile seams
-        for py_p in (y_min + 0.04, y_min + 1.0, y_min + 2.0, y_max - 0.04):
-            _bm_add_box(bm_marble, (x_in + in_sign * 0.036, py_p, 0.244), (0.034, 0.11, 0.27))
+            _bm_add_box(bm_verd, (x_in + in_sign * 0.030, cy + k, 0.242), (0.018, 0.66, 0.18))
+            _bm_add_box(bm_gold, (x_in + in_sign * 0.045, cy + k, 0.242), (0.012, 0.56, 0.024))
+    # Single-pass carved pilasters at tile seams (strictly z in [0.128, 0.368], 15mm recessed from lower/upper gold bands!)
+    for py_p in (y_min + 0.04, y_min + 1.0, y_min + 2.0, y_max - 0.04):
+        _bm_add_box(bm_marble, (x_in + in_sign * 0.036, py_p, 0.248), (0.024, 0.11, 0.240))
 
     # Short North & South wall relief insets (skip tile with staircase)
     stair_tiles_xy = [(s[1], s[2]) for s in stair_defs]
@@ -976,8 +1019,8 @@ def build_royal_terrace(name, x_min, x_max, y_min, y_max, outer_edge_x, stair_de
         for px_t in (x_min + 0.5, x_max - 0.5):
             if any(abs(px_t - sx_s) < 0.45 and abs(y_edge - sy_s) < 0.45 for sx_s, sy_s in stair_tiles_xy):
                 continue
-            _bm_add_box(bm_verd, (px_t, y_edge + sy_face * 0.030, 0.244), (0.64, 0.018, 0.18))
-            _bm_add_box(bm_gold, (px_t, y_edge + sy_face * 0.036, 0.244), (0.52, 0.012, 0.024))
+            _bm_add_box(bm_verd, (px_t, y_edge + sy_face * 0.030, 0.242), (0.64, 0.018, 0.18))
+            _bm_add_box(bm_gold, (px_t, y_edge + sy_face * 0.045, 0.242), (0.52, 0.012, 0.024))
 
     # 4B. Two Grand Sculpted Pearl-Marble Staircases (`build_sculpted_staircase`)
     for face_tag, sbx, sby, climb_dir in stair_defs:
@@ -999,19 +1042,19 @@ def build_royal_terrace(name, x_min, x_max, y_min, y_max, outer_edge_x, stair_de
             apply_box_uv(so, scale=1.5)
         objs.extend(stair_objs)
 
-        # Flush-seated sea-gold balustrade coping + recessed verdigris side accent strips on staircase curbs!
+        # Flush-seated sea-gold balustrade coping + proud verdigris side accent strips (14.5mm proud of curb face!)
         hw_c = 0.78 * 0.5 + 0.065 * 0.5
         for side_s in (-1.0, 1.0):
             if climb_dir in ('+X', '-X'):
                 sgn = 1.0 if climb_dir == '+X' else -1.0
                 p_lo = Vector((sbx - sgn * 0.21, sby + side_s * hw_c, elev_z(0) + 0.080))
                 p_hi = Vector((sbx + sgn * 0.20, sby + side_s * hw_c, top_z + 0.040))
-                _bm_add_box(bm_verd, (sbx, sby + side_s * (hw_c + 0.030), elev_z(0) + 0.145), (0.34, 0.012, 0.11))
+                _bm_add_box(bm_verd, (sbx, sby + side_s * (hw_c + 0.039), elev_z(0) + 0.145), (0.34, 0.016, 0.11))
             else:
                 sgn = 1.0 if climb_dir == '+Y' else -1.0
                 p_lo = Vector((sbx - side_s * hw_c, sby - sgn * 0.21, elev_z(0) + 0.080))
                 p_hi = Vector((sbx - side_s * hw_c, sby + sgn * 0.20, top_z + 0.040))
-                _bm_add_box(bm_verd, (sbx - side_s * (hw_c + 0.030), sby, elev_z(0) + 0.145), (0.012, 0.34, 0.11))
+                _bm_add_box(bm_verd, (sbx - side_s * (hw_c + 0.039), sby, elev_z(0) + 0.145), (0.016, 0.34, 0.11))
             _bm_add_tube(bm_gold, [p_lo, p_hi], [0.036, 0.036], segs=6, cap_ends=True)
             _bm_add_box(bm_gold, p_lo + Vector((0, 0, 0.004)), (0.092, 0.092, 0.034))
             _bm_add_box(bm_gold, p_hi + Vector((0, 0, 0.004)), (0.092, 0.092, 0.034))
@@ -1025,13 +1068,13 @@ def build_royal_terrace(name, x_min, x_max, y_min, y_max, outer_edge_x, stair_de
             u_front = -run * 0.5 + si * step_d
             z_mid = elev_z(0) + (si + 0.5) * step_h
             if climb_dir == '+X':
-                _bm_add_box(bm_verd, (sbx + u_front - 0.004, sby, z_mid), (0.010, 0.77, step_h * 0.72))
+                _bm_add_box(bm_verd, (sbx + u_front - 0.006, sby, z_mid), (0.012, 0.77, step_h * 0.72))
             elif climb_dir == '-X':
-                _bm_add_box(bm_verd, (sbx - u_front + 0.004, sby, z_mid), (0.010, 0.77, step_h * 0.72))
+                _bm_add_box(bm_verd, (sbx - u_front + 0.006, sby, z_mid), (0.012, 0.77, step_h * 0.72))
             elif climb_dir == '+Y':
-                _bm_add_box(bm_verd, (sbx, sby + u_front - 0.004, z_mid), (0.77, 0.010, step_h * 0.72))
+                _bm_add_box(bm_verd, (sbx, sby + u_front - 0.006, z_mid), (0.77, 0.012, step_h * 0.72))
             else:
-                _bm_add_box(bm_verd, (sbx, sby - u_front + 0.004, z_mid), (0.77, 0.010, step_h * 0.72))
+                _bm_add_box(bm_verd, (sbx, sby - u_front + 0.006, z_mid), (0.77, 0.012, step_h * 0.72))
 
     # 4C. Giant Pearl-Clam Shells & Lush Pink/Teal Coral Clusters Hugging Extreme Outer Terrace Rims!
     # Perched on sculpted outer terrace corner corbels & wall ledges so r < 0.42 of EVERY tile stays 100% clear!
@@ -1229,10 +1272,10 @@ def build_biodome_pod(name, gx, gy, door_yaw_deg, mats):
     _bm_add_cyl(bm_bronze, (bx, by, z0 + 0.050), 0.475, 0.448, 0.110, segs=12, rot_mat3=rz)
     _bm_add_cyl(bm_gold,   (bx, by, z0 + 0.114), 0.455, 0.436, 0.028, segs=12, rot_mat3=rz)
 
-    # 6B. Warm Golden Interior Lantern Core positioned low so upper glass reads luminous turquoise!
-    _bm_add_cyl(bm_bronze,  (bx, by, z0 + 0.138), 0.17, 0.13, 0.075, segs=8)
-    _bm_add_rock(bm_lantern, (bx, by, z0 + 0.235), (0.175, 0.175, 0.125), seed=42, subdivs=1)
-    _bm_add_cyl(bm_lantern, (bx, by, z0 + 0.118), 0.34, 0.30, 0.024, segs=10)
+    # 6B. Warm Golden Interior Lantern Core (disc top z0+0.144, 16mm proud of gold plinth top z0+0.128!)
+    _bm_add_cyl(bm_bronze,  (bx, by, z0 + 0.144), 0.17, 0.13, 0.075, segs=8)
+    _bm_add_rock(bm_lantern, (bx, by, z0 + 0.240), (0.175, 0.175, 0.125), seed=42, subdivs=1)
+    _bm_add_cyl(bm_lantern, (bx, by, z0 + 0.134), 0.34, 0.30, 0.020, segs=10)
 
     # 6C. Faceted Translucent Luminous Turquoise Geodesic Glass Hemisphere (r = 0.432, z = 0.11..0.58)
     z_dome_base = z0 + 0.110
@@ -1471,9 +1514,9 @@ def build_sunken_temple_ruin(name, gx, gy, yaw_deg, mats):
         rot_mat3=rz,
     )
 
-    # 8D. Cracked Classical Marble Ashlar Wall Stub + Fallen Fluted Column Drum across the apron!
+    # 8D. Cracked Classical Marble Ashlar Wall Stub (butted cleanly at lx=+0.09, zero overlap!) + Fallen Column Drum
     _bm_add_box(bm_marble, _pt(-0.08, 0.14, 0.275), (0.34, 0.095, 0.31), rot_mat3=rz)
-    _bm_add_box(bm_marble, _pt( 0.12, 0.14, 0.205), (0.18, 0.095, 0.17), rot_mat3=rz)
+    _bm_add_box(bm_marble, _pt( 0.15, 0.14, 0.205), (0.12, 0.095, 0.17), rot_mat3=rz)
     drum_rot = rz @ Matrix.Rotation(math.radians(82), 3, 'Y') @ Matrix.Rotation(math.radians(24), 3, 'X')
     _bm_add_fluted_column(bm_marble, _pt(0.06, -0.19, 0.125), 0.075, 0.27, flutes=8, taper=0.98, rot_mat3=drum_rot)
     _bm_add_box(bm_marble, _pt(-0.22, -0.18, 0.115), (0.15, 0.12, 0.095), rot_mat3=rz @ _rot_z(0.32))
@@ -1616,68 +1659,73 @@ def build_atlantis_frame(mats):
     ow = W + rim_w * 2.0  # 14.92
     oh = H + rim_w * 2.0  # 10.92
 
-    # 10A. Solid Dark Ocean-Slate Under-Tray (z = -0.38..-0.30) + Lower Projecting Display Foot!
-    _bm_add_box(bm_slate, (0.0, 0.0, SLAB_BOT_Z + 0.042), (ow + 0.12, oh + 0.12, 0.084), top_scale=0.992)
+    # 10A. Solid Dark Ocean-Slate Under-Tray (z = -0.380..-0.335, 75mm below Abyssal Trench!)
+    _bm_add_box(bm_slate, (0.0, 0.0, SLAB_BOT_Z + 0.0225), (ow + 0.14, oh + 0.14, 0.045), top_scale=1.0)
 
-    # 10B. Continuous 4-Sided Verdigris-Bronze Recessed Frieze Wall + Stepped Antique-Gold Moldings
-    z_frieze_bot = SLAB_BOT_Z + 0.082  # -0.298
-    z_frieze_top = -0.018
+    # 10B. Vertically Stacked Frame Layers (ZERO Z-overlap & ZERO corner overlap!)
+    #   Layer 2: Lower Gold Plinth Bead  z in [-0.335, -0.297]
+    #   Layer 3: Core Slate + Verdigris  z in [-0.297, -0.024]
+    #   Layer 4: Upper Gold Frame Rail   z in [-0.024, +0.024]
+    #   Layer 5: Top Dark-Slate Shelf    z in [+0.024, +0.044] (20mm proud of Gold Rail top +0.024!)
+    ox = hw + rim_w  # 7.46
+    oy = hh + rim_w  # 5.46
+    z_frieze_bot = -0.295
+    z_frieze_top = -0.026
     frieze_h = z_frieze_top - z_frieze_bot
     frieze_zc = 0.5 * (z_frieze_bot + z_frieze_top)
 
-    # Core structural ocean-slate rim backing (z = -0.30..+0.015)
-    _bm_add_box(bm_slate, (0.0, +(hh + rim_w * 0.5), -0.145), (ow - 0.06, rim_w, 0.315))
-    _bm_add_box(bm_slate, (0.0, -(hh + rim_w * 0.5), -0.145), (ow - 0.06, rim_w, 0.315))
-    _bm_add_box(bm_slate, (+(hw + rim_w * 0.5), 0.0, -0.145), (rim_w, H, 0.315))
-    _bm_add_box(bm_slate, (-(hw + rim_w * 0.5), 0.0, -0.145), (rim_w, H, 0.315))
+    # Layer 3A: Core structural ocean-slate rim backing (z = -0.297..-0.024, outer at +/-7.44, +/-5.44)
+    _bm_add_box(bm_slate, (0.0, +(hh + 0.22), -0.1605), (ow - 0.04, 0.44, 0.273))
+    _bm_add_box(bm_slate, (0.0, -(hh + 0.22), -0.1605), (ow - 0.04, 0.44, 0.273))
+    _bm_add_box(bm_slate, (+(hw + 0.22), 0.0, -0.1605), (0.44, H, 0.273))
+    _bm_add_box(bm_slate, (-(hw + 0.22), 0.0, -0.1605), (0.44, H, 0.273))
 
-    # Recessed outer Verdigris-Bronze decorative frieze fascia along all 4 outer faces
-    ox = hw + rim_w  # 7.46
-    oy = hh + rim_w  # 5.46
-    _bm_add_box(bm_verd, (0.0, +oy, frieze_zc), (ow - 0.16, 0.036, frieze_h))
-    _bm_add_box(bm_verd, (0.0, -oy, frieze_zc), (ow - 0.16, 0.036, frieze_h))
-    _bm_add_box(bm_verd, (+ox, 0.0, frieze_zc), (0.036, oh - 0.16, frieze_h))
-    _bm_add_box(bm_verd, (-ox, 0.0, frieze_zc), (0.036, oh - 0.16, frieze_h))
+    # Layer 3B: Recessed outer Verdigris-Bronze decorative frieze fascia (outer face at 5.462 / 7.462, 22mm proud of core!)
+    _bm_add_box(bm_verd, (0.0, +(oy - 0.010), frieze_zc), (ow - 0.44, 0.024, frieze_h))
+    _bm_add_box(bm_verd, (0.0, -(oy - 0.010), frieze_zc), (ow - 0.44, 0.024, frieze_h))
+    _bm_add_box(bm_verd, (+(ox - 0.010), 0.0, frieze_zc), (0.024, oh - 0.44, frieze_h))
+    _bm_add_box(bm_verd, (-(ox - 0.010), 0.0, frieze_zc), (0.024, oh - 0.44, frieze_h))
 
-    # Upper chamfered Antique-Gold Frame Rail (z = -0.022..+0.040) + Lower Gold Plinth Bead (z = -0.305..-0.268)
-    for zc_m, h_m, w_ext, top_s in [
-        (0.012, 0.056, 0.055, 0.996),   # Proud golden top molding rail!
-        (-0.288, 0.038, 0.072, 0.995),  # Crisp lower golden base molding!
+    # Layer 2 & 4: Upper Gold Frame Rail (z=-0.024..+0.024) + Lower Gold Plinth Bead (z=-0.335..-0.297)
+    # E/W rails butt cleanly against N/S rails at y = +/-hh = +/-5.000 (ZERO corner self-overlap!)
+    for zc_m, h_m, w_out in [
+        (0.000, 0.048, 0.515),    # Proud golden top molding rail (outer at 5.515 / 7.515, top +0.024)
+        (-0.316, 0.038, 0.520),   # Crisp lower golden base molding (outer at 5.520 / 7.520)
     ]:
-        _bm_add_box(bm_gold, (0.0, +(hh + rim_w * 0.5 + 0.015), zc_m), (ow + w_ext * 2.0, rim_w + 0.05, h_m), top_scale=top_s)
-        _bm_add_box(bm_gold, (0.0, -(hh + rim_w * 0.5 + 0.015), zc_m), (ow + w_ext * 2.0, rim_w + 0.05, h_m), top_scale=top_s)
-        _bm_add_box(bm_gold, (+(hw + rim_w * 0.5 + 0.015), 0.0, zc_m), (rim_w + 0.05, H + 0.04, h_m), top_scale=top_s)
-        _bm_add_box(bm_gold, (-(hw + rim_w * 0.5 + 0.015), 0.0, zc_m), (rim_w + 0.05, H + 0.04, h_m), top_scale=top_s)
+        _bm_add_box(bm_gold, (0.0, +(hh + w_out * 0.5), zc_m), (W + w_out * 2.0, w_out, h_m))
+        _bm_add_box(bm_gold, (0.0, -(hh + w_out * 0.5), zc_m), (W + w_out * 2.0, w_out, h_m))
+        _bm_add_box(bm_gold, (+(hw + w_out * 0.5), 0.0, zc_m), (w_out, H, h_m))
+        _bm_add_box(bm_gold, (-(hw + w_out * 0.5), 0.0, zc_m), (w_out, H, h_m))
 
-    # Inner dark-slate border shelf top (z = 0.018) so perimeter kelp & golden lip show crisp two-tone contrast
-    _bm_add_box(bm_slate, (0.0, +(hh + rim_w * 0.42), 0.028), (ow - 0.34, rim_w * 0.62, 0.028))
-    _bm_add_box(bm_slate, (0.0, -(hh + rim_w * 0.42), 0.028), (ow - 0.34, rim_w * 0.62, 0.028))
-    _bm_add_box(bm_slate, (+(hw + rim_w * 0.42), 0.0, 0.028), (rim_w * 0.62, oh - 0.34, 0.028))
-    _bm_add_box(bm_slate, (-(hw + rim_w * 0.42), 0.0, 0.028), (rim_w * 0.62, oh - 0.34, 0.028))
+    # Layer 5: Inner dark-slate border shelf top (z = +0.024..+0.044, 20mm proud of Gold Rail top +0.024, zero corner overlap!)
+    _bm_add_box(bm_slate, (0.0, +(hh + 0.215), 0.034), (W + 0.72, 0.29, 0.020))
+    _bm_add_box(bm_slate, (0.0, -(hh + 0.215), 0.034), (W + 0.72, 0.29, 0.020))
+    _bm_add_box(bm_slate, (+(hw + 0.215), 0.0, 0.034), (0.29, H + 0.14, 0.020))
+    _bm_add_box(bm_slate, (-(hw + 0.215), 0.0, 0.034), (0.29, H + 0.14, 0.020))
 
-    # 10C. 3D Sculpted Antique-Gold Atlantean Scroll-Wave Motifs + Glowing Recessed Turquoise Wave Gems!
+    # 10C. 3D Sculpted Antique-Gold Atlantean Scroll-Wave Motifs + Glowing Turquoise Gems (>=13mm stepped clearance!)
+    # Frieze outer = 5.462 / 7.462 -> Glow seam outer = 5.476 -> Gold bezel outer = 5.492 -> Cabochon outer = 5.505!
     def add_scroll_wave_side(is_x_axis, sign, span_half, count):
-        # Subtle recessed glowing turquoise wave accent seam tucked behind the 3D golden scrolls
         if is_x_axis:
-            _bm_add_box(bm_glow, (0.0, sign * (oy + 0.014), frieze_zc), (span_half * 2.0 - 0.55, 0.014, 0.014))
+            _bm_add_box(bm_glow, (0.0, sign * (oy + 0.008), frieze_zc), (span_half * 2.0 - 0.62, 0.016, 0.014))
         else:
-            _bm_add_box(bm_glow, (sign * (ox + 0.014), 0.0, frieze_zc), (0.014, span_half * 2.0 - 0.55, 0.014))
+            _bm_add_box(bm_glow, (sign * (ox + 0.008), 0.0, frieze_zc), (0.016, span_half * 2.0 - 0.62, 0.014))
 
         step = (span_half * 2.0 - 1.10) / count
         start_u = -(span_half - 0.55) + step * 0.5
         for i in range(count):
             u_c = start_u + i * step
-            # Sculpted glowing oval turquoise cabochon gem + ornate golden bezel at center of each scroll bay!
             if is_x_axis:
-                gp = Vector((u_c, sign * (oy + 0.026), frieze_zc))
-                _bm_add_box(bm_gold, gp, (0.29, 0.042, 0.165), top_scale=0.86)
-                _bm_add_box(bm_glow, gp + Vector((0.0, sign * 0.016, 0.0)), (0.17, 0.026, 0.095))
+                gp = Vector((u_c, sign * (oy + 0.020), frieze_zc))
+                _bm_add_box(bm_gold, gp, (0.29, 0.024, 0.165))
+                _bm_add_box(bm_glow, Vector((u_c, sign * (oy + 0.036), frieze_zc)), (0.17, 0.018, 0.095))
             else:
-                gp = Vector((sign * (ox + 0.026), u_c, frieze_zc))
-                _bm_add_box(bm_gold, gp, (0.042, 0.29, 0.165), top_scale=0.86)
-                _bm_add_box(bm_glow, gp + Vector((sign * 0.016, 0.0, 0.0)), (0.026, 0.17, 0.095))
+                gp = Vector((sign * (ox + 0.020), u_c, frieze_zc))
+                _bm_add_box(bm_gold, gp, (0.024, 0.29, 0.165))
+                _bm_add_box(bm_glow, Vector((sign * (ox + 0.036), u_c, frieze_zc)), (0.018, 0.17, 0.095))
 
             # Pair of bold sweeping 3D sculpted antique-gold S-curve Atlantean wave scrolls flanking each gem!
+            # Use crisp 4-sided diamond section (segs=4 -> all facets angled +/-45 deg, zero parallel wall coplanarity!)
             for s_dir in (-1.0, 1.0):
                 wave_pts = []
                 for k in range(5):
@@ -1685,24 +1733,24 @@ def build_atlantis_frame(mats):
                     du = s_dir * (0.16 + t * (step * 0.37))
                     dz = math.sin(t * math.pi * 1.45) * 0.078 * s_dir
                     if is_x_axis:
-                        wave_pts.append(Vector((u_c + du, sign * (oy + 0.030), frieze_zc + dz)))
+                        wave_pts.append(Vector((u_c + du, sign * (oy + 0.028), frieze_zc + dz)))
                     else:
-                        wave_pts.append(Vector((sign * (ox + 0.030), u_c + du, frieze_zc + dz)))
-                _bm_add_tube(bm_gold, wave_pts, [0.026, 0.028, 0.025, 0.020, 0.014], segs=5, cap_ends=True)
+                        wave_pts.append(Vector((sign * (ox + 0.028), u_c + du, frieze_zc + dz)))
+                _bm_add_tube(bm_gold, wave_pts, [0.024, 0.026, 0.023, 0.018, 0.013], segs=4, cap_ends=True)
 
     add_scroll_wave_side(True,  +1.0, ox, 9)  # North edge
     add_scroll_wave_side(True,  -1.0, ox, 9)  # South edge
     add_scroll_wave_side(False, +1.0, oy, 7)  # East edge
     add_scroll_wave_side(False, -1.0, oy, 7)  # West edge
 
-    # 10D. 4 Ornate Armored Antique-Gold Corner Bolsters with Glowing Turquoise Corner Inlays!
+    # 10D. 4 Ornate Armored Antique-Gold Corner Bolsters (>=18mm clear of rails, shelf & verdigris!)
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
-            cx_c = sx * (hw + rim_w * 0.54)
-            cy_c = sy * (hh + rim_w * 0.54)
-            _bm_add_box(bm_gold, (cx_c, cy_c, -0.158), (rim_w * 1.18, rim_w * 1.18, 0.438), top_scale=0.94)
-            _bm_add_box(bm_verd, (cx_c + sx * 0.04, cy_c + sy * 0.04, -0.158), (rim_w * 0.88, rim_w * 0.88, 0.25))
-            _bm_add_box(bm_glow, (cx_c + sx * 0.14, cy_c + sy * 0.14, -0.158), (0.12, 0.12, 0.12))
+            cx_c = sx * 7.280
+            cy_c = sy * 5.280
+            _bm_add_box(bm_gold, (cx_c, cy_c, -0.158), (0.52, 0.52, 0.440))
+            _bm_add_box(bm_verd, (cx_c + sx * 0.04, cy_c + sy * 0.04, -0.160), (0.48, 0.48, 0.25))
+            _bm_add_box(bm_glow, (cx_c + sx * 0.23, cy_c + sy * 0.23, -0.160), (0.14, 0.14, 0.12))
 
     return [
         _new_obj_from_bm("Frame_OceanSlatePlinth", bm_slate, mats["ocean_slate"]),
@@ -1728,7 +1776,7 @@ def build_perimeter_reef(mats):
     bm_teal = bmesh.new()
     bm_crys = bmesh.new()
 
-    z_rim = 0.036
+    z_rim = 0.040
 
     # Perimeter kelp groves (strictly |bx| >= 7.20 or by >= 5.20; South center completely clear!)
     kelp_groves = [

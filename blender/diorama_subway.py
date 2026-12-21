@@ -430,25 +430,25 @@ def build_subway_board_and_rails(mats):
     )
     objs.append(floor_obj)
 
-    # Sealed dark mortar sub-slab underneath seam grooves
+    # Sealed dark mortar sub-slab underneath seam grooves (top at -0.022: 14mm below tile top, 26mm above plinth!)
     bm_m = bmesh.new()
-    bm_append_box(bm_m, (0.0, 0.0, -0.048), (W + 0.06, H + 0.06, 0.06))
+    bm_append_box(bm_m, (0.0, 0.0, -0.052), (W + 0.06, H + 0.06, 0.06))
     objs.append(bm_to_obj(bm_m, "Floor_MortarBack", mats["mortar"]))
 
     # Ultra-low-profile sculpted 3D gleaming brushed-steel rails along y=3 & y=4!
     # Exact texture rail alignment: gy_f = 3.28, 3.72, 4.28, 4.72 -> by = +0.72, +0.28, -0.28, -0.72
-    # Height strictly z = -0.004 .. +0.012 so miniature bases sit flat with ZERO obstruction!
+    # Height strictly z <= +0.014 (>=14mm above base plates at z=0.000, ZERO obstruction!)
     bm_rail = bmesh.new()
     bm_third = bmesh.new()
     rail_ys = (0.72, 0.28, -0.28, -0.72)
     for ry in rail_ys:
-        bm_append_box(bm_rail, (0.0, ry, 0.004), (W - 0.04, 0.038, 0.016))
-        bm_append_box(bm_third, (0.0, ry, -0.003), (W - 0.04, 0.058, 0.006))
+        bm_append_box(bm_rail, (0.0, ry, 0.005), (W - 0.04, 0.038, 0.018))
+        bm_append_box(bm_third, (0.0, ry, -0.004), (W - 0.04, 0.058, 0.008))
 
-    # Central NYC subway protected third-rail conductor strip along exact seam by = 0.0 (z <= 0.011!)
-    bm_append_box(bm_third, (0.0, 0.0, 0.002), (W - 0.08, 0.048, 0.016))
+    # Central NYC subway protected third-rail conductor strip along exact seam by = 0.0 (14mm clip clearance!)
+    bm_append_box(bm_third, (0.0, 0.0, -0.004), (W - 0.08, 0.048, 0.008))
     for rx in range(-8, 9):
-        bm_append_box(bm_rail, (rx + 0.5, 0.0, 0.010), (0.09, 0.032, 0.004))
+        bm_append_box(bm_rail, (rx + 0.5, 0.0, 0.007), (0.09, 0.032, 0.014))
 
     objs.append(bm_to_obj(bm_rail, "Tracks_SteelRails", mats["steel_bright"]))
     objs.append(bm_to_obj(bm_third, "Tracks_RailBasePlates", mats["steel_dark"]))
@@ -512,7 +512,7 @@ def build_subway_plinth_frame(mats):
     ]
     bm_append_prism(bm_plinth, pts_base, -0.33, -0.215, bevel=0.016)
 
-    # Upper main plinth body (z = -0.22 .. -0.022)
+    # Upper main plinth body (z = -0.225 .. -0.048: 26mm safely below Floor_MortarBack top -0.022!)
     pts_upper = [
         (-ox, -oy),
         ( ox, -oy),
@@ -523,14 +523,14 @@ def build_subway_plinth_frame(mats):
         (-vx_half,  oy),
         (-ox,  oy),
     ]
-    bm_append_prism(bm_plinth, pts_upper, -0.225, -0.022, bevel=0.016)
+    bm_append_prism(bm_plinth, pts_upper, -0.225, -0.048, bevel=0.016)
 
-    # Sleek beveled upper border rail flush around 18x8 grid (South/West/East stay ultra-low z <= 0.032!)
-    bm_append_box(bm_plinth, (0.0, -(hh + rim_w * 0.50), 0.002), (2.0 * ox, rim_w * 0.96, 0.054), bevel=0.012)
-    bm_append_box(bm_plinth, (-(hw + rim_w * 0.50), 0.0, 0.002), (rim_w * 0.96, H, 0.054), bevel=0.012)
-    bm_append_box(bm_plinth, ( (hw + rim_w * 0.50), 0.0, 0.002), (rim_w * 0.96, H, 0.054), bevel=0.012)
-    bm_append_box(bm_plinth, (-6.28, hh + rim_w * 0.50, 0.002), (6.32, rim_w * 0.96, 0.054), bevel=0.012)
-    bm_append_box(bm_plinth, ( 6.28, hh + rim_w * 0.50, 0.002), (6.32, rim_w * 0.96, 0.054), bevel=0.012)
+    # Sleek beveled upper border rail flush around 18x8 grid (z in [-0.052, +0.029], South stays z <= 0.029!)
+    bm_append_box(bm_plinth, (0.0, -(hh + rim_w * 0.50), -0.0115), (2.0 * ox, rim_w * 0.96, 0.081), bevel=0.012)
+    bm_append_box(bm_plinth, (-(hw + rim_w * 0.50), 0.0, -0.0115), (rim_w * 0.96, H, 0.081), bevel=0.012)
+    bm_append_box(bm_plinth, ( (hw + rim_w * 0.50), 0.0, -0.0115), (rim_w * 0.96, H, 0.081), bevel=0.012)
+    bm_append_box(bm_plinth, (-6.28, hh + rim_w * 0.50, -0.0115), (6.32, rim_w * 0.96, 0.081), bevel=0.012)
+    bm_append_box(bm_plinth, ( 6.28, hh + rim_w * 0.50, -0.0115), (6.32, rim_w * 0.96, 0.081), bevel=0.012)
 
     # Subtle satin-gunmetal corner brackets capping the LED reveal corners & color transitions
     led_z = -0.184
@@ -551,26 +551,26 @@ def build_subway_plinth_frame(mats):
         dst = bm_green if color_key == "green" else bm_amber
         bm_append_box(dst, (cx, cy, led_z), (sx, sy, led_h), bevel=0.005)
 
-    # South front edge (seamless Emerald -> Amber -> Emerald matching concept art!)
+    # South front edge (trimmed cleanly between corner brackets!)
     y_s = -(oy + 0.045)
-    add_led_bar(-7.06, y_s, 4.68, led_t, "green")
-    add_led_bar( 0.00, y_s, 9.24, led_t, "amber")
-    add_led_bar( 7.06, y_s, 4.68, led_t, "green")
+    add_led_bar(-7.085, y_s, 4.65, led_t, "green")
+    add_led_bar( 0.000, y_s, 9.22, led_t, "amber")
+    add_led_bar( 7.085, y_s, 4.65, led_t, "green")
 
-    # West & East side edges (Emerald corners -> Warm-Amber central express span!)
+    # West & East side edges (trimmed cleanly between corner brackets!)
     for sx in (-1.0, 1.0):
         x_e = sx * (ox + 0.045)
-        add_led_bar(x_e, -3.19, led_t, 2.42, "green")
-        add_led_bar(x_e,  0.00, led_t, 3.78, "amber")
-        add_led_bar(x_e,  3.19, led_t, 2.42, "green")
+        add_led_bar(x_e, -3.21, led_t, 2.38, "green")
+        add_led_bar(x_e,  0.00, led_t, 3.74, "amber")
+        add_led_bar(x_e,  3.21, led_t, 2.38, "green")
 
-    # North outer wings & Oscorp vault recessed perimeter: Glowing Toxic-Emerald LEDs!
+    # North outer wings & Oscorp vault recessed perimeter (trimmed cleanly at every corner collar!)
     y_n = oy + 0.045
-    add_led_bar(-6.45, y_n, 5.96, led_t, "green")
-    add_led_bar( 6.45, y_n, 5.96, led_t, "green")
+    add_led_bar(-6.475, y_n, 5.88, led_t, "green")
+    add_led_bar( 6.475, y_n, 5.88, led_t, "green")
     for sx in (-1.0, 1.0):
-        add_led_bar(sx * (vx_half + 0.045), 5.18, led_t, 1.48, "green")
-    add_led_bar(0.0, vy_max + 0.045, 2.0 * vx_half + 0.08, led_t, "green")
+        add_led_bar(sx * (vx_half + 0.045), 5.225, led_t, 1.34, "green")
+    add_led_bar(0.0, vy_max + 0.045, 2.0 * vx_half - 0.04, led_t, "green")
 
     objs.append(bm_to_obj(bm_plinth, "Frame_PlinthBody", mats["plinth"]))
     objs.append(bm_to_obj(bm_trim, "Frame_CornerTrim", mats["plinth_trim"]))
@@ -663,8 +663,8 @@ def build_platforms_stairs_and_columns(mats):
         yc = (y0 + y1) * 0.5
         trk_sign = -1.0 if trk_y > 0 else 1.0
 
-        # Cantilevered trackside concrete platform overhang coping (z = 0.370..0.435, below z_plat!)
-        bm_append_box(bm_coping, (xc, trk_y + trk_sign * 0.022, z_plat - 0.036), (3.02, 0.095, 0.062), bevel=0.006)
+        # Cantilevered trackside concrete platform overhang coping (top at z_plat - 0.016 = 0.426, 16mm below platform!)
+        bm_append_box(bm_coping, (xc, trk_y + trk_sign * 0.022, z_plat - 0.044), (3.02, 0.095, 0.056), bevel=0.006)
         bm_append_box(bm_coping_dk, (xc, trk_y - trk_sign * 0.012, 0.165), (2.94, 0.042, 0.25))
         # Exposed steel platform under-deck drainage & conduit beam along track face
         bm_append_box(bm_col_dark, (xc, trk_y + trk_sign * 0.010, 0.345), (2.96, 0.045, 0.034))
@@ -709,13 +709,13 @@ def build_platforms_stairs_and_columns(mats):
             bm_append_box(bm_col_green, (col_x + 0.048, col_y, z_plat + col_h * 0.5 + 0.02), (0.030, 0.130, col_h), bevel=0.003)
             bm_append_box(bm_col_dark, (col_x, col_y, z_plat + col_h * 0.5 + 0.02), (0.072, 0.038, col_h))
             for band_z in (z_plat + 0.28, z_plat + 0.62):
-                bm_append_box(bm_col_dark, (col_x, col_y, band_z), (0.134, 0.138, 0.032))
+                bm_append_box(bm_col_dark, (col_x, col_y, band_z), (0.154, 0.158, 0.032))
             bm_append_box(bm_col_green, (col_x, col_y, z_plat + col_h + 0.036), (0.168, 0.168, 0.050), bevel=0.006)
             bm_append_box(bm_col_dark, (col_x, col_y, z_plat + col_h + 0.070), (0.184, 0.184, 0.024), bevel=0.004)
-            # Classic NYC black-and-white enamel column station sign facing tracks + amber status lamp
-            bm_append_box(bm_col_dark, (col_x, col_y + trk_sign * 0.068, z_plat + 0.66), (0.118, 0.016, 0.105))
-            bm_append_box(bm_sign_ivory, (col_x, col_y + trk_sign * 0.076, z_plat + 0.675), (0.088, 0.010, 0.026))
-            bm_append_box(bm_sign_amber, (col_x, col_y + trk_sign * 0.076, z_plat + 0.635), (0.056, 0.010, 0.022))
+            # Classic NYC black-and-white enamel column station sign facing tracks (+16mm steps!)
+            bm_append_box(bm_col_dark, (col_x, col_y + trk_sign * 0.073, z_plat + 0.66), (0.118, 0.016, 0.105))
+            bm_append_box(bm_sign_ivory, (col_x, col_y + trk_sign * 0.089, z_plat + 0.675), (0.088, 0.016, 0.026))
+            bm_append_box(bm_sign_amber, (col_x, col_y + trk_sign * 0.089, z_plat + 0.635), (0.056, 0.016, 0.022))
 
     objs.append(bm_to_obj(bm_coping, "Platforms_ConcreteCoping", mats["concrete"]))
     objs.append(bm_to_obj(bm_coping_dk, "Platforms_TracksideShadow", mats["concrete_dark"]))
@@ -762,10 +762,10 @@ def build_subway_express_trains(mats):
         ( 2.0, -0.5,  1.0),  # South Express Car on (9,4)-(12,4)
     ]
 
-    car_len = 3.84
-    hl = car_len * 0.5  # 1.92
-    car_w = 0.86
-    hw = car_w * 0.5    # 0.43
+    car_len = 3.78
+    hl = car_len * 0.5  # 1.89
+    car_w = 0.80
+    hw = car_w * 0.5    # 0.40
 
     for cx, cy, front_s in train_configs:
         # --- A. Underframe Chassis & 2 Wheeled Bogie Trucks Seated on Exact Rails (local y = ±0.22!) ---
@@ -786,99 +786,114 @@ def build_subway_express_trains(mats):
                         0.082, 0.082, 0.038, rot_deg(pitch=90.0), segs=12,
                     )
 
-        # Front & rear heavy steel couplers + ribbed anti-climber stainless bumpers
+        # Front & rear heavy steel couplers + ribbed anti-climber stainless bumpers (strictly below headlights!)
         for end_s in (-1.0, 1.0):
-            bm_append_box(bm_dark, (cx + end_s * (hl + 0.015), cy, 0.14), (0.06, 0.16, 0.065))
-            bm_append_box(bm_bright, (cx + end_s * (hl + 0.004), cy, 0.225), (0.046, car_w - 0.04, 0.056), bevel=0.006)
+            bm_append_box(bm_dark, (cx + end_s * (hl + 0.025), cy, 0.14), (0.06, 0.16, 0.065))
+            bm_append_box(bm_bright, (cx + end_s * (hl + 0.023), cy, 0.225), (0.046, car_w - 0.04, 0.052), bevel=0.006)
 
         # --- B. Gleaming Brushed Stainless-Aluminum Fluted Car Body Shell (z = 0.22 .. 0.83) ---
-        bm_append_box(bm_body, (cx, cy, 0.525), (car_len, car_w, 0.61), bevel=0.022)
+        bm_append_box(bm_body, (cx, cy, 0.525), (car_len, car_w, 0.61), bevel=0.020)
 
-        # Lower fluted stainless-steel horizontal ribs & upper rain-gutter drip eaves
-        for sy in (-1.0, 1.0):
-            fy = cy + sy * (hw + 0.006)
-            for rz in (0.252, 0.292, 0.332):
-                bm_append_box(bm_bright, (cx, fy, rz), (car_len - 0.08, 0.014, 0.015))
-            bm_append_box(bm_bright, (cx, fy, 0.812), (car_len - 0.05, 0.020, 0.024))
-
-        # --- C. Signature NYC MTA Cobalt-Blue Side Stripe (z = 0.365 .. 0.448) ---
-        for sy in (-1.0, 1.0):
-            bm_append_box(bm_blue, (cx, cy + sy * (hw + 0.008), 0.406), (car_len - 0.04, 0.016, 0.084))
-        for end_s in (-1.0, 1.0):
-            for sy in (-0.28, 0.28):
-                bm_append_box(bm_blue, (cx + end_s * (hl + 0.007), cy + sy, 0.406), (0.016, 0.25, 0.084))
-
-        # --- D. 3 Pairs of Double Sliding Passenger Doors + 4 Recessed Passenger Windows per Side ---
+        # --- C & D. Cleanly Segmented Side Bays (Flutes + MTA Blue Stripe + 4 Windows) & 3 Double Doors (>=14mm steps!) ---
         door_xs = (-1.18, 0.0, 1.18)
         win_xs = (-1.62, -0.59, 0.59, 1.62)
+        bay_spans = [(-1.85, -1.40), (-0.96, -0.22), (0.22, 0.96), (1.40, 1.85)]
 
         for sy in (-1.0, 1.0):
-            wy_frame = cy + sy * (hw + 0.005)
-            wy_glass = cy + sy * (hw + 0.011)
-            wy_trim = cy + sy * (hw + 0.016)
+            # Layer 1 (14mm proud of body hw=0.400 -> [0.400, 0.414])
+            y_l1 = cy + sy * (hw + 0.007)
+            # Layer 2 (14mm proud of Layer 1 -> [0.414, 0.428])
+            y_l2 = cy + sy * (hw + 0.021)
+            # Layer 3 (14mm proud of Layer 2 -> [0.428, 0.442])
+            y_l3 = cy + sy * (hw + 0.035)
 
+            # Upper continuous rain-gutter drip eave (z = 0.802..0.824, strictly above doors/windows/lamps!)
+            bm_append_box(bm_bright, (cx, cy + sy * (hw + 0.009), 0.813), (car_len - 0.05, 0.018, 0.022))
+
+            # Inter-door body bays: lower stainless flutes + MTA cobalt-blue stripe (ZERO overlap with doors!)
+            for bx0, bx1 in bay_spans:
+                bxc = cx + 0.5 * (bx0 + bx1)
+                blen = bx1 - bx0
+                for rz in (0.252, 0.292, 0.332):
+                    bm_append_box(bm_bright, (bxc, y_l1, rz), (blen, 0.014, 0.015))
+                bm_append_box(bm_blue, (bxc, y_l1, 0.406), (blen, 0.014, 0.084))
+
+            # 3 Pairs of Double Sliding Passenger Doors (strictly between bay_spans!)
             for dx in door_xs:
-                bm_append_box(bm_dark, (cx + dx, wy_frame, 0.50), (0.43, 0.016, 0.545))
+                bm_append_box(bm_dark, (cx + dx, y_l1, 0.500), (0.42, 0.014, 0.540))
                 for leaf_s in (-0.102, 0.102):
-                    bm_append_box(bm_body, (cx + dx + leaf_s, wy_glass, 0.50), (0.184, 0.012, 0.51))
-                    bm_append_box(bm_glass, (cx + dx + leaf_s, wy_trim, 0.585), (0.118, 0.010, 0.270))
-                bm_append_box(bm_dark, (cx + dx, wy_trim, 0.50), (0.022, 0.014, 0.51))
+                    bm_append_box(bm_body, (cx + dx + leaf_s, y_l2, 0.500), (0.180, 0.014, 0.510))
+                    bm_append_box(bm_glass, (cx + dx + leaf_s, y_l3, 0.590), (0.118, 0.014, 0.260))
+                    # Continue MTA cobalt-blue livery band cleanly across door leaves below door glass!
+                    bm_append_box(bm_blue, (cx + dx + leaf_s, y_l3, 0.406), (0.172, 0.014, 0.084))
+                # Center door gasket strictly between the two leaves (gap 0.024 -> width 0.020)
+                bm_append_box(bm_dark, (cx + dx, cy + sy * (hw + 0.028), 0.500), (0.020, 0.028, 0.510))
                 if abs(dx) < 0.01:
-                    bm_append_box(bm_amber, (cx, wy_trim, 0.785), (0.082, 0.012, 0.024))
+                    # Amber side status lamp strictly above door frame (0.770) & below gutter (0.802)
+                    bm_append_box(bm_amber, (cx, cy + sy * (hw + 0.008), 0.786), (0.082, 0.016, 0.020))
 
+            # 4 Recessed Passenger Windows per Side (z = 0.495..0.735, strictly above blue stripe 0.448!)
             for wx in win_xs:
-                w_len = 0.30 if abs(wx) > 1.4 else 0.58
-                bm_append_box(bm_dark, (cx + wx, wy_frame, 0.615), (w_len + 0.044, 0.016, 0.240))
-                bm_append_box(bm_glass, (cx + wx, wy_glass, 0.615), (w_len, 0.014, 0.198))
+                w_len = 0.28 if abs(wx) > 1.4 else 0.58
+                bm_append_box(bm_dark, (cx + wx, y_l1, 0.615), (w_len + 0.044, 0.014, 0.240))
+                bm_append_box(bm_glass, (cx + wx, y_l2, 0.615), (w_len, 0.014, 0.198))
                 if w_len > 0.40:
-                    bm_append_box(bm_bright, (cx + wx, wy_trim, 0.615), (0.022, 0.010, 0.198))
+                    bm_append_box(bm_bright, (cx + wx, y_l3, 0.615), (0.022, 0.014, 0.198))
 
-        # --- E. Front & Rear Cab Bulkhead Ends (Headlights, Taillights, Storm Door, Route Sign & Bullet) ---
+        # --- E. Front & Rear Cab Bulkhead Ends (>=16mm cleanly tiered from hl=1.890!) ---
         for end_s in (-1.0, 1.0):
-            ex_face = cx + end_s * (hl + 0.005)
-            ex_det = cx + end_s * (hl + 0.014)
+            x_l1 = cx + end_s * (hl + 0.008)  # [1.890, 1.906]
+            x_l2 = cx + end_s * (hl + 0.024)  # [1.906, 1.922]
+            x_l3 = cx + end_s * (hl + 0.039)  # [1.922, 1.936]
             is_front = (end_s * front_s > 0.0)
 
-            bm_append_box(bm_dark, (ex_face, cy, 0.61), (0.018, car_w - 0.07, 0.35))
-            # Center bulkhead storm door + glass window + vertical chrome grab rails!
-            bm_append_box(bm_body, (ex_det, cy, 0.49), (0.012, 0.24, 0.50))
-            bm_append_box(bm_glass, (cx + end_s * (hl + 0.020), cy, 0.60), (0.010, 0.16, 0.205))
+            # Lower MTA blue end stripes strictly below dark bulkhead mask (z=0.364..0.448) & outside storm door
+            for sy in (-0.27, 0.27):
+                bm_append_box(bm_blue, (x_l1, cy + sy, 0.406), (0.016, 0.22, 0.084))
+
+            # Upper dark bulkhead mask (z=0.460..0.785) + lower center door backing (z=0.255..0.460, zero overlap!)
+            bm_append_box(bm_dark, (x_l1, cy, 0.6225), (0.016, car_w - 0.08, 0.325))
+            bm_append_box(bm_dark, (x_l1, cy, 0.3575), (0.016, 0.25, 0.205))
+
+            # Center bulkhead storm door (z=0.255..0.710) + glass window + vertical chrome grab rails!
+            bm_append_box(bm_body, (x_l2, cy, 0.4825), (0.016, 0.23, 0.455))
+            bm_append_box(bm_glass, (x_l3, cy, 0.590), (0.014, 0.15, 0.180))
             for sy in (-0.138, 0.138):
-                bm_append_box(bm_bright, (cx + end_s * (hl + 0.022), cy + sy, 0.46), (0.012, 0.014, 0.36))
-            for sy in (-0.260, 0.260):
-                bm_append_box(bm_glass, (ex_det, cy + sy, 0.60), (0.014, 0.21, 0.205))
+                bm_append_box(bm_bright, (x_l2, cy + sy, 0.460), (0.016, 0.014, 0.36))
+            for sy in (-0.255, 0.255):
+                bm_append_box(bm_glass, (x_l2, cy + sy, 0.595), (0.016, 0.18, 0.200))
 
-            # Glowing warm-amber destination route header sign + iconic circular green/blue MTA express bullet!
-            bm_append_box(bm_amber, (ex_det, cy - 0.04, 0.748), (0.016, 0.32, 0.050))
-            bm_append_cyl(bm_green_b, (ex_det + end_s * 0.004, cy + 0.21, 0.748), 0.034, 0.034, 0.014, rot_deg(roll=90.0), segs=10)
+            # Glowing warm-amber destination route header sign + circular MTA bullet (strictly above storm door 0.710!)
+            bm_append_box(bm_amber, (x_l2, cy - 0.05, 0.745), (0.016, 0.32, 0.048))
+            bm_append_cyl(bm_green_b, (x_l2, cy + 0.21, 0.745), 0.032, 0.032, 0.016, rot_deg(roll=90.0), segs=10)
 
-            # Rounded stainless cab brow cowling overhanging top of windshield
-            bm_append_box(bm_roof, (cx + end_s * (hl - 0.01), cy, 0.835), (0.065, car_w - 0.06, 0.048), bevel=0.012)
+            # Rounded stainless cab brow cowling overhanging top of windshield (strictly above 0.785)
+            bm_append_box(bm_roof, (cx + end_s * (hl - 0.005), cy, 0.835), (0.065, car_w - 0.06, 0.048), bevel=0.012)
 
-            # Cylindrical chrome headlight bezels (leading cab) OR ruby-red taillights (trailing cab)
+            # Cylindrical chrome headlight bezels (leading cab) OR ruby-red taillights (z=0.305, strictly below 0.364!)
             lamp_bm = bm_head if is_front else bm_tail
             for sy in (-0.27, 0.27):
-                bm_append_cyl(bm_dark, (ex_face, cy + sy, 0.305), 0.052, 0.052, 0.024, rot_deg(roll=90.0), segs=10)
-                bm_append_cyl(lamp_bm, (ex_det + end_s * 0.003, cy + sy, 0.305), 0.036, 0.036, 0.016, rot_deg(roll=90.0), segs=10)
+                bm_append_cyl(bm_dark, (cx + end_s * (hl + 0.009), cy + sy, 0.305), 0.050, 0.050, 0.018, rot_deg(roll=90.0), segs=10)
+                bm_append_cyl(lamp_bm, (cx + end_s * (hl + 0.026), cy + sy, 0.305), 0.034, 0.034, 0.016, rot_deg(roll=90.0), segs=10)
 
-        # --- F. Crowned Arched Stainless Roof + 2 Louvered HVAC Pods (z = 0.82 .. 0.952) ---
+        # --- F. Crowned Arched Stainless Roof + 2 Louvered HVAC Pods (z = 0.82 .. 0.972, >=14mm vertical steps!) ---
         roof_prof = [
             (cy - hw + 0.02, 0.820),
             (cy - hw + 0.11, 0.868),
-            (cy - hw + 0.25, 0.892),
-            (cy + hw - 0.25, 0.892),
+            (cy - hw + 0.24, 0.892),
+            (cy + hw - 0.24, 0.892),
             (cy + hw - 0.11, 0.868),
             (cy + hw - 0.02, 0.820),
         ]
         bm_append_extrude_x(bm_roof, roof_prof, cx - hl + 0.02, cx + hl - 0.02)
 
         for rx in (-1.45, -0.45, 0.45, 1.45):
-            bm_append_box(bm_dark, (cx + rx, cy, 0.890), (0.032, 0.56, 0.014))
+            bm_append_box(bm_dark, (cx + rx, cy, 0.899), (0.032, 0.30, 0.016))
         for hx in (-0.98, 0.98):
-            bm_append_box(bm_roof, (cx + hx, cy, 0.916), (0.78, 0.52, 0.068), bevel=0.012)
-            bm_append_box(bm_dark, (cx + hx, cy, 0.946), (0.64, 0.36, 0.016))
+            bm_append_box(bm_roof, (cx + hx, cy, 0.916), (0.78, 0.46, 0.056), bevel=0.010)
+            bm_append_box(bm_dark, (cx + hx, cy, 0.951), (0.64, 0.34, 0.014))
             for lx in (-0.22, -0.07, 0.07, 0.22):
-                bm_append_box(bm_bright, (cx + hx + lx, cy, 0.952), (0.040, 0.32, 0.008))
+                bm_append_box(bm_bright, (cx + hx + lx, cy, 0.965), (0.040, 0.30, 0.014))
 
     objs.append(bm_to_obj(bm_body, "SubwayCars_StainlessBody", mats["steel_train"]))
     objs.append(bm_to_obj(bm_roof, "SubwayCars_CrownedRoof", mats["steel_roof"]))
@@ -1016,7 +1031,7 @@ def build_arena_oscorp_vats(mats):
             bx, by, z_gnd, radius=0.32, height=1.14, pipe_dir_y=1.0, add_rubble=True,
             bm_alert=bm_alert, rng=rng,
         )
-        bm_append_cyl(bm_serum, (bx, by - 0.07, z_gnd + 0.008), 0.37, 0.37, 0.012, segs=12)
+        bm_append_cyl(bm_serum, (bx, by - 0.07, z_gnd + 0.007), 0.37, 0.37, 0.014, segs=12)
 
     objs.append(bm_to_obj(bm_iron, "OscorpVats_IronFlanges", mats["steel_dark"]))
     objs.append(bm_to_obj(bm_steel, "OscorpVats_SteelCollars", mats["steel_mid"]))
@@ -1073,91 +1088,108 @@ def build_north_backdrop_and_oscorp_vault(mats):
 
     # ---- A. WEST & EAST CLASSIC NYC TILED SUBWAY STATION WALLS ----
     wall_h = 1.15
-    wall_zc = z_gnd + wall_h * 0.5
-    y_front = 4.18
-    y_back = 4.42
-    y_mid = (y_front + y_back) * 0.5  # 4.30
+    wall_bot = -0.055  # Seats cleanly into lowered plinth top (-0.048)
+    wall_top = z_gnd + wall_h
+    wall_sz = wall_top - wall_bot
+    wall_zc = 0.5 * (wall_bot + wall_top)
+    y_wall = 4.220   # Exact front face of tile wall
+    y_back = 4.440   # Exact back face of tile wall
+    y_mid = 0.5 * (y_wall + y_back)  # 4.330
 
     for side_s in (-1.0, 1.0):
         x_out = side_s * 9.04
-        x_in = side_s * 2.90
+        x_in = side_s * 3.08  # Stops cleanly at Oscorp chamber outer side wall (3.08), zero overlap!
         xc = (x_out + x_in) * 0.5
-        wlen = abs(x_out - x_in)  # 6.14
+        wlen = abs(x_out - x_in)  # 5.96
 
-        bm_append_box(bm_tile, (xc, y_mid, wall_zc), (wlen, 0.22, wall_h))
-        bm_append_box(bm_conc_dk, (xc, y_front - 0.015, z_gnd + 0.055), (wlen - 0.04, 0.045, 0.11))
+        bm_append_box(bm_tile, (xc, y_mid, wall_zc), (wlen, 0.22, wall_sz))
+        # Base curb embedded 20mm into tile wall ([4.190, 4.240]) so its back face never matches 4.220 attachments!
+        bm_append_box(bm_conc_dk, (xc, 4.215, z_gnd + 0.055), (wlen - 0.04, 0.050, 0.110))
 
-        # Matte-black museum cutaway coping & exterior back casing + architectural reveal band
-        bm_append_box(bm_black, (xc, y_mid + 0.025, z_gnd + wall_h + 0.032), (wlen + 0.14, 0.30, 0.068), bevel=0.008)
-        bm_append_box(bm_black, (xc, y_back + 0.045, wall_zc + 0.015), (wlen + 0.14, 0.09, wall_h + 0.04))
-        bm_append_box(bm_trim, (xc, y_back + 0.092, 0.56), (wlen + 0.10, 0.016, 0.042))
-        bm_append_box(bm_black, (side_s * 9.10, y_mid + 0.025, wall_zc + 0.015), (0.12, 0.30, wall_h + 0.04))
+        # Matte-black museum cutaway coping & exterior back casing (butt-jointed, ZERO corner overlaps!)
+        # Back vertical wall: |x| in [3.08, 9.16], y in [4.44, 4.53]
+        bx_len = 9.16 - 3.08
+        bx_c = side_s * (3.08 + bx_len * 0.5)
+        bm_append_box(bm_black, (bx_c, 4.485, wall_zc), (bx_len, 0.09, wall_sz))
+        # Trim strictly outside Oscorp side casing (|x| in [3.25, 9.14]) so zero overlap at y=4.53!
+        tx_len = 9.14 - 3.25
+        tx_c = side_s * (3.25 + tx_len * 0.5)
+        bm_append_box(bm_trim, (tx_c, 4.538, 0.56), (tx_len, 0.016, 0.042))
+        # Outer end vertical cap: |x| in [9.04, 9.16], y in [4.22, 4.44] (stops cleanly at y=4.44!)
+        bm_append_box(bm_black, (side_s * 9.10, y_mid, wall_zc), (0.12, 0.22, wall_sz))
+        # Top coping strictly ON TOP (z in [wall_top, wall_top + 0.068]): |x| in [3.23, 9.16], y in [4.22, 4.53]
+        cx_len = 9.16 - 3.23
+        cx_c = side_s * (3.23 + cx_len * 0.5)
+        bm_append_box(bm_black, (cx_c, 4.375, wall_top + 0.034), (cx_len, 0.31, 0.068), bevel=0.008)
 
-        # Dark-green riveted NYC steel wall pilasters
+        # Dark-green riveted NYC steel wall pilasters (shaft starts strictly above base curb z=0.102!)
         for px in (3.72, 5.95, 8.22):
             wx = side_s * px
-            bm_append_box(bm_green, (wx, y_front - 0.018, wall_zc), (0.14, 0.055, wall_h - 0.02), bevel=0.005)
-            bm_append_box(bm_iron, (wx, y_front - 0.024, z_gnd + 0.05), (0.165, 0.065, 0.10))
+            sh_bot = z_gnd + 0.110
+            sh_h = wall_top - sh_bot - 0.010
+            bm_append_box(bm_green, (wx, 4.195, sh_bot + sh_h * 0.5), (0.14, 0.050, sh_h), bevel=0.005)
+            # Iron base strictly in front of base curb ([4.154, 4.190], zero overlap!)
+            bm_append_box(bm_iron, (wx, 4.172, z_gnd + 0.055), (0.165, 0.036, 0.110))
 
-        # Warm Recessed Amber Subway Wall Sconces under chamfered dark steel hoods!
+        # Warm Recessed Amber Subway Wall Sconces under chamfered dark steel hoods (non-overlapping Z!)
         for sx_off in (4.82, 7.08):
             wx = side_s * sx_off
-            bm_append_box(bm_iron, (wx, y_front - 0.038, 0.968), (0.76, 0.084, 0.056), bevel=0.007)
-            bm_append_box(bm_amber, (wx, y_front - 0.044, 0.928), (0.66, 0.052, 0.038))
+            bm_append_box(bm_iron, (wx, 4.178, 0.968), (0.76, 0.084, 0.056), bevel=0.007)
+            bm_append_box(bm_amber, (wx, 4.186, 0.922), (0.66, 0.068, 0.036))
 
-        # Classic NYC White-on-Black Enamel Station Name Plaques ("MIDTOWN 42 ST") cleanly below sconces!
+        # Classic NYC White-on-Black Enamel Station Name Plaques (+24mm black plaque, +16mm ivory text!)
         for sign_x in (4.82, 7.08):
             wx = side_s * sign_x
-            bm_append_box(bm_black, (wx, y_front - 0.018, 0.745), (0.94, 0.024, 0.135))
-            bm_append_box(bm_ivory, (wx, y_front - 0.031, 0.778), (0.86, 0.008, 0.012))
-            bm_append_box(bm_ivory, (wx, y_front - 0.031, 0.712), (0.86, 0.008, 0.012))
-            bm_append_box(bm_ivory, (wx - 0.10, y_front - 0.031, 0.745), (0.42, 0.010, 0.034))
-            bm_append_box(bm_ivory, (wx + 0.25, y_front - 0.031, 0.745), (0.18, 0.010, 0.034))
+            bm_append_box(bm_black, (wx, 4.208, 0.745), (0.94, 0.024, 0.135))
+            bm_append_box(bm_ivory, (wx, 4.188, 0.778), (0.86, 0.016, 0.012))
+            bm_append_box(bm_ivory, (wx, 4.188, 0.712), (0.86, 0.016, 0.012))
+            bm_append_box(bm_ivory, (wx - 0.10, 4.188, 0.745), (0.42, 0.016, 0.034))
+            bm_append_box(bm_ivory, (wx + 0.25, 4.188, 0.745), (0.18, 0.016, 0.034))
 
-        # Metallic Ticket Kiosks / MetroCard Alcoves & Station Utility Cabinets (by >= 4.07!)
+        # Metallic Ticket Kiosks / MetroCard Alcoves & Station Utility Cabinets (by >= 4.078 > 4.050, >=16mm steps!)
         if side_s < 0:
-            # West wing: Metallic double-bay ticket booth / MetroCard vending kiosk at x=-4.82
-            bm_append_box(bm_iron, (-4.82, y_front - 0.040, 0.31), (0.82, 0.10, 0.58), bevel=0.008)
+            # West wing: Metallic double-bay ticket booth / MetroCard vending kiosk at x=-4.82 (y in [4.110, 4.220])
+            bm_append_box(bm_iron, (-4.82, 4.165, 0.31), (0.82, 0.110, 0.58), bevel=0.008)
             for dx in (-0.19, 0.19):
-                bm_append_box(bm_steel, (-4.82 + dx, y_front - 0.078, 0.33), (0.30, 0.035, 0.44))
-                bm_append_box(bm_amber, (-4.82 + dx, y_front - 0.094, 0.45), (0.19, 0.012, 0.095))
-            # West wall-mounted NYC subway map glass cabinet at x=-7.08
-            bm_append_box(bm_iron, (-7.08, y_front - 0.024, 0.38), (0.84, 0.040, 0.44))
-            bm_append_box(bm_ivory, (-7.08, y_front - 0.042, 0.38), (0.72, 0.012, 0.34))
+                bm_append_box(bm_steel, (-4.82 + dx, 4.102, 0.33), (0.30, 0.016, 0.44))
+                bm_append_box(bm_amber, (-4.82 + dx, 4.086, 0.45), (0.19, 0.016, 0.095))
+            # West wall-mounted NYC subway map glass cabinet at x=-7.08 (strictly above curb!)
+            bm_append_box(bm_iron, (-7.08, 4.200, 0.38), (0.84, 0.040, 0.44))
+            bm_append_box(bm_ivory, (-7.08, 4.172, 0.38), (0.72, 0.016, 0.34))
         else:
-            # East wing: Terracotta/rust NYC ticket/emergency intercom booth + locker at x=+4.82
-            bm_append_box(bm_kiosk, (4.82, y_front - 0.040, 0.32), (0.46, 0.10, 0.60), bevel=0.008)
-            bm_append_box(bm_steel, (4.82, y_front - 0.082, 0.40), (0.28, 0.024, 0.24))
-            bm_append_box(bm_red, (4.82, y_front - 0.092, 0.56), (0.11, 0.016, 0.038))
-            bm_append_box(bm_iron, (7.08, y_front - 0.036, 0.36), (0.64, 0.085, 0.60), bevel=0.006)
-            bm_append_box(bm_steel, (7.08, y_front - 0.074, 0.36), (0.54, 0.020, 0.50))
+            # East wing: Terracotta/rust NYC ticket/emergency intercom booth + locker (y in [4.110, 4.220])
+            bm_append_box(bm_kiosk, (4.82, 4.165, 0.32), (0.46, 0.110, 0.60), bevel=0.008)
+            bm_append_box(bm_steel, (4.82, 4.102, 0.40), (0.28, 0.016, 0.24))
+            bm_append_box(bm_red, (4.82, 4.102, 0.56), (0.11, 0.016, 0.038))
+            bm_append_box(bm_iron, (7.08, 4.165, 0.36), (0.64, 0.110, 0.60), bevel=0.006)
+            bm_append_box(bm_steel, (7.08, 4.102, 0.36), (0.54, 0.016, 0.50))
 
         # Industrial Copper & Iron Wall Conduits flanking the breach!
         for pz in (0.34, 0.62, 0.84):
             bm_append_tube_path(
                 bm_copper,
-                [(side_s * 3.60, y_front - 0.028, pz), (side_s * 2.98, y_front - 0.028, pz)],
+                [(side_s * 3.60, 4.185, pz), (side_s * 3.12, 4.185, pz)],
                 radius=0.022, segs=6,
             )
         bm_append_tube_path(
             bm_copper,
-            [(side_s * 3.38, y_front - 0.028, 0.04), (side_s * 3.38, y_front - 0.028, 0.92)],
+            [(side_s * 3.38, 4.185, 0.11), (side_s * 3.38, 4.185, 0.92)],
             radius=0.025, segs=6,
         )
 
     # ---- B. ASYMMETRIC JAGGED TORN CONCRETE & EXPOSED REBAR BREACH WALLS ----
-    # Matches concept_08_subway_1797830547707.jpg dramatic asymmetric exploded concrete walls!
+    # Stepped blast depths (0.24 -> 0.21 -> 0.18 -> 0.15) prevent coplanar overlap between adjacent chunks!
     west_breach = [
-        (-2.82, 1.02, 0.36, 0.26,  -5.0),
-        (-2.54, 0.72, 0.34, 0.24,   8.0),
-        (-2.22, 0.44, 0.38, 0.22, -10.0),
-        (-1.88, 0.25, 0.34, 0.20,   6.0),
+        (-2.76, 1.02, 0.34, 0.24,  -5.0),
+        (-2.48, 0.72, 0.34, 0.21,   8.0),
+        (-2.18, 0.44, 0.36, 0.18, -10.0),
+        (-1.86, 0.25, 0.32, 0.15,   6.0),
     ]
     east_breach = [
-        ( 2.82, 1.06, 0.36, 0.26,   7.0),
-        ( 2.52, 0.80, 0.34, 0.24,  -6.0),
-        ( 2.18, 0.52, 0.36, 0.22,   9.0),
-        ( 1.84, 0.28, 0.32, 0.20,  -8.0),
+        ( 2.76, 1.06, 0.34, 0.24,   7.0),
+        ( 2.46, 0.80, 0.34, 0.21,  -6.0),
+        ( 2.16, 0.52, 0.36, 0.18,   9.0),
+        ( 1.84, 0.28, 0.32, 0.15,  -8.0),
     ]
     for side_s, chunks in [(-1.0, west_breach), (1.0, east_breach)]:
         for wx, ch_h, ch_w, ch_d, tilt in chunks:
@@ -1166,7 +1198,9 @@ def build_north_backdrop_and_oscorp_vault(mats):
                 (ch_w, ch_d, ch_h), rot_deg(roll=tilt), bevel=0.016,
             )
             if ch_h > 0.50:
-                bm_append_box(bm_tile, (wx, y_front + 0.01, z_gnd + ch_h * 0.48), (ch_w * 0.88, 0.05, ch_h * 0.80))
+                # Tile shard mounted 20mm strictly in front of tilted concrete face (zero overlap!)
+                y_shard = (y_mid - 0.01) - ch_d * 0.5 - 0.010
+                bm_append_box(bm_tile, (wx, y_shard, z_gnd + ch_h * 0.48), (ch_w * 0.82, 0.020, ch_h * 0.76), rot_deg(roll=tilt))
 
         # Dense tangled exposed rusty rebar lattice jutting into the blast opening!
         for rz, rlen in [(0.88, 0.46), (0.74, 0.56), (0.58, 0.62), (0.42, 0.58), (0.28, 0.48), (0.16, 0.36)]:
@@ -1204,41 +1238,48 @@ def build_north_backdrop_and_oscorp_vault(mats):
                 rot_deg(pitch=12.0, yaw=yaw_r * side_s), bevel=0.012,
             )
 
-    # ---- C. DEEP RECESSED CUTAWAY BREACHED OSCORP BIO-LAB CHAMBER (by = +4.18 .. +5.68) ----
+    # ---- C. DEEP RECESSED CUTAWAY BREACHED OSCORP BIO-LAB CHAMBER (by = +4.22 .. +5.81) ----
     vx_in = 3.00
     vy_back = 5.58
     ch_h = 1.28
-    ch_zc = z_gnd + ch_h * 0.5
+    ch_bot = -0.055  # Seats solidly into lowered plinth top (-0.048)
+    ch_top = z_gnd + ch_h
+    ch_sz = ch_top - ch_bot
+    ch_zc = 0.5 * (ch_bot + ch_top)
 
-    # Emerald-lit Oscorp concrete laboratory floor slab + glowing emerald floor grate lines
+    # Emerald-lit Oscorp concrete laboratory floor slab + glowing emerald floor grate lines (>=14mm steps!)
     bm_append_box(bm_osfloor, (0.0, 4.92, z_gnd - 0.025), (vx_in * 2.0 + 0.04, 1.46, 0.05))
-    bm_append_box(bm_serum, (0.0, 4.56, z_gnd + 0.004), (5.36, 0.050, 0.008))
-    bm_append_box(bm_iron, (0.0, 4.56, z_gnd + 0.009), (5.40, 0.012, 0.004))
+    bm_append_box(bm_serum, (0.0, 4.56, z_gnd + 0.008), (5.36, 0.050, 0.016))
+    bm_append_box(bm_iron, (0.0, 4.56, z_gnd + 0.023), (5.40, 0.012, 0.014))
 
-    # Oscorp chamber armored interior back & side walls (ribbed olive-slate industrial lab panels)
-    bm_append_box(bm_oswall, (0.0, vy_back, ch_zc), (vx_in * 2.0 + 0.10, 0.16, ch_h))
+    # Oscorp chamber armored interior back & side walls (butt-jointed at y=5.50, ZERO corner overlap!)
+    bm_append_box(bm_oswall, (0.0, vy_back, ch_zc), (vx_in * 2.0 + 0.16, 0.16, ch_sz))
     for side_s in (-1.0, 1.0):
-        bm_append_box(bm_oswall, (side_s * vx_in, 4.92, ch_zc), (0.16, 1.44, ch_h))
+        bm_append_box(bm_oswall, (side_s * vx_in, 4.86, ch_zc), (0.16, 1.28, ch_sz))
 
-    # Matte-black museum architectural cutaway outer casing + subtle rear reveal trim!
-    bm_append_box(bm_black, (0.0, vy_back + 0.13, ch_zc + 0.015), (vx_in * 2.0 + 0.46, 0.15, ch_h + 0.04))
-    bm_append_box(bm_trim, (0.0, vy_back + 0.21, 0.58), (vx_in * 2.0 + 0.42, 0.016, 0.045))
-    bm_append_box(bm_black, (0.0, vy_back + 0.07, z_gnd + ch_h + 0.034), (vx_in * 2.0 + 0.46, 0.30, 0.068), bevel=0.008)
+    # Matte-black museum architectural cutaway outer casing (butt-jointed cleanly, ZERO overlaps!)
+    # Back vertical casing: x in [-3.23, +3.23], y in [5.66, 5.81]
+    bm_append_box(bm_black, (0.0, 5.735, ch_zc), (vx_in * 2.0 + 0.46, 0.15, ch_sz))
+    bm_append_box(bm_trim, (0.0, 5.818, 0.58), (vx_in * 2.0 + 0.42, 0.016, 0.045))
+    # Back top coping strictly ON TOP (z in [ch_top, ch_top + 0.068]): x in [-3.23, +3.23], y in [5.50, 5.81]
+    bm_append_box(bm_black, (0.0, 5.655, ch_top + 0.034), (vx_in * 2.0 + 0.46, 0.31, 0.068), bevel=0.008)
     for side_s in (-1.0, 1.0):
-        bm_append_box(bm_black, (side_s * (vx_in + 0.13), 4.98, ch_zc + 0.015), (0.15, 1.54, ch_h + 0.04))
-        bm_append_box(bm_trim, (side_s * (vx_in + 0.21), 4.98, 0.58), (0.016, 1.50, 0.045))
-        bm_append_box(bm_black, (side_s * (vx_in + 0.07), 4.98, z_gnd + ch_h + 0.034), (0.30, 1.54, 0.068), bevel=0.008)
+        # Side vertical casing: |x| in [3.08, 3.23], y in [4.53, 5.66] (stops cleanly at subway back & vault back!)
+        bm_append_box(bm_black, (side_s * 3.155, 5.095, ch_zc), (0.15, 1.13, ch_sz))
+        bm_append_box(bm_trim, (side_s * 3.238, 5.095, 0.58), (0.016, 1.08, 0.045))
+        # Side top coping strictly ON TOP: |x| in [2.92, 3.23], y in [4.22, 5.50] (stops cleanly at back coping!)
+        bm_append_box(bm_black, (side_s * 3.075, 4.86, ch_top + 0.034), (0.31, 1.28, 0.068), bevel=0.008)
 
     # Heavy vertical industrial steel bay dividers & twin horizontal overhead copper bio-manifolds
     for rx in (-2.62, -1.74, -0.80, 0.14, 1.08, 2.02, 2.78):
-        bm_append_box(bm_iron, (rx, vy_back - 0.095, ch_zc), (0.12, 0.080, ch_h - 0.04))
+        bm_append_box(bm_iron, (rx, vy_back - 0.120, z_gnd + ch_h * 0.5), (0.12, 0.080, ch_h - 0.04))
     for pz in (0.98, 1.14):
         bm_append_tube_path(
             bm_copper,
-            [(-2.88, vy_back - 0.13, pz), (2.88, vy_back - 0.13, pz)],
+            [(-2.88, vy_back - 0.14, pz), (2.88, vy_back - 0.14, pz)],
             radius=0.034, segs=6,
         )
-    bm_append_box(bm_serum, (0.0, vy_back - 0.09, 1.21), (5.52, 0.025, 0.026))
+    bm_append_box(bm_serum, (0.0, vy_back - 0.172, 1.21), (5.52, 0.024, 0.026))
 
     # --- 5 TOWERING GLOWING EMERALD-GREEN OSCORP SERUM VATS IN CHAMBER ---
     chamber_vat_xs = (-2.20, -1.26, -0.32, 0.62, 1.56)
@@ -1250,27 +1291,27 @@ def build_north_backdrop_and_oscorp_vault(mats):
         # Overhead curved pipe manifold arch tying vat dome straight into back wall pipe
         bm_append_tube_path(
             bm_copper,
-            [(vx, 5.32, 1.12), (vx, vy_back - 0.13, 1.14)],
+            [(vx, 5.32, 1.12), (vx, vy_back - 0.14, 1.14)],
             radius=0.030, segs=6,
         )
-        # Radiant emerald floor light-spill halo under each chamber serum vat
-        bm_append_cyl(bm_serum, (vx, 5.02, z_gnd + 0.005), 0.36, 0.36, 0.008, segs=12)
+        # Radiant emerald floor light-spill halo under each chamber serum vat (14mm proud of floor!)
+        bm_append_cyl(bm_serum, (vx, 5.02, z_gnd + 0.007), 0.36, 0.36, 0.014, segs=12)
 
-    # --- GLOWING OSCORP BIO-LAB COMPUTER TERMINAL CONSOLE (right corner of vault!) ---
+    # --- GLOWING OSCORP BIO-LAB COMPUTER TERMINAL CONSOLE (right corner of vault, >=16mm screen steps!) ---
     tx, ty = 2.42, 5.10
     bm_append_box(bm_iron, (tx, ty, z_gnd + 0.28), (0.50, 0.46, 0.56), bevel=0.010)
     bm_append_box(bm_steel, (tx, ty - 0.19, z_gnd + 0.52), (0.46, 0.19, 0.05), rot_deg(pitch=18.0))
     bm_append_box(bm_iron, (tx, ty + 0.04, z_gnd + 0.73), (0.48, 0.34, 0.36), bevel=0.010)
-    bm_append_box(bm_serum, (tx, ty - 0.134, z_gnd + 0.74), (0.38, 0.018, 0.24))
-    bm_append_box(bm_core, (tx - 0.06, ty - 0.142, z_gnd + 0.77), (0.18, 0.012, 0.045))
-    bm_append_box(bm_core, (tx + 0.04, ty - 0.142, z_gnd + 0.68), (0.26, 0.012, 0.034))
+    bm_append_box(bm_serum, (tx, ty - 0.138, z_gnd + 0.74), (0.38, 0.016, 0.24))
+    bm_append_box(bm_core, (tx - 0.06, ty - 0.154, z_gnd + 0.77), (0.18, 0.016, 0.045))
+    bm_append_box(bm_core, (tx + 0.04, ty - 0.154, z_gnd + 0.68), (0.26, 0.016, 0.034))
     bm_append_box(bm_amber, (tx + 0.15, ty - 0.23, z_gnd + 0.545), (0.08, 0.04, 0.018))
     bm_append_box(bm_red, (tx - 0.15, ty - 0.23, z_gnd + 0.545), (0.06, 0.04, 0.018))
 
-    # Secondary industrial server bank on far-West side wall
+    # Secondary industrial server bank on far-West side wall (+16mm proud LEDs!)
     bm_append_box(bm_iron, (-2.84, 4.64, z_gnd + 0.46), (0.16, 0.50, 0.90), bevel=0.008)
-    bm_append_box(bm_serum, (-2.755, 4.64, z_gnd + 0.68), (0.016, 0.30, 0.048))
-    bm_append_box(bm_amber, (-2.755, 4.64, z_gnd + 0.55), (0.016, 0.30, 0.036))
+    bm_append_box(bm_serum, (-2.752, 4.64, z_gnd + 0.68), (0.016, 0.30, 0.048))
+    bm_append_box(bm_amber, (-2.752, 4.64, z_gnd + 0.55), (0.016, 0.30, 0.036))
 
     objs.append(bm_to_obj(bm_tile, "Backdrop_SubwayTileWalls", mats["tile_wall"], box_uv_scale=1.4))
     objs.append(bm_to_obj(bm_black, "Backdrop_CutawayCasing", mats["cutaway_black"]))
@@ -1333,33 +1374,33 @@ def build_hindering_cover(mats):
             p = Vector((cx, cy, 0.0)) + rm @ Vector((lx, 0.0, 0.0))
             bm_append_box(bm_turn, (p.x, p.y, z_gnd + 0.148), (0.105, 0.110, 0.295), rm, bevel=0.009)
             bm_append_box(bm_dark, (p.x, p.y, z_gnd + 0.304), (0.112, 0.118, 0.024), rm, bevel=0.004)
-            # Tiny glowing green entry arrow light on top front!
-            p_dot = Vector((cx, cy, z_gnd + 0.255)) + rm @ Vector((lx, -0.058, 0.0))
-            bm_append_box(bm_em, p_dot, (0.036, 0.010, 0.024), rm)
+            # Tiny glowing green entry arrow light on top front (16mm proud of pedestal!)
+            p_dot = Vector((cx, cy, z_gnd + 0.255)) + rm @ Vector((lx, -0.063, 0.0))
+            bm_append_box(bm_em, p_dot, (0.036, 0.016, 0.024), rm)
             if lx < 0.20:
                 p_arm = Vector((cx, cy, 0.0)) + rm @ Vector((lx + 0.11, 0.0, 0.0))
                 bm_append_box(bm_bright, (p_arm.x, p_arm.y, z_gnd + 0.225), (0.13, 0.020, 0.020), rm @ rot_deg(roll=18.0))
                 bm_append_box(bm_bright, (p_arm.x, p_arm.y, z_gnd + 0.155), (0.12, 0.020, 0.020), rm @ rot_deg(roll=-22.0))
 
     def add_sawhorse_barricade(cx, cy, yaw_deg=0.0, length=0.54):
-        """Bold NYC yellow/black diagonal-striped sawhorse barricade + amber flasher beacon (h=0.32)."""
+        """Bold NYC yellow/black diagonal-striped sawhorse barricade + amber flasher beacon (14mm proud stripes!)."""
         rm = rot_deg(yaw=yaw_deg)
-        bm_append_box(bm_hy, (cx, cy, z_gnd + 0.248), (length, 0.038, 0.092), rm, bevel=0.004)
+        bm_append_box(bm_hy, (cx, cy, z_gnd + 0.248), (length, 0.024, 0.092), rm, bevel=0.004)
         for sx in (-0.18, 0.0, 0.18):
             if abs(sx) < length * 0.42:
                 ps = Vector((cx, cy, z_gnd + 0.248)) + rm @ Vector((sx, 0.0, 0.0))
-                bm_append_box(bm_hb, ps, (0.072, 0.044, 0.088), rm @ rot_deg(roll=22.0))
+                bm_append_box(bm_hb, ps, (0.072, 0.052, 0.088), rm @ rot_deg(roll=22.0))
         bm_append_box(bm_dark, (cx, cy, z_gnd + 0.11), (length * 0.86, 0.024, 0.032), rm)
         for lx in (-length * 0.38, length * 0.38):
-            for ly_s, pitch_a in ((-0.026, 12.0), (0.026, -12.0)):
-                pl = Vector((cx, cy, z_gnd + 0.146)) + rm @ Vector((lx, ly_s, 0.0))
+            for ly_s, pitch_a, lx_off in ((-0.026, 12.0, -0.004), (0.026, -12.0, 0.004)):
+                pl = Vector((cx, cy, z_gnd + 0.146)) + rm @ Vector((lx + lx_off, ly_s, 0.0))
                 bm_append_box(bm_dark, pl, (0.028, 0.024, 0.292), rm @ rot_deg(pitch=pitch_a))
         # Tiny flashing amber barricade warning beacon on corner (top z = 0.320 <= 0.34!)
         pb = Vector((cx, cy, z_gnd + 0.306)) + rm @ Vector((length * 0.32, 0.0, 0.0))
         bm_append_cyl(bm_amber, pb, 0.022, 0.022, 0.026, segs=8)
 
     def add_luggage_cart(cx, cy, yaw_deg=0.0):
-        """Compact NYC wheeled steel subway hand-truck/luggage cart (h=0.295, footprint 0.32x0.13)."""
+        """Compact NYC wheeled steel subway hand-truck/luggage cart (h=0.295, 14mm proud strap!)."""
         rm = rot_deg(yaw=yaw_deg)
         bm_append_box(bm_steel, (cx, cy, z_gnd + 0.066), (0.31, 0.128, 0.026), rm, bevel=0.004)
         for wx in (-0.11, 0.11):
@@ -1372,26 +1413,26 @@ def build_hindering_cover(mats):
         ptop = Vector((cx, cy, z_gnd + 0.290)) + rm @ Vector((0.140, 0.0, 0.0))
         bm_append_box(bm_bright, ptop, (0.022, 0.128, 0.022), rm)
         pc = Vector((cx, cy, z_gnd + 0.148)) + rm @ Vector((-0.03, 0.0, 0.0))
-        bm_append_box(bm_rust, pc, (0.17, 0.102, 0.135), rm, bevel=0.008)
-        bm_append_box(bm_hy, pc, (0.034, 0.106, 0.138), rm)
+        bm_append_box(bm_rust, pc, (0.165, 0.094, 0.125), rm, bevel=0.008)
+        bm_append_box(bm_hy, pc, (0.034, 0.122, 0.153), rm)
 
     def add_jersey_barrier(cx, cy, yaw_deg=0.0, length=0.58):
-        """Flared trapezoidal weathered concrete Jersey blast barrier (h=0.31, base depth=0.125)."""
+        """Flared trapezoidal weathered concrete Jersey blast barrier (14mm proud hazard band!)."""
         rm = rot_deg(yaw=yaw_deg)
         bm_append_box(bm_conc, (cx, cy, z_gnd + 0.048), (length, 0.128, 0.096), rm, bevel=0.010)
         bm_append_box(bm_conc, (cx, cy, z_gnd + 0.130), (length - 0.01, 0.098, 0.090), rm, bevel=0.008)
-        bm_append_box(bm_conc, (cx, cy, z_gnd + 0.235), (length - 0.02, 0.068, 0.140), rm, bevel=0.009)
-        bm_append_box(bm_hy, (cx, cy, z_gnd + 0.275), (length * 0.76, 0.074, 0.034), rm)
+        bm_append_box(bm_conc, (cx, cy, z_gnd + 0.235), (length - 0.02, 0.058, 0.140), rm, bevel=0.009)
+        bm_append_box(bm_hy, (cx, cy, z_gnd + 0.275), (length * 0.76, 0.086, 0.034), rm)
 
     def add_industrial_drum(cx, cy, color="rust", tipped=False, yaw_deg=0.0, bio_glow=False):
-        """55-gallon industrial barrel (upright h=0.29, r=0.074, or tipped h=0.15)."""
+        """55-gallon industrial barrel (upright h=0.29, 14-16mm proud ribs & bio-glow!)."""
         dst = bm_rust if color == "rust" else (bm_hy if color == "yellow" else bm_dark)
         if not tipped:
-            bm_append_cyl(dst, (cx, cy, z_gnd + 0.145), 0.074, 0.074, 0.29, segs=10)
+            bm_append_cyl(dst, (cx, cy, z_gnd + 0.145), 0.068, 0.068, 0.29, segs=10)
             for rz in (0.08, 0.21):
-                bm_append_cyl(bm_dark, (cx, cy, z_gnd + rz), 0.079, 0.079, 0.018, segs=10)
+                bm_append_cyl(bm_dark, (cx, cy, z_gnd + rz), 0.082, 0.082, 0.018, segs=10)
             if bio_glow:
-                bm_append_cyl(bm_em, (cx, cy, z_gnd + 0.145), 0.078, 0.078, 0.040, segs=10)
+                bm_append_cyl(bm_em, (cx, cy, z_gnd + 0.145), 0.084, 0.084, 0.040, segs=10)
         else:
             rm = rot_deg(roll=90.0, yaw=yaw_deg)
             bm_append_cyl(dst, (cx, cy, z_gnd + 0.074), 0.072, 0.072, 0.24, rm, segs=10)
@@ -1408,19 +1449,19 @@ def build_hindering_cover(mats):
             bm_append_box(bm_conc, p, (sx, sy, sz), rm @ rot_deg(pitch=10.0, yaw=ya), bevel=0.009)
 
     def add_signal_box(cx, cy, yaw_deg=0.0):
-        """Trackside NYC steel signal relay box with glowing amber indicator (h=0.31)."""
+        """Trackside NYC steel signal relay box with glowing amber indicator (16mm proud LED!)."""
         rm = rot_deg(yaw=yaw_deg)
-        bm_append_box(bm_dark, (cx, cy, z_gnd + 0.15), (0.145, 0.108, 0.30), rm, bevel=0.008)
-        bm_append_box(bm_steel, (cx, cy, z_gnd + 0.306), (0.160, 0.122, 0.022), rm, bevel=0.004)
-        p_led = Vector((cx, cy, z_gnd + 0.245)) + rm @ Vector((0.0, -0.058, 0.0))
-        bm_append_box(bm_amber, p_led, (0.060, 0.012, 0.036), rm)
+        bm_append_box(bm_dark, (cx, cy, z_gnd + 0.15), (0.145, 0.098, 0.30), rm, bevel=0.008)
+        bm_append_box(bm_steel, (cx, cy, z_gnd + 0.306), (0.160, 0.114, 0.022), rm, bevel=0.004)
+        p_led = Vector((cx, cy, z_gnd + 0.245)) + rm @ Vector((0.0, -0.057, 0.0))
+        bm_append_box(bm_amber, p_led, (0.060, 0.016, 0.036), rm)
 
     # ---- Populate all 12 Hindering Tiles strictly on outer rims/corners (center r < 0.34 CLEAR!) ----
 
     # 1 & 2. (4,0) and (13,0) — North Concourse Gleaming Brushed-Steel NYC Turnstile Gates!
     for gx, gy, corner_s in [(4, 0, -1.0), (13, 0, 1.0)]:
         bx, by = tile_xy(gx, gy, W, H)
-        add_turnstile_row(bx, by + 0.425, yaw_deg=0.0)
+        add_turnstile_row(bx, by + 0.432, yaw_deg=0.0)
         add_rubble_cluster(bx + corner_s * 0.41, by - 0.38, yaw_deg=20.0 * corner_s, spread=0.08)
 
     # 3 & 4. (6,2) and (11,2) — Breached Oscorp Lab Threshold: Sawhorses, Bio-Drums & Blast Rubble!

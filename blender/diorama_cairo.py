@@ -601,15 +601,17 @@ def _egyptian_stair_from_boundary(name, bx_edge, by_edge, z_low, z_high, directi
     else:
         cx, cy = bx_edge, by_edge + half
 
+    # Build stepped sandstone core with side_curbs=False so step 0 never overlaps curb front face;
+    # construct clean stone side curbs directly (front tucked 18mm forward into NewelBot)!
     objs = build_sculpted_staircase(
         name, cx, cy, z_low, z_high, direction, width, mats["stone"],
-        steps=steps, run=run, side_curbs=True, curb_mat=mats["stone"],
+        steps=steps, run=run, side_curbs=False,
     )
 
     step_d = run / steps
     step_h = (z_high - z_low) / steps
-    tread_thick = 0.028
-    overhang = 0.018
+    tread_thick = 0.026
+    overhang = 0.016
 
     def to_world(u, v, z):
         if direction == "+X":
@@ -620,39 +622,70 @@ def _egyptian_stair_from_boundary(name, bx_edge, by_edge, z_low, z_high, directi
             return Vector((cx - v, cy + u, z))
         return Vector((cx + v, cy - u, z))
 
+    hw = width * 0.5
+    cw = 0.065
+    for side_s, stag in [(-1.0, "L"), (1.0, "R")]:
+        bm_c = bmesh.new()
+        v0 = side_s * (hw + cw * 0.5)
+        pts_c = [
+            to_world(-half - 0.018, v0 - cw * 0.5, z_low - 0.02),
+            to_world(half + 0.020,  v0 - cw * 0.5, z_low - 0.02),
+            to_world(half + 0.020,  v0 + cw * 0.5, z_low - 0.02),
+            to_world(-half - 0.018, v0 + cw * 0.5, z_low - 0.02),
+            to_world(-half - 0.018, v0 - cw * 0.5, z_low + 0.09),
+            to_world(half + 0.020,  v0 - cw * 0.5, z_high + 0.05),
+            to_world(half + 0.020,  v0 + cw * 0.5, z_high + 0.05),
+            to_world(-half - 0.018, v0 + cw * 0.5, z_low + 0.09),
+        ]
+        vs = [bm_c.verts.new(p) for p in pts_c]
+        bm_c.faces.new((vs[4], vs[5], vs[6], vs[7]))
+        bm_c.faces.new((vs[0], vs[3], vs[7], vs[4]))
+        bm_c.faces.new((vs[0], vs[1], vs[5], vs[4]))
+        bm_c.faces.new((vs[2], vs[3], vs[7], vs[6]))
+        bm_c.faces.new((vs[1], vs[2], vs[6], vs[5]))
+        bmesh.ops.recalc_face_normals(bm_c, faces=bm_c.faces)
+        m_c = bpy.data.meshes.new(f"{name}_Curb_{stag}")
+        bm_c.to_mesh(m_c)
+        bm_c.free()
+        o_c = bpy.data.objects.new(m_c.name, m_c)
+        link_obj(o_c)
+        o_c.data.materials.append(mats["stone"])
+        objs.append(o_c)
+
     rm_t = rot_deg(0, 0, 0 if direction in ("+X", "-X") else 90)
     for i in range(steps):
-        u_front = -half + i * step_d - overhang
-        u_back = -half + (i + 1) * step_d + 0.008
-        u_mid = (u_front + u_back) * 0.5
-        d_len = u_back - u_front
-        z_top = z_high if i == steps - 1 else (z_low + (i + 1) * step_h + 0.002)
+        u_riser = -half + i * step_d
+        u_tread_front = u_riser - overhang
+        u_back = -half + (i + 1) * step_d + 0.004
+        u_mid = (u_tread_front + u_back) * 0.5
+        d_len = u_back - u_tread_front
+        z_top = z_high if i == steps - 1 else (z_low + (i + 1) * step_h + 0.004)
         objs.append(add_box(
             f"{name}_Tread_{i}",
             to_world(u_mid, 0.0, z_top - tread_thick * 0.5),
-            (d_len, width + 0.012, tread_thick),
+            (d_len, width - 0.008, tread_thick),
             rm_t,
             mats["stone"],
         ))
+        # Bronze bullnose lip placed strictly in front of Tread front (u_tread_front - 0.018..u_tread_front)
+        # -> ZERO horizontal overlap with sandstone treads and 18mm proud front face!
         objs.append(add_box(
             f"{name}_GoldLip_{i}",
-            to_world(u_front + 0.009, 0.0, z_top - 0.010),
-            (0.020, width + 0.014, 0.018),
+            to_world(u_tread_front - 0.009, 0.0, z_top - 0.011),
+            (0.018, width - 0.008, 0.018),
             rm_t,
             mats["gold_dark"],
         ))
-        # Crisp recessed shadow riser groove directly beneath each overhanging stone tread
+        # Crisp recessed shadow riser groove protruding 12mm in front of step riser (u_riser - 0.012..u_riser)
         objs.append(add_box(
             f"{name}_RiserShade_{i}",
-            to_world(u_front + 0.020, 0.0, z_top - tread_thick - 0.012),
-            (0.014, width - 0.008, 0.022),
+            to_world(u_riser - 0.006, 0.0, z_top - tread_thick - 0.011),
+            (0.012, width - 0.016, 0.022),
             rm_t,
             mats["mortar"],
         ))
 
-    # Chunky Egyptian temple balustrade cheeks seated FLUSH against build_sculpted_staircase's cw=0.065 curbs!
-    hw = width * 0.5
-    cw = 0.065  # Exact match to diorama_core.build_sculpted_staircase!
+    # Chunky Egyptian temple balustrade cheeks seated cleanly against stair curbs!
     for side_s, stag in [(-1.0, "L"), (1.0, "R")]:
         v_curb = side_s * (hw + cw * 0.5)
         # Foot pylon block seated flush at bottom of stair balustrade
@@ -679,18 +712,18 @@ def _egyptian_stair_from_boundary(name, bx_edge, by_edge, z_low, z_high, directi
             rm_t,
             mats["gold"],
         ))
-        # Turquoise faience band & slender glowing Celestial pulse seated FLUSH on outer curb wall (hw + cw)!
+        # Turquoise faience band (14mm proud of curb) & glowing Celestial pulse (12mm proud of faience!)
         objs.append(add_box(
             f"{name}_CurbFaience_{stag}",
-            to_world(0.0, side_s * (hw + cw + 0.004), (z_low + z_high) * 0.5 - 0.042),
-            (run * 0.78, 0.014, 0.036),
+            to_world(0.0, side_s * (hw + cw + 0.007), (z_low + z_high) * 0.5 - 0.042),
+            (run * 0.72, 0.014, 0.036),
             rm_t,
             mats["faience"],
         ))
         objs.append(add_box(
             f"{name}_CurbGlow_{stag}",
-            to_world(0.0, side_s * (hw + cw + 0.012), (z_low + z_high) * 0.5 - 0.042),
-            (run * 0.42, 0.008, 0.014),
+            to_world(0.0, side_s * (hw + cw + 0.020), (z_low + z_high) * 0.5 - 0.042),
+            (run * 0.42, 0.012, 0.014),
             rm_t,
             mats["teal_glow"],
         ))
@@ -700,8 +733,10 @@ def _egyptian_stair_from_boundary(name, bx_edge, by_edge, z_low, z_high, directi
 
 def _add_temple_doorway_relief(name, wall_pos, outward_dir, z_base, height, width, mats):
     """
-    Obsidian-and-gold Egyptian temple doorway relief seated flush onto a Ziggurat riser
-    wall (max protrusion <= 0.058m so adjacent walkable tiles keep 100% base clearance!).
+    Obsidian-and-gold Egyptian temple doorway relief seated onto a Ziggurat riser
+    wall with >=12mm separation between every layer and wall masonry courses!
+    BackFrame is split into Left/Right surrounds so Void never overlaps BackFrame.
+    Max protrusion = 0.072m -> adjacent walkable tiles keep >=0.428m (>0.41m) clearance!
     """
     objs = []
     yaw_map = {"+Y": 180.0, "-Y": 0.0, "+X": 90.0, "-X": -90.0}
@@ -711,101 +746,113 @@ def _add_temple_doorway_relief(name, wall_pos, outward_dir, z_base, height, widt
     def wp(lx, ly, lz):
         return orig + rm @ Vector((lx, ly, lz))
 
-    # Recessed obsidian surround slab
-    objs.append(add_box(f"{name}_BackFrame", wp(0.0, -0.020, height * 0.50), (width, 0.040, height), rm, mats["obsidian"]))
-    # Deep shadow temple portal opening
-    objs.append(add_box(f"{name}_Void", wp(0.0, -0.034, height * 0.42), (width * 0.54, 0.018, height * 0.76), rm, mats["portal_void"]))
-    # Twin burnished-gold Egyptian pylon jambs
+    # Local -Y points outward from wall!
+    # Wall dressing fronts: Course1=0.032, Course2=0.022, Course3=0.012, Faience=0.022
+    # Wall dressing backs:  Course=-0.020, Faience=-0.036, GoldLip=-0.006
+    # Doorway BackFrame/Void: back=-0.052 (16mm behind Faience), front=+0.044 (12mm proud of Course1!)
+    void_w = width * 0.54
+    side_w = (width - void_w) * 0.5
+    side_x = (void_w + side_w) * 0.5
+    for sx, stag in [(-1.0, "L"), (1.0, "R")]:
+        objs.append(add_box(
+            f"{name}_BackFrame_{stag}",
+            wp(sx * side_x, +0.004, height * 0.43),
+            (side_w, 0.096, height * 0.86),
+            rm, mats["obsidian"],
+        ))
+    # Deep shadow temple portal opening strictly between BackFrame_L and BackFrame_R
+    objs.append(add_box(
+        f"{name}_Void",
+        wp(0.0, +0.004, height * 0.38),
+        (void_w, 0.096, height * 0.76),
+        rm, mats["portal_void"],
+    ))
+    # Twin burnished-gold Egyptian pylon jambs (front=+0.056 -> 12mm proud of BackFrame +0.044!)
     jamb_w = width * 0.17
     for sx, stag in [(-1.0, "L"), (1.0, "R")]:
-        objs.append(add_box(f"{name}_Jamb_{stag}", wp(sx * (width * 0.36), -0.038, height * 0.45), (jamb_w, 0.024, height * 0.84), rm, mats["gold_dark"]))
-    # Projecting burnished-gold Egyptian cavetto lintel + winged solar disc accent
-    objs.append(add_box(f"{name}_Lintel", wp(0.0, -0.044, height * 0.90), (width * 1.14, 0.034, height * 0.17), rm, mats["gold"], bevel=0.004))
-    # Subtle glowing turquoise Celestial solar glyph on lintel & faint vertical portal slit
-    objs.append(add_box(f"{name}_GlowBar", wp(0.0, -0.056, height * 0.90), (width * 0.44, 0.012, height * 0.055), rm, mats["teal_glow"]))
-    objs.append(add_box(f"{name}_CoreSlit", wp(0.0, -0.045, height * 0.42), (width * 0.09, 0.010, height * 0.50), rm, mats["teal_glow"]))
+        objs.append(add_box(
+            f"{name}_Jamb_{stag}",
+            wp(sx * (width * 0.37), -0.050, height * 0.40),
+            (jamb_w, 0.012, height * 0.80),
+            rm, mats["gold_dark"],
+        ))
+    # Projecting burnished-gold Egyptian cavetto lintel sitting cleanly above Jamb & Void
+    # (z=0.84h..1.00h, back=+0.008 -> 14mm from GoldLip, front=+0.060 -> 16mm proud of BackFrame!)
+    objs.append(add_box(
+        f"{name}_Lintel",
+        wp(0.0, -0.034, height * 0.92),
+        (width * 1.14, 0.052, height * 0.16),
+        rm, mats["gold"], bevel=0.004,
+    ))
+    # Glowing turquoise Celestial solar glyph on lintel (+0.060..+0.072 -> 12mm proud of Lintel!)
+    objs.append(add_box(
+        f"{name}_GlowBar",
+        wp(0.0, -0.066, height * 0.92),
+        (width * 0.44, 0.012, height * 0.055),
+        rm, mats["teal_glow"],
+    ))
+    # Vertical portal slit (+0.044..+0.056 -> 12mm proud of Void +0.044!)
+    objs.append(add_box(
+        f"{name}_CoreSlit",
+        wp(0.0, -0.050, height * 0.38),
+        (width * 0.09, 0.012, height * 0.50),
+        rm, mats["teal_glow"],
+    ))
     return objs
 
 
-def _add_ziggurat_wall_dressing(name, p0, p1, outward_xy, z_low, z_high, mats, subtle_glow=True):
+def _add_ziggurat_wall_dressing(name, p0, p1, outward_xy, z_low, z_high, mats, subtle_glow=True, notch_trim_start=False, notch_trim_end=False):
     """
     True battered 3-course stepped Egyptian pyramid masonry dressing along an exposed
-    vertical Ziggurat wall span (bottom protrudes 0.064m -> mid 0.046m -> upper 0.028m,
-    strictly <= 0.064m!) crowned with an authentic turquoise-faience & gold frieze
-    and refined segmented glowing Celestial circuit accents (matching concept_10_cairo!).
+    vertical Ziggurat wall span with >=12mm back-face & front-face clearances against
+    all doorway reliefs and exact re-entrant notch mitering (zero corner overlaps!).
     """
     objs = []
     v0 = Vector((p0[0], p0[1], 0.0))
     v1 = Vector((p1[0], p1[1], 0.0))
     seg = v1 - v0
     length = seg.length
-    mid = (v0 + v1) * 0.5
+    dir_v = seg.normalized()
     yaw = math.degrees(math.atan2(seg.y, seg.x))
     rm = rot_deg(0.0, 0.0, yaw)
     out_v = Vector((outward_xy[0], outward_xy[1], 0.0)).normalized()
     h_span = z_high - z_low
 
-    # 3 stepped battered sandstone masonry courses (genuine ziggurat pyramid batter!)
-    objs.append(add_box(
-        f"{name}_Course1",
-        Vector((mid.x, mid.y, z_low + h_span * 0.15)) + out_v * 0.032,
-        (length + 0.05, 0.064, h_span * 0.30),
-        rm,
-        mats["stone"],
-        bevel=0.006,
-    ))
-    objs.append(add_box(
-        f"{name}_Course2",
-        Vector((mid.x, mid.y, z_low + h_span * 0.43)) + out_v * 0.023,
-        (length + 0.03, 0.046, h_span * 0.27),
-        rm,
-        mats["stone"],
-        bevel=0.005,
-    ))
-    objs.append(add_box(
-        f"{name}_Course3",
-        Vector((mid.x, mid.y, z_low + h_span * 0.67)) + out_v * 0.014,
-        (length + 0.02, 0.028, h_span * 0.21),
-        rm,
-        mats["stone"],
-        bevel=0.004,
-    ))
-
-    # Rich matte-turquoise Egyptian faience frieze band right beneath cornice
-    z_frieze = z_high - 0.088
-    objs.append(add_box(
-        f"{name}_FaienceBand",
-        Vector((mid.x, mid.y, z_frieze)) + out_v * 0.020,
-        (length + 0.02, 0.036, 0.046),
-        rm,
-        mats["faience"],
-    ))
-    # Segmented glowing Celestial circuit strip inset cleanly inside the faience frieze
-    if subtle_glow and length >= 0.40:
+    def _span_box(bname, back_d, front_d, z_bot, z_top, mat, bevel=0.0, frac_len=1.0):
+        ts = front_d if notch_trim_start else 0.0
+        te = front_d if notch_trim_end else 0.0
+        eff_len = max(0.04, (length - ts - te) * frac_len)
+        a_mid = v0 + dir_v * (ts + (length - ts - te) * 0.5)
+        depth = front_d - back_d
+        out_c = (back_d + front_d) * 0.5
+        zc = (z_bot + z_top) * 0.5
+        zh = z_top - z_bot
         objs.append(add_box(
-            f"{name}_CircuitGlow",
-            Vector((mid.x, mid.y, z_frieze)) + out_v * 0.038,
-            (max(0.16, length * 0.42), 0.012, 0.015),
-            rm,
-            mats["teal_glow"],
+            bname,
+            Vector((a_mid.x, a_mid.y, zc)) + out_v * out_c,
+            (eff_len, depth, zh),
+            rm, mat, bevel=bevel,
         ))
 
-    # Egyptian cavetto cornice molding & burnished-gold coping lip (strictly <= z_high - 0.004!)
-    objs.append(add_box(
-        f"{name}_Cornice",
-        Vector((mid.x, mid.y, z_high - 0.038)) + out_v * 0.026,
-        (length + 0.05, 0.052, 0.052),
-        rm,
-        mats["stone"],
-        bevel=0.005,
-    ))
-    objs.append(add_box(
-        f"{name}_GoldLip",
-        Vector((mid.x, mid.y, z_high - 0.011)) + out_v * 0.030,
-        (length + 0.05, 0.048, 0.015),
-        rm,
-        mats["gold_dark"],
-    ))
+    # 3 stepped battered sandstone masonry courses (back=-0.020, fronts=0.032 / 0.022 / 0.012)
+    _span_box(f"{name}_Course1", -0.020, 0.032, z_low,                  z_low + h_span * 0.28, mats["stone"], bevel=0.005)
+    _span_box(f"{name}_Course2", -0.020, 0.022, z_low + h_span * 0.28,  z_low + h_span * 0.54, mats["stone"], bevel=0.004)
+    _span_box(f"{name}_Course3", -0.020, 0.012, z_low + h_span * 0.54,  z_low + h_span * 0.75, mats["stone"], bevel=0.003)
+
+    # Rich matte-turquoise Egyptian faience frieze band right beneath cornice (back=-0.036, front=+0.022)
+    z_f_bot = z_high - 0.110
+    z_f_top = z_high - 0.066
+    _span_box(f"{name}_FaienceBand", -0.036, 0.022, z_f_bot, z_f_top, mats["faience"])
+
+    # Segmented glowing Celestial circuit strip protruding 12mm cleanly from faience frieze (+0.022..+0.034)
+    if subtle_glow and length >= 0.40:
+        z_f_mid = (z_f_bot + z_f_top) * 0.5
+        _span_box(f"{name}_CircuitGlow", 0.022, 0.034, z_f_mid - 0.0075, z_f_mid + 0.0075, mats["teal_glow"], frac_len=0.42)
+
+    # Egyptian cavetto cornice molding (back=-0.020, front=+0.036, z=z_high-0.066..z_high-0.022)
+    _span_box(f"{name}_Cornice", -0.020, 0.036, z_high - 0.066, z_high - 0.022, mats["stone"], bevel=0.004)
+    # Burnished-gold coping lip strictly above Cornice (back=-0.006, front=+0.046, z=z_high-0.022..z_high-0.008)
+    _span_box(f"{name}_GoldLip", -0.006, 0.046, z_high - 0.022, z_high - 0.008, mats["gold_dark"])
     return objs
 
 
@@ -834,31 +881,36 @@ def build_solar_ziggurat(mats):
 
     # -----------------------------------------------------------------------
     # C. Level 1 Battered 3-Course Stepped Perimeter Wall Dressings & Doorways
+    #    Outer-corner ends stop flush at Zig_L1_Pilaster (1.951/2.951);
+    #    re-entrant notch X-spans miter cleanly against Y-spans (zero corner overlap!).
     # -----------------------------------------------------------------------
     l1_spans = [
-        ("L1_N_W", (-2.0, +3.0), (-0.98, +3.0), (0, +1)),
-        ("L1_N_E", (+0.98, +3.0), (+2.0, +3.0), (0, +1)),
-        ("L1_S_W", (-2.0, -3.0), (-0.98, -3.0), (0, -1)),
-        ("L1_S_E", (+0.98, -3.0), (+2.0, -3.0), (0, -1)),
-        ("L1_W_N", (-3.0, +0.98), (-3.0, +2.0), (-1, 0)),
-        ("L1_W_S", (-3.0, -2.0), (-3.0, -0.98), (-1, 0)),
-        ("L1_E_N", (+3.0, +0.98), (+3.0, +2.0), (+1, 0)),
-        ("L1_E_S", (+3.0, -2.0), (+3.0, -0.98), (+1, 0)),
-        ("L1_NW_X", (-3.0, +2.0), (-2.0, +2.0), (0, +1)),
-        ("L1_NW_Y", (-2.0, +2.0), (-2.0, +3.0), (-1, 0)),
-        ("L1_NE_X", (+2.0, +2.0), (+3.0, +2.0), (0, +1)),
-        ("L1_NE_Y", (+2.0, +2.0), (+2.0, +3.0), (+1, 0)),
-        ("L1_SW_X", (-3.0, -2.0), (-2.0, -2.0), (0, -1)),
-        ("L1_SW_Y", (-2.0, -3.0), (-2.0, -2.0), (-1, 0)),
-        ("L1_SE_X", (+2.0, -2.0), (+3.0, -2.0), (0, -1)),
-        ("L1_SE_Y", (+2.0, -3.0), (+2.0, -2.0), (+1, 0)),
+        ("L1_N_W", (-1.951, +3.0), (-0.98, +3.0), (0, +1), False, False),
+        ("L1_N_E", (+0.98, +3.0), (+1.951, +3.0), (0, +1), False, False),
+        ("L1_S_W", (-1.951, -3.0), (-0.98, -3.0), (0, -1), False, False),
+        ("L1_S_E", (+0.98, -3.0), (+1.951, -3.0), (0, -1), False, False),
+        ("L1_W_N", (-3.0, +0.98), (-3.0, +1.951), (-1, 0), False, False),
+        ("L1_W_S", (-3.0, -1.951), (-3.0, -0.98), (-1, 0), False, False),
+        ("L1_E_N", (+3.0, +0.98), (+3.0, +1.951), (+1, 0), False, False),
+        ("L1_E_S", (+3.0, -1.951), (+3.0, -0.98), (+1, 0), False, False),
+        ("L1_NW_X", (-2.951, +2.0), (-2.0, +2.0), (0, +1), False, True),
+        ("L1_NW_Y", (-2.0, +2.0), (-2.0, +2.951), (-1, 0), False, False),
+        ("L1_NE_X", (+2.0, +2.0), (+2.951, +2.0), (0, +1), True, False),
+        ("L1_NE_Y", (+2.0, +2.0), (+2.0, +2.951), (+1, 0), False, False),
+        ("L1_SW_X", (-2.951, -2.0), (-2.0, -2.0), (0, -1), False, True),
+        ("L1_SW_Y", (-2.0, -2.951), (-2.0, -2.0), (-1, 0), False, False),
+        ("L1_SE_X", (+2.0, -2.0), (+2.951, -2.0), (0, -1), True, False),
+        ("L1_SE_Y", (+2.0, -2.951), (+2.0, -2.0), (+1, 0), False, False),
     ]
-    for tag, p0, p1, out_xy in l1_spans:
-        # Show segmented Celestial circuit glow on the 8 notch walls & subtle faience on door walls!
+    for tag, p0, p1, out_xy, trim_s, trim_e in l1_spans:
         is_notch = ("NW_" in tag or "NE_" in tag or "SW_" in tag or "SE_" in tag)
-        objs.extend(_add_ziggurat_wall_dressing(f"Zig_{tag}", p0, p1, out_xy, z0, z1, mats, subtle_glow=is_notch))
+        objs.extend(_add_ziggurat_wall_dressing(
+            f"Zig_{tag}", p0, p1, out_xy, z0, z1, mats,
+            subtle_glow=is_notch, notch_trim_start=trim_s, notch_trim_end=trim_e,
+        ))
 
     # Corner stone pilaster buttresses + vertical turquoise Celestial circuit stripes at Level 1 outer corners
+    # Pilaster top=z1-0.022 (0.420), PilasterCap z=0.420..0.454 (+12mm above z1=0.442, +20mm above GoldLip=0.434!)
     l1_corners = [
         (-2.0, +3.0), (+2.0, +3.0), (-3.0, +2.0), (+3.0, +2.0),
         (-3.0, -2.0), (+3.0, -2.0), (-2.0, -3.0), (+2.0, -3.0),
@@ -866,20 +918,22 @@ def build_solar_ziggurat(mats):
     for ci, (cx, cy) in enumerate(l1_corners):
         sx = 1.0 if cx > 0 else -1.0
         sy = 1.0 if cy > 0 else -1.0
+        pil_top = z1 - 0.022
         objs.append(add_box(
             f"Zig_L1_Pilaster_{ci}",
-            Vector((cx + sx * 0.016, cy + sy * 0.016, (z0 + z1) * 0.5)),
-            (0.130, 0.130, z1 - z0 - 0.008),
+            Vector((cx + sx * 0.016, cy + sy * 0.016, (z0 + pil_top) * 0.5)),
+            (0.130, 0.130, pil_top - z0),
             None,
             mats["stone"],
             bevel=0.008,
         ))
         objs.append(add_box(
             f"Zig_L1_PilasterCap_{ci}",
-            Vector((cx + sx * 0.016, cy + sy * 0.016, z1 - 0.013)),
-            (0.145, 0.145, 0.020),
+            Vector((cx + sx * 0.016, cy + sy * 0.016, z1 - 0.005)),
+            (0.145, 0.145, 0.034),
             None,
             mats["gold"],
+            bevel=0.004,
         ))
         objs.append(add_box(
             f"Zig_L1_PilasterGlow_{ci}",
@@ -897,56 +951,58 @@ def build_solar_ziggurat(mats):
         ("L1_E_N", (+3.0, +1.48), "+X"), ("L1_E_S", (+3.0, -1.48), "+X"),
     ]
     for dtag, dpos, ddir in l1_doors:
-        objs.extend(_add_temple_doorway_relief(f"ZigDoor_{dtag}", dpos, ddir, z0 + 0.01, 0.37, 0.44, mats))
+        objs.extend(_add_temple_doorway_relief(f"ZigDoor_{dtag}", dpos, ddir, z0 + 0.01, 0.35, 0.44, mats))
 
     # -----------------------------------------------------------------------
     # D. Level 2 Summit Stepped Walls & 8 Flanking Obsidian-and-Gold Doorway Reliefs
+    #    Outer ends butt flush at Summit_Pilaster (0.885); doorways centered cleanly at 0.72!
     # -----------------------------------------------------------------------
     l2_spans = [
-        ("L2_N_W", (-1.0, +1.0), (-0.56, +1.0), (0, +1)),
-        ("L2_N_E", (+0.56, +1.0), (+1.0, +1.0), (0, +1)),
-        ("L2_S_W", (-1.0, -1.0), (-0.56, -1.0), (0, -1)),
-        ("L2_S_E", (+0.56, -1.0), (+1.0, -1.0), (0, -1)),
-        ("L2_W_N", (-1.0, +0.56), (-1.0, +1.0), (-1, 0)),
-        ("L2_W_S", (-1.0, -1.0), (-1.0, -0.56), (-1, 0)),
-        ("L2_E_N", (+1.0, +0.56), (+1.0, +1.0), (+1, 0)),
-        ("L2_E_S", (+1.0, -1.0), (+1.0, -0.56), (+1, 0)),
+        ("L2_N_W", (-0.885, +1.0), (-0.56, +1.0), (0, +1)),
+        ("L2_N_E", (+0.56, +1.0), (+0.885, +1.0), (0, +1)),
+        ("L2_S_W", (-0.885, -1.0), (-0.56, -1.0), (0, -1)),
+        ("L2_S_E", (+0.56, -1.0), (+0.885, -1.0), (0, -1)),
+        ("L2_W_N", (-1.0, +0.56), (-1.0, +0.885), (-1, 0)),
+        ("L2_W_S", (-1.0, -0.885), (-1.0, -0.56), (-1, 0)),
+        ("L2_E_N", (+1.0, +0.56), (+1.0, +0.885), (+1, 0)),
+        ("L2_E_S", (+1.0, -0.885), (+1.0, -0.56), (+1, 0)),
     ]
     for tag, p0, p1, out_xy in l2_spans:
         objs.extend(_add_ziggurat_wall_dressing(f"Zig_{tag}", p0, p1, out_xy, z1, z2, mats, subtle_glow=False))
 
     l2_doors = [
-        ("L2_N_W", (-0.77, +1.0), "+Y"), ("L2_N_E", (+0.77, +1.0), "+Y"),
-        ("L2_S_W", (-0.77, -1.0), "-Y"), ("L2_S_E", (+0.77, -1.0), "-Y"),
-        ("L2_W_N", (-1.0, +0.77), "-X"), ("L2_W_S", (-1.0, -0.77), "-X"),
-        ("L2_E_N", (+1.0, +0.77), "+X"), ("L2_E_S", (+1.0, -0.77), "+X"),
+        ("L2_N_W", (-0.72, +1.0), "+Y"), ("L2_N_E", (+0.72, +1.0), "+Y"),
+        ("L2_S_W", (-0.72, -1.0), "-Y"), ("L2_S_E", (+0.72, -1.0), "-Y"),
+        ("L2_W_N", (-1.0, +0.72), "-X"), ("L2_W_S", (-1.0, -0.72), "-X"),
+        ("L2_E_N", (+1.0, +0.72), "+X"), ("L2_E_S", (+1.0, -0.72), "+X"),
     ]
     for dtag, dpos, ddir in l2_doors:
-        objs.extend(_add_temple_doorway_relief(f"ZigDoor_{dtag}", dpos, ddir, z1 + 0.01, 0.36, 0.27, mats))
+        objs.extend(_add_temple_doorway_relief(f"ZigDoor_{dtag}", dpos, ddir, z1 + 0.01, 0.35, 0.25, mats))
 
     # -----------------------------------------------------------------------
     # E. Level 2 Glowing Celestial Summit Crown:
     #    - 4 Corner Gilded Obsidian Celestial Emitter Pylons at (+/-0.96, +/-0.96)
     #    - Multi-tier Hovering Translucent Cyan Celestial Energy Ring Arcs (mat_type=4)
     #      framing the 4 outer corners cleanly outside all 4 walkable summit tile centers!
-    #    - Flush central Celestial compass medallion at (0,0) (z_top=0.898 < 0.900)
+    #    - Flush central Celestial compass medallion at (0,0) (z_top=0.900 <= z2+0.008)
     # -----------------------------------------------------------------------
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
             ctag = f"{'E' if sx > 0 else 'W'}{'N' if sy > 0 else 'S'}"
             cx_e, cy_e = sx * 0.96, sy * 0.96
+            sp_top = z2 - 0.036  # 0.856: 36mm below z2=0.892, 28mm below GoldLip=0.884, 14mm below Cornice=0.870!
             objs.append(add_box(
                 f"Summit_Pilaster_{ctag}",
-                Vector((cx_e, cy_e, (z1 + z2) * 0.5)),
-                (0.150, 0.150, z2 - z1),
+                Vector((cx_e, cy_e, (z1 + sp_top) * 0.5)),
+                (0.150, 0.150, sp_top - z1),
                 None,
                 mats["obsidian"],
                 bevel=0.008,
             ))
             objs.append(add_box(
                 f"Summit_PilasterGold_{ctag}",
-                Vector((cx_e, cy_e, z2 + 0.025)),
-                (0.172, 0.172, 0.056),
+                Vector((cx_e, cy_e, (sp_top + z2 + 0.052) * 0.5)),
+                (0.172, 0.172, z2 + 0.052 - sp_top),
                 None,
                 mats["gold"],
                 bevel=0.006,
@@ -1046,9 +1102,36 @@ def build_solar_ziggurat(mats):
             segs=6,
         ))
 
-    # Flush central Celestial portal compass medallion dead center at (0,0) (z_top=0.898 < 0.900)
-    objs.append(add_cyl("Summit_CenterRing_Gold", Vector((0.0, 0.0, z2 + 0.002)), 0.235, 0.215, 0.008, None, mats["gold"], segs=16))
-    objs.append(add_cyl("Summit_CenterCore_Cyan", Vector((0.0, 0.0, z2 + 0.004)), 0.155, 0.142, 0.007, None, mats["cyan_bright"], segs=16))
+    # Flush central Celestial portal compass medallion dead center at (0,0) (z_top<=z2+0.008)
+    # Hollow gold annulus (r=0.158..0.235) around cyan core (r=0.152) -> ZERO overlap with core & 7.5-8mm above z2!
+    bm_ring = bmesh.new()
+    segs_r = 16
+    r_in_b, r_in_t = 0.158, 0.158
+    r_out_b, r_out_t = 0.235, 0.215
+    z_rb, z_rt = z2 - 0.002, z2 + 0.008
+    ib, it, ob, ot = [], [], [], []
+    for k in range(segs_r):
+        a = 2.0 * math.pi * k / segs_r
+        ca, sa = math.cos(a), math.sin(a)
+        ib.append(bm_ring.verts.new(Vector((ca * r_in_b, sa * r_in_b, z_rb))))
+        it.append(bm_ring.verts.new(Vector((ca * r_in_t, sa * r_in_t, z_rt))))
+        ob.append(bm_ring.verts.new(Vector((ca * r_out_b, sa * r_out_b, z_rb))))
+        ot.append(bm_ring.verts.new(Vector((ca * r_out_t, sa * r_out_t, z_rt))))
+    for k in range(segs_r):
+        nk = (k + 1) % segs_r
+        bm_ring.faces.new((it[k], ot[k], ot[nk], it[nk]))
+        bm_ring.faces.new((ob[k], ib[k], ib[nk], ob[nk]))
+        bm_ring.faces.new((ob[k], ob[nk], ot[nk], ot[k]))
+        bm_ring.faces.new((ib[nk], ib[k], it[k], it[nk]))
+    bmesh.ops.recalc_face_normals(bm_ring, faces=bm_ring.faces)
+    m_ring = bpy.data.meshes.new("Summit_CenterRing_Gold")
+    bm_ring.to_mesh(m_ring)
+    bm_ring.free()
+    o_ring = bpy.data.objects.new("Summit_CenterRing_Gold", m_ring)
+    link_obj(o_ring)
+    o_ring.data.materials.append(mats["gold"])
+    objs.append(o_ring)
+    objs.append(add_cyl("Summit_CenterCore_Cyan", Vector((0.0, 0.0, z2 + 0.00275)), 0.152, 0.142, 0.0095, None, mats["cyan_bright"], segs=16))
 
     return objs
 
@@ -1077,10 +1160,11 @@ def build_anubis_jackal_statue(name, cx, cy, z_base, mats, mirror_tail=1.0, seed
     objs.append(add_box(f"{name}_PlinthDeck", wp(0.0, 0.005, 0.256), (0.74, 0.77, 0.018), None, mats["obsidian"]))
 
     # Front obsidian cartouche plate with gilded frame & glowing turquoise Ankh glyph
-    objs.append(add_box(f"{name}_PlinthPlate", wp(0.0, -0.412, 0.162), (0.38, 0.024, 0.126), None, mats["obsidian"]))
-    objs.append(add_box(f"{name}_PlinthPlateGold", wp(0.0, -0.418, 0.222), (0.42, 0.026, 0.020), None, mats["gold"]))
-    objs.append(add_box(f"{name}_AnkhV", wp(0.0, -0.428, 0.152), (0.026, 0.012, 0.090), None, mats["teal_glow"]))
-    objs.append(add_box(f"{name}_AnkhH", wp(0.0, -0.428, 0.172), (0.082, 0.012, 0.022), None, mats["teal_glow"]))
+    # PlinthPlate y=-0.424..-0.392, PlinthPlateGold y=-0.437..-0.407 (13mm front & 15mm back clearance!)
+    objs.append(add_box(f"{name}_PlinthPlate", wp(0.0, -0.408, 0.162), (0.38, 0.032, 0.126), None, mats["obsidian"]))
+    objs.append(add_box(f"{name}_PlinthPlateGold", wp(0.0, -0.422, 0.222), (0.42, 0.030, 0.020), None, mats["gold"]))
+    objs.append(add_box(f"{name}_AnkhV", wp(0.0, -0.430, 0.152), (0.026, 0.012, 0.090), None, mats["teal_glow"]))
+    objs.append(add_box(f"{name}_AnkhH", wp(0.0, -0.430, 0.172), (0.082, 0.012, 0.022), None, mats["teal_glow"]))
 
     # Side & rear turquoise faience + gold cornice inlay trim on plinth
     for sx, stag in [(-1.0, "L"), (1.0, "R")]:
@@ -1243,20 +1327,23 @@ def build_anubis_jackal_statue(name, cx, cy, z_base, mats, mirror_tail=1.0, seed
     # G. Broad Flaring Burnished-Gold & Obsidian Striped Egyptian Nemes Headdress
     objs.append(add_box(f"{name}_NemesCrown", wp(0.0, -0.020, 1.202), (0.258, 0.200, 0.086), rot_deg(-8, 0, 0), mats["gold"], bevel=0.018))
     for sx, stag in [(-1.0, "L"), (1.0, "R")]:
+        wing_c = wp(sx * 0.172, -0.030, 1.125)
+        wing_rm = rot_deg(-6, sx * -18, sx * -12)
         objs.append(add_box(
             f"{name}_NemesWing_{stag}",
-            wp(sx * 0.172, -0.030, 1.125),
+            wing_c,
             (0.138, 0.142, 0.200),
-            rot_deg(-6, sx * -18, sx * -12),
+            wing_rm,
             mats["gold"],
             bevel=0.014,
         ))
+        # Place stripes in NemesWing's exact rotated frame (front at -0.084 vs Wing front -0.071 -> 13mm proud!)
         for si, sz_off in enumerate((-0.052, 0.0, +0.052)):
             objs.append(add_box(
                 f"{name}_NemesStripe_{stag}_{si}",
-                wp(sx * 0.182, -0.098, 1.125 + sz_off),
-                (0.114, 0.024, 0.020),
-                rot_deg(-6, sx * -18, sx * -12),
+                wing_c + wing_rm @ Vector((0.0, -0.076, sz_off)),
+                (0.114, 0.016, 0.020),
+                wing_rm,
                 mats["obsidian"],
             ))
         objs.append(add_frustum_box(
@@ -1346,18 +1433,20 @@ def build_cyber_obelisk(name, cx, cy, z_base, mats, seed=1):
     objs.append(add_sand_mound(f"{name}_SandA", wp(-0.35, -0.34, 0.0), (0.14, 0.13, 0.072), rot_deg(0, 0, 18 * seed), mats["sand_drift"], seed=seed * 17, segs=8))
     objs.append(add_sand_mound(f"{name}_SandB", wp(+0.34, +0.35, 0.0), (0.13, 0.14, 0.065), rot_deg(0, 0, -24 * seed), mats["sand_drift"], seed=seed * 19, segs=8))
 
-    # 2. Tapered 4-Sided Black-Obsidian Monolith Shaft (z = 0.29 .. 1.51)
+    # 2. Tapered 4-Sided Black-Obsidian Monolith Shaft (z = 0.29 .. 1.498, 15mm below UpperCollar top 1.513!)
     z_sh_bot = 0.290
     z_sh_top = 1.510
     h_sh = z_sh_top - z_sh_bot
     w_bot = 0.460
     w_top = 0.272
+    h_sh_mesh = h_sh - 0.012
+    w_top_mesh = w_bot + (w_top - w_bot) * (h_sh_mesh / h_sh)
     objs.append(add_frustum_box(
         f"{name}_Shaft",
         wp(0.0, 0.0, z_sh_bot),
         (w_bot, w_bot),
-        (w_top, w_top),
-        h_sh,
+        (w_top_mesh, w_top_mesh),
+        h_sh_mesh,
         None,
         mats["obsidian"],
         bevel=0.008,
@@ -1384,6 +1473,8 @@ def build_cyber_obelisk(name, cx, cy, z_base, mats, seed=1):
     objs.append(add_box(f"{name}_ApexGlowRing", wp(0.0, 0.0, z_sh_top + 0.014), (w_top + 0.024, w_top + 0.024, 0.020), None, mats["cyan_bright"]))
 
     # 3. Refined Glowing Turquoise Celestial Cartouche & Hieroglyph Channels on All 4 Faces!
+    #    Shaft face at y_loc=+0.010; GlyphSpine & CartRail at y_loc=-0.002..+0.014 (12mm proud of shaft);
+    #    Glyphs at y_loc=-0.014..-0.002 (12mm proud of GlyphSpine, zero back-face overlap!)
     for ang in (0.0, 90.0, 180.0, 270.0):
         rm_f = rot_deg(0.0, 0.0, ang) @ rot_deg(-slope_deg, 0.0, 0.0)
         y_mid = -((w_bot + w_top) * 0.25) - 0.010
@@ -1391,10 +1482,10 @@ def build_cyber_obelisk(name, cx, cy, z_base, mats, seed=1):
         face_orig = orig + rot_deg(0.0, 0.0, ang) @ Vector((0.0, y_mid, z_mid))
 
         # Slender central glowing turquoise conduit spine + flanking gold cartouche hairline rails
-        objs.append(add_box(f"{name}_GlyphSpine_{int(ang)}", face_orig, (0.018, 0.012, h_sh * 0.80), rm_f, mats["teal_glow"]))
+        objs.append(add_box(f"{name}_GlyphSpine_{int(ang)}", face_orig + rm_f @ Vector((0.0, +0.006, 0.0)), (0.018, 0.016, h_sh * 0.80), rm_f, mats["teal_glow"]))
         for sx_r in (-0.088, +0.088):
-            p_rail = face_orig + rm_f @ Vector((sx_r, 0.001, -0.02))
-            objs.append(add_box(f"{name}_CartRail_{int(ang)}_{sx_r:+.2f}", p_rail, (0.012, 0.010, h_sh * 0.72), rm_f, mats["gold_dark"]))
+            p_rail = face_orig + rm_f @ Vector((sx_r, +0.006, -0.02))
+            objs.append(add_box(f"{name}_CartRail_{int(ang)}_{sx_r:+.2f}", p_rail, (0.012, 0.016, h_sh * 0.72), rm_f, mats["gold_dark"]))
 
         # Intricate geometric Egyptian-Celestial hieroglyph bars & solar diamond crest
         for gi, (gz_off, gw, gh, gmat) in enumerate([
@@ -1405,9 +1496,9 @@ def build_cyber_obelisk(name, cx, cy, z_base, mats, seed=1):
             (-0.19, 0.096, 0.052, mats["teal_glow"]),     # Lower cartouche seal
             (-0.37, 0.128, 0.032, mats["gold"]),          # Base gold hieroglyph pedestal bar
         ]):
-            p_g = face_orig + rm_f @ Vector((0.0, -0.002, gz_off))
+            p_g = face_orig + rm_f @ Vector((0.0, -0.008, gz_off))
             rot_extra = rot_deg(0.0, 45.0, 0.0) if gi == 0 else Matrix.Identity(3)
-            objs.append(add_box(f"{name}_Glyph_{int(ang)}_{gi}", p_g, (gw, 0.014, gh), rm_f @ rot_extra, gmat))
+            objs.append(add_box(f"{name}_Glyph_{int(ang)}_{gi}", p_g, (gw, 0.012, gh), rm_f @ rot_extra, gmat))
 
     # 4. Gleaming Burnished-Gold Pyramidion Cap (z = 1.53 .. 1.83 <= 1.85!)
     objs.append(add_pyramid_cap(
@@ -1448,10 +1539,10 @@ def build_temple_ruin_pylon(name, cx, cy, z_base, face_sign, mats, seed=1):
     objs.append(add_frustum_box(f"{name}_PylonC1", wp(-0.18, 0.0, 0.100), (0.44, 0.84), (0.40, 0.80), 0.340, rm, mats["stone"], bevel=0.008))
     # Course 2 (mid ruined step-back, z = 0.43 .. 0.72)
     objs.append(add_frustum_box(f"{name}_PylonC2", wp(-0.19, +0.08, 0.430), (0.39, 0.64), (0.35, 0.60), 0.290, rm, mats["stone"], bevel=0.008))
-    # Course 3 (upper tall battered pylon pier rising to z = 1.22 <= 1.25!)
-    objs.append(add_frustum_box(f"{name}_PylonC3", wp(-0.19, +0.18, 0.710), (0.35, 0.42), (0.31, 0.37), 0.440, rm, mats["stone"], bevel=0.008))
+    # Course 3 (upper tall battered pylon pier ending at z=1.125 -> 39mm below CorniceFaience top 1.164!)
+    objs.append(add_frustum_box(f"{name}_PylonC3", wp(-0.19, +0.18, 0.710), (0.35, 0.42), (0.31, 0.37), 0.415, rm, mats["stone"], bevel=0.008))
     # Remaining turquoise faience frieze + cavetto stone cornice + antique gold rim at top!
-    objs.append(add_box(f"{name}_CorniceFaience", wp(-0.19, +0.18, 1.132), (0.34, 0.40, 0.042), rm, mats["faience"]))
+    objs.append(add_box(f"{name}_CorniceFaience", wp(-0.19, +0.18, 1.142), (0.34, 0.40, 0.044), rm, mats["faience"]))
     objs.append(add_box(f"{name}_CorniceCap", wp(-0.19, +0.18, 1.192), (0.39, 0.45, 0.058), rm, mats["stone"], bevel=0.006))
     objs.append(add_box(f"{name}_CorniceGold", wp(-0.19, +0.18, 1.224), (0.37, 0.43, 0.018), rm, mats["gold_dark"]))
 
@@ -1462,10 +1553,10 @@ def build_temple_ruin_pylon(name, cx, cy, z_base, face_sign, mats, seed=1):
 
     # Carved Obsidian & Gold Hieroglyph Stela Tablet inset on courtyard-facing pylon face (+X)
     objs.append(add_box(f"{name}_StelaObs", wp(+0.015, +0.12, 0.565), (0.044, 0.34, 0.62), rm, mats["obsidian"], bevel=0.005))
-    objs.append(add_box(f"{name}_StelaGoldTop", wp(+0.025, +0.12, 0.885), (0.060, 0.38, 0.044), rm, mats["gold"], bevel=0.004))
-    objs.append(add_box(f"{name}_StelaGlowV", wp(+0.040, +0.12, 0.550), (0.012, 0.024, 0.44), rm, mats["teal_glow"]))
+    objs.append(add_box(f"{name}_StelaGoldTop", wp(+0.030, +0.12, 0.895), (0.056, 0.38, 0.044), rm, mats["gold"], bevel=0.004))
+    objs.append(add_box(f"{name}_StelaGlowV", wp(+0.043, +0.12, 0.550), (0.012, 0.024, 0.44), rm, mats["teal_glow"]))
     for sy_g in (-0.08, +0.08):
-        objs.append(add_box(f"{name}_StelaGlowH_{sy_g:+.2f}", wp(+0.040, +0.12 + sy_g, 0.675), (0.012, 0.11, 0.020), rm, mats["teal_glow"]))
+        objs.append(add_box(f"{name}_StelaGlowH_{sy_g:+.2f}", wp(+0.043, +0.12 + sy_g, 0.675), (0.012, 0.11, 0.020), rm, mats["teal_glow"]))
 
     # 3. Primary Tall Fluted Egyptian Papyrus-Capital Sandstone Column (+X, -Y)
     c1x, c1y = +0.23, -0.21
@@ -1476,10 +1567,10 @@ def build_temple_ruin_pylon(name, cx, cy, z_base, face_sign, mats, seed=1):
     objs.append(add_cyl(f"{name}_Col1Capital", wp(c1x, c1y, 0.940), 0.132, 0.196, 0.145, rm, mats["stone"], segs=12, bevel=0.008))
     objs.append(add_box(f"{name}_Col1Abacus", wp(c1x - 0.01, c1y + 0.01, 1.032), (0.24, 0.22, 0.056), rm @ rot_deg(0, 0, 10), mats["stone"], bevel=0.006))
 
-    # 4. Secondary Snapped Broken Fluted Pillar Stump (+X, +Y) for rich temple colonnade depth!
+    # 4. Secondary Snapped Broken Fluted Pillar Stump (+X, +Y) — Col2Base top=0.122 (12mm above Base top 0.110!)
     c2x, c2y = +0.24, +0.24
-    objs.append(add_cyl(f"{name}_Col2Base", wp(c2x, c2y, 0.055), 0.158, 0.142, 0.110, rm, mats["stone"], segs=10, bevel=0.006))
-    objs.append(add_fluted_column(f"{name}_Col2Shaft", wp(c2x, c2y, 0.105), 0.122, 0.112, 0.440, rm, mats["stone"], flutes=10, broken_tilt=0.28))
+    objs.append(add_cyl(f"{name}_Col2Base", wp(c2x, c2y, 0.061), 0.158, 0.142, 0.122, rm, mats["stone"], segs=10, bevel=0.006))
+    objs.append(add_fluted_column(f"{name}_Col2Shaft", wp(c2x, c2y, 0.117), 0.122, 0.112, 0.440, rm, mats["stone"], flutes=10, broken_tilt=0.28))
 
     # 5. Fallen Column Drum & Wind-Drifted Desert Sand Cushion hugging pylon base!
     objs.append(add_box(f"{name}_Rubble1", wp(+0.26, +0.02, 0.095), (0.20, 0.18, 0.135), rm @ rot_deg(5, -7, 24), mats["stone"], bevel=0.008))
@@ -1544,45 +1635,45 @@ def build_hindering_desert_ruin(name, gx, gy, z_base, variant, mats):
             None,
             mats["gold_dark"],
         ))
-        # Arm along X edge (y = csy*0.452, inner face y = 0.415!)
+        # Arm along X edge (y=csy*0.424..0.494; LFriezeX=0.412..0.424 -> 12mm proud & >=0.412m clearance!)
         objs.append(add_box(
             f"{name}_LArmX",
-            orig + Vector((csx * 0.175, csy * 0.452, 0.125)),
-            (0.420, 0.074, 0.250),
+            orig + Vector((csx * 0.175, csy * 0.459, 0.125)),
+            (0.420, 0.070, 0.250),
             None,
             mats["stone"],
             bevel=0.008,
         ))
-        # Stepped lower block continuing arm X
+        # Stepped lower block continuing arm X (outer face 0.490 vs LArmX 0.494 -> 4mm step, zero coplanar SAME!)
         objs.append(add_box(
             f"{name}_LArmX2",
-            orig + Vector((-csx * 0.085, csy * 0.454, 0.072)),
-            (0.160, 0.070, 0.144),
+            orig + Vector((-csx * 0.095, csy * 0.461, 0.072)),
+            (0.150, 0.058, 0.144),
             None,
             mats["stone"],
             bevel=0.006,
         ))
-        # Arm along Y edge (x = csx*0.452, inner face x = 0.415!)
+        # Arm along Y edge (x=csx*0.424..0.494)
         objs.append(add_box(
             f"{name}_LArmY",
-            orig + Vector((csx * 0.452, csy * 0.175, 0.115)),
-            (0.074, 0.420, 0.230),
+            orig + Vector((csx * 0.459, csy * 0.175, 0.115)),
+            (0.070, 0.420, 0.230),
             None,
             mats["stone"],
             bevel=0.008,
         ))
-        # Turquoise faience frieze stripe inset on inner-facing wall arm
+        # Turquoise faience frieze stripe seated 12mm proud of inner wall face (0.412..0.424!)
         objs.append(add_box(
             f"{name}_LFriezeX",
-            orig + Vector((csx * 0.195, csy * 0.415, 0.205)),
-            (0.320, 0.010, 0.032),
+            orig + Vector((csx * 0.195, csy * 0.418, 0.205)),
+            (0.320, 0.012, 0.032),
             None,
             mats["faience"],
         ))
         objs.append(add_box(
             f"{name}_LFriezeY",
-            orig + Vector((csx * 0.415, csy * 0.195, 0.185)),
-            (0.010, 0.320, 0.032),
+            orig + Vector((csx * 0.418, csy * 0.195, 0.185)),
+            (0.012, 0.320, 0.032),
             None,
             mats["faience"],
         ))
@@ -1633,7 +1724,7 @@ def build_hindering_desert_ruin(name, gx, gy, z_base, variant, mats):
         ))
         objs.append(add_box(
             f"{name}_BehindStela",
-            orig + Vector((csx * 0.342, csy * 0.415, 0.175)),
+            orig + Vector((csx * 0.336, csy * 0.415, 0.175)),
             (0.014, 0.090, 0.210),
             None,
             mats["obsidian"],
@@ -1667,27 +1758,27 @@ def build_hindering_desert_ruin(name, gx, gy, z_base, variant, mats):
             mats["gold_dark"],
             segs=8,
         ))
-        # Flanking sandstone masonry walls extending cleanly along both outer edges (inner >= 0.415!)
+        # Flanking sandstone masonry walls extending cleanly along both outer edges (inner=0.424!)
         objs.append(add_box(
             f"{name}_WingX",
-            orig + Vector((csx * 0.145, csy * 0.452, 0.112)),
-            (0.360, 0.074, 0.224),
+            orig + Vector((csx * 0.145, csy * 0.459, 0.112)),
+            (0.360, 0.070, 0.224),
             None,
             mats["stone"],
             bevel=0.008,
         ))
         objs.append(add_box(
             f"{name}_WingY",
-            orig + Vector((csx * 0.452, csy * 0.145, 0.095)),
-            (0.074, 0.360, 0.190),
+            orig + Vector((csx * 0.459, csy * 0.145, 0.095)),
+            (0.070, 0.360, 0.190),
             None,
             mats["stone"],
             bevel=0.008,
         ))
         objs.append(add_box(
             f"{name}_WingFaience",
-            orig + Vector((csx * 0.160, csy * 0.415, 0.175)),
-            (0.260, 0.010, 0.028),
+            orig + Vector((csx * 0.160, csy * 0.418, 0.175)),
+            (0.260, 0.012, 0.028),
             None,
             mats["faience"],
         ))
@@ -1800,8 +1891,9 @@ def build_egyptian_temple_frame(mats):
             segs=8,
         ))
 
-    # 3. Deep Crimson-Lacquer Temple Frame Main Body (all 4 sides, z = -0.38 .. +0.024)
-    crm_top = 0.024
+    # 3. Deep Crimson-Lacquer Temple Frame Main Body (all 4 sides, z = -0.38 .. +0.008)
+    #    Lowered crm_top=0.008 gives every hieroglyph inlay band >=12mm Z separation while keeping top <=0.058!
+    crm_top = 0.008
     crm_h = crm_top - Z_BOT
     crm_zc = (crm_top + Z_BOT) * 0.5
     objs.append(add_box("Frame_CrimsonN", Vector((0.0, +(hh_ap + RIM_W * 0.5), crm_zc)), (W_OUT, RIM_W, crm_h), None, mats["crimson"], bevel=0.016))
@@ -1811,6 +1903,8 @@ def build_egyptian_temple_frame(mats):
 
     # 4. Antique Burnished-Gold Lower Skirt Foot Molding + Twin Framing Rails +
     #    Continuous Etched Turquoise-Faience & Antique-Gold Hieroglyph Border Band!
+    #    Z stack: Crimson(0.008) -> Faience(0.022, +14mm) -> Fillet/Cart(0.034, +12mm) / Rib(0.036, non-overlapping!)
+    #    -> Cross(0.046, +12mm) -> Gem(0.058, +12mm)! E/W rails trimmed to never overlap N/S rails at corners!
     for side_s, tag in [(1.0, "N"), (-1.0, "S")]:
         y_out = side_s * (hh_out - 0.036)
         y_in = side_s * (hh_ap + 0.044)
@@ -1820,46 +1914,44 @@ def build_egyptian_temple_frame(mats):
         objs.append(add_box(f"Frame_GoldRailOut_{tag}", Vector((0.0, y_out, Z_TOP - 0.016)), (W_OUT + 0.01, 0.094, 0.046), None, mats["gold"], bevel=0.006))
         objs.append(add_box(f"Frame_GoldRailIn_{tag}", Vector((0.0, y_in, Z_TOP - 0.018)), (hw_ap * 2.0 + 0.16, 0.086, 0.044), None, mats["gold"], bevel=0.006))
 
-        # Continuous Etched Turquoise Faience Hieroglyph Channel
-        objs.append(add_box(f"Frame_FaienceBand_{tag}", Vector((0.0, y_mid, crm_top + 0.009)), (W_OUT - 1.10, RIM_W - 0.18, 0.022), None, mats["faience"]))
+        # Continuous Etched Turquoise Faience Hieroglyph Channel (top=0.022)
+        objs.append(add_box(f"Frame_FaienceBand_{tag}", Vector((0.0, y_mid, crm_top + 0.007)), (W_OUT - 1.10, RIM_W - 0.18, 0.014), None, mats["faience"]))
         for dy_s, ltag in [(-0.140, "A"), (+0.140, "B")]:
-            objs.append(add_box(f"Frame_GoldFillet_{tag}_{ltag}", Vector((0.0, y_mid + dy_s, crm_top + 0.019)), (W_OUT - 1.14, 0.022, 0.012), None, mats["gold_dark"]))
+            objs.append(add_box(f"Frame_GoldFillet_{tag}_{ltag}", Vector((0.0, y_mid + dy_s, crm_top + 0.020)), (W_OUT - 1.14, 0.022, 0.012), None, mats["gold_dark"]))
 
         # Rich Antique-Gold Egyptian Hieroglyph Cartouche Ribs & Delicate Turquoise Glyph Accents
         for k in range(-7, 8):
             gx_p = k * 1.02
-            objs.append(add_box(f"Frame_GlyphRib_{tag}_{k:+d}", Vector((gx_p, y_mid, crm_top + 0.022)), (0.048, RIM_W - 0.22, 0.014), None, mats["gold"]))
+            objs.append(add_box(f"Frame_GlyphRib_{tag}_{k:+d}", Vector((gx_p, y_mid, crm_top + 0.021)), (0.048, 0.254, 0.014), None, mats["gold"]))
             if k < 7:
                 mx = gx_p + 0.51
-                # Etched antique-gold Egyptian hieroglyph bar + twin flanking notches (true concept art motif!)
-                objs.append(add_box(f"Frame_GlyphCart_{tag}_{k:+d}", Vector((mx, y_mid, crm_top + 0.022)), (0.36, 0.120, 0.012), None, mats["gold_dark"]))
-                objs.append(add_box(f"Frame_GlyphCross_{tag}_{k:+d}", Vector((mx, y_mid, crm_top + 0.026)), (0.072, 0.165, 0.012), None, mats["gold"]))
-                # Subtle jewel-sized glowing turquoise hieroglyph center accent on alternating cartouches
+                objs.append(add_box(f"Frame_GlyphCart_{tag}_{k:+d}", Vector((mx, y_mid, crm_top + 0.020)), (0.36, 0.120, 0.012), None, mats["gold_dark"]))
+                objs.append(add_box(f"Frame_GlyphCross_{tag}_{k:+d}", Vector((mx, y_mid, crm_top + 0.032)), (0.072, 0.165, 0.012), None, mats["gold"]))
                 if k % 2 == 0:
-                    objs.append(add_box(f"Frame_GlyphGem_{tag}_{k:+d}", Vector((mx, y_mid, crm_top + 0.029)), (0.14, 0.036, 0.010), None, mats["teal_glow"]))
+                    objs.append(add_box(f"Frame_GlyphGem_{tag}_{k:+d}", Vector((mx, y_mid, crm_top + 0.044)), (0.14, 0.036, 0.012), None, mats["teal_glow"]))
 
     for side_s, tag in [(1.0, "E"), (-1.0, "W")]:
         x_out = side_s * (hw_out - 0.036)
         x_in = side_s * (hw_ap + 0.044)
         x_mid = side_s * (hw_ap + RIM_W * 0.50)
 
-        objs.append(add_box(f"Frame_GoldFoot_{tag}", Vector((side_s * (hw_out + 0.008), 0.0, Z_BOT + 0.040)), (0.052, H_OUT + 0.02, 0.058), None, mats["gold"], bevel=0.006))
-        objs.append(add_box(f"Frame_GoldRailOut_{tag}", Vector((x_out, 0.0, Z_TOP - 0.016)), (0.094, H_OUT + 0.01, 0.046), None, mats["gold"], bevel=0.006))
-        objs.append(add_box(f"Frame_GoldRailIn_{tag}", Vector((x_in, 0.0, Z_TOP - 0.018)), (0.086, hh_ap * 2.0 + 0.16, 0.044), None, mats["gold"], bevel=0.006))
+        objs.append(add_box(f"Frame_GoldFoot_{tag}", Vector((side_s * (hw_out + 0.008), 0.0, Z_BOT + 0.040)), (0.052, (hh_out - 0.02) * 2.0, 0.058), None, mats["gold"], bevel=0.006))
+        objs.append(add_box(f"Frame_GoldRailOut_{tag}", Vector((x_out, 0.0, Z_TOP - 0.016)), (0.094, (hh_out - 0.085) * 2.0, 0.046), None, mats["gold"], bevel=0.006))
+        objs.append(add_box(f"Frame_GoldRailIn_{tag}", Vector((x_in, 0.0, Z_TOP - 0.018)), (0.086, hh_ap * 2.0, 0.044), None, mats["gold"], bevel=0.006))
 
-        objs.append(add_box(f"Frame_FaienceBand_{tag}", Vector((x_mid, 0.0, crm_top + 0.009)), (RIM_W - 0.18, H_OUT - 1.10, 0.022), None, mats["faience"]))
+        objs.append(add_box(f"Frame_FaienceBand_{tag}", Vector((x_mid, 0.0, crm_top + 0.007)), (RIM_W - 0.18, H_OUT - 1.10, 0.014), None, mats["faience"]))
         for dx_s, ltag in [(-0.140, "A"), (+0.140, "B")]:
-            objs.append(add_box(f"Frame_GoldFillet_{tag}_{ltag}", Vector((x_mid + dx_s, 0.0, crm_top + 0.019)), (0.022, H_OUT - 1.14, 0.012), None, mats["gold_dark"]))
+            objs.append(add_box(f"Frame_GoldFillet_{tag}_{ltag}", Vector((x_mid + dx_s, 0.0, crm_top + 0.020)), (0.022, H_OUT - 1.14, 0.012), None, mats["gold_dark"]))
 
         for k in range(-6, 7):
             gy_p = k * 1.02
-            objs.append(add_box(f"Frame_GlyphRib_{tag}_{k:+d}", Vector((x_mid, gy_p, crm_top + 0.022)), (RIM_W - 0.22, 0.048, 0.014), None, mats["gold"]))
+            objs.append(add_box(f"Frame_GlyphRib_{tag}_{k:+d}", Vector((x_mid, gy_p, crm_top + 0.021)), (0.254, 0.048, 0.014), None, mats["gold"]))
             if k < 6:
                 my = gy_p + 0.51
-                objs.append(add_box(f"Frame_GlyphCart_{tag}_{k:+d}", Vector((x_mid, my, crm_top + 0.022)), (0.120, 0.36, 0.012), None, mats["gold_dark"]))
-                objs.append(add_box(f"Frame_GlyphCross_{tag}_{k:+d}", Vector((x_mid, my, crm_top + 0.026)), (0.165, 0.072, 0.012), None, mats["gold"]))
+                objs.append(add_box(f"Frame_GlyphCart_{tag}_{k:+d}", Vector((x_mid, my, crm_top + 0.020)), (0.120, 0.36, 0.012), None, mats["gold_dark"]))
+                objs.append(add_box(f"Frame_GlyphCross_{tag}_{k:+d}", Vector((x_mid, my, crm_top + 0.032)), (0.165, 0.072, 0.012), None, mats["gold"]))
                 if k % 2 == 0:
-                    objs.append(add_box(f"Frame_GlyphGem_{tag}_{k:+d}", Vector((x_mid, my, crm_top + 0.029)), (0.036, 0.14, 0.010), None, mats["teal_glow"]))
+                    objs.append(add_box(f"Frame_GlyphGem_{tag}_{k:+d}", Vector((x_mid, my, crm_top + 0.044)), (0.036, 0.14, 0.012), None, mats["teal_glow"]))
 
     # 5. Heavy Mitered Gilded Corner Bolsters with Recessed Crimson Lacquer Triangles (matching concept_10_cairo!)
     for sx in (-1.0, 1.0):
@@ -1876,44 +1968,44 @@ def build_egyptian_temple_frame(mats):
                 mats["gold"],
                 bevel=0.022,
             ))
-            # Stepped L-arm gilded corner clasps
+            # Stepped L-arm gilded corner clasps (trimmed outside CornerBlock overlap)
             objs.append(add_box(
                 f"Frame_CornerArmX_{ctag}",
-                Vector((cx_c - sx * 0.58, cy_c, Z_TOP - 0.008)),
-                (0.64, RIM_W * 1.14, 0.058),
+                Vector((cx_c - sx * 0.62, cy_c, Z_TOP - 0.008)),
+                (0.60, RIM_W * 1.14, 0.058),
                 None,
                 mats["gold"],
                 bevel=0.010,
             ))
             objs.append(add_box(
                 f"Frame_CornerArmY_{ctag}",
-                Vector((cx_c, cy_c - sy * 0.58, Z_TOP - 0.008)),
-                (RIM_W * 1.14, 0.64, 0.058),
+                Vector((cx_c, cy_c - sy * 0.62, Z_TOP - 0.008)),
+                (RIM_W * 1.14, 0.60, 0.058),
                 None,
                 mats["gold"],
                 bevel=0.010,
             ))
-            # Recessed rich crimson-lacquer diamond clasp + antique-gold boss & subtle turquoise faience jewel
+            # Recessed rich crimson-lacquer diamond clasp + antique-gold boss & subtle turquoise faience jewel (>=12mm Z steps!)
             objs.append(add_box(
                 f"Frame_CornerCrimson_{ctag}",
-                Vector((cx_c, cy_c, Z_TOP + 0.020)),
-                (0.42, 0.42, 0.018),
+                Vector((cx_c, cy_c, Z_TOP + 0.028)),
+                (0.42, 0.42, 0.016),
                 rot_deg(0, 0, 45),
                 mats["crimson"],
                 bevel=0.004,
             ))
             objs.append(add_box(
                 f"Frame_CornerGoldBoss_{ctag}",
-                Vector((cx_c, cy_c, Z_TOP + 0.032)),
-                (0.24, 0.24, 0.016),
+                Vector((cx_c, cy_c, Z_TOP + 0.042)),
+                (0.24, 0.24, 0.014),
                 rot_deg(0, 0, 45),
                 mats["gold"],
                 bevel=0.004,
             ))
             objs.append(add_box(
                 f"Frame_CornerJewel_{ctag}",
-                Vector((cx_c, cy_c, Z_TOP + 0.042)),
-                (0.10, 0.10, 0.012),
+                Vector((cx_c, cy_c, Z_TOP + 0.055)),
+                (0.10, 0.10, 0.014),
                 rot_deg(0, 0, 45),
                 mats["faience"],
                 bevel=0.003,

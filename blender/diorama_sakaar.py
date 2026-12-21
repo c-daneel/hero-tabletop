@@ -413,23 +413,20 @@ def build_sakaar_board_surface(mats):
         ))
 
     # Hammered antique-bronze cornice coping rails framing Level 1 & Level 2 outer edges
+    # Recessed 16mm below walkable tile tops (z1/z2 - 0.016) & split around staircases/gates so zero Z-fighting!
     z1, z2 = elev_z(1), elev_z(2)
     for sx, stag in [(-1.0, "W"), (1.0, "E")]:
         objs.append(add_box(
             f"TierTrim_L2_Out_{stag}",
-            Vector((sx * 5.978, 0.0, z2 - 0.018)),
-            (0.048, 3.96, 0.036), None, mats["bronze"],
+            Vector((sx * 5.998, 0.0, z2 - 0.034)),
+            (0.044, 3.96, 0.036), None, mats["bronze"],
         ))
-        objs.append(add_box(
-            f"TierTrim_L2_In_{stag}",
-            Vector((sx * 5.022, 0.0, z2 - 0.018)),
-            (0.048, 3.96, 0.036), None, mats["bronze"],
-        ))
-        objs.append(add_box(
-            f"TierTrim_L1_In_{stag}",
-            Vector((sx * 4.022, 0.0, z1 - 0.018)),
-            (0.048, 5.96, 0.036), None, mats["bronze"],
-        ))
+        for y0, y1, ytag in [(-2.98, -2.02, "S"), (-1.02, -0.68, "MS"), (0.68, 1.02, "MN"), (2.02, 2.98, "N")]:
+            objs.append(add_box(
+                f"TierTrim_L1_In_{stag}_{ytag}",
+                Vector((sx * 4.006, 0.5 * (y0 + y1), z1 - 0.034)),
+                (0.036, y1 - y0, 0.036), None, mats["bronze"],
+            ))
 
     return objs
 
@@ -464,42 +461,43 @@ def build_octagonal_pit_border(mats):
 
         if is_diag:
             # Ultra-low crisp inlaid bronze seam bead crossing corner tiles (4,4),(9,4),(4,9),(9,9):
-            # sits cleanly at z_top = -0.002 (6mm above -0.008 -> zero Z-fighting, 100% flat for bases!)
+            # sits cleanly at z_top = +0.004 (12mm above -0.008 -> zero Z-fighting, low for bases!)
             objs.append(add_box(
-                f"PitRing_Bronze_{i}", Vector((mid.x, mid.y, -0.008)),
-                (length + 0.02, 0.095, 0.012), rot_deg(0, 0, yaw), mats["bronze"],
+                f"PitRing_Bronze_{i}", Vector((mid.x, mid.y, -0.004)),
+                (length + 0.02, 0.095, 0.016), rot_deg(0, 0, yaw), mats["bronze"],
             ))
         else:
             # Bold sculpted PBR sandstone & hammered bronze pit curb along straight tile seams!
+            # Clear vertical tiers: Stone top=0.028, Bronze top=0.040 (+12mm), Rib top=0.053 (+13mm)
             objs.append(add_box(
                 f"PitRing_Stone_{i}", Vector((mid.x, mid.y, 0.005)),
                 (length + 0.08, 0.28, 0.046), rot_deg(0, 0, yaw), mats["stone_wall"], bevel=0.006,
             ))
             objs.append(add_box(
-                f"PitRing_Bronze_{i}", Vector((mid.x, mid.y, 0.024)),
+                f"PitRing_Bronze_{i}", Vector((mid.x, mid.y, 0.028)),
                 (length + 0.02, 0.125, 0.024), rot_deg(0, 0, yaw), mats["bronze"], bevel=0.004,
             ))
             for off in (-1.0, 0.0, 1.0):
                 u_dir = seg.normalized()
                 rp = mid + u_dir * off
                 objs.append(add_box(
-                    f"PitRing_Rib_{i}_{off:+.0f}", Vector((rp.x, rp.y, 0.026)),
-                    (0.11, 0.30, 0.028), rot_deg(0, 0, yaw), mats["bronze_gold"],
+                    f"PitRing_Rib_{i}_{off:+.0f}", Vector((rp.x, rp.y, 0.038)),
+                    (0.11, 0.30, 0.030), rot_deg(0, 0, yaw), mats["bronze_gold"],
                 ))
 
     # 8 Chunky Octagonal Hammered-Bronze Corner Bollards on the 8 tile-corner vertices!
     for i, (vx, vy) in enumerate(oct_pts):
         objs.append(add_cyl(
-            f"PitVertex_Base_{i}", Vector((vx, vy, 0.016)),
-            0.145, 0.122, 0.056, None, mats["bronze"], segs=8, bevel=0.005,
+            f"PitVertex_Base_{i}", Vector((vx, vy, 0.024)),
+            0.145, 0.122, 0.068, None, mats["bronze"], segs=8, bevel=0.005,
         ))
         objs.append(add_cyl(
-            f"PitVertex_Cap_{i}", Vector((vx, vy, 0.048)),
-            0.105, 0.080, 0.022, None, mats["bronze_gold"], segs=8,
+            f"PitVertex_Cap_{i}", Vector((vx, vy, 0.066)),
+            0.105, 0.080, 0.024, None, mats["bronze_gold"], segs=8,
         ))
         objs.append(add_cyl(
-            f"PitVertex_Rune_{i}", Vector((vx, vy, 0.061)),
-            0.048, 0.040, 0.012, None, mats["teal_glow"], segs=8,
+            f"PitVertex_Rune_{i}", Vector((vx, vy, 0.085)),
+            0.048, 0.040, 0.014, None, mats["teal_glow"], segs=8,
         ))
 
     return objs
@@ -527,13 +525,12 @@ def _chiseled_stair_from_boundary(name, bx_edge, by_edge, z_low, z_high, directi
 
     objs = build_sculpted_staircase(
         name, cx, cy, z_low, z_high, direction, width, mats["stone_wall"],
-        steps=steps, run=run, side_curbs=True, curb_mat=mats["bronze"],
+        steps=steps, run=run, side_curbs=False,
     )
 
     step_d = run / steps
     step_h = (z_high - z_low) / steps
     tread_thick = 0.028
-    overhang = 0.016
 
     def to_world(u, v, z):
         if direction == "+X":
@@ -544,18 +541,61 @@ def _chiseled_stair_from_boundary(name, bx_edge, by_edge, z_low, z_high, directi
             return Vector((cx - v, cy + u, z))
         return Vector((cx + v, cy - u, z))
 
+    # Custom sculpted hammered-bronze side curbs extending 28mm proud in front & overlapping 16mm inward
+    # (zero coplanarity with base stone step front or side faces!)
+    hw_st = width * 0.5
+    for side_s in (-1.0, 1.0):
+        bm_c = bmesh.new()
+        va = side_s * (hw_st - 0.016)
+        vb = side_s * (hw_st + 0.054)
+        v_lo, v_hi = (va, vb) if va < vb else (vb, va)
+        u0_c, u1_c = -half - 0.028, half + 0.020
+        pts_c = [
+            to_world(u0_c, v_lo, z_low - 0.02),
+            to_world(u1_c, v_lo, z_low - 0.02),
+            to_world(u1_c, v_hi, z_low - 0.02),
+            to_world(u0_c, v_hi, z_low - 0.02),
+            to_world(u0_c, v_lo, z_low + 0.09),
+            to_world(u1_c, v_lo, z_high + 0.05),
+            to_world(u1_c, v_hi, z_high + 0.05),
+            to_world(u0_c, v_hi, z_low + 0.09),
+        ]
+        vs_c = [bm_c.verts.new(p) for p in pts_c]
+        bm_c.faces.new((vs_c[4], vs_c[5], vs_c[6], vs_c[7]))
+        bm_c.faces.new((vs_c[0], vs_c[3], vs_c[7], vs_c[4]))
+        bm_c.faces.new((vs_c[0], vs_c[1], vs_c[5], vs_c[4]))
+        bm_c.faces.new((vs_c[2], vs_c[3], vs_c[7], vs_c[6]))
+        bm_c.faces.new((vs_c[1], vs_c[2], vs_c[6], vs_c[5]))
+        bmesh.ops.recalc_face_normals(bm_c, faces=bm_c.faces)
+        mc = bpy.data.meshes.new(f"{name}_Curb_{'R' if side_s > 0 else 'L'}")
+        bm_c.to_mesh(mc)
+        bm_c.free()
+        oc = bpy.data.objects.new(mc.name, mc)
+        link_obj(oc)
+        oc.data.materials.append(mats["bronze"])
+        objs.append(oc)
+
     rm_t = rot_deg(0, 0, 0 if direction in ("+X", "-X") else 90)
+    # Non-overlapping overhanging stone tread slabs + projecting bronze bullnose strips (>=14mm clear of base steps & curbs!)
     for i in range(steps):
-        u_front = -half + i * step_d - overhang
-        u_back = -half + (i + 1) * step_d + 0.008
-        u_mid = (u_front + u_back) * 0.5
-        d_len = u_back - u_front
-        z_top = z_high if i == steps - 1 else (z_low + (i + 1) * step_h + 0.003)
-        center = to_world(u_mid, 0.0, z_top - tread_thick * 0.5)
-        objs.append(add_box(f"{name}_Tread_{i}", center, (d_len, width + 0.012, tread_thick), rm_t, mats["stone_wall"]))
-        # Thin hammered bronze bullnose strip along each step edge for razor-sharp step readability
-        lip_c = to_world(u_front + 0.008, 0.0, z_top - 0.010)
-        objs.append(add_box(f"{name}_Lip_{i}", lip_c, (0.018, width + 0.014, 0.018), rm_t, mats["bronze"]))
+        u_base = -half + i * step_d
+        u_back = -half + (i + 1) * step_d + 0.004
+        if i < steps - 1:
+            z_top = z_low + (i + 1) * step_h + 0.014  # 14mm proud of base step top
+            # Stone tread sits strictly behind bronze bullnose strip (zero XY overlap with Lip!)
+            u_t0 = u_base + 0.004
+            u_t_mid = 0.5 * (u_t0 + u_back)
+            t_len = max(0.016, u_back - u_t0)
+            center = to_world(u_t_mid, 0.0, z_top - tread_thick * 0.5)
+            objs.append(add_box(f"{name}_Tread_{i}", center, (t_len, width + 0.036, tread_thick), rm_t, mats["stone_wall"]))
+            # Bronze bullnose nosing strictly in front of stone tread (u in [u_base - 0.018, u_base + 0.002])
+            lip_c = to_world(u_base - 0.008, 0.0, z_top - 0.011)
+            objs.append(add_box(f"{name}_Lip_{i}", lip_c, (0.020, width + 0.036, 0.022), rm_t, mats["bronze"]))
+        else:
+            # Top step: base step already sits cleanly at z_high - 0.008; add front bronze nosing strictly ahead of u_base!
+            z_top_last = z_high - 0.014  # 14mm below upper deck, 6mm below base step top (no XY overlap!)
+            lip_c = to_world(u_base - 0.010, 0.0, z_top_last - 0.011)
+            objs.append(add_box(f"{name}_Lip_{i}", lip_c, (0.018, width + 0.036, 0.022), rm_t, mats["bronze"]))
 
     return objs
 
@@ -601,22 +641,22 @@ def build_colosseum_stairs_and_risers(mats):
         gx_wall = side_sign * 3.985
         inward = -side_sign
 
-        objs.append(add_box(f"RiserGate_L1_Back_{stag}", Vector((gx_wall + inward * 0.025, 0.0, z0 + 0.20)), (0.04, 0.90, 0.38), None, mats["portal_shadow"]))
+        objs.append(add_box(f"RiserGate_L1_Back_{stag}", Vector((gx_wall + inward * 0.016, 0.0, z0 + 0.20)), (0.056, 0.90, 0.38), None, mats["portal_shadow"]))
         for ky in (-0.30, -0.15, 0.0, 0.15, 0.30):
-            objs.append(add_box(f"RiserGate_L1_Bar_{stag}_{ky:+.2f}", Vector((gx_wall + inward * 0.048, ky, z0 + 0.19)), (0.022, 0.026, 0.35), None, mats["iron_dark"]))
+            objs.append(add_box(f"RiserGate_L1_Bar_{stag}_{ky:+.2f}", Vector((gx_wall + inward * 0.056, ky, z0 + 0.19)), (0.022, 0.026, 0.35), None, mats["iron_dark"]))
         for sy in (-0.54, 0.54):
-            objs.append(add_box(f"RiserGate_L1_Pier_{stag}_{'N' if sy > 0 else 'S'}", Vector((gx_wall + inward * 0.044, sy, z0 + 0.22)), (0.088, 0.18, 0.43), None, mats["stone_wall"], bevel=0.006))
-        objs.append(add_box(f"RiserGate_L1_Lintel_{stag}", Vector((gx_wall + inward * 0.050, 0.0, z1 - 0.045)), (0.098, 1.30, 0.080), None, mats["bronze"], bevel=0.006))
-        objs.append(add_box(f"RiserGate_L1_Keystone_{stag}", Vector((gx_wall + inward * 0.074, 0.0, z1 - 0.048)), (0.055, 0.13, 0.11), None, mats["teal_glow"]))
+            objs.append(add_box(f"RiserGate_L1_Pier_{stag}_{'N' if sy > 0 else 'S'}", Vector((gx_wall + inward * 0.042, sy, z0 + 0.22)), (0.084, 0.18, 0.43), None, mats["stone_wall"], bevel=0.006))
+        objs.append(add_box(f"RiserGate_L1_Lintel_{stag}", Vector((gx_wall + inward * 0.056, 0.0, z1 - 0.045)), (0.084, 1.30, 0.080), None, mats["bronze"], bevel=0.006))
+        objs.append(add_box(f"RiserGate_L1_Keystone_{stag}", Vector((gx_wall + inward * 0.088, 0.0, z1 - 0.048)), (0.052, 0.13, 0.11), None, mats["teal_glow"]))
 
-        # L1-to-L2 Royal Balcony front riser relief (<= 0.062m proud, full clearance for Marker #3 at (2,6,1)!)
+        # L1-to-L2 Royal Balcony front riser relief (layered >=14mm step clearances on both front & back faces!)
         gx2 = side_sign * 4.985
-        objs.append(add_box(f"RiserBalcony_L2_Panel_{stag}", Vector((gx2 + inward * 0.025, 0.0, z1 + 0.22)), (0.048, 1.80, 0.36), None, mats["bronze"], bevel=0.005))
-        objs.append(add_box(f"RiserBalcony_L2_Cornice_{stag}", Vector((gx2 + inward * 0.036, 0.0, z2 - 0.030)), (0.064, 1.94, 0.055), None, mats["bronze_gold"]))
+        objs.append(add_box(f"RiserBalcony_L2_Panel_{stag}", Vector((gx2 + inward * 0.014, 0.0, z1 + 0.22)), (0.040, 1.80, 0.36), None, mats["bronze"], bevel=0.005))
+        objs.append(add_box(f"RiserBalcony_L2_Cornice_{stag}", Vector((gx2 + inward * 0.041, 0.0, z2 - 0.030)), (0.062, 1.94, 0.055), None, mats["bronze_gold"]))
         for ky_r in (-0.65, 0.0, 0.65):
-            objs.append(add_box(f"RiserBalcony_L2_Rib_{stag}_{ky_r:+.2f}", Vector((gx2 + inward * 0.046, ky_r, z1 + 0.22)), (0.034, 0.09, 0.34), None, mats["bronze_gold"]))
-        objs.append(add_box(f"RiserBalcony_L2_RuneBar_{stag}", Vector((gx2 + inward * 0.052, 0.0, z1 + 0.22)), (0.020, 1.44, 0.038), None, mats["teal_glow"]))
-        objs.append(add_box(f"RiserBalcony_L2_Diamond_{stag}", Vector((gx2 + inward * 0.054, 0.0, z1 + 0.22)), (0.026, 0.14, 0.14), rot_deg(45, 0, 0), mats["teal_bright"]))
+            objs.append(add_box(f"RiserBalcony_L2_Rib_{stag}_{ky_r:+.2f}", Vector((gx2 + inward * 0.032, ky_r, z1 + 0.22)), (0.036, 0.09, 0.34), None, mats["bronze_gold"]))
+        objs.append(add_box(f"RiserBalcony_L2_RuneBar_{stag}", Vector((gx2 + inward * 0.046, 0.0, z1 + 0.22)), (0.036, 1.44, 0.038), None, mats["teal_glow"]))
+        objs.append(add_box(f"RiserBalcony_L2_Diamond_{stag}", Vector((gx2 + inward * 0.062, 0.0, z1 + 0.22)), (0.032, 0.14, 0.14), rot_deg(45, 0, 0), mats["teal_bright"]))
 
         # Outer rear buttress pilasters behind Level 2 (<= 0.06m proud, clear outer walkway x=0/13!)
         gx_out = side_sign * 5.985
@@ -625,11 +665,11 @@ def build_colosseum_stairs_and_risers(mats):
             objs.append(add_box(f"RiserRear_Buttress_{stag}_{by_p:+.1f}", Vector((gx_out + outward * 0.030, by_p, z0 + 0.44)), (0.06, 0.22, 0.86), None, mats["stone_wall"], bevel=0.005))
         objs.append(add_box(f"RiserRear_RuneStrip_{stag}", Vector((gx_out + outward * 0.038, 0.0, z1 + 0.22)), (0.022, 3.60, 0.036), None, mats["teal_glow"]))
 
-        # Recessed hammered-bronze wall sconces on exposed Level 1 wing inner walls
+        # Recessed hammered-bronze wall sconces on exposed Level 1 wing inner walls (Glow 14mm proud of Frame!)
         for by_s, r_x, tag_s in [(+2.5, 3.99, "N1"), (-2.5, 3.99, "S1"), (+3.5, 4.99, "N2"), (-3.5, 4.99, "S2")]:
             wx_s = side_sign * r_x + inward * 0.028
             objs.append(add_box(f"RiserSconce_Frame_{stag}_{tag_s}", Vector((wx_s, by_s, z0 + 0.22)), (0.052, 0.28, 0.30), None, mats["bronze"]))
-            objs.append(add_box(f"RiserSconce_Glow_{stag}_{tag_s}", Vector((wx_s + inward * 0.018, by_s, z0 + 0.22)), (0.022, 0.08, 0.16), None, mats["teal_glow"]))
+            objs.append(add_box(f"RiserSconce_Glow_{stag}_{tag_s}", Vector((wx_s + inward * 0.029, by_s, z0 + 0.22)), (0.022, 0.08, 0.16), None, mats["teal_glow"]))
 
     return objs
 
@@ -667,14 +707,15 @@ def build_gladiator_chariot(name, cx, cy, z_base, yaw_deg, mats):
             mats["bronze"], major_seg=10, minor_seg=5,
         ))
         objs.append(add_cyl(
-            f"{name}_WheelHub_{stag}", wp(wx + sx * 0.04, -0.02, wheel_r),
-            0.078, 0.046, 0.11, rm @ rot_deg(0, sx * 90, 0), mats["bronze_gold"], segs=8,
+            f"{name}_WheelHub_{stag}", wp(wx + sx * 0.026, -0.02, wheel_r),
+            0.078, 0.046, 0.116, rm @ rot_deg(0, sx * 90, 0), mats["bronze_gold"], segs=8,
         ))
-        for si in range(6):
+        # 3 full-diameter spokes (0/60/120 deg = 6 radial spokes) with staggered X-thicknesses so zero hub coplanarity!
+        for si, sp_thick in enumerate((0.020, 0.026, 0.032)):
             spoke_m = rm @ rot_deg(si * 60.0, 0, 0)
             objs.append(add_box(
                 f"{name}_Spoke_{stag}_{si}", wp(wx, -0.02, wheel_r),
-                (0.026, 0.030, (wheel_r - 0.038) * 2.0), spoke_m, mats["bronze"],
+                (sp_thick, 0.030, (wheel_r - 0.038) * 2.0), spoke_m, mats["bronze"],
             ))
         for bi in range(3):
             blade_m = rm @ rot_deg(bi * 120.0 + 20.0, 0, 0) @ rot_deg(0, sx * 76, 0)
@@ -807,13 +848,13 @@ def build_hindering_gladiator_cover(name, gx, gy, z_base, mats):
     bx, by = tile_xy(gx, gy, W, H)
 
     if (gx, gy) in ((6, 4), (7, 4)):
-        edge_off, yaw, rack_side = Vector((0.0, +0.355, 0.0)), 0.0, (-1.0 if gx == 6 else 1.0)
+        edge_off, yaw, rack_side = Vector((0.0, +0.355, 0.0)), (0.4 if gx == 6 else -0.4), (-1.0 if gx == 6 else 1.0)
     elif (gx, gy) in ((6, 9), (7, 9)):
-        edge_off, yaw, rack_side = Vector((0.0, -0.355, 0.0)), 180.0, (-1.0 if gx == 6 else 1.0)
+        edge_off, yaw, rack_side = Vector((0.0, -0.355, 0.0)), (180.4 if gx == 6 else 179.6), (-1.0 if gx == 6 else 1.0)
     elif (gx, gy) in ((4, 6), (4, 7)):
-        edge_off, yaw, rack_side = Vector((-0.355, 0.0, 0.0)), 90.0, (-1.0 if gy == 6 else 1.0)
+        edge_off, yaw, rack_side = Vector((-0.355, 0.0, 0.0)), (90.4 if gy == 6 else 89.6), (-1.0 if gy == 6 else 1.0)
     elif (gx, gy) in ((9, 6), (9, 7)):
-        edge_off, yaw, rack_side = Vector((+0.355, 0.0, 0.0)), -90.0, (-1.0 if gy == 6 else 1.0)
+        edge_off, yaw, rack_side = Vector((+0.355, 0.0, 0.0)), (-89.6 if gy == 6 else -90.4), (-1.0 if gy == 6 else 1.0)
     elif (gx, gy) == (3, 2):
         edge_off, yaw, rack_side = Vector((-0.24, +0.26, 0.0)), 38.0, 1.0
     elif (gx, gy) == (10, 2):
@@ -831,11 +872,11 @@ def build_hindering_gladiator_cover(name, gx, gy, z_base, mats):
 
     objs.append(add_box(f"{name}_StoneBase", wp(0.0, 0.0, 0.055), (0.82, 0.165, 0.11), rm, mats["stone_wall"], bevel=0.008))
     for sx, stag in [(-1.0, "L"), (1.0, "R")]:
-        objs.append(add_box(f"{name}_EndPier_{stag}", wp(sx * 0.355, 0.0, 0.165), (0.145, 0.185, 0.32), rm, mats["stone_wall"], bevel=0.008))
-        objs.append(add_box(f"{name}_EndCap_{stag}", wp(sx * 0.355, 0.0, 0.325), (0.160, 0.195, 0.032), rm, mats["bronze"]))
+        objs.append(add_box(f"{name}_EndPier_{stag}", wp(sx * 0.355, 0.0, 0.155), (0.145, 0.180, 0.30), rm, mats["stone_wall"], bevel=0.008))
+        objs.append(add_box(f"{name}_EndCap_{stag}", wp(sx * 0.355, 0.0, 0.318), (0.174, 0.208, 0.030), rm, mats["bronze"]))
 
-    objs.append(add_box(f"{name}_IronWall", wp(0.0, 0.0, 0.195), (0.58, 0.105, 0.21), rm, mats["iron_dark"], bevel=0.006))
-    objs.append(add_box(f"{name}_TopRail", wp(0.0, 0.0, 0.305), (0.60, 0.125, 0.036), rm, mats["bronze"]))
+    objs.append(add_box(f"{name}_IronWall", wp(0.0, 0.0, 0.180), (0.58, 0.105, 0.18), rm, mats["iron_dark"], bevel=0.006))
+    objs.append(add_box(f"{name}_TopRail", wp(0.0, 0.0, 0.270), (0.60, 0.125, 0.032), rm, mats["bronze"]))
     objs.append(add_box(f"{name}_BraceA", wp(0.0, 0.052, 0.195), (0.28, 0.022, 0.036), rm @ rot_deg(0, 28, 0), mats["bronze_gold"]))
     objs.append(add_box(f"{name}_BraceB", wp(0.0, 0.052, 0.195), (0.28, 0.022, 0.036), rm @ rot_deg(0, -28, 0), mats["bronze_gold"]))
     objs.append(add_box(f"{name}_CenterBoss", wp(0.0, 0.062, 0.195), (0.075, 0.026, 0.075), rm @ rot_deg(0, 45, 0), mats["bronze_gold"]))
@@ -905,7 +946,7 @@ def build_sakaar_champion_statue(name, cx, cy, z_base, yaw_deg, mats, pose_varia
         (0.0, 0.10, 0, "FC"), (-0.14, -0.02, 82, "SL"), (0.14, -0.02, -82, "SR"),
     ]:
         objs.append(add_box(f"{name}_Tasset_{tag_t}", wp(tx, ty, z0 + 0.62), sz(0.105, 0.036, 0.20), rm @ rot_deg(-8, 0, yaw_t), b_pbr))
-    objs.append(add_box(f"{name}_BeltBuckle", wp(0.0, 0.114, z0 + 0.73), sz(0.098, 0.034, 0.088), rm, b_gold))
+    objs.append(add_box(f"{name}_BeltBuckle", wp(0.0, 0.122, z0 + 0.73), sz(0.135, 0.038, 0.092), rm, b_gold))
 
     # Sculpted 3-Tier Tapered Hammered-Bronze Back-Mantle & Cloak
     objs.append(add_box(f"{name}_BackMantle", wp(0.0, -0.115, z0 + 1.02), sz(0.36, 0.065, 0.24), rm @ rot_deg(6, 0, 0), b_pbr, bevel=0.010))
@@ -992,8 +1033,8 @@ def build_holo_banner(name, cx, cy, z_base, yaw_deg, mats):
         mats["holo_banner"], rot_mat3=rm @ rot_deg(90, 0, 0), offset=orig, bevel=0.0,
     ))
 
-    for sy_s, stag in [(+0.018, "F"), (-0.018, "B")]:
-        objs.append(add_box(f"{name}_SigilDiamond_{stag}", wp(0.0, sy_s, 0.92), (0.175, 0.008, 0.175), rm @ rot_deg(0, 45, 0), mats["holo_sigil"]))
+    for sy_s, stag in [(+0.022, "F"), (-0.022, "B")]:
+        objs.append(add_box(f"{name}_SigilDiamond_{stag}", wp(0.0, sy_s, 0.92), (0.175, 0.014, 0.175), rm @ rot_deg(0, 45, 0), mats["holo_sigil"]))
         objs.append(add_box(f"{name}_SigilBar_{stag}", wp(0.0, sy_s, 0.92), (0.044, 0.008, 0.44), rm, mats["holo_sigil"]))
         objs.append(add_box(f"{name}_SigilTop_{stag}", wp(0.0, sy_s, 1.24), (0.32, 0.008, 0.032), rm, mats["holo_sigil"]))
         objs.append(add_box(f"{name}_SigilBot_{stag}", wp(0.0, sy_s, 0.60), (0.26, 0.008, 0.032), rm, mats["holo_sigil"]))
@@ -1032,7 +1073,7 @@ def build_triumphal_archway(name, cx, cy, z_base, yaw_deg, mats, arch_h=1.26):
     arch_cz = 0.12 + pier_h
     n_vous = 9
     r_mid = span_r + 0.145
-    r_out = span_r + 0.255
+    r_out = span_r + 0.270
     for i in range(n_vous):
         ang_deg = 12.0 + i * (156.0 / (n_vous - 1))
         a = math.radians(ang_deg)
@@ -1041,7 +1082,7 @@ def build_triumphal_archway(name, cx, cy, z_base, yaw_deg, mats, arch_h=1.26):
         is_key = (i == n_vous // 2)
         objs.append(add_box(
             f"{name}_Voussoir_{i}", wp(vx, 0.0, vz),
-            (0.18 if not is_key else 0.24, 0.34 if not is_key else 0.38, 0.24 if not is_key else 0.29),
+            (0.18 if not is_key else 0.24, 0.34 if not is_key else 0.416, 0.24 if not is_key else 0.285),
             rm @ tilt, mats["stone_wall"], bevel=0.007,
         ))
         bx_o, bz_o = math.cos(a) * r_out, arch_cz + math.sin(a) * r_out
@@ -1052,7 +1093,7 @@ def build_triumphal_archway(name, cx, cy, z_base, yaw_deg, mats, arch_h=1.26):
         ))
 
     crown_z = arch_cz + r_mid + 0.03
-    for sy_k, ktag in [(+0.195, "F"), (-0.195, "B")]:
+    for sy_k, ktag in [(+0.214, "F"), (-0.214, "B")]:
         objs.append(add_box(
             f"{name}_KeystoneGem_{ktag}", wp(0.0, sy_k, crown_z),
             (0.14, 0.038, 0.14), rm @ rot_deg(0, 45, 0), mats["teal_bright"],
@@ -1068,7 +1109,7 @@ def build_triumphal_archway(name, cx, cy, z_base, yaw_deg, mats, arch_h=1.26):
         mats["portal_shadow"], rot_mat3=rm @ rot_deg(90, 0, 0), offset=orig, bevel=0.0,
     ))
     objs.append(add_box(f"{name}_OuterCross", wp(0.0, -0.145, arch_cz * 0.55), (span_r * 1.85, 0.024, 0.065), rm, mats["bronze"]))
-    objs.append(add_box(f"{name}_OuterCrest", wp(0.0, -0.148, arch_cz * 0.55), (0.14, 0.028, 0.14), rm @ rot_deg(0, 45, 0), mats["bronze_gold"]))
+    objs.append(add_box(f"{name}_OuterCrest", wp(0.0, -0.162, arch_cz * 0.55), (0.14, 0.024, 0.14), rm @ rot_deg(0, 45, 0), mats["bronze_gold"]))
 
     for bx_bar in (-0.28, -0.14, 0.0, 0.14, 0.28):
         top_z = arch_cz + math.sqrt(max(0.01, span_r * span_r - bx_bar * bx_bar)) - 0.04
@@ -1204,8 +1245,8 @@ def build_perimeter_colosseum_frame_and_rim(mats):
                 (1.38, 0.032, 0.012), None, mats["teal_glow"],
             ))
         for nx in (-5.1, -3.05, -1.0, 1.0, 3.05, 5.1):
-            objs.append(add_box(f"Frame_Node_{tag}_{nx:+.2f}", Vector((nx, side_s * rail_mid, FRAME_TOP_Z + 0.012)), (0.20, 0.14, 0.018), rot_deg(0, 0, 45), mats["bronze_gold"]))
-            objs.append(add_box(f"Frame_NodeGlow_{tag}_{nx:+.2f}", Vector((nx, side_s * rail_mid, FRAME_TOP_Z + 0.018)), (0.085, 0.085, 0.012), rot_deg(0, 0, 45), mats["teal_bright"]))
+            objs.append(add_box(f"Frame_Node_{tag}_{nx:+.2f}", Vector((nx, side_s * rail_mid, FRAME_TOP_Z + 0.014)), (0.20, 0.14, 0.022), rot_deg(0, 0, 45.3), mats["bronze_gold"]))
+            objs.append(add_box(f"Frame_NodeGlow_{tag}_{nx:+.2f}", Vector((nx, side_s * rail_mid, FRAME_TOP_Z + 0.031)), (0.085, 0.085, 0.014), rot_deg(0, 0, 45.3), mats["teal_bright"]))
 
     for side_s, tag in [(1.0, "E"), (-1.0, "W")]:
         for off_x, ltag in [(-0.14, "In"), (+0.14, "Out")]:
@@ -1221,16 +1262,16 @@ def build_perimeter_colosseum_frame_and_rim(mats):
                 (0.032, 1.38, 0.012), None, mats["teal_glow"],
             ))
         for ny in (-5.1, -3.05, -1.0, 1.0, 3.05, 5.1):
-            objs.append(add_box(f"Frame_Node_{tag}_{ny:+.2f}", Vector((side_s * rail_mid, ny, FRAME_TOP_Z + 0.012)), (0.14, 0.20, 0.018), rot_deg(0, 0, 45), mats["bronze_gold"]))
-            objs.append(add_box(f"Frame_NodeGlow_{tag}_{ny:+.2f}", Vector((side_s * rail_mid, ny, FRAME_TOP_Z + 0.018)), (0.085, 0.085, 0.012), rot_deg(0, 0, 45), mats["teal_bright"]))
+            objs.append(add_box(f"Frame_Node_{tag}_{ny:+.2f}", Vector((side_s * rail_mid, ny, FRAME_TOP_Z + 0.014)), (0.14, 0.20, 0.022), rot_deg(0, 0, 45.3), mats["bronze_gold"]))
+            objs.append(add_box(f"Frame_NodeGlow_{tag}_{ny:+.2f}", Vector((side_s * rail_mid, ny, FRAME_TOP_Z + 0.031)), (0.085, 0.085, 0.014), rot_deg(0, 0, 45.3), mats["teal_bright"]))
 
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
             cx_c = sx * (hw_out + RIM_W * 0.52)
             cy_c = sy * (hh_out + RIM_W * 0.52)
             ctag = f"{'E' if sx > 0 else 'W'}{'N' if sy > 0 else 'S'}"
-            objs.append(add_box(f"Frame_CornerCrown_{ctag}", Vector((cx_c, cy_c, FRAME_TOP_Z + 0.045)), (0.54, 0.54, 0.068), rot_deg(0, 0, 45), mats["bronze_gold"], bevel=0.010))
-            objs.append(add_box(f"Frame_CornerGem_{ctag}", Vector((cx_c, cy_c, FRAME_TOP_Z + 0.086)), (0.24, 0.24, 0.046), rot_deg(0, 0, 45), mats["teal_bright"], bevel=0.006))
+            objs.append(add_box(f"Frame_CornerCrown_{ctag}", Vector((cx_c, cy_c, FRAME_TOP_Z + 0.045)), (0.54, 0.54, 0.068), rot_deg(0, 0, 45.3), mats["bronze_gold"], bevel=0.010))
+            objs.append(add_box(f"Frame_CornerGem_{ctag}", Vector((cx_c, cy_c, FRAME_TOP_Z + 0.086)), (0.24, 0.24, 0.046), rot_deg(0, 0, 45.3), mats["teal_bright"], bevel=0.006))
 
     # Sculpted PBR Travertine Perimeter Colosseum Rim Gallery (7.02 .. 7.62 strictly outside 14x14!)
     gal_mid, gal_w = 7.32, 0.60
@@ -1296,8 +1337,8 @@ def build_perimeter_colosseum_frame_and_rim(mats):
     # Full Monumental Triumphal Archways on North, West, and East
     arch_specs = [
         ("Arch_North", 0.0, +7.34, gal_top_ns, 180.0, 1.24),
-        ("Arch_West", -7.34, 0.0, ew_royal_top, -90.0, 1.32),
-        ("Arch_East", +7.34, 0.0, ew_royal_top, +90.0, 1.32),
+        ("Arch_West", -7.334, 0.0, ew_royal_top, -90.0, 1.32),
+        ("Arch_East", +7.334, 0.0, ew_royal_top, +90.0, 1.32),
     ]
     for aname, ax_p, ay_p, az_p, ayaw, ah in arch_specs:
         objs.extend(build_triumphal_archway(aname, ax_p, ay_p, az_p, ayaw, mats, arch_h=ah))

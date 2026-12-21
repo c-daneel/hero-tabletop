@@ -739,22 +739,23 @@ def build_bridges(mats):
     # Slim low outer rusted-bronze & steel truss railings (inner face >= 0.438m from tile center!)
     bm_wbronze = bmesh.new()
     for side_s in (-1.0, +1.0):
-        rx = cx_w + side_s * 0.966
-        # Bottom riveted toe-curb, mid rail, top weathered-bronze handrail (pops cleanly!)
-        bm_add_box(bm_steel, (rx, 0.0, 0.018), (0.052, 2.00, 0.050))
-        bm_add_box(bm_wbronze, (rx, 0.0, 0.112), (0.032, 1.96, 0.024))
-        bm_add_box(bm_wbronze, (rx, 0.0, 0.205), (0.052, 2.00, 0.034))
+        rx = cx_w + side_s * 0.968
+        # Bottom riveted toe-curb (z=-0.007..+0.043), stanchion posts cleanly atop (+0.043..+0.188),
+        # recessed mid rail, and top bronze handrail cleanly atop posts (+0.188..+0.222) — zero overlap!
+        bm_add_box(bm_steel, (rx, 0.0, 0.018), (0.056, 2.00, 0.050))
+        bm_add_box(bm_wbronze, (rx, 0.0, 0.115), (0.022, 1.96, 0.022))
+        bm_add_box(bm_wbronze, (rx, 0.0, 0.205), (0.056, 2.00, 0.034))
         # Stanchion posts & slim X-braces
         post_ys = (-0.95, -0.48, 0.0, +0.48, +0.95)
         for py in post_ys:
             is_end = abs(py) > 0.8
-            bm_add_box(bm_iron, (rx, py, 0.105), (0.054 if is_end else 0.038, 0.054 if is_end else 0.036, 0.225))
+            bm_add_box(bm_iron, (rx, py, 0.1155), (0.068 if is_end else 0.048, 0.068 if is_end else 0.040, 0.145))
             if is_end:
-                bm_add_box(bm_amber, (rx, py, 0.228), (0.038, 0.038, 0.024))
+                bm_add_box(bm_amber, (rx, py, 0.234), (0.040, 0.040, 0.024))
         for i in range(len(post_ys) - 1):
             ya, yb = post_ys[i], post_ys[i + 1]
-            bm_add_strut(bm_wbronze, (rx, ya, 0.035), (rx, yb, 0.190), 0.012, segs=4)
-            bm_add_strut(bm_wbronze, (rx, ya, 0.190), (rx, yb, 0.035), 0.012, segs=4)
+            bm_add_strut(bm_wbronze, (rx, ya, 0.050), (rx, yb, 0.180), 0.010, segs=4)
+            bm_add_strut(bm_wbronze, (rx, ya, 0.180), (rx, yb, 0.050), 0.010, segs=4)
 
     objs.append(bm_to_obj(bm_steel, "Bridge_WestSteelTruss", mats["metal"], box_uv_scale=1.5))
     objs.append(bm_to_obj(bm_wbronze, "Bridge_WestBronzeRails", mats["bronze"]))
@@ -770,30 +771,32 @@ def build_bridges(mats):
     rng_c = random.Random(7703)
 
     for cx_b in (0.0, +4.0):
-        # Outer faceted frosted-crystal jagged side curbs (inner face >= 0.436m from tile center!)
-        # Center of curb at ±0.970, thickness 0.066 -> inner face at ±0.937 => 0.437m from tile center!
+        # Outer faceted frosted-crystal jagged side curbs (inner face >= 0.451m from tile center,
+        # staggered X/tilt between cyan & violet teeth and cleanly proud of Board_Surface wall at +-0.992!)
         seg_ys = (-0.98, -0.72, -0.44, -0.16, +0.16, +0.44, +0.72, +0.98)
         for side_s in (-1.0, +1.0):
-            rx = cx_b + side_s * 0.970
             for i in range(len(seg_ys) - 1):
                 ya, yb = seg_ys[i], seg_ys[i + 1]
                 ym = 0.5 * (ya + yb)
-                seg_l = (yb - ya) + 0.048
+                is_cyan = (i % 2 == 0)
+                seg_l = (yb - ya) + 0.014
+                rx = cx_b + side_s * (0.984 if is_cyan else 1.006)
+                w_tooth = 0.066 if is_cyan else 0.054
                 # Dramatic jagged frosted-crystal tooth crest peaking at z=+0.235 near center!
-                arch_h = 0.175 + 0.080 * (1.0 - abs(ym)) + (0.035 if i % 2 == 1 else -0.012)
-                tilt_x = side_s * rng_c.uniform(5.0, 13.0)
+                arch_h = 0.175 + 0.080 * (1.0 - abs(ym)) + (0.035 if not is_cyan else -0.012)
+                tilt_x = side_s * (rng_c.uniform(4.0, 7.0) if is_cyan else rng_c.uniform(13.0, 17.0))
                 tilt_y = rng_c.uniform(-10.0, 10.0)
-                tgt_c = bm_crys if (i % 2 == 0) else bm_crys_v
+                tgt_c = bm_crys if is_cyan else bm_crys_v
                 bm_add_box(
                     tgt_c,
                     (rx, ym, -0.065 + arch_h * 0.54),
-                    (0.066, seg_l, arch_h + 0.070),
+                    (w_tooth, seg_l, arch_h + 0.070),
                     rot_deg(pitch=tilt_y, roll=tilt_x),
                     top_scale=0.58,
                 )
-            # Crisp luminous frosted-cyan beveled crystal ridge beam running along the curb crest & shoulder
-            bm_add_box(bm_cglow, (cx_b + side_s * 0.996, 0.0, -0.008), (0.024, 1.96, 0.044))
-            bm_add_box(bm_cglow, (cx_b + side_s * 0.968, 0.0, +0.095), (0.022, 1.88, 0.024))
+            # Crisp luminous frosted-cyan beveled crystal ridge beam running proudly along outer shoulder
+            bm_add_box(bm_cglow, (cx_b + side_s * 1.034, 0.0, -0.008), (0.022, 1.76, 0.040))
+            bm_add_box(bm_cglow, (cx_b + side_s * 1.024, 0.0, +0.095), (0.022, 1.76, 0.024))
 
             # Dramatic faceted translucent crystal arch ribs underneath the bridge deck (z = -0.23..-0.056)
             ax = cx_b + side_s * 0.84
@@ -805,14 +808,14 @@ def build_bridges(mats):
         for ky, kz in ((-0.54, -0.125), (0.0, -0.155), (+0.54, -0.125)):
             bm_add_box(bm_crys_v, (cx_b, ky, kz), (1.64, 0.26, 0.115), top_scale=0.55)
         for fx_off in (-0.52, 0.0, +0.52):
-            bm_add_cyl(bm_crys, (cx_b + fx_off, 0.0, -0.165), 0.022, 0.11, 0.14, segs=6)
+            bm_add_cyl(bm_crys, (cx_b + fx_off, 0.0, -0.175), 0.022, 0.11, 0.12, segs=6)
 
         # Heavy armored gunmetal & bronze emitter clamps locking crystal span into North/South walls!
         for sy in (-1.0, +1.0):
             bm_add_box(bm_cclamp, (cx_b, sy * 1.00, -0.125), (1.94, 0.14, 0.17))
             for sx in (-0.955, +0.955):
                 bm_add_box(bm_cclamp, (cx_b + sx, sy * 0.96, 0.068), (0.094, 0.12, 0.155), bevel=0.012)
-                bm_add_box(bm_cglow, (cx_b + sx, sy * 0.915, 0.115), (0.058, 0.032, 0.044))
+                bm_add_box(bm_cglow, (cx_b + sx, sy * 0.896, 0.115), (0.058, 0.028, 0.044))
 
     objs.append(bm_to_obj(bm_crys, "Bridge_CrystalCurbs", mats["crystal_bridge"]))
     objs.append(bm_to_obj(bm_crys_v, "Bridge_CrystalFacetV", mats["crystal_violet"]))
@@ -840,10 +843,10 @@ def build_elevated_decks(mats):
                 ("East", -4.78, +2.50, "-X", 0.78),  # descends East into (3, 3) ONLY (clear of (3,2) vat!)
             ],
             [
-                # (center_xy, size_xy) strictly on outer 0.052m rim (inner face 0.448m from tile centers!)
-                ((-6.00, +3.972), (1.94, 0.048)),  # Full North lip
-                ((-6.972, +3.00), (0.048, 1.94)),  # Full West lip
-                ((-5.028, +3.50), (0.048, 0.94)),  # North-East half lip (next to Vat (3,2))
+                # (center_xy, size_xy) strictly on outer 0.052m rim, terminating cleanly into corner bollards!
+                ((-6.00, +3.972), (1.84, 0.048)),  # Full North lip
+                ((-6.972, +3.00), (0.048, 1.84)),  # Full West lip
+                ((-5.028, +3.47), (0.048, 0.90)),  # North-East half lip (next to Vat (3,2))
             ],
         ),
         # SE Deck: (13,8),(14,8),(13,9),(14,9) -> bx in [5,7], by in [-4,-2], center (+6.0, -3.0)
@@ -854,9 +857,9 @@ def build_elevated_decks(mats):
                 ("West", +4.78, -2.50, "+X", 0.78),  # descends West into (12, 8) ONLY (clear of (12,9) vat!)
             ],
             [
-                ((+6.00, -3.972), (1.94, 0.048)),  # Full South lip
-                ((+6.972, -3.00), (0.048, 1.94)),  # Full East lip
-                ((+5.028, -3.50), (0.048, 0.94)),  # South-West half lip (next to Vat (12,9))
+                ((+6.00, -3.972), (1.84, 0.048)),  # Full South lip
+                ((+6.972, -3.00), (0.048, 1.84)),  # Full East lip
+                ((+5.028, -3.47), (0.048, 0.90)),  # South-West half lip (next to Vat (12,9))
             ],
         ),
     ]
@@ -868,29 +871,31 @@ def build_elevated_decks(mats):
 
     for tag, cx, cy, stair_specs, closed_curbs in deck_defs:
         # Heavy industrial girder belly band & base collar wrapping tightly around 2x2 riser wall
+        # E/W bars span cleanly BETWEEN N/S bars (span_ew = span - 2*t) for zero corner self-overlap!
         for z_band, h_band, pad, use_brz in (
-            (0.035, 0.075, 0.034, False),
-            (0.225, 0.055, 0.026, True),
-            (top_z - 0.028, 0.056, 0.024, True),
+            (0.035, 0.075, 0.024, False),
+            (0.225, 0.055, 0.024, True),
+            (top_z - 0.044, 0.050, 0.024, True),
         ):
             tgt_b = bm_bronze if use_brz else bm_iron
-            span = 2.0 + pad * 2.0
-            t = 0.044
-            bm_add_box(tgt_b, (cx, cy + 1.0 + pad - t * 0.5, z_band), (span, t, h_band))
-            bm_add_box(tgt_b, (cx, cy - 1.0 - pad + t * 0.5, z_band), (span, t, h_band))
-            bm_add_box(tgt_b, (cx + 1.0 + pad - t * 0.5, cy, z_band), (t, span, h_band))
-            bm_add_box(tgt_b, (cx - 1.0 - pad + t * 0.5, cy, z_band), (t, span, h_band))
+            span_ns = 2.0 + pad * 2.0
+            t = 0.062
+            span_ew = span_ns - 2.0 * t
+            bm_add_box(tgt_b, (cx, cy + 1.0 + pad - t * 0.5, z_band), (span_ns, t, h_band))
+            bm_add_box(tgt_b, (cx, cy - 1.0 - pad + t * 0.5, z_band), (span_ns, t, h_band))
+            bm_add_box(tgt_b, (cx + 1.0 + pad - t * 0.5, cy, z_band), (t, span_ew, h_band))
+            bm_add_box(tgt_b, (cx - 1.0 - pad + t * 0.5, cy, z_band), (t, span_ew, h_band))
 
-        # 4 heavy industrial corner vertical I-beam stanchions + glowing corner deck bollards
+        # 4 heavy industrial corner vertical I-beam stanchions (proud by +22mm past belly bands!) + bollards
         for sx in (-1.0, +1.0):
             for sy in (-1.0, +1.0):
-                px = cx + sx * 0.985
-                py = cy + sy * 0.985
-                bm_add_box(bm_metal, (px, py, top_z * 0.5), (0.10, 0.10, top_z + 0.015), bevel=0.012)
+                px = cx + sx * 0.990
+                py = cy + sy * 0.990
+                bm_add_box(bm_metal, (px, py, top_z * 0.5), (0.112, 0.112, top_z + 0.015), bevel=0.012)
                 bx_c = cx + sx * 0.955
                 by_c = cy + sy * 0.955
-                bm_add_box(bm_bronze, (bx_c, by_c, top_z + 0.056), (0.098, 0.098, 0.118), bevel=0.010)
-                bm_add_box(bm_amber, (bx_c, by_c, top_z + 0.120), (0.058, 0.058, 0.022))
+                bm_add_box(bm_bronze, (bx_c, by_c, top_z + 0.056), (0.108, 0.108, 0.118), bevel=0.010)
+                bm_add_box(bm_amber, (bx_c, by_c, top_z + 0.126), (0.058, 0.058, 0.022))
 
         # Slim low bronze-topped industrial bumper rails ONLY on closed edges (z <= top_z + 0.10)
         for (rx, ry), (sx_l, sy_l) in closed_curbs:
@@ -968,13 +973,13 @@ def build_mining_tugs(mats):
             for wx in (-0.28, -0.09, +0.10, +0.28):
                 _add_local_cyl(
                     bm_bronze if abs(wx) > 0.2 else bm_iron,
-                    (wx, ly + sy * 0.025, 0.105), 0.066, 0.066, 0.145, rot_deg(pitch=90.0), segs=10,
+                    (wx, ly + sy * 0.032, 0.105), 0.066, 0.066, 0.145, rot_deg(pitch=90.0), segs=10,
                 )
             for rx in (-0.30, -0.18, -0.06, +0.06, +0.18, +0.30):
                 _add_local_box(bm_tread, (rx, ly, 0.228), (0.045, 0.160, 0.020))
 
-        # 2. Heavy Gunmetal Lower Chassis Deck & Front Armored Dozer Bumper + Scoop Prongs
-        _add_local_box(bm_iron, (0.0, 0.0, 0.175), (0.78, 0.48, 0.125))
+        # 2. Heavy Gunmetal Lower Chassis Deck (recessed cleanly below tread top & cleats) & Front Bumper
+        _add_local_box(bm_iron, (0.0, 0.0, 0.155), (0.78, 0.36, 0.110))
         _add_local_box(bm_iron, (+0.415, 0.0, 0.165), (0.085, 0.56, 0.155), rot_deg(roll=12.0), bevel=0.014)
         for sy in (-0.18, +0.18):
             _add_local_box(bm_bronze, (+0.450, sy, 0.115), (0.080, 0.064, 0.090), rot_deg(roll=22.0))
@@ -999,10 +1004,10 @@ def build_mining_tugs(mats):
             _add_local_box(bm_iron, (+0.385, sy, 0.330), (0.064, 0.085, 0.078))
             _add_local_box(bm_light, (+0.418, sy, 0.330), (0.022, 0.066, 0.056))
 
-        # 5. Twin Upright Dark-Iron Exhaust Stacks with Bronze Heat Shields
+        # 5. Twin Upright Dark-Iron Exhaust Stacks with Offset-Octagon Bronze Heat Shields (18mm radial clearance!)
         for sy in (-0.22, +0.22):
-            _add_local_cyl(bm_iron, (-0.02, sy, 0.585), 0.032, 0.026, 0.30, segs=8)
-            _add_local_cyl(bm_bronze, (-0.02, sy, 0.560), 0.042, 0.042, 0.120, segs=8)
+            _add_local_cyl(bm_iron, (-0.02, sy, 0.585), 0.028, 0.028, 0.30, segs=8)
+            _add_local_cyl(bm_bronze, (-0.02, sy, 0.560), 0.046, 0.046, 0.120, local_rot=rot_deg(yaw=22.5), segs=8)
 
         # 6. Top-Mounted Folded Articulated Mining Crane / Rock Drill Boom
         _add_local_cyl(bm_iron, (-0.20, 0.0, 0.535), 0.115, 0.100, 0.090, segs=10)
@@ -1041,12 +1046,12 @@ def build_extractor_vats(mats):
         # 1. Heavy Octagonal Riveted Steel & Bronze Base Pedestal (r=0.39, z=0..0.16)
         bm_add_cyl(bm_metal, (vx, vy, z0 + 0.075), 0.395, 0.365, 0.155, segs=12)
         bm_add_cyl(bm_bronze, (vx, vy, z0 + 0.165), 0.345, 0.330, 0.045, segs=16)
-        # 4 heavy angled armored clamp feet at 45° diagonals (strictly inside r <= 0.44)
+        # 4 heavy angled armored clamp feet at 45° diagonals (stepped 16.5mm below pedestal rim!)
         for k in range(4):
             a = math.radians(45.0 + k * 90.0)
             fx = vx + math.cos(a) * 0.355
             fy = vy + math.sin(a) * 0.355
-            bm_add_box(bm_iron, (fx, fy, z0 + 0.078), (0.125, 0.095, 0.155), rot_deg(yaw=45.0 + k * 90.0), bevel=0.010)
+            bm_add_box(bm_iron, (fx, fy, z0 + 0.068), (0.125, 0.095, 0.136), rot_deg(yaw=45.0 + k * 90.0), bevel=0.010)
 
         # 2. Glowing Golden-Amber Neural-Fluid Plasma Core Cylinder + Internal Energy Rings
         bm_add_cyl(bm_core, (vx, vy, z0 + 0.555), 0.215, 0.215, 0.76, segs=16)
@@ -1062,12 +1067,12 @@ def build_extractor_vats(mats):
             sx = vx + math.cos(a) * 0.308
             sy = vy + math.sin(a) * 0.308
             bm_add_box(bm_bronze, (sx, sy, z0 + 0.555), (0.042, 0.046, 0.79), rot_deg(yaw=k * 90.0 + 45.0))
-        bm_add_ring(bm_iron, (vx, vy), 0.296, 0.332, z0 + 0.525, z0 + 0.585, segs=16, bevel_top=0.008)
+        bm_add_ring(bm_iron, (vx, vy), 0.304, 0.344, z0 + 0.525, z0 + 0.585, segs=16, bevel_top=0.008)
 
-        # 5. Heavy Domed Steel-and-Bronze Pressure Cap & Top Beacon Ring (z = 0.94..1.18)
+        # 5. Heavy Domed Steel-and-Bronze Pressure Cap & Proud Top Beacon Ring (z = 0.94..1.18)
         bm_add_cyl(bm_bronze, (vx, vy, z0 + 0.965), 0.345, 0.335, 0.055, segs=16)
         bm_add_cyl(bm_metal, (vx, vy, z0 + 1.040), 0.320, 0.235, 0.115, segs=16)
-        bm_add_ring(bm_amber, (vx, vy), 0.215, 0.255, z0 + 1.065, z0 + 1.095, segs=16, bevel_top=0.0)
+        bm_add_ring(bm_amber, (vx, vy), 0.195, 0.258, z0 + 1.090, z0 + 1.122, segs=16, bevel_top=0.0)
         bm_add_cyl(bm_bronze, (vx, vy, z0 + 1.135), 0.175, 0.115, 0.085, segs=12)
         bm_add_cyl(bm_iron, (vx, vy, z0 + 1.180), 0.068, 0.068, 0.045, segs=10)
 
@@ -1313,24 +1318,28 @@ def build_hindering_cover(mats):
         # Main armored riveted blast shield plate (width 0.66, thickness 0.070, height 0.305)
         bm_add_box(bm_metal, Vector((bx, by, z0 + 0.152)), (0.66, 0.070, 0.305), rot_mat3=rm, bevel=0.012, top_scale=0.92)
         # Warm weathered-bronze top armored cap & twin vertical reinforcement ribs (crisp silhouette!)
-        bm_add_box(bm_bronze, Vector((bx, by, z0 + 0.312)), (0.64, 0.076, 0.032), rot_mat3=rm)
+        bm_add_box(bm_bronze, Vector((bx, by, z0 + 0.312)), (0.64, 0.094, 0.032), rot_mat3=rm)
         for rx in (-0.22, +0.22):
-            p_rib = Vector((bx, by, z0 + 0.150)) + rm @ Vector((rx, 0.0, 0.0))
-            bm_add_box(bm_bronze, p_rib, (0.068, 0.098, 0.295), rot_mat3=rm)
-            p_ft = Vector((bx, by, z0 + 0.022)) + rm @ Vector((rx, -0.020, 0.0))
-            bm_add_box(bm_iron, p_ft, (0.084, 0.118, 0.044), rot_mat3=rm)
-        # Glowing amber tactical chevron light strip on blast face
-        p_led = Vector((bx, by, z0 + 0.232)) + rm @ Vector((0.0, -0.038, 0.0))
-        bm_add_box(bm_amber, p_led, (0.18, 0.016, 0.026), rot_mat3=rm)
+            p_rib = Vector((bx, by, z0 + 0.148)) + rm @ Vector((rx, 0.0, 0.0))
+            bm_add_box(bm_bronze, p_rib, (0.068, 0.098, 0.292), rot_mat3=rm)
+            p_ft = Vector((bx, by, z0 + 0.022)) + rm @ Vector((rx, -0.004, 0.0))
+            bm_add_box(bm_iron, p_ft, (0.096, 0.130, 0.044), rot_mat3=rm)
+        # Glowing amber tactical chevron light strip cleanly proud on blast face
+        p_led = Vector((bx, by, z0 + 0.232)) + rm @ Vector((0.0, -0.040, 0.0))
+        bm_add_box(bm_amber, p_led, (0.18, 0.024, 0.026), rot_mat3=rm)
 
     def add_cargo_crate(px, py, sx, sy, sz, yaw_deg=0.0, use_olive=True):
-        """Bolted industrial space cargo crate (height <= 0.29) with warm bronze lid & latch straps."""
+        """Bolted industrial space cargo crate (height <= 0.29) with proud bronze lid, iron collar & latch straps."""
         rm = rot_deg(yaw=yaw_deg)
         tgt = bm_olive if use_olive else bm_slate
         bm_add_box(tgt, (px, py, z0 + sz * 0.5), (sx, sy, sz), rot_mat3=rm, bevel=0.014)
-        bm_add_box(bm_bronze, (px, py, z0 + sz - 0.018), (sx + 0.016, sy + 0.016, 0.036), rot_mat3=rm)
-        bm_add_box(bm_iron, (px, py, z0 + 0.018), (sx + 0.014, sy + 0.014, 0.034), rot_mat3=rm)
-        bm_add_box(bm_bronze, (px, py, z0 + sz * 0.5), (sx * 0.28, sy + 0.020, sz * 0.74), rot_mat3=rm)
+        # Bronze lid sits proudly +14mm above crate top & +14mm proud on all 4 vertical sides (zero coplanar!)
+        bm_add_box(bm_bronze, (px, py, z0 + sz - 0.002), (sx + 0.028, sy + 0.028, 0.032), rot_mat3=rm)
+        # Heavy iron base collar sits +13mm proud on all 4 sides, strictly below latch strap
+        bm_add_box(bm_iron, (px, py, z0 + 0.019), (sx + 0.026, sy + 0.026, 0.034), rot_mat3=rm)
+        # Bronze vertical latch strap spans cleanly between iron collar top & bronze lid bottom
+        strap_h = max(0.06, sz - 0.060)
+        bm_add_box(bm_bronze, (px, py, z0 + 0.5 * (sz + 0.020)), (sx * 0.28, sy + 0.028, strap_h), rot_mat3=rm)
 
     # Tactically staged rim/corner cover across all 12 hindering tiles:
     cover_plan = {
@@ -1396,40 +1405,40 @@ def build_warp_pads_and_walls(mats):
         wx, wy = tile_xy(gx, gy, W, H)
         bm_glow = bm_amber if kind == "amber" else bm_violet
 
-        # 8A. Sleek Ultra-Low Beveled Antique-Bronze Outer Ring Bezel (r = 0.440..0.488, z <= 0.022!)
+        # 8A. Sleek Ultra-Low Beveled Antique-Bronze Outer Ring Bezel (r = 0.440..0.488, z <= 0.025!)
         # Leaves entire r < 0.440 warp pad 100% flat & unobstructed for miniature base (r=0.41)!
-        bm_add_ring(bm_bronze, (wx, wy), 0.440, 0.488, z0 - 0.004, z0 + 0.026, segs=24, bevel_top=0.008)
+        bm_add_ring(bm_bronze, (wx, wy), 0.440, 0.488, z0 - 0.004, z0 + 0.018, segs=24, bevel_top=0.006)
         for k in range(8):
             a = k * (math.pi * 0.25)
             lx = wx + math.cos(a) * 0.468
             ly = wy + math.sin(a) * 0.468
-            bm_add_box(bm_iron, (lx, ly, z0 + 0.015), (0.044, 0.056, 0.032), rot_deg(yaw=math.degrees(a)))
+            bm_add_box(bm_iron, (lx, ly, z0 + 0.015), (0.044, 0.056, 0.030), rot_deg(yaw=math.degrees(a)))
             if k % 2 == 0:
-                bm_add_box(bm_glow, (lx, ly, z0 + 0.032), (0.024, 0.028, 0.008), rot_deg(yaw=math.degrees(a)))
+                bm_add_box(bm_glow, (lx, ly, z0 + 0.034), (0.024, 0.028, 0.008), rot_deg(yaw=math.degrees(a)))
 
-        # 8B. Armored Backdrop Blast Wall strictly outside playable West/East rim (|bx| > 8.15!)
-        bx_w = side_x * 8.28  # thickness 0.24 => inner face at |bx| = 8.16 > 8.05!
+        # 8B. Armored Backdrop Blast Wall strictly outside playable West/East rim (|bx| > 8.14!)
+        bx_w = side_x * 8.28  # thickness 0.20 => inner face at |bx| = 8.18 > 8.05!
         bm_add_box(bm_metal, (bx_w, wy, 0.375), (0.20, 1.60, 0.72), bevel=0.018)
         for dy in (-0.78, +0.78):
             bm_add_box(bm_iron, (bx_w, wy + dy, 0.425), (0.29, 0.24, 0.82), bevel=0.020)
             bm_add_box(bm_bronze, (bx_w, wy + dy, 0.850), (0.33, 0.27, 0.062), bevel=0.012)
         bm_add_box(bm_bronze, (bx_w, wy, 0.765), (0.26, 1.48, 0.072), bevel=0.012)
         face_x = bx_w - side_x * 0.105
-        # Recessed riveted bronze industrial panel frame + bold X-braces (matching concept_03!)
-        bm_add_box(bm_bronze, (face_x, wy, 0.375), (0.036, 1.28, 0.062))
-        bm_add_box(bm_bronze, (face_x, wy, 0.375), (0.036, 0.062, 0.60))
-        bm_add_box(bm_bronze, (face_x, wy, 0.635), (0.036, 1.28, 0.052))
-        bm_add_box(bm_bronze, (face_x, wy, 0.115), (0.036, 1.28, 0.052))
+        # Recessed riveted bronze horizontal rails + prouder vertical center mullion (+16mm front, +12mm back)
+        bm_add_box(bm_bronze, (face_x, wy, 0.375), (0.028, 1.28, 0.062))
+        bm_add_box(bm_bronze, (face_x - side_x * 0.002, wy, 0.375), (0.056, 0.062, 0.60))
+        bm_add_box(bm_bronze, (face_x, wy, 0.635), (0.028, 1.28, 0.052))
+        bm_add_box(bm_bronze, (face_x, wy, 0.115), (0.028, 1.28, 0.052))
         # Diagonal X-struts inside left/right bays of blast bulkhead
         for by_bay in (wy - 0.32, wy + 0.32):
             bm_add_strut(bm_bronze, (face_x, by_bay - 0.20, 0.15), (face_x, by_bay + 0.20, 0.59), 0.018, segs=5)
             bm_add_strut(bm_bronze, (face_x, by_bay - 0.20, 0.59), (face_x, by_bay + 0.20, 0.15), 0.018, segs=5)
         for dy in (-0.56, +0.56):
-            bm_add_box(bm_glow, (face_x - side_x * 0.008, wy + dy, 0.385), (0.024, 0.044, 0.56))
+            bm_add_box(bm_glow, (face_x - side_x * 0.016, wy + dy, 0.385), (0.028, 0.044, 0.56))
         crate_y = wy - (1.18 if wy > 0 else -1.18)
         bm_add_box(bm_crate, (side_x * 8.28, crate_y, 0.155), (0.26, 0.28, 0.24), bevel=0.012)
-        bm_add_box(bm_bronze, (side_x * 8.28, crate_y, 0.268), (0.275, 0.295, 0.032))
-        bm_add_box(bm_bronze, (side_x * 8.28, crate_y, 0.155), (0.275, 0.08, 0.18))
+        bm_add_box(bm_bronze, (side_x * 8.28, crate_y, 0.274), (0.286, 0.306, 0.032))
+        bm_add_box(bm_bronze, (side_x * 8.28, crate_y, 0.145), (0.286, 0.08, 0.18))
 
     return [
         bm_to_obj(bm_bronze, "Warp_BronzeBezels", mats["bronze"]),
@@ -1462,51 +1471,54 @@ def build_perimeter_frame(mats):
     tx, ty = hw + 0.50, hh + 0.50  # Upper armored deck rim: 8.50 x 6.50
     ch = 0.28
 
-    # 9A. Solid dark-gunmetal under-tray strictly BELOW the void floor (z = -0.38..-0.305)
-    bm_add_prism(bm_iron, chamfer_rect_pts(ox - 0.04, oy - 0.04, ch), SLAB_BOT_Z, -0.305)
+    # 9A. Solid dark-gunmetal under-tray strictly BELOW the void floor & inset cleanly inside lower plinth
+    bm_add_prism(bm_iron, chamfer_rect_pts(ox - 0.18, oy - 0.18, ch), SLAB_BOT_Z, -0.310)
 
-    # 9B. Lower flared beveled plinth rim walls (z = -0.38..-0.195, strictly outside 16x12!)
-    rim_lo_w = ox - hw  # 0.68
-    bm_add_box(bm_metal, (0.0, +(hh + rim_lo_w * 0.5), -0.288), (ox * 2.0 - 0.24, rim_lo_w, 0.185), bevel=0.022)
-    bm_add_box(bm_metal, (0.0, -(hh + rim_lo_w * 0.5), -0.288), (ox * 2.0 - 0.24, rim_lo_w, 0.185), bevel=0.022)
-    bm_add_box(bm_metal, (+(hw + rim_lo_w * 0.5), 0.0, -0.288), (rim_lo_w, H + 0.04, 0.185), bevel=0.022)
-    bm_add_box(bm_metal, (-(hw + rim_lo_w * 0.5), 0.0, -0.288), (rim_lo_w, H + 0.04, 0.185), bevel=0.022)
+    # 9B. Lower flared beveled plinth rim walls (z = -0.380..-0.200, stepped inner face at +0.04, zero N/S-E/W overlap!)
+    rim_lo_w = ox - (hw + 0.04)  # 0.64 (spans 6.04..6.68 / 8.04..8.68)
+    bm_add_box(bm_metal, (0.0, +(hh + 0.04 + rim_lo_w * 0.5), -0.290), (ox * 2.0 - 0.16, rim_lo_w, 0.180), bevel=0.022)
+    bm_add_box(bm_metal, (0.0, -(hh + 0.04 + rim_lo_w * 0.5), -0.290), (ox * 2.0 - 0.16, rim_lo_w, 0.180), bevel=0.022)
+    bm_add_box(bm_metal, (+(hw + 0.04 + rim_lo_w * 0.5), 0.0, -0.290), (rim_lo_w, H + 0.08, 0.180), bevel=0.022)
+    bm_add_box(bm_metal, (-(hw + 0.04 + rim_lo_w * 0.5), 0.0, -0.290), (rim_lo_w, H + 0.08, 0.180), bevel=0.022)
 
-    # 9C. Recessed dark-iron perimeter LED channel walls (z = -0.195..-0.095, inset to tx-0.03)
-    rim_ch_w = (tx - 0.03) - hw  # 0.47
-    bm_add_box(bm_iron, (0.0, +(hh + rim_ch_w * 0.5), -0.145), ((tx - 0.03) * 2.0 - 0.16, rim_ch_w, 0.105))
-    bm_add_box(bm_iron, (0.0, -(hh + rim_ch_w * 0.5), -0.145), ((tx - 0.03) * 2.0 - 0.16, rim_ch_w, 0.105))
-    bm_add_box(bm_iron, (+(hw + rim_ch_w * 0.5), 0.0, -0.145), (rim_ch_w, H + 0.04, 0.105))
-    bm_add_box(bm_iron, (-(hw + rim_ch_w * 0.5), 0.0, -0.145), (rim_ch_w, H + 0.04, 0.105))
+    # 9C. Recessed dark-iron perimeter LED channel walls (z = -0.200..-0.104, inner face at +0.06, zero overlap!)
+    rim_ch_w = (tx - 0.03) - (hw + 0.06)  # 0.41 (spans 6.06..6.47 / 8.06..8.47)
+    bm_add_box(bm_iron, (0.0, +(hh + 0.06 + rim_ch_w * 0.5), -0.152), ((tx - 0.03) * 2.0 - 0.12, rim_ch_w, 0.096))
+    bm_add_box(bm_iron, (0.0, -(hh + 0.06 + rim_ch_w * 0.5), -0.152), ((tx - 0.03) * 2.0 - 0.12, rim_ch_w, 0.096))
+    bm_add_box(bm_iron, (+(hw + 0.06 + rim_ch_w * 0.5), 0.0, -0.152), (rim_ch_w, H + 0.12, 0.096))
+    bm_add_box(bm_iron, (-(hw + 0.06 + rim_ch_w * 0.5), 0.0, -0.152), (rim_ch_w, H + 0.12, 0.096))
 
-    # 9D. Upper beveled perimeter deck aprons (z = -0.098..+0.038, framing the 16x12 grid cleanly!)
-    rim_hi_w = tx - hw  # 0.50
-    bm_add_box(bm_metal, (0.0, +(hh + rim_hi_w * 0.5), -0.030), (tx * 2.0 - 0.18, rim_hi_w, 0.136), bevel=0.018)
-    bm_add_box(bm_metal, (0.0, -(hh + rim_hi_w * 0.5), -0.030), (tx * 2.0 - 0.18, rim_hi_w, 0.136), bevel=0.018)
-    bm_add_box(bm_metal, (+(hw + rim_hi_w * 0.5), 0.0, -0.030), (rim_hi_w, H + 0.04, 0.136), bevel=0.018)
-    bm_add_box(bm_metal, (-(hw + rim_hi_w * 0.5), 0.0, -0.030), (rim_hi_w, H + 0.04, 0.136), bevel=0.018)
+    # 9D. Upper beveled perimeter deck aprons (z = -0.104..+0.038, inner face hugging 16x12 at hw/hh, zero N/S-E/W overlap!)
+    rim_hi_w = tx - hw  # 0.50 (spans 6.00..6.50 / 8.00..8.50)
+    bm_add_box(bm_metal, (0.0, +(hh + rim_hi_w * 0.5), -0.033), (tx * 2.0 - 0.12, rim_hi_w, 0.142), bevel=0.018)
+    bm_add_box(bm_metal, (0.0, -(hh + rim_hi_w * 0.5), -0.033), (tx * 2.0 - 0.12, rim_hi_w, 0.142), bevel=0.018)
+    bm_add_box(bm_metal, (+(hw + rim_hi_w * 0.5), 0.0, -0.033), (rim_hi_w, H, 0.142), bevel=0.018)
+    bm_add_box(bm_metal, (-(hw + rim_hi_w * 0.5), 0.0, -0.033), (rim_hi_w, H, 0.142), bevel=0.018)
 
-    # 4 Heavy armored chamfered corner bolsters (z = -0.38..+0.068)
+    # 4 Heavy armored chamfered corner bolsters (inner faces at +0.02 = 20mm clear of all 3 rim tiers; top cap +28mm proud!)
     for sx in (-1.0, +1.0):
         for sy in (-1.0, +1.0):
-            cx_c = sx * (hw + 0.36)
-            cy_c = sy * (hh + 0.36)
-            bm_add_box(bm_iron, (cx_c, cy_c, -0.155), (0.72, 0.72, 0.45), bevel=0.036)
-            bm_add_box(bm_metal, (cx_c, cy_c, +0.056), (0.52, 0.52, 0.032), bevel=0.010)
+            cx_c = sx * (hw + 0.38)
+            cy_c = sy * (hh + 0.38)
+            bm_add_box(bm_iron, (cx_c, cy_c, -0.161), (0.72, 0.72, 0.438), bevel=0.036)
+            bm_add_box(bm_metal, (cx_c, cy_c, +0.068), (0.52, 0.52, 0.036), bevel=0.010)
 
-    # 9E. Chamfered Integrated NE Sculptural Plinth Outcrop (bx in [+0.10, +7.45], by in [+6.48, +8.74])
-    # Supports the wide semicircular cathedral Celestial Spine & Ribcage Arch seamlessly!
+    # 9E. Chamfered Integrated NE Sculptural Plinth Outcrop (butts cleanly against North rim with zero overlap!)
     ne_pts_lo = [
-        (+0.10, +6.48), (+7.45, +6.48), (+7.45, +8.26), (+6.95, +8.74),
+        (+0.10, +6.68), (+7.45, +6.68), (+7.45, +8.26), (+6.95, +8.74),
         (+0.60, +8.74), (+0.10, +8.26),
     ]
-    ne_pts_hi = [
-        (+0.24, +6.48), (+7.31, +6.48), (+7.31, +8.14), (+6.85, +8.58),
+    ne_pts_mid = [
+        (+0.24, +6.47), (+7.31, +6.47), (+7.31, +8.14), (+6.85, +8.58),
         (+0.70, +8.58), (+0.24, +8.14),
     ]
-    bm_add_prism(bm_metal, ne_pts_lo, SLAB_BOT_Z, -0.195, bevel=0.022)
-    bm_add_prism(bm_iron, ne_pts_hi, -0.195, -0.095)
-    bm_add_prism(bm_metal, ne_pts_hi, -0.098, +0.036, bevel=0.018)
+    ne_pts_hi = [
+        (+0.24, +6.50), (+7.31, +6.50), (+7.31, +8.14), (+6.85, +8.58),
+        (+0.70, +8.58), (+0.24, +8.14),
+    ]
+    bm_add_prism(bm_metal, ne_pts_lo, SLAB_BOT_Z, -0.200, bevel=0.022)
+    bm_add_prism(bm_iron, ne_pts_mid, -0.200, -0.104)
+    bm_add_prism(bm_metal, ne_pts_hi, -0.104, +0.038, bevel=0.018)
     # Continuous glowing alternating Amber & Violet LED circuit around North, West & East edges of NE outcrop!
     ne_leds = [(+1.65, 1.85, "amber"), (+3.78, 2.05, "violet"), (+5.90, 1.85, "amber")]
     for lx, ln, kind in ne_leds:

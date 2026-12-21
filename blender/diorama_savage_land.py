@@ -456,12 +456,12 @@ def build_terrain_surface(mats):
         wall_uv_scale=1.5,
     )
 
-    # Dark soil/moss mortar sub-floor backing under solid banks (never under lava/bridges!)
+    # Dark soil/moss mortar sub-floor backing under solid banks (retracted cleanly inside canyon & outer walls!)
     bm_m = bmesh.new()
-    _bm_add_box(bm_m, (0.0, 3.0, -0.055), (W - 0.02, 3.98, 0.05))
-    _bm_add_box(bm_m, (0.0, -3.0, -0.055), (W - 0.02, 3.98, 0.05))
+    _bm_add_box(bm_m, (0.0, 3.0, -0.050), (W - 0.08, 3.92, 0.040))
+    _bm_add_box(bm_m, (0.0, -3.0, -0.050), (W - 0.08, 3.92, 0.040))
     bx25, by25 = tile_xy(2, 5, W, H)
-    _bm_add_box(bm_m, (bx25, by25, -0.055), (0.98, 0.98, 0.05))
+    _bm_add_box(bm_m, (bx25, by25 - 0.055, -0.050), (0.92, 0.95, 0.040))
     mortar_obj = _new_obj_from_bm("Board_MortarBack", bm_m, mats["mortar"])
 
     # Subtle ultra-flat (z <= 0.012) scattered corner moss tufts on jungle tiles strictly outside r > 0.45!
@@ -518,12 +518,12 @@ def build_lava_gorge(mats):
         row = []
         for ix in range(nx + 1):
             px = x0 + (x1 - x0) * (ix / nx)
-            # Gentle fluid molten swell strictly inside [-0.255, -0.235]
-            swell = 0.009 * math.sin(px * 1.35 + py * 2.1) * math.cos(px * 0.75 - py * 1.4)
+            # Gentle fluid molten swell strictly inside [-0.252, -0.238] (well clear of UnderTray at -0.360)
+            swell = 0.006 * math.sin(px * 1.35 + py * 2.1) * math.cos(px * 0.75 - py * 1.4)
             pz = -0.245 + swell
             # Tuck cleanly beneath solid promontory tile (2,5) (bx in [-5,-4], by in [-1,0]) so zero overlap
             if -5.02 < px < -3.98 and py < 0.02:
-                pz = -0.325
+                pz = -0.320
             row.append(bm_lava.verts.new(Vector((px, py, pz))))
         grid.append(row)
     for iy in range(ny):
@@ -540,13 +540,13 @@ def build_lava_gorge(mats):
 
     # 2B. Separate Glowing Molten Lava Cutaway Cliff Faces on West (x0) and East (x1) Slab Edges!
     bm_cut = bmesh.new()
-    z_bot_cut = SLAB_BOT_Z + 0.012
+    z_bot_cut = SLAB_BOT_Z + 0.024
     for end_x, flip in ((x0, True), (x1, False)):
         top_vs = []
         bot_vs = []
         for iy in range(ny + 1):
             py = y0 + (y1 - y0) * (iy / ny)
-            swell = 0.009 * math.sin(end_x * 1.35 + py * 2.1) * math.cos(end_x * 0.75 - py * 1.4)
+            swell = 0.006 * math.sin(end_x * 1.35 + py * 2.1) * math.cos(end_x * 0.75 - py * 1.4)
             top_vs.append(bm_cut.verts.new(Vector((end_x, py, -0.245 + swell))))
             bot_vs.append(bm_cut.verts.new(Vector((end_x, py, z_bot_cut))))
         for iy in range(ny):
@@ -600,14 +600,14 @@ def build_lava_gorge(mats):
                     flat_top=-0.105,
                 )
 
-    # North banks along all 3 lava pools
-    add_organic_canyon_wall(-7.42, -4.06,  0.995, -1.0, 14, phase=0.3)
+    # North banks along all 3 lava pools (kept cleanly inside x0..x1 lava cutaways)
+    add_organic_canyon_wall(-7.26, -4.06,  0.995, -1.0, 14, phase=0.3)
     add_organic_canyon_wall(-1.94,  1.94,  0.995, -1.0, 15, phase=1.4)
-    add_organic_canyon_wall( 4.06,  7.42,  0.995, -1.0, 14, phase=2.5)
+    add_organic_canyon_wall( 4.06,  7.26,  0.995, -1.0, 14, phase=2.5)
     # South banks along all 3 lava pools
-    add_organic_canyon_wall(-7.42, -5.06, -0.995,  1.0, 10, phase=2.1)
+    add_organic_canyon_wall(-7.26, -5.06, -0.995,  1.0, 10, phase=2.1)
     add_organic_canyon_wall(-1.94,  1.94, -0.995,  1.0, 15, phase=4.2)
-    add_organic_canyon_wall( 4.06,  7.42, -0.995,  1.0, 14, phase=0.9)
+    add_organic_canyon_wall( 4.06,  7.26, -0.995,  1.0, 14, phase=0.9)
     # Jagged volcanic headland wrapping jutting promontory (2,5)
     add_organic_canyon_wall(-4.96, -4.06,  0.005,  1.0, 6, phase=0.8)
     for k in range(4):
@@ -702,7 +702,8 @@ def build_arched_bridge(name, cx, mats):
     for sx in (-1.0, 1.0):
         curb_x = cx + sx * 0.970
         # Carved projecting stone cornice molding along the bridge flank at deck level
-        _bm_add_box(bm_light, (cx + sx * 1.002, 0.0, -0.036), (0.105, 2.00, 0.072))
+        # Proud of voussoir outer/inner faces ([0.952, 1.052] / [0.936, 1.068]) by >=13mm
+        _bm_add_box(bm_light, (cx + sx * 1.024, 0.0, -0.036), (0.120, 2.00, 0.072))
         # 7 individually dressed weathered stone parapet blocks arching highest at mid-span!
         n_par = 7
         for k in range(n_par):
@@ -764,6 +765,7 @@ def build_mayan_temple(name, cx, cy, stair_defs, mats):
     open_faces = {sd[0] for sd in stair_defs}
 
     # 4A. 3 Stepped Mayan Stone Terrace Bands wrapping cleanly within +0.068m of 2x2 footprint
+    # Split cleanly around staircase openings (|u| >= 0.58) so stairs never z-fight terrace walls or cornice lips!
     tiers = [
         (-0.02, 0.148, 0.068),
         (0.148, 0.298, 0.040),
@@ -773,19 +775,43 @@ def build_mayan_temple(name, cx, cy, stair_defs, mats):
         hz = z1 - z0
         zc = 0.5 * (z0 + z1)
         span = 2.0 + pad * 2.0
+        hspan = span * 0.5
         thick = 0.068
         target = bm_stone if ti != 1 else bm_trim
-        _bm_add_box(target, (cx, cy + 1.0 + pad - thick * 0.5, zc), (span, thick, hz), top_scale=0.95)
-        _bm_add_box(target, (cx, cy - 1.0 - pad + thick * 0.5, zc), (span, thick, hz), top_scale=0.95)
-        _bm_add_box(target, (cx + 1.0 + pad - thick * 0.5, cy, zc), (thick, span, hz), top_scale=0.95)
-        _bm_add_box(target, (cx - 1.0 - pad + thick * 0.5, cy, zc), (thick, span, hz), top_scale=0.95)
+        lip_z = z1 - 0.024  # Top at z1 - 0.012 (12mm stepped shadow reveal below tier top!)
+        lip_h = 0.024
+        lip_hspan = hspan + 0.008
+        stair_gap = 0.585  # Tuck cleanly inside stair curbs (inner=0.56, outer=0.625)
 
-        # Sun-bleached overhanging carved Mayan stone cornice lip at top of each tier!
-        lip_z = z1 - 0.014
-        _bm_add_box(bm_light, (cx, cy + 1.0 + pad + 0.004, lip_z), (span + 0.016, 0.032, 0.026))
-        _bm_add_box(bm_light, (cx, cy - 1.0 - pad - 0.004, lip_z), (span + 0.016, 0.032, 0.026))
-        _bm_add_box(bm_light, (cx + 1.0 + pad + 0.004, cy, lip_z), (0.032, span + 0.016, 0.026))
-        _bm_add_box(bm_light, (cx - 1.0 - pad - 0.004, cy, lip_z), (0.032, span + 0.016, 0.026))
+        def _add_side_band(face_id, is_y_wall, sign_d):
+            # E/W bands butt cleanly inside N/S bands so zero coplanar overlap at the 4 temple corners!
+            eff_hspan = hspan if is_y_wall else (hspan - thick - 0.002)
+            eff_lip_hspan = lip_hspan if is_y_wall else (hspan - 0.014)
+            if face_id in open_faces:
+                # Left & right wing segments flanking the staircase opening
+                w_len = eff_hspan - stair_gap
+                w_mid = stair_gap + w_len * 0.5
+                l_len = eff_lip_hspan - stair_gap
+                l_mid = stair_gap + l_len * 0.5
+                for ws in (-1.0, 1.0):
+                    if is_y_wall:
+                        _bm_add_box(target, (cx + ws * w_mid, cy + sign_d * (1.0 + pad - thick * 0.5), zc), (w_len, thick, hz), top_scale=0.95)
+                        _bm_add_box(bm_light, (cx + ws * l_mid, cy + sign_d * (1.0 + pad + 0.004), lip_z), (l_len, 0.032, lip_h))
+                    else:
+                        _bm_add_box(target, (cx + sign_d * (1.0 + pad - thick * 0.5), cy + ws * w_mid, zc), (thick, w_len, hz), top_scale=0.95)
+                        _bm_add_box(bm_light, (cx + sign_d * (1.0 + pad + 0.004), cy + ws * l_mid, lip_z), (0.032, l_len, lip_h))
+            else:
+                if is_y_wall:
+                    _bm_add_box(target, (cx, cy + sign_d * (1.0 + pad - thick * 0.5), zc), (eff_hspan * 2.0, thick, hz), top_scale=0.95)
+                    _bm_add_box(bm_light, (cx, cy + sign_d * (1.0 + pad + 0.004), lip_z), (eff_lip_hspan * 2.0, 0.032, lip_h))
+                else:
+                    _bm_add_box(target, (cx + sign_d * (1.0 + pad - thick * 0.5), cy, zc), (thick, eff_hspan * 2.0, hz), top_scale=0.95)
+                    _bm_add_box(bm_light, (cx + sign_d * (1.0 + pad + 0.004), cy, lip_z), (0.032, eff_lip_hspan * 2.0, lip_h))
+
+        _add_side_band('N', True,  1.0)
+        _add_side_band('S', True, -1.0)
+        _add_side_band('E', False,  1.0)
+        _add_side_band('W', False, -1.0)
 
         # Carved protruding Mayan glyph/fretwork blocks along closed sides on tier 0 & tier 1
         if ti in (0, 1):
@@ -1152,34 +1178,34 @@ def build_thermal_spring(name, gx, gy, spire_dir_xy, mats, seed=1):
     _bm_add_rock(bm_rock, (sx - spire_dir_xy[1] * 0.16, sy + spire_dir_xy[0] * 0.16, 0.25), (0.15, 0.14, 0.28), seed=seed * 107, subdivs=1, z_floor=-0.02)
     _bm_add_rock(bm_moss, (sx - spire_dir_xy[0] * 0.05, sy - spire_dir_xy[1] * 0.05, 0.44), (0.14, 0.13, 0.08), seed=seed * 113, subdivs=1)
 
-    # 6C. Two-Tone Radiant Geothermal Turquoise Pool (deep teal basin + luminous bright cyan hot core!)
+    # 6C. Two-Tone Radiant Geothermal Turquoise Pool (flat horizontal layers >= 36mm apart -> zero Z-fighting!)
     segs = 16
-    c_deep = bm_pool_deep.verts.new(Vector((pool_cx, pool_cy, 0.055)))
+    c_deep = bm_pool_deep.verts.new(Vector((pool_cx, pool_cy, 0.048)))
     ring_d = []
     for i in range(segs):
         a = 2.0 * math.pi * i / segs
         r = 0.37 + 0.022 * math.sin(a * 3.0 + seed)
-        ring_d.append(bm_pool_deep.verts.new(Vector((pool_cx + math.cos(a) * r, pool_cy + math.sin(a) * r, 0.042))))
+        ring_d.append(bm_pool_deep.verts.new(Vector((pool_cx + math.cos(a) * r, pool_cy + math.sin(a) * r, 0.048))))
     for i in range(segs):
         bm_pool_deep.faces.new((c_deep, ring_d[i], ring_d[(i + 1) % segs]))
 
-    # Luminous bubbling bright aqua inner geyser vent core!
-    c_core = bm_pool_core.verts.new(Vector((pool_cx, pool_cy, 0.088)))
+    # Luminous bubbling bright aqua inner geyser vent core (36mm above deep basin)
+    c_core = bm_pool_core.verts.new(Vector((pool_cx, pool_cy, 0.084)))
     ring_c = []
     for i in range(segs):
         a = 2.0 * math.pi * i / segs
         r = 0.21 + 0.024 * math.cos(a * 2.0 + seed)
-        ring_c.append(bm_pool_core.verts.new(Vector((pool_cx + math.cos(a) * r, pool_cy + math.sin(a) * r, 0.072))))
+        ring_c.append(bm_pool_core.verts.new(Vector((pool_cx + math.cos(a) * r, pool_cy + math.sin(a) * r, 0.084))))
     for i in range(segs):
         bm_pool_core.faces.new((c_core, ring_c[i], ring_c[(i + 1) % segs]))
 
-    # Translucent shimmering turquoise water surface at z = 0.125
-    c_wat = bm_water.verts.new(Vector((pool_cx, pool_cy, 0.130)))
+    # Translucent shimmering flat turquoise water surface at z = 0.124 (40mm above core!)
+    c_wat = bm_water.verts.new(Vector((pool_cx, pool_cy, 0.124)))
     ring_w = []
     for i in range(segs):
         a = 2.0 * math.pi * i / segs
         r = 0.39 + 0.018 * math.cos(a * 2.0 + seed)
-        ring_w.append(bm_water.verts.new(Vector((pool_cx + math.cos(a) * r, pool_cy + math.sin(a) * r, 0.118))))
+        ring_w.append(bm_water.verts.new(Vector((pool_cx + math.cos(a) * r, pool_cy + math.sin(a) * r, 0.124))))
     for i in range(segs):
         bm_water.faces.new((c_wat, ring_w[i], ring_w[(i + 1) % segs]))
 
@@ -1252,9 +1278,9 @@ def build_temple_megalith(name, gx, gy, variant, mats):
         place_box(bm_light, (0.23, 0.0, 0.87), (0.31, 0.34, 0.085), top_scale=1.06)
         place_box(bm_light, (-0.02, 0.0, 1.04), (0.86, 0.38, 0.175), rot_deg(0, -4.5, 0), top_scale=0.94)
         place_box(bm_trim, (-0.18, 0.0, 1.15), (0.36, 0.28, 0.085), rot_deg(0, -4.5, 0), top_scale=0.82)
-        # Subtle warm amber-jade prehistoric carved glyph band etched into both piers
-        place_box(bm_rune, (-0.23, 0.0, 0.58), (0.265, 0.09, 0.24))
-        place_box(bm_rune, (0.23, 0.0, 0.54), (0.265, 0.09, 0.20))
+        # Subtle warm amber-jade prehistoric carved glyph band proudly proud (>= 22mm) of both piers
+        place_box(bm_rune, (-0.23, 0.0, 0.58), (0.296, 0.09, 0.24))
+        place_box(bm_rune, (0.23, 0.0, 0.54), (0.296, 0.09, 0.20))
         _bm_add_rock(bm_moss, Vector((bx, by, 0.0)) + rm @ Vector((0.20, 0.04, 1.12)), (0.20, 0.16, 0.068), seed=801, subdivs=1)
         _bm_add_rock(bm_moss, Vector((bx, by, 0.0)) + rm @ Vector((-0.26, -0.06, 0.96)), (0.14, 0.14, 0.06), seed=802, subdivs=1)
     else:
@@ -1265,7 +1291,7 @@ def build_temple_megalith(name, gx, gy, variant, mats):
         place_box(bm_light, (-0.06, 0.0, 0.34), (0.39, 0.35, 0.075), rot_deg(0, 3.0, 0))
         place_box(bm_trim, (0.25, -0.05, 0.38), (0.21, 0.23, 0.44), rot_deg(5, -7, 0), top_scale=0.86)
         place_box(bm_light, (0.18, 0.21, 0.12), (0.23, 0.19, 0.15), rot_deg(12, 16, 25))
-        place_box(bm_rune, (-0.06, 0.0, 0.70), (0.12, 0.33, 0.38), rot_deg(0, 3.0, 0))
+        place_box(bm_rune, (-0.06, 0.0, 0.70), (0.12, 0.352, 0.38), rot_deg(0, 3.0, 0))
         _bm_add_rock(bm_moss, Vector((bx, by, 0.0)) + rm @ Vector((-0.08, 0.08, 1.04)), (0.16, 0.13, 0.068), seed=811, subdivs=1)
         _bm_add_rock(bm_moss, Vector((bx, by, 0.0)) + rm @ Vector((0.25, -0.05, 0.61)), (0.13, 0.13, 0.055), seed=812, subdivs=1)
 
@@ -1382,9 +1408,9 @@ def build_savage_diorama_plinth(mats):
     ow = W + rim * 2.0
     oh = H + rim * 2.0
 
-    # 9A. Solid dark basalt bottom under-tray
+    # 9A. Solid dark basalt bottom under-tray (recessed cleanly at z = -0.380..-0.360, inside cutaways!)
     bm_tray = bmesh.new()
-    _bm_add_box(bm_tray, (0.0, 0.0, SLAB_BOT_Z + 0.035), (ow - 0.04, oh - 0.04, 0.07))
+    _bm_add_box(bm_tray, (0.0, 0.0, SLAB_BOT_Z + 0.010), (ow - 0.06, oh - 0.06, 0.020))
     objs.append(_new_obj_from_bm("Plinth_UnderTray", bm_tray, mats["basalt"]))
 
     # 9B. Upper sunlit mossy-earth rim deck surrounding 14x10 grid (open at West & East lava exits!)
@@ -1420,18 +1446,17 @@ def build_savage_diorama_plinth(mats):
         for i in range(n_chunks):
             t = (i + 0.5) / n_chunks
             base = v0.lerp(v1, t)
-            rm0 = rm_w @ rot_deg(rng.uniform(-4.0, 4.0), rng.uniform(-3.0, 3.0), rng.uniform(-2.5, 2.5))
-            rm1 = rm_w @ rot_deg(rng.uniform(-4.5, 4.5), rng.uniform(-3.0, 3.0), rng.uniform(-2.5, 2.5))
-            rm2 = rm_w @ rot_deg(rng.uniform(-3.5, 3.5), rng.uniform(-2.5, 2.5), rng.uniform(-2.0, 2.0))
-            # Tier 0: Deep Dark Umber Bedrock Base (z = -0.38 .. -0.27)
-            out0 = 0.055 + rng.uniform(-0.018, 0.052)
-            _bm_add_box(bm_strata_lo, base + on * (out0 - 0.06) + Vector((0, 0, -0.325)), (chunk_len * 1.07, 0.22, 0.115), rm0, top_scale=0.90)
-            # Tier 1: Prominent Overhanging Bright Sandstone Ochre Slab (z = -0.27 .. -0.175)
-            out1 = 0.105 + rng.uniform(-0.024, 0.062)
-            _bm_add_box(bm_strata_mid, base + on * (out1 - 0.06) + Vector((0, 0, -0.222)), (chunk_len * 1.06, 0.25, 0.102), rm1, top_scale=0.92)
-            # Tier 2: Upper Warm Sedimentary Sandstone Shelf directly below LED bevel (z = -0.175 .. -0.092)
-            out2 = 0.060 + rng.uniform(-0.018, 0.044)
-            _bm_add_box(bm_strata_hi, base + on * (out2 - 0.06) + Vector((0, 0, -0.134)), (chunk_len * 1.05, 0.21, 0.088), rm2, top_scale=0.94)
+            # Crisp horizontally bedded sedimentary strata with strictly separated front/back/top planes (zero overlap!)
+            alt = 1.0 if (i % 2 == 0) else -1.0
+            # Tier 0: Deep Dark Umber Bedrock Base (front in [0.095, 0.145], back in [-0.345, -0.295])
+            out0 = 0.070 + alt * (0.014 + rng.uniform(0.0, 0.011))
+            _bm_add_box(bm_strata_lo, base + on * (out0 - 0.170) + Vector((0, 0, -0.326 + alt * 0.0025)), (chunk_len * 1.07, 0.44, 0.108 + alt * 0.005), rm_w, top_scale=0.90)
+            # Tier 1: Prominent Overhanging Bright Sandstone Ochre Slab (front in [0.160, 0.220], back in [-0.180, -0.120])
+            out1 = 0.125 - alt * (0.016 + rng.uniform(0.0, 0.014))
+            _bm_add_box(bm_strata_mid, base + on * (out1 - 0.105) + Vector((0, 0, -0.230 + alt * 0.0025)), (chunk_len * 1.06, 0.34, 0.096 + alt * 0.005), rm_w, top_scale=0.92)
+            # Tier 2: Upper Warm Sedimentary Sandstone Shelf directly below LED bevel (front in [0.055, 0.105], back in [-0.085, -0.035])
+            out2 = 0.035 + alt * (0.014 + rng.uniform(0.0, 0.011))
+            _bm_add_box(bm_strata_hi, base + on * (out2 - 0.025) + Vector((0, 0, -0.144 + alt * 0.0025)), (chunk_len * 1.05, 0.14, 0.080 + alt * 0.005), rm_w, top_scale=0.94)
             # Sculpted craggy rock spur jutting organically along the mid cliff seam every 3rd segment!
             if i % 3 == 1:
                 _bm_add_rock(
@@ -1441,30 +1466,30 @@ def build_savage_diorama_plinth(mats):
                     seed=rng.randint(1, 9999),
                     subdivs=1,
                     z_floor=SLAB_BOT_Z,
-                    flat_top=-0.102,
+                    flat_top=-0.205,
                     rot_mat3=rm_w,
                 )
 
     # South & North full craggy cliff edges
     add_rock_ledge_run((-ox_e, -oy_e, 0), (ox_e, -oy_e, 0), (0, -1, 0), 22)
     add_rock_ledge_run((ox_e, oy_e, 0), (-ox_e, oy_e, 0), (0, 1, 0), 22)
-    # East & West cliff edges cleanly flanking the molten lava river canyon!
-    add_rock_ledge_run((ox_e, -oy_e, 0), (ox_e, -1.03, 0), (1, 0, 0), 8)
-    add_rock_ledge_run((ox_e, 1.03, 0), (ox_e, oy_e, 0), (1, 0, 0), 8)
-    add_rock_ledge_run((-ox_e, oy_e, 0), (-ox_e, 1.03, 0), (-1, 0, 0), 8)
-    add_rock_ledge_run((-ox_e, -1.03, 0), (-ox_e, -oy_e, 0), (-1, 0, 0), 8)
+    # East & West cliff edges cleanly flanking the molten lava river canyon (stopped 0.12m before corners -> zero N/S corner overlap!)
+    add_rock_ledge_run((ox_e, -(oy_e - 0.12), 0), (ox_e, -1.03, 0), (1, 0, 0), 8)
+    add_rock_ledge_run((ox_e, 1.03, 0), (ox_e, oy_e - 0.12, 0), (1, 0, 0), 8)
+    add_rock_ledge_run((-ox_e, oy_e - 0.12, 0), (-ox_e, 1.03, 0), (-1, 0, 0), 8)
+    add_rock_ledge_run((-ox_e, -1.03, 0), (-ox_e, -(oy_e - 0.12), 0), (-1, 0, 0), 8)
 
     # Chunky sculpted rock buttresses anchoring all 4 diorama slab corners!
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
-            _bm_add_rock(bm_strata_mid, (sx * (ox_e + 0.04), sy * (oy_e + 0.04), -0.22), (0.20, 0.20, 0.12), seed=int((sx + 3) * 19 + (sy + 5) * 31), subdivs=1, z_floor=SLAB_BOT_Z, flat_top=-0.098)
-            _bm_add_rock(bm_strata_lo, (sx * (ox_e + 0.02), sy * (oy_e + 0.02), -0.32), (0.22, 0.22, 0.09), seed=int((sx + 7) * 23 + (sy + 9) * 37), subdivs=1, z_floor=SLAB_BOT_Z, flat_top=-0.22)
+            _bm_add_rock(bm_strata_mid, (sx * (ox_e + 0.04), sy * (oy_e + 0.04), -0.22), (0.20, 0.20, 0.12), seed=int((sx + 3) * 19 + (sy + 5) * 31), subdivs=1, z_floor=SLAB_BOT_Z, flat_top=-0.132)
+            _bm_add_rock(bm_strata_lo, (sx * (ox_e + 0.02), sy * (oy_e + 0.02), -0.32), (0.22, 0.22, 0.09), seed=int((sx + 7) * 23 + (sy + 9) * 37), subdivs=1, z_floor=SLAB_BOT_Z, flat_top=-0.242)
 
-    # Inner dark basalt canyon cheeks lining the West & East lava slab exits
+    # Inner dark basalt canyon cheeks lining the West & East lava slab exits (cleanly recessed from bezel & cutaway!)
     bm_cheek = bmesh.new()
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
-            _bm_add_box(bm_cheek, (sx * (hw + rim * 0.5), sy * 1.03, -0.21), (rim + 0.08, 0.09, 0.34))
+            _bm_add_box(bm_cheek, (sx * (hw + 0.235), sy * 1.028, -0.212), (0.51, 0.086, 0.304))
 
     o_slo = _new_obj_from_bm("Plinth_StrataLow", bm_strata_lo, mats["cliff_pbr"])
     o_smid = _new_obj_from_bm("Plinth_StrataMid", bm_strata_mid, mats["cliff_pbr"])
@@ -1479,19 +1504,24 @@ def build_savage_diorama_plinth(mats):
     bm_bezel = bmesh.new()
     bm_led = bmesh.new()
     led_z = -0.068
-    led_h = 0.032
+    led_h = 0.030
     bez_h = 0.056
 
     for sy in (-1.0, 1.0):
-        _bm_add_box(bm_bezel, (0.0, sy * (oy_e + 0.014), led_z), (ow + 0.05, 0.044, bez_h))
-        _bm_add_box(bm_led, (0.0, sy * (oy_e + 0.030), led_z), (ow + 0.065, 0.022, led_h))
+        _bm_add_box(bm_bezel, (0.0, sy * (oy_e + 0.014), led_z), (ow + 0.072, 0.044, bez_h))
+        _bm_add_box(bm_led, (0.0, sy * (oy_e + 0.038), led_z), (ow + 0.098, 0.022, led_h))
 
-    side_span = oy_e - 1.05
-    side_mid = 1.05 + side_span * 0.5
+    # E/W bezel & LED bars butt cleanly against N/S bars (zero corner overlap!)
+    bez_y0, bez_y1 = 1.04, oy_e - 0.010
+    bez_span = bez_y1 - bez_y0
+    bez_mid = 0.5 * (bez_y0 + bez_y1)
+    led_y0, led_y1 = 1.04, oy_e + 0.025
+    led_span = led_y1 - led_y0
+    led_mid = 0.5 * (led_y0 + led_y1)
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
-            _bm_add_box(bm_bezel, (sx * (ox_e + 0.014), sy * side_mid, led_z), (0.044, side_span + 0.04, bez_h))
-            _bm_add_box(bm_led, (sx * (ox_e + 0.030), sy * side_mid, led_z), (0.022, side_span + 0.05, led_h))
+            _bm_add_box(bm_bezel, (sx * (ox_e + 0.014), sy * bez_mid, led_z), (0.044, bez_span, bez_h))
+            _bm_add_box(bm_led, (sx * (ox_e + 0.038), sy * led_mid, led_z), (0.022, led_span, led_h))
 
     objs.append(_new_obj_from_bm("Plinth_LedBezel", bm_bezel, mats["basalt"]))
     objs.append(_new_obj_from_bm("Plinth_AmberLED", bm_led, mats["amber_led"]))

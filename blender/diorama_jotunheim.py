@@ -554,7 +554,7 @@ def build_glacial_crevasse(mats):
         row = []
         for ix in range(nx + 1):
             px = x0 + (x1 - x0) * (ix / nx)
-            ripple = 0.006 * math.sin(px * 1.45 + py * 1.9) * math.cos(px * 0.72 - py * 1.3)
+            ripple = 0.0028 * math.sin(px * 1.45 + py * 1.9) * math.cos(px * 0.72 - py * 1.3)
             row.append(bm_abyss.verts.new(Vector((px, py, CREVASSE_Z + ripple))))
         grid.append(row)
 
@@ -1319,13 +1319,13 @@ def build_frost_spires(mats):
         # Lower-mid radiant emerald-cyan aurora heart + offset luminous violet-aurora core!
         _bm_add_crystal_prism(
             bm_core_cyan,
-            (bx, by, z0 + 0.04),
-            radius=0.115,
-            height=main_h * 0.74,
-            rot_mat3=rm_main,
-            sides=6,
+            (bx, by, z0 + 0.06),
+            radius=0.092,
+            height=main_h * 0.72,
+            rot_mat3=rm_main @ rot_deg(0.0, 0.0, 17.0),
+            sides=5,
             tip_frac=0.38,
-            taper=0.68,
+            taper=0.62,
             seed=seed + 111,
         )
         _bm_add_crystal_prism(
@@ -1344,9 +1344,9 @@ def build_frost_spires(mats):
         for k in range(5):
             ang_d = base_yaw + k * 72.0 + rng.uniform(-12.0, 12.0)
             a = math.radians(ang_d)
-            r_b = rng.uniform(0.115, 0.175)
+            r_b = rng.uniform(0.145, 0.195)
             h_s = rng.uniform(0.68, 1.04)
-            pitch_out = rng.uniform(8.0, 16.0)  # Upright cathedral-like cluster just like concept_06!
+            pitch_out = rng.uniform(13.0, 20.0)  # Graceful cathedral splay cleanly clear of inner core!
             rm_s = rot_deg(0.0, 0.0, ang_d) @ rot_deg(0.0, pitch_out, 0.0)
             tgt_outer = bm_outer_cyan if (k % 2 == 0) else bm_outer_iceblue
             _bm_add_crystal_prism(
@@ -1363,10 +1363,10 @@ def build_frost_spires(mats):
             if k in (0, 2):
                 _bm_add_crystal_prism(
                     bm_core_cyan,
-                    (bx + math.cos(a) * r_b, by + math.sin(a) * r_b, z0 + 0.03),
-                    radius=0.046,
-                    height=h_s * 0.62,
-                    rot_mat3=rm_s,
+                    (bx + math.cos(a) * (r_b + 0.015), by + math.sin(a) * (r_b + 0.015), z0 + 0.06),
+                    radius=0.036,
+                    height=h_s * 0.60,
+                    rot_mat3=rm_s @ rot_deg(0.0, 0.0, 36.0),
                     sides=5,
                     tip_frac=0.40,
                     seed=seed + 240 + k * 9,
@@ -1566,15 +1566,17 @@ def build_hindering_cover(mats):
         p_r = Vector((cx, cy, z0)) + tan_v * 0.170
         _bm_add_box(bm_granite, p_l + Vector((0, 0, 0.145)), (0.31, 0.102, 0.305), rm @ rot_deg(0, -2.5, 0), top_scale=0.88)
         _bm_add_box(bm_granite, p_r + Vector((0, 0, 0.125)), (0.29, 0.098, 0.265), rm @ rot_deg(0, 3.0, 0), top_scale=0.86)
-        _bm_add_box(bm_slate_m, Vector((cx, cy, z0 + 0.055)), (0.20, 0.090, 0.125), rm, top_scale=0.90)
+        # Shattered inner slate notch core recessed cleanly >=18mm inside granite wall faces
+        _bm_add_box(bm_slate_m, Vector((cx, cy, z0 + 0.055)), (0.18, 0.060, 0.125), rm, top_scale=0.90)
 
-        # Glowing pale-cyan carved Nordic rune glyphs etched into BOTH front & back faces of the monolith!
+        # Glowing pale-cyan carved Nordic rune glyphs sitting cleanly proud (+15..22mm) of tapered granite faces!
         for side_s in (1.0, -1.0):
-            off_n = in_v * (0.050 * side_s)
-            _bm_add_box(bm_rune, p_l + off_n + Vector((0, 0, 0.160)), (0.020, 0.012, 0.135), rm)
-            _bm_add_box(bm_rune, p_l + off_n + Vector((0, 0, 0.175)), (0.068, 0.012, 0.020), rm @ rot_deg(0, 32, 0))
-            _bm_add_box(bm_rune, p_r + off_n + Vector((0, 0, 0.130)), (0.020, 0.012, 0.110), rm)
-            _bm_add_box(bm_rune, p_r + off_n + Vector((0, 0, 0.145)), (0.058, 0.012, 0.018), rm @ rot_deg(0, -28, 0))
+            off_v = in_v * (0.053 * side_s)
+            off_c = in_v * (0.055 * side_s)
+            _bm_add_box(bm_rune, p_l + off_v + Vector((0, 0, 0.160)), (0.020, 0.024, 0.135), rm)
+            _bm_add_box(bm_rune, p_l + off_c + Vector((0, 0, 0.175)), (0.068, 0.026, 0.020), rm @ rot_deg(0, 32, 0))
+            _bm_add_box(bm_rune, p_r + off_v + Vector((0, 0, 0.130)), (0.020, 0.024, 0.110), rm)
+            _bm_add_box(bm_rune, p_r + off_c + Vector((0, 0, 0.145)), (0.058, 0.026, 0.018), rm @ rot_deg(0, -28, 0))
 
         # Thick matte snowdrift caps along top of wall & snow banking cleanly along base!
         _bm_add_snow_drift(bm_snow, p_l + Vector((0, 0, 0.275)), (0.165, 0.068, 0.048), seed=seed + 1, z_floor=z0 + 0.22, flat_top=z_cap, segs=8, rings=3)
@@ -1594,7 +1596,7 @@ def build_hindering_cover(mats):
         h_cr = 0.250
         zc = z0 + h_cr * 0.5
 
-        _bm_add_box(bm_wood_d, (cx, cy, zc), (s_cr - 0.020, s_cr - 0.020, h_cr - 0.014), rm)
+        _bm_add_box(bm_wood_d, (cx, cy, zc), (s_cr - 0.032, s_cr - 0.032, h_cr - 0.014), rm)
         post_o = (s_cr - 0.036) * 0.5
         for px in (-post_o, post_o):
             for py in (-post_o, post_o):
@@ -1602,10 +1604,13 @@ def build_hindering_cover(mats):
                 _bm_add_box(bm_wood_m, (cx + p_off.x, cy + p_off.y, zc), (0.038, 0.038, h_cr), rm)
         for rz_d in (0.0, 90.0, 180.0, 270.0):
             rmf = rm @ rot_deg(0.0, 0.0, rz_d)
-            foff = rmf @ Vector((0.0, s_cr * 0.48, 0.0))
-            _bm_add_box(bm_wood_m, (cx + foff.x, cy + foff.y, zc), (s_cr * 0.86, 0.016, 0.030), rmf @ rot_deg(0, 42, 0))
-            _bm_add_box(bm_iron, (cx + foff.x, cy + foff.y, z0 + h_cr - 0.020), (s_cr * 0.98, 0.022, 0.026), rmf)
-            _bm_add_box(bm_iron, (cx + foff.x, cy + foff.y, z0 + 0.022), (s_cr * 0.98, 0.022, 0.026), rmf)
+            foff_w = rmf @ Vector((0.0, s_cr * 0.46, 0.0))
+            foff_i = rmf @ Vector((0.0, s_cr * 0.505, 0.0))
+            band_len = (s_cr + 0.024) if rz_d in (0.0, 180.0) else (s_cr - 0.024)
+            _bm_add_box(bm_wood_m, (cx + foff_w.x, cy + foff_w.y, zc), (s_cr * 0.80, 0.016, 0.030), rmf @ rot_deg(0, 42, 0))
+            # Iron bands sit 16mm below crate oak top & +12mm proud of corner posts (zero corner/top overlap!)
+            _bm_add_box(bm_iron, (cx + foff_i.x, cy + foff_i.y, z0 + h_cr - 0.036), (band_len, 0.024, 0.026), rmf)
+            _bm_add_box(bm_iron, (cx + foff_i.x, cy + foff_i.y, z0 + 0.026), (band_len, 0.024, 0.026), rmf)
         # Soft matte snow dusting atop the crate lid
         _bm_add_snow_drift(bm_snow, (cx, cy, z0 + h_cr - 0.008), (0.118, 0.114, 0.044), seed=seed + 1, z_floor=z0 + h_cr - 0.01, flat_top=z0 + h_cr + 0.048, segs=8, rings=3)
 
@@ -1704,9 +1709,9 @@ def build_jotunheim_frame(mats):
     z_bot = SLAB_BOT_Z  # -0.38
     z_top = 0.04
 
-    # 9A. Solid under-tray
+    # 9A. Solid under-tray recessed cleanly down to z = -0.38..-0.350 (80mm below crevasse abyss at -0.27!)
     bm_tray = bmesh.new()
-    _bm_add_box(bm_tray, (0.0, 0.0, z_bot + 0.036), (W + rim * 1.94, H + rim * 1.94, 0.072))
+    _bm_add_box(bm_tray, (0.0, 0.0, z_bot + 0.015), (W + rim * 1.94, H + rim * 1.94, 0.030))
     objs.append(_new_obj_from_bm("Frame_UnderTray", bm_tray, mats["frosted_iron"]))
 
     # 9B. Heavy Dark Frosted-Iron Beveled Perimeter Frame with Deep Recessed Aurora Channel
