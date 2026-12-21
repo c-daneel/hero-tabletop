@@ -162,8 +162,7 @@ const btnCloseHeroCard = document.getElementById('btn-close-hero-card') as HTMLB
 const victoryOverlay = document.getElementById('victory-overlay')!;
 const victoryTitle = document.getElementById('victory-title')!;
 const victorySub = document.getElementById('victory-sub')!;
-const btnRematchAi = document.getElementById('btn-rematch-ai') as HTMLButtonElement;
-const btnRematchHotseat = document.getElementById('btn-rematch-hotseat') as HTMLButtonElement;
+const btnRematch = document.getElementById('btn-rematch') as HTMLButtonElement;
 const btnVictoryMenu = document.getElementById('btn-victory-menu') as HTMLButtonElement;
 
 // ---------------------------------------------------------------------------
@@ -1464,7 +1463,11 @@ function showVictoryModal(): void {
       ? 'VICTORY! YOUR SQUAD WINS!'
       : 'RIVAL AI CONQUERS!';
   victoryTitle.style.color = heroWin ? '#60a5fa' : '#f87171';
-  victorySub.textContent = `Decided in Turn ${state.turnNumber}. All rival miniatures have been shattered off the tabletop.`;
+  victorySub.textContent = `Decided in Turn ${state.turnNumber}.`;
+  btnRematch.innerHTML =
+    state.mode === 'hotseat'
+      ? '<strong>Rematch 2P Hotseat</strong>'
+      : '<strong>Rematch vs AI</strong>';
   victoryOverlay.classList.remove('hidden');
 }
 
@@ -2315,8 +2318,7 @@ btnStepArena.onclick = () => {
     setStudioStep('arena');
   }
 };
-btnRematchAi.onclick = () => startNewMatch('vs_ai');
-btnRematchHotseat.onclick = () => startNewMatch('hotseat');
+btnRematch.onclick = () => startNewMatch(state.mode);
 function returnToStudio(): void {
   matchStarted = false;
   actionMode = 'idle';
