@@ -501,11 +501,16 @@ export const MAPS: Record<MapId, MapDefinition> = {
     dioramaModel: 'diorama_manhattan',
     width: 10,
     height: 8,
+    elevHeights: [0, 0.72, 1.00],
     elevated: [
-      // SW Brownstone Corner Rooftop (flush at outer SW corner)
-      [0, 6], [1, 6], [0, 7], [1, 7],
-      // NE Brownstone Corner Rooftop (flush at outer NE corner)
+      // SW Brownstone Lower Roof Deck (elev=1, y=0.72)
+      [1, 6], [1, 7],
+      // NE Brownstone Full-Story Corner Rooftop (elev=1, y=0.72)
       [8, 0], [9, 0], [8, 1], [9, 1],
+    ],
+    elevated2: [
+      // SW Brownstone Upper Roof Level (elev=2, y=1.00 — 2-level stepped roof!)
+      [0, 6], [0, 7],
     ],
     blocking: [
       // NW Art-Deco Limestone Corner Building + Green Subway Entrance

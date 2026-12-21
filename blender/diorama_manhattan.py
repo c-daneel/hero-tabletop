@@ -111,9 +111,17 @@ H = 8
 
 TEX_DIR = os.path.join(SCRIPT_DIR, "diorama_tex")
 
-SW_ROOF_TILES = [(0, 6), (1, 6), (0, 7), (1, 7)]
+SW_LOWER_TILES = [(1, 6), (1, 7)]
+SW_UPPER_TILES = [(0, 6), (0, 7)]
+SW_ROOF_TILES = SW_LOWER_TILES + SW_UPPER_TILES
 NE_ROOF_TILES = [(8, 0), (9, 0), (8, 1), (9, 1)]
-ELEV_TILES = set(SW_ROOF_TILES + NE_ROOF_TILES)
+ELEV1_TILES = set(SW_LOWER_TILES + NE_ROOF_TILES)
+ELEV2_TILES = set(SW_UPPER_TILES)
+ELEV_TILES = ELEV1_TILES | ELEV2_TILES
+
+# Taller, realistic Midtown NYC brownstone rooftop heights (matching MAPS.manhattan.elevHeights = [0, 0.72, 1.00]!)
+MANH_ELEV1_Z = 0.720 - WALK_EPS  # 0.712m (NE Brownstone + SW Lower Roof Deck)
+MANH_ELEV2_Z = 1.000 - WALK_EPS  # 0.992m (SW Upper Stepped Roof Deck)
 
 NW_BLDG_TILES = [(0, 0), (1, 0)]
 SUBWAY_TILE = (1, 1)
@@ -577,15 +585,16 @@ def build_manhattan_board(mats):
             if (gx, gy) == SUBWAY_TILE:
                 continue
 
-            is_elev = (gx, gy) in ELEV_TILES
+            is_elev2 = (gx, gy) in ELEV2_TILES
+            is_elev1 = (gx, gy) in ELEV1_TILES
             is_road = (gx in (4, 5)) or (gy in (3, 4))
 
-            if is_elev:
+            if is_elev2 or is_elev1:
                 delta = rng.uniform(-0.014, 0.014)
                 top_srgb = hex_vary("#7d6e60", delta=delta, warm_shift=0.01)
                 # Bright neutral AO multiplier so shared_brick_brownstone shows rich weathered brick
                 side_srgb = hex_vary("#f4efea", delta=delta * 0.20)
-                zt = elev_z(1)
+                zt = MANH_ELEV2_Z if is_elev2 else MANH_ELEV1_Z
                 zb = -0.025
                 bxy, bz, sh = 0.022, 0.014, 0.005
             elif is_road:
@@ -807,23 +816,27 @@ def build_black_marble_and_brass_plinth(mats):
 
 def build_brownstone_corner_buildings(mats):
     """
-    Twin 2x2 Midtown NYC Weathered Red-Brick Brownstone Corner Buildings rising
-    flush at outer SW & NE board corners to walkable rooftop elev_z(1) = 0.442:
-      - SW Brownstone (bx=-5..-3, by=-4..-2):
-          * Recessed dark-wood ground storefronts & windows on East & North facades
-          * Iconic Black Wrought-Iron Fire-Escape Balcony & Exterior Descending
-            Iron Staircase hugging the East wall (bx = -3.00..-2.84)
-          * Compact metallic HVAC AC box (SW rim), skylight hatch (NW rim) & tiny
-            black iron rooftop stair (East seam) — ALL keeping roof centers clear!
-      - NE Brownstone (bx=+3..+5, by=+2..+4):
-          * Classic Dark-Green trimmed ground-floor shopfronts & display windows on
-            South & West facades + dark mahogany central shop doors
-          * Compact metallic HVAC AC box (NE rim), skylight hatch (East seam) &
-            black wrought-iron corner rooftop stair + landing rail (NW roof corner)!
+    Twin taller Midtown NYC Weathered Red-Brick Brownstone Corner Buildings rising
+    flush at outer SW & NE board corners, matching the concept art proportions:
+      - SW Brownstone (bx=-5..-3, by=-4..-2) — TWO-LEVEL STEPPED ROOF:
+          * Lower East Roof Deck (1,6),(1,7) at z_roof1 = 0.712m
+          * Upper West Roof Deck (0,6),(0,7) at z_roof2 = 0.992m (+0.28m step!)
+          * Recessed dark-wood tall ground storefronts on East & North facades
+          * Multi-story tenement windows on West & South brick walls
+          * Iconic tall Black Wrought-Iron Fire-Escape Balcony & 10-step Exterior
+            Descending Iron Staircase hugging East wall (bx = -3.00..-2.83)
+          * Connecting Black Wrought-Iron Rooftop Staircase climbing from Lower Roof
+            (0.712m) up to Upper Roof (0.992m) right at the center step seam!
+          * Metallic HVAC box & skylight hatch tucked cleanly on Upper Roof rim
+      - NE Brownstone (bx=+3..+5, by=+2..+4) — TALL FULL-STORY ROOF (z_roof1 = 0.712m):
+          * Tall Dark-Green trimmed ground shopfronts, pitched awnings & mahogany doors
+          * Stepped limestone dentil cornice & brick coping parapets
+          * Metallic HVAC box, skylight hatch & corner iron rooftop stair/landing!
     """
     objs = []
-    z_gnd = elev_z(0)   # -0.008
-    z_roof = elev_z(1)  #  0.442
+    z_gnd = elev_z(0)      # -0.008
+    z_roof1 = MANH_ELEV1_Z #  0.712
+    z_roof2 = MANH_ELEV2_Z #  0.992
 
     bm_lime = bmesh.new()
     bm_cap = bmesh.new()
@@ -835,245 +848,314 @@ def build_brownstone_corner_buildings(mats):
     bm_green = bmesh.new()
     bm_warm = bmesh.new()
 
-    def build_common_shell(cx, cy, outer_sx, outer_sy):
-        """Build limestone watertable, upper cornice/dentils & perimeter parapet coping for a 2x2 brownstone."""
-        # 1. Limestone watertable base & stepped upper cornice (strictly below roof deck z=0.442)
-        bm_append_box(bm_lime, (cx, cy, z_gnd + 0.028), (2.028, 2.028, 0.056))
-        bm_append_box(bm_lime, (cx, cy, 0.382), (2.044, 2.044, 0.032))
-        bm_append_box(bm_cap,  (cx, cy, 0.412), (2.072, 2.072, 0.028), bevel=0.004)
-        # Subtle limestone dentil blocks beneath cornice along all 4 sides
+    def build_ne_shell(cx, cy):
+        """Build tall watertable, cornice/dentils & perimeter parapet coping for flat-roof 2x2 NE brownstone."""
+        # 1. Limestone watertable base & stepped upper cornice right below z_roof1 (0.712m)
+        bm_append_box(bm_lime, (cx, cy, z_gnd + 0.040), (2.032, 2.032, 0.080))
+        bm_append_box(bm_lime, (cx, cy, z_roof1 - 0.062), (2.046, 2.046, 0.038))
+        bm_append_box(bm_cap,  (cx, cy, z_roof1 - 0.028), (2.078, 2.078, 0.032), bevel=0.004)
         for d_off in (-0.84, -0.60, -0.36, -0.12, 0.12, 0.36, 0.60, 0.84):
             for s_side in (-1.0, 1.0):
-                bm_append_box(bm_cap, (cx + s_side * 1.016, cy + d_off, 0.356), (0.026, 0.064, 0.026))
-                bm_append_box(bm_cap, (cx + d_off, cy + s_side * 1.016, 0.356), (0.064, 0.026, 0.026))
+                bm_append_box(bm_cap, (cx + s_side * 1.018, cy + d_off, z_roof1 - 0.092), (0.028, 0.064, 0.028))
+                bm_append_box(bm_cap, (cx + d_off, cy + s_side * 1.018, z_roof1 - 0.092), (0.064, 0.028, 0.028))
 
-        # 2. Low perimeter brick + limestone coping parapet walls strictly hugging the outer 0.056m rim
-        # (inner face is >= 0.444m from all 4 rooftop tile centers -> ZERO miniature clipping!)
+        # 2. Brick + limestone coping parapet walls hugging outer 0.056m rim
         par_t = 0.056
-        # Slightly raised party-wall parapet along the two OUTER board rims (matches concept art!)
         for s_x in (-1.0, 1.0):
-            ph = 0.118 if (s_x == outer_sx) else 0.072
+            ph = 0.135 if (s_x == +1.0) else 0.088
             px = cx + s_x * (1.00 - par_t * 0.5)
-            bm_append_box(bm_brick, (px, cy, z_roof + ph * 0.5), (par_t, 2.00, ph))
-            bm_append_box(bm_cap,   (px, cy, z_roof + ph + 0.013), (par_t + 0.026, 2.02, 0.026), bevel=0.004)
+            bm_append_box(bm_brick, (px, cy, z_roof1 + ph * 0.5), (par_t, 2.00, ph))
+            bm_append_box(bm_cap,   (px, cy, z_roof1 + ph + 0.014), (par_t + 0.028, 2.024, 0.028), bevel=0.004)
         for s_y in (-1.0, 1.0):
-            ph = 0.118 if (s_y == outer_sy) else 0.072
+            ph = 0.135 if (s_y == +1.0) else 0.088
             py = cy + s_y * (1.00 - par_t * 0.5)
-            bm_append_box(bm_brick, (cx, py, z_roof + ph * 0.5), (2.00, par_t, ph))
-            bm_append_box(bm_cap,   (cx, py, z_roof + ph + 0.013), (2.02, par_t + 0.026, 0.026), bevel=0.004)
+            bm_append_box(bm_brick, (cx, py, z_roof1 + ph * 0.5), (2.00, par_t, ph))
+            bm_append_box(bm_cap,   (cx, py, z_roof1 + ph + 0.014), (2.024, par_t + 0.028, 0.028), bevel=0.004)
+
+    def build_sw_two_level_shell():
+        """Build tall watertable, split-level cornices & 2-tier brick/limestone parapets for SW brownstone."""
+        # Continuous limestone watertable base around full 2x2 SW footprint (bx=-5..-3, by=-4..-2)
+        bm_append_box(bm_lime, (-4.0, -3.0, z_gnd + 0.040), (2.032, 2.032, 0.080))
+        # Mid-level cornice belt at z_roof1 around the East lower half (bx=-4..-3, by=-4..-2) & belt across West half!
+        bm_append_box(bm_lime, (-4.0, -3.0, z_roof1 - 0.062), (2.046, 2.046, 0.036))
+        bm_append_box(bm_cap,  (-3.5, -3.0, z_roof1 - 0.028), (1.078, 2.078, 0.032), bevel=0.004)
+        for d_off in (-0.84, -0.60, -0.36, -0.12, 0.12, 0.36, 0.60, 0.84):
+            bm_append_box(bm_cap, (-2.982, -3.0 + d_off, z_roof1 - 0.090), (0.028, 0.064, 0.028))
+        for d_off in (-0.36, -0.12, 0.12, 0.36):
+            for s_side in (-1.0, 1.0):
+                bm_append_box(bm_cap, (-3.5 + d_off, -3.0 + s_side * 1.018, z_roof1 - 0.090), (0.064, 0.028, 0.028))
+
+        # Upper-level cornice & dentil molding right below z_roof2 (0.992m) around the West upper half (bx=-5..-4, by=-4..-2)!
+        bm_append_box(bm_lime, (-4.5, -3.0, z_roof2 - 0.056), (1.044, 2.046, 0.034))
+        bm_append_box(bm_cap,  (-4.5, -3.0, z_roof2 - 0.024), (1.074, 2.078, 0.030), bevel=0.004)
+        for d_off in (-0.84, -0.60, -0.36, -0.12, 0.12, 0.36, 0.60, 0.84):
+            bm_append_box(bm_cap, (-5.018, -3.0 + d_off, z_roof2 - 0.084), (0.028, 0.064, 0.028))
+            bm_append_box(bm_cap, (-3.984, -3.0 + d_off, z_roof2 - 0.084), (0.026, 0.064, 0.026))
+        for d_off in (-0.36, -0.12, 0.12, 0.36):
+            for s_side in (-1.0, 1.0):
+                bm_append_box(bm_cap, (-4.5 + d_off, -3.0 + s_side * 1.018, z_roof2 - 0.084), (0.064, 0.028, 0.028))
+
+        par_t = 0.056
+        # LOWER ROOF PARAPETS (bx=-4.0..-3.0, z_roof1): East, North & South edges
+        ph_l_out = 0.112
+        ph_l_in = 0.084
+        # East edge (bx = -3.0)
+        bm_append_box(bm_brick, (-3.0 - par_t * 0.5, -3.0, z_roof1 + ph_l_in * 0.5), (par_t, 2.00, ph_l_in))
+        bm_append_box(bm_cap,   (-3.0 - par_t * 0.5, -3.0, z_roof1 + ph_l_in + 0.014), (par_t + 0.028, 2.024, 0.028), bevel=0.004)
+        # North edge of lower roof (by = -2.0, bx = -4.0..-3.0)
+        bm_append_box(bm_brick, (-3.5, -2.0 - par_t * 0.5, z_roof1 + ph_l_in * 0.5), (1.00, par_t, ph_l_in))
+        bm_append_box(bm_cap,   (-3.5, -2.0 - par_t * 0.5, z_roof1 + ph_l_in + 0.014), (1.024, par_t + 0.028, 0.028), bevel=0.004)
+        # South edge of lower roof (by = -4.0, bx = -4.0..-3.0)
+        bm_append_box(bm_brick, (-3.5, -4.0 + par_t * 0.5, z_roof1 + ph_l_out * 0.5), (1.00, par_t, ph_l_out))
+        bm_append_box(bm_cap,   (-3.5, -4.0 + par_t * 0.5, z_roof1 + ph_l_out + 0.014), (1.024, par_t + 0.028, 0.028), bevel=0.004)
+
+        # UPPER ROOF PARAPETS (bx=-5.0..-4.0, z_roof2): West, North, South & split-opening East step lip!
+        ph_u_out = 0.135
+        ph_u_in = 0.086
+        # Outer West edge (bx = -5.0)
+        bm_append_box(bm_brick, (-5.0 + par_t * 0.5, -3.0, z_roof2 + ph_u_out * 0.5), (par_t, 2.00, ph_u_out))
+        bm_append_box(bm_cap,   (-5.0 + par_t * 0.5, -3.0, z_roof2 + ph_u_out + 0.014), (par_t + 0.028, 2.024, 0.028), bevel=0.004)
+        # North edge of upper roof (by = -2.0, bx = -5.0..-4.0)
+        bm_append_box(bm_brick, (-4.5, -2.0 - par_t * 0.5, z_roof2 + ph_u_in * 0.5), (1.00, par_t, ph_u_in))
+        bm_append_box(bm_cap,   (-4.5, -2.0 - par_t * 0.5, z_roof2 + ph_u_in + 0.014), (1.024, par_t + 0.028, 0.028), bevel=0.004)
+        # Outer South edge of upper roof (by = -4.0, bx = -5.0..-4.0)
+        bm_append_box(bm_brick, (-4.5, -4.0 + par_t * 0.5, z_roof2 + ph_u_out * 0.5), (1.00, par_t, ph_u_out))
+        bm_append_box(bm_cap,   (-4.5, -4.0 + par_t * 0.5, z_roof2 + ph_u_out + 0.014), (1.024, par_t + 0.028, 0.028), bevel=0.004)
+        # East step parapet along bx = -4.0 with clean center stair doorway opening at by in [-3.12, -2.88]!
+        for seg_y0, seg_y1 in ((-4.00, -3.14), (-2.86, -2.00)):
+            seg_len = seg_y1 - seg_y0
+            seg_yc = (seg_y0 + seg_y1) * 0.5
+            bm_append_box(bm_brick, (-4.0 - par_t * 0.5, seg_yc, z_roof2 + ph_u_in * 0.5), (par_t, seg_len, ph_u_in))
+            bm_append_box(bm_cap,   (-4.0 - par_t * 0.5, seg_yc, z_roof2 + ph_u_in + 0.014), (par_t + 0.026, seg_len + 0.018, 0.028), bevel=0.004)
 
     def add_storefront_bay_x(wall_x, s_dir, cy_center, trim_bm):
-        """Add a street-facing ground storefront along an X-normal wall (s_dir = +1 East or -1 West)."""
-        bm_append_box(trim_bm, (wall_x + s_dir * 0.022, cy_center, 0.308), (0.044, 1.84, 0.048))
+        """Add a full-height street-facing ground storefront along an X-normal wall (s_dir = +1 East or -1 West)."""
+        bm_append_box(trim_bm, (wall_x + s_dir * 0.024, cy_center, 0.520), (0.048, 1.86, 0.062))
         for py in (-0.88, -0.28, +0.28, +0.88):
-            bm_append_box(trim_bm, (wall_x + s_dir * 0.020, cy_center + py, 0.162), (0.040, 0.074, 0.316))
+            bm_append_box(trim_bm, (wall_x + s_dir * 0.022, cy_center + py, 0.270), (0.044, 0.078, 0.520))
         for wy in (-0.58, +0.58):
-            bm_append_box(bm_lime,  (wall_x + s_dir * 0.018, cy_center + wy, 0.058), (0.036, 0.50, 0.092))
-            bm_append_box(bm_glass, (wall_x + s_dir * 0.014, cy_center + wy, 0.192), (0.026, 0.46, 0.180))
-            bm_append_box(bm_warm,  (wall_x + s_dir * 0.026, cy_center + wy, 0.252), (0.012, 0.40, 0.034))
-            bm_append_box(trim_bm,  (wall_x + s_dir * 0.034, cy_center + wy, 0.224), (0.014, 0.46, 0.016))
-            bm_append_box(trim_bm,  (wall_x + s_dir * 0.034, cy_center + wy, 0.192), (0.014, 0.018, 0.180))
-        # Central recessed dark mahogany doorway + transom
-        bm_append_box(bm_wood,  (wall_x + s_dir * 0.016, cy_center, 0.136), (0.030, 0.36, 0.268))
-        bm_append_box(bm_glass, (wall_x + s_dir * 0.032, cy_center, 0.202), (0.012, 0.20, 0.094))
-        bm_append_box(bm_lime,  (wall_x + s_dir * 0.022, cy_center, 0.008), (0.044, 0.42, 0.026))
+            bm_append_box(bm_lime,  (wall_x + s_dir * 0.020, cy_center + wy, 0.086), (0.040, 0.50, 0.132))
+            bm_append_box(bm_glass, (wall_x + s_dir * 0.015, cy_center + wy, 0.312), (0.028, 0.46, 0.305))
+            bm_append_box(bm_warm,  (wall_x + s_dir * 0.028, cy_center + wy, 0.415), (0.012, 0.40, 0.048))
+            bm_append_box(trim_bm,  (wall_x + s_dir * 0.036, cy_center + wy, 0.368), (0.016, 0.46, 0.020))
+            bm_append_box(trim_bm,  (wall_x + s_dir * 0.036, cy_center + wy, 0.312), (0.016, 0.020, 0.305))
+        # Central recessed dark mahogany doorway + tall transom
+        bm_append_box(bm_wood,  (wall_x + s_dir * 0.018, cy_center, 0.224), (0.034, 0.38, 0.436))
+        bm_append_box(bm_glass, (wall_x + s_dir * 0.034, cy_center, 0.340), (0.014, 0.22, 0.140))
+        bm_append_box(bm_lime,  (wall_x + s_dir * 0.024, cy_center, 0.012), (0.048, 0.44, 0.034))
 
     def add_storefront_bay_y(cx_center, wall_y, s_dir, trim_bm):
-        """Add a street-facing ground storefront along a Y-normal wall (s_dir = +1 North or -1 South)."""
-        bm_append_box(trim_bm, (cx_center, wall_y + s_dir * 0.022, 0.308), (1.84, 0.044, 0.048))
+        """Add a full-height street-facing ground storefront along a Y-normal wall (s_dir = +1 North or -1 South)."""
+        bm_append_box(trim_bm, (cx_center, wall_y + s_dir * 0.024, 0.520), (1.86, 0.048, 0.062))
         for px in (-0.88, -0.28, +0.28, +0.88):
-            bm_append_box(trim_bm, (cx_center + px, wall_y + s_dir * 0.020, 0.162), (0.074, 0.040, 0.316))
+            bm_append_box(trim_bm, (cx_center + px, wall_y + s_dir * 0.022, 0.270), (0.078, 0.044, 0.520))
         for wx in (-0.58, +0.58):
-            bm_append_box(bm_lime,  (cx_center + wx, wall_y + s_dir * 0.018, 0.058), (0.50, 0.036, 0.092))
-            bm_append_box(bm_glass, (cx_center + wx, wall_y + s_dir * 0.014, 0.192), (0.46, 0.026, 0.180))
-            bm_append_box(bm_warm,  (cx_center + wx, wall_y + s_dir * 0.026, 0.252), (0.40, 0.012, 0.034))
-            bm_append_box(trim_bm,  (cx_center + wx, wall_y + s_dir * 0.034, 0.224), (0.46, 0.014, 0.016))
-            bm_append_box(trim_bm,  (cx_center + wx, wall_y + s_dir * 0.034, 0.192), (0.018, 0.014, 0.180))
+            bm_append_box(bm_lime,  (cx_center + wx, wall_y + s_dir * 0.020, 0.086), (0.50, 0.040, 0.132))
+            bm_append_box(bm_glass, (cx_center + wx, wall_y + s_dir * 0.015, 0.312), (0.46, 0.028, 0.305))
+            bm_append_box(bm_warm,  (cx_center + wx, wall_y + s_dir * 0.028, 0.415), (0.40, 0.012, 0.048))
+            bm_append_box(trim_bm,  (cx_center + wx, wall_y + s_dir * 0.036, 0.368), (0.46, 0.016, 0.020))
+            bm_append_box(trim_bm,  (cx_center + wx, wall_y + s_dir * 0.036, 0.312), (0.020, 0.016, 0.305))
             # Projecting sloped shopfront valance awning hood
             bm_append_box(
                 trim_bm,
-                (cx_center + wx, wall_y + s_dir * 0.044, 0.290),
-                (0.48, 0.048, 0.024),
-                rot_deg(pitch=s_dir * 18.0),
+                (cx_center + wx, wall_y + s_dir * 0.052, 0.486),
+                (0.49, 0.068, 0.028),
+                rot_deg(pitch=s_dir * 20.0),
             )
-        # Central recessed dark mahogany shop doorway + transom
-        bm_append_box(bm_wood,  (cx_center, wall_y + s_dir * 0.016, 0.136), (0.36, 0.030, 0.268))
-        bm_append_box(bm_glass, (cx_center, wall_y + s_dir * 0.032, 0.202), (0.20, 0.012, 0.094))
-        bm_append_box(bm_lime,  (cx_center, wall_y + s_dir * 0.022, 0.008), (0.42, 0.044, 0.026))
+        # Central recessed dark mahogany shop doorway + tall transom
+        bm_append_box(bm_wood,  (cx_center, wall_y + s_dir * 0.018, 0.224), (0.38, 0.034, 0.436))
+        bm_append_box(bm_glass, (cx_center, wall_y + s_dir * 0.034, 0.340), (0.22, 0.014, 0.140))
+        bm_append_box(bm_lime,  (cx_center, wall_y + s_dir * 0.024, 0.012), (0.44, 0.048, 0.034))
 
-    def add_outer_brick_windows_x(wall_x, s_dir, cy_center):
-        for wy in (-0.54, +0.54):
-            bm_append_box(bm_lime,  (wall_x + s_dir * 0.016, cy_center + wy, 0.112), (0.032, 0.36, 0.026))
-            bm_append_box(bm_lime,  (wall_x + s_dir * 0.016, cy_center + wy, 0.288), (0.032, 0.36, 0.028))
-            bm_append_box(bm_glass, (wall_x + s_dir * 0.012, cy_center + wy, 0.200), (0.024, 0.30, 0.146))
+    def add_outer_brick_windows_x(wall_x, s_dir, cy_center, z_levels=(0.31,)):
+        for z_mid in z_levels:
+            for wy in (-0.54, +0.54):
+                bm_append_box(bm_lime,  (wall_x + s_dir * 0.018, cy_center + wy, z_mid - 0.125), (0.034, 0.38, 0.030))
+                bm_append_box(bm_lime,  (wall_x + s_dir * 0.018, cy_center + wy, z_mid + 0.125), (0.034, 0.38, 0.032))
+                bm_append_box(bm_glass, (wall_x + s_dir * 0.014, cy_center + wy, z_mid),         (0.026, 0.31, 0.215))
 
-    def add_outer_brick_windows_y(cx_center, wall_y, s_dir):
-        for wx in (-0.54, +0.54):
-            bm_append_box(bm_lime,  (cx_center + wx, wall_y + s_dir * 0.016, 0.112), (0.36, 0.032, 0.026))
-            bm_append_box(bm_lime,  (cx_center + wx, wall_y + s_dir * 0.016, 0.288), (0.36, 0.032, 0.028))
-            bm_append_box(bm_glass, (cx_center + wx, wall_y + s_dir * 0.012, 0.200), (0.30, 0.024, 0.146))
+    def add_outer_brick_windows_y(cx_center, wall_y, s_dir, xs=(-0.54, +0.54), z_levels=(0.31,)):
+        for z_mid in z_levels:
+            for wx in xs:
+                bm_append_box(bm_lime,  (cx_center + wx, wall_y + s_dir * 0.018, z_mid - 0.125), (0.38, 0.034, 0.030))
+                bm_append_box(bm_lime,  (cx_center + wx, wall_y + s_dir * 0.018, z_mid + 0.125), (0.38, 0.034, 0.032))
+                bm_append_box(bm_glass, (cx_center + wx, wall_y + s_dir * 0.014, z_mid),         (0.31, 0.026, 0.215))
 
-    def add_hvac_unit(ax, ay, face_x_sign):
+    def add_hvac_unit(ax, ay, z_base, face_x_sign):
         """Compact silver metallic rooftop HVAC box tucked cleanly against outer parapet corner."""
-        bm_append_box(bm_steel, (ax, ay, z_roof + 0.072), (0.148, 0.164, 0.144), bevel=0.005)
-        bm_append_cyl(bm_iron,  (ax, ay, z_roof + 0.150), 0.048, 0.048, 0.014, segs=10)
-        bm_append_cyl(bm_steel, (ax, ay, z_roof + 0.160), 0.016, 0.012, 0.010, segs=8)
-        bm_append_box(bm_iron,  (ax + face_x_sign * 0.080, ay, z_roof + 0.072), (0.012, 0.112, 0.084))
+        bm_append_box(bm_steel, (ax, ay, z_base + 0.080), (0.156, 0.172, 0.160), bevel=0.005)
+        bm_append_cyl(bm_iron,  (ax, ay, z_base + 0.166), 0.052, 0.052, 0.014, segs=10)
+        bm_append_cyl(bm_steel, (ax, ay, z_base + 0.176), 0.018, 0.012, 0.010, segs=8)
+        bm_append_box(bm_iron,  (ax + face_x_sign * 0.084, ay, z_base + 0.080), (0.012, 0.118, 0.094))
 
     # =========================================================================
-    # A. SW BRICK BROWNSTONE CORNER BUILDING (bx = -5.0..-3.0, by = -4.0..-2.0)
+    # A. SW TWO-LEVEL BRICK BROWNSTONE CORNER BUILDING (bx = -5..-3, by = -4..-2)
+    #    Lower East Roof (1,6),(1,7) at z_roof1 = 0.712m
+    #    Upper West Roof (0,6),(0,7) at z_roof2 = 0.992m
     # =========================================================================
     sw_cx, sw_cy = -4.0, -3.0
-    build_common_shell(sw_cx, sw_cy, outer_sx=-1.0, outer_sy=-1.0)
+    build_sw_two_level_shell()
 
-    # Recessed dark-wood storefronts on East (+X, bx=-3.00) & North (+Y, by=-2.00) faces
+    # Recessed tall dark-wood storefronts on East (+X, bx=-3.00) & North (+Y, by=-2.00) faces
     add_storefront_bay_x(-3.00, +1.0, sw_cy, bm_wood)
     add_storefront_bay_y(sw_cx, -2.00, +1.0, bm_wood)
-    # Outer brick tenement windows on West (-5.00) & South (-4.00) faces
-    add_outer_brick_windows_x(-5.00, -1.0, sw_cy)
-    add_outer_brick_windows_y(sw_cx, -4.00, -1.0)
+    # Multi-story brick tenement windows on West (-5.00, 2 rows!) & South (-4.00) faces
+    add_outer_brick_windows_x(-5.00, -1.0, sw_cy, z_levels=(0.31, 0.78))
+    add_outer_brick_windows_y(sw_cx, -4.00, -1.0, xs=(-0.54, +0.54), z_levels=(0.31,))
+    add_outer_brick_windows_y(-4.50, -4.00, -1.0, xs=(0.0,), z_levels=(0.78,))
+    add_outer_brick_windows_y(-4.50, -2.00, +1.0, xs=(0.0,), z_levels=(0.78,))
 
-    # ICONIC BLACK WROUGHT-IRON FIRE-ESCAPE BALCONY & EXTERIOR IRON STAIR ON EAST WALL!
-    # Hugs bx = -3.00 .. -2.84 (sleek 0.16m depth so adjacent tiles (2,6),(2,7) stay playable!)
+    # ICONIC TALL BLACK WROUGHT-IRON FIRE-ESCAPE BALCONY & EXTERIOR IRON STAIR ON EAST WALL!
+    # Climbs smoothly from street z_gnd (-0.008) up to Lower Roof Deck z_roof1 (0.712)!
     fe_x0, fe_x1 = -2.99, -2.83
     fe_xc = (fe_x0 + fe_x1) * 0.5
     fe_w = fe_x1 - fe_x0
 
-    # Upper iron fire-escape balcony landing along North half of East wall (by = -2.86 .. -2.08)
-    land_z = z_roof - 0.014
-    bm_append_box(bm_steel, (fe_xc, -2.48, land_z), (fe_w, 0.78, 0.022))
-    # Iron support brackets beneath balcony
-    for by_b in (-2.80, -2.48, -2.16):
-        bm_append_tube_path(bm_iron, [(-3.00, by_b, land_z - 0.12), (fe_x1 - 0.01, by_b, land_z - 0.01)], 0.010, segs=5)
-    # Balcony black wrought-iron guardrails + vertical balusters (top rail at z_roof + 0.18)
-    bal_z_top = z_roof + 0.175
+    land_z = z_roof1 - 0.016
+    bm_append_box(bm_steel, (fe_xc, -2.46, land_z), (fe_w, 0.80, 0.024))
+    for by_b in (-2.80, -2.46, -2.14):
+        bm_append_tube_path(bm_iron, [(-3.00, by_b, land_z - 0.16), (fe_x1 - 0.01, by_b, land_z - 0.01)], 0.011, segs=5)
+    bal_z_top = z_roof1 + 0.195
     bm_append_tube_path(
         bm_iron,
-        [(fe_x0, -2.08, land_z), (fe_x0, -2.08, bal_z_top),
-         (fe_x1, -2.08, bal_z_top), (fe_x1, -2.84, bal_z_top), (fe_x1, -2.84, land_z)],
-        0.011, segs=6,
+        [(fe_x0, -2.06, land_z), (fe_x0, -2.06, bal_z_top),
+         (fe_x1, -2.06, bal_z_top), (fe_x1, -2.86, bal_z_top), (fe_x1, -2.86, land_z)],
+        0.012, segs=6,
     )
-    bm_append_tube_path(bm_iron, [(fe_x1, -2.08, land_z + 0.095), (fe_x1, -2.84, land_z + 0.095)], 0.007, segs=5)
+    bm_append_tube_path(bm_iron, [(fe_x1, -2.06, land_z + 0.105), (fe_x1, -2.86, land_z + 0.105)], 0.007, segs=5)
     for bi in range(6):
-        by_p = -2.14 - bi * 0.125
+        by_p = -2.12 - bi * 0.128
         bm_append_tube_path(bm_iron, [(fe_x1, by_p, land_z), (fe_x1, by_p, bal_z_top)], 0.006, segs=5)
 
-    # Exterior descending iron fire-escape staircase climbing North along East wall (by = -3.76 -> -2.84)
-    n_fe_steps = 7
-    y_st_bot, y_st_top = -3.74, -2.86
+    # 10-step exterior descending iron fire-escape staircase climbing North along East wall (by = -3.86 -> -2.86)
+    n_fe_steps = 10
+    y_st_bot, y_st_top = -3.84, -2.88
     for si in range(n_fe_steps):
         t = (si + 0.5) / n_fe_steps
         sy_s = y_st_bot + (y_st_top - y_st_bot) * t
-        sz_s = z_gnd + 0.03 + (land_z - z_gnd - 0.04) * ((si + 1) / n_fe_steps)
-        bm_append_box(bm_steel, (fe_xc, sy_s, sz_s), (fe_w - 0.016, 0.105, 0.014))
-    # Sloped iron stringer beams & outer handrail with balusters
+        sz_s = z_gnd + 0.035 + (land_z - z_gnd - 0.045) * ((si + 1) / n_fe_steps)
+        bm_append_box(bm_steel, (fe_xc, sy_s, sz_s), (fe_w - 0.016, 0.088, 0.014))
     for sx_str in (fe_x0 + 0.012, fe_x1 - 0.010):
-        bm_append_tube_path(bm_iron, [(sx_str, y_st_bot - 0.04, z_gnd + 0.01), (sx_str, y_st_top + 0.02, land_z)], 0.013, segs=5)
-    p_hr_bot = Vector((fe_x1, y_st_bot - 0.04, z_gnd + 0.19))
+        bm_append_tube_path(bm_iron, [(sx_str, y_st_bot - 0.04, z_gnd + 0.01), (sx_str, y_st_top + 0.02, land_z)], 0.014, segs=5)
+    p_hr_bot = Vector((fe_x1, y_st_bot - 0.04, z_gnd + 0.21))
     p_hr_top = Vector((fe_x1, y_st_top, bal_z_top))
-    bm_append_tube_path(bm_iron, [(fe_x1, y_st_bot - 0.04, z_gnd), p_hr_bot, p_hr_top], 0.011, segs=6)
-    for bi in range(1, 5):
-        t = bi / 5.0
+    bm_append_tube_path(bm_iron, [(fe_x1, y_st_bot - 0.04, z_gnd), p_hr_bot, p_hr_top], 0.012, segs=6)
+    for bi in range(1, 6):
+        t = bi / 6.0
         pb = Vector((fe_x1, y_st_bot + (y_st_top - y_st_bot) * t, z_gnd + (land_z - z_gnd) * t))
         pt = p_hr_bot.lerp(p_hr_top, t)
         bm_append_tube_path(bm_iron, [pb, pt], 0.006, segs=5)
     # Ground-level wrought-iron railing enclosure along the South foot of the fire escape
     bm_append_tube_path(
         bm_iron,
-        [(fe_x1, -3.96, z_gnd), (fe_x1, -3.96, z_gnd + 0.19), (fe_x1, y_st_bot - 0.04, z_gnd + 0.19)],
+        [(fe_x1, -3.98, z_gnd), (fe_x1, -3.98, z_gnd + 0.21), (fe_x1, y_st_bot - 0.04, z_gnd + 0.21)],
         0.010, segs=5,
     )
 
-    # SW Rooftop Props (strictly r >= 0.38m clear from ALL 4 roof tile centers!)
-    # 1) Silver metallic HVAC box tucked at outer SW corner (-4.855, -3.845)
-    add_hvac_unit(-4.855, -3.845, +1.0)
-    # 2) Compact skylight / access hatch tucked at outer NW rim (-4.86, -2.16)
-    bm_append_box(bm_steel, (-4.86, -2.16, z_roof + 0.036), (0.134, 0.140, 0.072), bevel=0.005)
-    bm_append_box(bm_glass, (-4.86, -2.16, z_roof + 0.076), (0.096, 0.102, 0.012))
-    # 3) Tiny black wrought-iron rooftop step-stair tucked right on East parapet seam (-3.12, -3.00)
-    for si in range(4):
-        bm_append_box(bm_iron, (-3.12, -2.93 - si * 0.042, z_roof + 0.028 + si * 0.036), (0.096, 0.036, 0.010))
-    for sx_r in (-3.165, -3.075):
+    # SIGNATURE CONNECTING BLACK WROUGHT-IRON ROOFTOP STAIRCASE: LOWER ROOF (0.712m) -> UPPER ROOF (0.992m)!
+    # Centered cleanly on the tile seam by = -3.00 (bx from -3.66 up to -4.00) -> r >= 0.43m clear of (1,6) & (1,7)!
+    n_roof_st = 5
+    rx_bot, rx_top = -3.68, -4.00
+    for si in range(n_roof_st):
+        t = (si + 0.5) / n_roof_st
+        sx_r = rx_bot + (rx_top - rx_bot) * t
+        sz_r = z_roof1 + 0.028 + (z_roof2 - z_roof1 - 0.024) * ((si + 1) / n_roof_st)
+        bm_append_box(bm_steel, (sx_r, -3.00, sz_r), (0.062, 0.200, 0.012))
+    for sy_r in (-3.105, -2.895):
+        # Sloped stringers
+        bm_append_tube_path(bm_iron, [(rx_bot + 0.02, sy_r, z_roof1 + 0.01), (rx_top - 0.01, sy_r, z_roof2 + 0.01)], 0.012, segs=5)
+        # Matching black wrought-iron handrails rising cleanly up onto the upper roof parapet!
         bm_append_tube_path(
             bm_iron,
-            [(sx_r, -2.91, z_roof), (sx_r, -2.91, z_roof + 0.12),
-             (sx_r, -3.10, z_roof + 0.24), (sx_r, -3.10, z_roof + 0.11)],
-            0.008, segs=5,
+            [(rx_bot + 0.02, sy_r, z_roof1), (rx_bot + 0.02, sy_r, z_roof1 + 0.165),
+             (rx_top - 0.01, sy_r, z_roof2 + 0.150), (rx_top - 0.01, sy_r, z_roof2)],
+            0.009, segs=5,
         )
+        for bi in (1, 2, 3):
+            t = bi / 4.0
+            px_b = rx_bot + (rx_top - rx_bot) * t
+            pz_b = z_roof1 + (z_roof2 - z_roof1) * t
+            bm_append_tube_path(bm_iron, [(px_b, sy_r, pz_b), (px_b, sy_r, pz_b + 0.155)], 0.005, segs=4)
+
+    # SW Upper-Roof Props (atop z_roof2 = 0.992m, strictly r >= 0.38m clear of (0,6) & (0,7) centers!)
+    # 1) Silver metallic HVAC box tucked at outer SW corner (-4.84, -3.84)
+    add_hvac_unit(-4.84, -3.84, z_roof2, +1.0)
+    # 2) Compact skylight / access hatch tucked at outer NW rim (-4.85, -2.16)
+    bm_append_box(bm_steel, (-4.85, -2.16, z_roof2 + 0.038), (0.140, 0.146, 0.076), bevel=0.005)
+    bm_append_box(bm_glass, (-4.85, -2.16, z_roof2 + 0.080), (0.100, 0.106, 0.012))
 
     # =========================================================================
-    # B. NE BRICK BROWNSTONE CORNER BUILDING (bx = +3.0..+5.0, by = +2.0..+4.0)
+    # B. NE TALL BRICK BROWNSTONE CORNER BUILDING (bx = +3..+5, by = +2..+4)
+    #    Full-story rooftop at z_roof1 = 0.712m
     # =========================================================================
     ne_cx, ne_cy = +4.0, +3.0
-    build_common_shell(ne_cx, ne_cy, outer_sx=+1.0, outer_sy=+1.0)
+    build_ne_shell(ne_cx, ne_cy)
 
-    # Classic Dark-Green trimmed ground-floor shopfronts on South (by=+2.00) & West (bx=+3.00) faces!
+    # Classic tall Dark-Green trimmed ground-floor shopfronts on South (by=+2.00) & West (bx=+3.00) faces!
     add_storefront_bay_y(ne_cx, +2.00, -1.0, bm_green)
     add_storefront_bay_x(+3.00, -1.0, ne_cy, bm_green)
     # Outer brick tenement windows on North (+4.00) & East (+5.00) faces
-    add_outer_brick_windows_y(ne_cx, +4.00, +1.0)
-    add_outer_brick_windows_x(+5.00, +1.0, ne_cy)
+    add_outer_brick_windows_y(ne_cx, +4.00, +1.0, xs=(-0.54, +0.54), z_levels=(0.31,))
+    add_outer_brick_windows_x(+5.00, +1.0, ne_cy, z_levels=(0.31,))
 
-    # NE Rooftop Props (strictly r >= 0.38m clear from ALL 4 roof tile centers!)
-    # 1) Silver metallic HVAC box tucked at outer NE corner (+4.855, +3.845)
-    add_hvac_unit(+4.855, +3.845, -1.0)
-    # 2) Compact skylight / access hatch tucked right on East rim seam (+4.86, +3.00)
-    bm_append_box(bm_steel, (+4.86, +3.00, z_roof + 0.036), (0.136, 0.150, 0.072), bevel=0.005)
-    bm_append_box(bm_glass, (+4.86, +3.00, z_roof + 0.076), (0.098, 0.110, 0.012))
+    # NE Rooftop Props atop z_roof1 = 0.712m (strictly r >= 0.38m clear from ALL 4 roof tile centers!)
+    # 1) Silver metallic HVAC box tucked at outer NE corner (+4.84, +3.84)
+    add_hvac_unit(+4.84, +3.84, z_roof1, -1.0)
+    # 2) Compact skylight / access hatch tucked right on East rim seam (+4.85, +3.00)
+    bm_append_box(bm_steel, (+4.85, +3.00, z_roof1 + 0.038), (0.142, 0.156, 0.076), bevel=0.005)
+    bm_append_box(bm_glass, (+4.85, +3.00, z_roof1 + 0.080), (0.102, 0.114, 0.012))
     # 3) Signature black wrought-iron corner rooftop stair & landing tucked at NW roof corner (+3.10, +3.87)
-    # Innermost corner (+3.145, +3.72) is r = 0.417m >= 0.36m clear of (8,0) center (+3.5, +3.5)!
-    bm_append_box(bm_iron, (+3.10, +3.88, z_roof + 0.148), (0.12, 0.12, 0.016))
+    bm_append_box(bm_iron, (+3.10, +3.88, z_roof1 + 0.155), (0.125, 0.125, 0.016))
     for si in range(4):
-        bm_append_box(bm_iron, (+3.10, +3.73 + si * 0.038, z_roof + 0.028 + si * 0.032), (0.090, 0.034, 0.010))
-    # Corner rooftop wrought-iron handrails & balusters wrapping the stair & corner landing
+        bm_append_box(bm_iron, (+3.10, +3.73 + si * 0.038, z_roof1 + 0.028 + si * 0.034), (0.094, 0.034, 0.010))
     bm_append_tube_path(
         bm_iron,
-        [(+3.05, +3.72, z_roof), (+3.05, +3.72, z_roof + 0.12),
-         (+3.05, +3.93, z_roof + 0.27), (+3.20, +3.93, z_roof + 0.27), (+3.20, +3.93, z_roof + 0.11)],
-        0.008, segs=5,
+        [(+3.05, +3.72, z_roof1), (+3.05, +3.72, z_roof1 + 0.125),
+         (+3.05, +3.93, z_roof1 + 0.285), (+3.20, +3.93, z_roof1 + 0.285), (+3.20, +3.93, z_roof1 + 0.115)],
+        0.009, segs=5,
     )
     bm_append_tube_path(
         bm_iron,
-        [(+3.145, +3.72, z_roof), (+3.145, +3.72, z_roof + 0.12),
-         (+3.145, +3.83, z_roof + 0.24), (+3.145, +3.83, z_roof + 0.14)],
+        [(+3.145, +3.72, z_roof1), (+3.145, +3.72, z_roof1 + 0.125),
+         (+3.145, +3.83, z_roof1 + 0.250), (+3.145, +3.83, z_roof1 + 0.145)],
         0.007, segs=5,
     )
 
     objs.append(bm_to_obj(
         bm_lime, "Brownstones_LimestoneTrim", mats["limestone"],
-        box_uv_scale=1.35, ao_ground_z=0.0, ao_range=0.30, ao_dark=0.24, ao_tint=(1.00, 0.98, 0.93),
+        box_uv_scale=1.35, ao_ground_z=0.0, ao_range=0.38, ao_dark=0.24, ao_tint=(1.00, 0.98, 0.93),
     ))
     objs.append(bm_to_obj(
         bm_cap, "Brownstones_LimestoneCap", mats["limestone"],
-        box_uv_scale=1.35, ao_ground_z=0.0, ao_range=0.26, ao_dark=0.18, ao_top_lift=0.10, ao_tint=(1.00, 0.99, 0.95),
+        box_uv_scale=1.35, ao_ground_z=0.0, ao_range=0.32, ao_dark=0.18, ao_top_lift=0.10, ao_tint=(1.00, 0.99, 0.95),
     ))
     objs.append(bm_to_obj(
         bm_brick, "Brownstones_ParapetBrick", mats["wall"],
-        box_uv_scale=1.50, ao_ground_z=z_roof, ao_range=0.12, ao_dark=0.18, ao_top_lift=0.08,
+        box_uv_scale=1.50, ao_ground_z=z_roof1, ao_range=0.16, ao_dark=0.18, ao_top_lift=0.08,
     ))
     objs.append(bm_to_obj(
         bm_iron, "Brownstones_CastIron", mats["vcol_iron"],
-        vcol_hex="#1f242c", ao_ground_z=z_gnd, ao_range=0.34, ao_dark=0.26, ao_top_lift=0.10,
+        vcol_hex="#1f242c", ao_ground_z=z_gnd, ao_range=0.45, ao_dark=0.26, ao_top_lift=0.10,
     ))
     objs.append(bm_to_obj(
         bm_steel, "Brownstones_RooftopSteel", mats["steel_pbr"],
-        box_uv_scale=0.85, ao_ground_z=z_roof, ao_range=0.14, ao_dark=0.22, ao_tint=(1.0, 1.0, 1.0),
+        box_uv_scale=0.85, ao_ground_z=z_roof1, ao_range=0.18, ao_dark=0.22, ao_tint=(1.0, 1.0, 1.0),
     ))
     objs.append(bm_to_obj(
         bm_glass, "Brownstones_StoreGlass", mats["vcol_glass"],
-        vcol_hex="#203042", ao_ground_z=z_gnd, ao_range=0.24, ao_dark=0.20, ao_top_lift=0.12,
+        vcol_hex="#203042", ao_ground_z=z_gnd, ao_range=0.36, ao_dark=0.20, ao_top_lift=0.12,
     ))
     objs.append(bm_to_obj(
         bm_wood, "Brownstones_WoodTrimAndDoors", mats["wood_pbr"],
-        box_uv_scale=0.95, ao_ground_z=z_gnd, ao_range=0.26, ao_dark=0.26,
+        box_uv_scale=0.95, ao_ground_z=z_gnd, ao_range=0.38, ao_dark=0.26,
     ))
     objs.append(bm_to_obj(
         bm_green, "Brownstones_GreenStorefronts", mats["vcol_satin"],
-        vcol_hex="#215e40", ao_ground_z=z_gnd, ao_range=0.28, ao_dark=0.24, ao_top_lift=0.10,
+        vcol_hex="#215e40", ao_ground_z=z_gnd, ao_range=0.38, ao_dark=0.24, ao_top_lift=0.10,
     ))
     objs.append(bm_to_obj(
         bm_warm, "Brownstones_WarmInterior", mats["vcol_matte"],
-        vcol_hex="#685234", ao_ground_z=z_gnd, ao_range=0.20, ao_dark=0.16,
+        vcol_hex="#685234", ao_ground_z=z_gnd, ao_range=0.32, ao_dark=0.16,
     ))
     return [o for o in objs if o is not None]
 
@@ -1416,42 +1498,46 @@ def build_se_low_corner_wall(mats):
     bm_brass = bmesh.new()
     bm_cop = bmesh.new()
 
-    wall_h = 0.278  # coping top = -0.008 + 0.278 + 0.032 = 0.302 <= 0.340m!
-    w_t = 0.140     # slim sculpted masonry wall thickness hugging outer rim
+    wall_h = 0.560  # bold architectural corner plaza wall (~2x taller, coping top ~0.596m!)
+    w_t = 0.144     # sturdy sculpted masonry wall thickness hugging outer rim
 
     # South wing along outer South edge of (8,7) & (9,7): bx in [+3.12, +5.02], by in [-4.02, -3.88]
     sx0, sx1 = +3.12, +5.02
     sy_c = -3.95
     bm_append_box(bm_lime,  ((sx0 + sx1) * 0.5, sy_c, z0 + wall_h * 0.5), (sx1 - sx0, w_t, wall_h))
-    bm_append_box(bm_cap,   ((sx0 + sx1) * 0.5, sy_c, z0 + wall_h + 0.016), (sx1 - sx0 + 0.04, w_t + 0.042, 0.032), bevel=0.005)
-    bm_append_box(bm_shade, ((sx0 + sx1) * 0.5, sy_c, z0 + 0.026), (sx1 - sx0 + 0.03, w_t + 0.034, 0.052))
+    bm_append_box(bm_cap,   ((sx0 + sx1) * 0.5, sy_c, z0 + wall_h + 0.022), (sx1 - sx0 + 0.044, w_t + 0.046, 0.044), bevel=0.006)
+    bm_append_box(bm_shade, ((sx0 + sx1) * 0.5, sy_c, z0 + 0.046), (sx1 - sx0 + 0.036, w_t + 0.038, 0.092))
+    bm_append_box(bm_shade, ((sx0 + sx1) * 0.5, sy_c, z0 + wall_h * 0.62), (sx1 - sx0 + 0.024, w_t + 0.024, 0.030))
 
     # East wing along outer East edge of (9,7) & (9,6): bx in [+4.88, +5.02], by in [-4.02, -2.14]
     ey0, ey1 = -4.02, -2.14
     ex_c = +4.95
     bm_append_box(bm_lime,  (ex_c, (ey0 + ey1) * 0.5, z0 + wall_h * 0.5), (w_t, ey1 - ey0, wall_h))
-    bm_append_box(bm_cap,   (ex_c, (ey0 + ey1) * 0.5, z0 + wall_h + 0.016), (w_t + 0.042, ey1 - ey0 + 0.04, 0.032), bevel=0.005)
-    bm_append_box(bm_shade, (ex_c, (ey0 + ey1) * 0.5, z0 + 0.026), (w_t + 0.034, ey1 - ey0 + 0.03, 0.052))
+    bm_append_box(bm_cap,   (ex_c, (ey0 + ey1) * 0.5, z0 + wall_h + 0.022), (w_t + 0.046, ey1 - ey0 + 0.044, 0.044), bevel=0.006)
+    bm_append_box(bm_shade, (ex_c, (ey0 + ey1) * 0.5, z0 + 0.046), (w_t + 0.038, ey1 - ey0 + 0.036, 0.092))
+    bm_append_box(bm_shade, (ex_c, (ey0 + ey1) * 0.5, z0 + wall_h * 0.62), (w_t + 0.024, ey1 - ey0 + 0.024, 0.030))
 
-    # Crisp Carved Art-Deco Limestone Pilasters at ends, corner & doorway framing
+    # Crisp Carved Art-Deco Limestone Pilasters with stepped capitals at ends, corner & doorway framing
     for px_p in (+3.16, +3.72, +4.36, +4.95):
-        bm_append_box(bm_cap, (px_p, sy_c, z0 + wall_h * 0.5 + 0.004), (0.125, w_t + 0.044, wall_h + 0.012), bevel=0.005)
+        bm_append_box(bm_cap, (px_p, sy_c, z0 + wall_h * 0.5 + 0.004), (0.132, w_t + 0.046, wall_h + 0.016), bevel=0.006)
+        bm_append_box(bm_cap, (px_p, sy_c, z0 + wall_h + 0.046), (0.156, w_t + 0.064, 0.028), bevel=0.005)
     for py_p in (-3.32, -2.74, -2.18):
-        bm_append_box(bm_cap, (ex_c, py_p, z0 + wall_h * 0.5 + 0.004), (w_t + 0.044, 0.125, wall_h + 0.012), bevel=0.005)
+        bm_append_box(bm_cap, (ex_c, py_p, z0 + wall_h * 0.5 + 0.004), (w_t + 0.046, 0.132, wall_h + 0.016), bevel=0.006)
+        bm_append_box(bm_cap, (ex_c, py_p, z0 + wall_h + 0.046), (w_t + 0.064, 0.156, 0.028), bevel=0.005)
 
-    # Recessed Dark-Bronze/Mahogany Basement Entry Doorway on Inner South Wall (bx = +4.04)
-    # Visible from Hero 3/4 view AND outward face for opposite angle!
+    # Recessed Full-Height Dark-Bronze/Mahogany Courtyard Doorway on South Wall (bx = +4.04)
     for dy_s in (-1.0, 1.0):
-        bm_append_box(bm_shade, (+4.04, sy_c + dy_s * 0.074, z0 + 0.132), (0.40, 0.022, 0.240))
-        bm_append_box(bm_wood,  (+4.04, sy_c + dy_s * 0.088, z0 + 0.128), (0.28, 0.016, 0.218))
-        bm_append_box(bm_brass, (+4.11, sy_c + dy_s * 0.100, z0 + 0.124), (0.020, 0.012, 0.020))
+        bm_append_box(bm_shade, (+4.04, sy_c + dy_s * 0.076, z0 + 0.235), (0.44, 0.024, 0.450))
+        bm_append_box(bm_cap,   (+4.04, sy_c + dy_s * 0.084, z0 + 0.470), (0.48, 0.032, 0.042), bevel=0.004)
+        bm_append_box(bm_wood,  (+4.04, sy_c + dy_s * 0.090, z0 + 0.220), (0.31, 0.018, 0.410))
+        bm_append_box(bm_brass, (+4.12, sy_c + dy_s * 0.102, z0 + 0.210), (0.022, 0.014, 0.024))
 
-    # Small Weathered Copper Utility Standpipe along Inner East Wall (bx = +4.86, by = -3.14..-2.86)
+    # Taller Weathered Copper Utility Standpipe along Inner East Wall (bx = +4.86, by = -3.14..-2.86)
     bm_append_tube_path(
         bm_cop,
-        [(+4.865, -3.14, z0 + 0.015), (+4.865, -3.14, z0 + 0.185),
-         (+4.865, -2.88, z0 + 0.185), (+4.865, -2.88, z0 + 0.015)],
-        0.014, segs=6,
+        [(+4.865, -3.14, z0 + 0.015), (+4.865, -3.14, z0 + 0.365),
+         (+4.865, -2.88, z0 + 0.365), (+4.865, -2.88, z0 + 0.015)],
+        0.016, segs=6,
     )
 
     objs.append(bm_to_obj(
@@ -2179,7 +2265,8 @@ def build_traffic_signal_and_hindering_cover(mats):
 
 def verify_manhattan_contract(objs):
     z_gnd = elev_z(0)
-    z_roof = elev_z(1)
+    z_roof1 = MANH_ELEV1_Z
+    z_roof2 = MANH_ELEV2_Z
 
     taxi_max_off = 0.0
     news_max_off = 0.0
@@ -2232,16 +2319,16 @@ def verify_manhattan_contract(objs):
                 hind_min_r = min(hind_min_r, best_r)
 
             elif o.name.startswith("Brownstones_"):
-                if wp.z > z_roof + 0.015:
-                    # Only check vertices inside the 2x2 elevated rooftop footprints
-                    in_sw = (-5.02 <= wp.x <= -2.99 and -4.02 <= wp.y <= -1.98)
-                    in_ne = ( 2.99 <= wp.x <=  5.02 and  1.98 <= wp.y <=  4.02)
-                    if in_sw or in_ne:
-                        best_r = min(
-                            math.hypot(wp.x - tile_xy(gx, gy, W, H)[0], wp.y - tile_xy(gx, gy, W, H)[1])
-                            for gx, gy in ELEV_TILES
-                        )
-                        roof_min_r = min(roof_min_r, best_r)
+                in_sw_upper = (-5.02 <= wp.x <= -4.01 and -4.02 <= wp.y <= -1.98)
+                in_sw_lower = (-3.99 <= wp.x <= -2.99 and -4.02 <= wp.y <= -1.98)
+                in_ne = (2.99 <= wp.x <= 5.02 and 1.98 <= wp.y <= 4.02)
+                above_deck = (in_sw_upper and wp.z > z_roof2 + 0.015) or ((in_sw_lower or in_ne) and wp.z > z_roof1 + 0.015)
+                if above_deck:
+                    best_r = min(
+                        math.hypot(wp.x - tile_xy(gx, gy, W, H)[0], wp.y - tile_xy(gx, gy, W, H)[1])
+                        for gx, gy in ELEV_TILES
+                    )
+                    roof_min_r = min(roof_min_r, best_r)
 
             elif o.name.startswith("SEWall_"):
                 se_wall_max_z = max(se_wall_max_z, wp.z)
@@ -2261,7 +2348,7 @@ def verify_manhattan_contract(objs):
     print(f"[QA CHECK] NW Art-Deco adj tile (0,1)/(2,0) min r = {nw_bldg_adj_min_r:.3f} (>= 0.420)")
     print(f"[QA CHECK] Low Hindering Cover max Z={hind_max_z - z_gnd:.3f} (<= 0.340), min center r={hind_min_r:.3f} (>= 0.280)")
     print(f"[QA CHECK] Brownstone Roof Props min center r     = {roof_min_r:.3f} (>= 0.360)")
-    print(f"[QA CHECK] SE Corner Wall max Z={se_wall_max_z:.3f} (<= 0.340), min tile center r={se_wall_min_r:.3f} (>= 0.350)")
+    print(f"[QA CHECK] SE Corner Wall max Z={se_wall_max_z:.3f} (<= 0.640), min tile center r={se_wall_min_r:.3f} (>= 0.350)")
     print(f"[QA CHECK] South Plinth Frame max Z               = {south_frame_max_z:.3f} (<= 0.065)")
 
     assert taxi_max_off <= 0.480, f"Yellow Cab spills outside tile (2,4): {taxi_max_off:.3f}"
@@ -2271,7 +2358,7 @@ def verify_manhattan_contract(objs):
     assert (hind_max_z - z_gnd) <= 0.340, f"Hindering cover too tall: {hind_max_z - z_gnd:.3f}"
     assert hind_min_r >= 0.280, f"Hindering cover encroaches tile center: {hind_min_r:.3f}"
     assert roof_min_r >= 0.360, f"Brownstone rooftop prop encroaches center: {roof_min_r:.3f}"
-    assert se_wall_max_z <= 0.340, f"SE low corner wall too tall: {se_wall_max_z:.3f}"
+    assert se_wall_max_z <= 0.640, f"SE corner wall too tall: {se_wall_max_z:.3f}"
     assert se_wall_min_r >= 0.350, f"SE corner wall encroaches tile center: {se_wall_min_r:.3f}"
     assert south_frame_max_z <= 0.065, f"South plinth frame too tall: {south_frame_max_z:.3f}"
 

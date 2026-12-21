@@ -473,13 +473,15 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
 
   it('enforces Hero-Tabletop elevated-rim Line of Sight rules', () => {
     const state = createInitialGameState('hotseat', 'manhattan');
-    // Manhattan SW brownstone rooftop: (0,6),(1,6),(0,7),(1,7) are elevated (elev=1)
-    // Interior elevated (0,6) shooting East down to sidewalk (3,6) crosses elevated (1,6) -> BLOCKED!
-    expect(checkLineOfSight(state, { x: 0, y: 6 }, { x: 3, y: 6 }).clear).toBe(false);
-    // Rim elevated (1,6) shooting East down to sidewalk (3,6) -> CLEAR!
-    expect(checkLineOfSight(state, { x: 1, y: 6 }, { x: 3, y: 6 }).clear).toBe(true);
-    // Rooftop-to-rooftop (0,6) to (1,6) -> CLEAR!
-    expect(checkLineOfSight(state, { x: 0, y: 6 }, { x: 1, y: 6 }).clear).toBe(true);
+    // Manhattan NE brownstone rooftop: (8,0),(9,0),(8,1),(9,1) are elevated (elev=1); SW has 2-tier roof (0,6..7)=elev 2, (1,6..7)=elev 1
+    expect(state.tiles[6][0].elevation).toBe(2);
+    expect(state.tiles[6][1].elevation).toBe(1);
+    // Interior elevated (9,0) shooting West down to street (6,0) crosses elevated (8,0) -> BLOCKED!
+    expect(checkLineOfSight(state, { x: 9, y: 0 }, { x: 6, y: 0 }).clear).toBe(false);
+    // Rim elevated (8,0) shooting West down to street (6,0) -> CLEAR!
+    expect(checkLineOfSight(state, { x: 8, y: 0 }, { x: 6, y: 0 }).clear).toBe(true);
+    // Rooftop-to-rooftop (9,0) to (8,0) -> CLEAR!
+    expect(checkLineOfSight(state, { x: 9, y: 0 }, { x: 8, y: 0 }).clear).toBe(true);
     // Ground (0,5) shooting SE across elevated (1,6) to ground (2,7) -> BLOCKED!
     expect(checkLineOfSight(state, { x: 0, y: 5 }, { x: 2, y: 7 }).clear).toBe(false);
     // Diagonal vertex LoS: single flanking blocking newsstand at (6,1) with open (5,2) -> CLEAR (symmetric)!
@@ -688,15 +690,15 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
     const doom = getFigure(state, 'villain_doom_1')!;
     const spidey = getFigure(state, 'hero_spiderman_1')!; // Leap/Climb
 
-    // Thor at (0,6) [elev=1] knocks Doom at (1,6) [elev=1] East off SW brownstone rooftop onto (2,6)/(3,6) [elev=0] -> Rooftop Fall +1!
-    thor.pos = { x: 0, y: 6 };
-    doom.pos = { x: 1, y: 6 };
+    // Thor at (8,0) [elev=1] knocks Doom at (8,1) [elev=1] South off NE brownstone rooftop onto (8,2)/(8,3) [elev=0] -> Rooftop Fall +1!
+    thor.pos = { x: 8, y: 0 };
+    doom.pos = { x: 8, y: 1 };
     const kbEvts = resolveAttack(state, thor.instanceId, doom.instanceId, {
       isRanged: false,
       rng: sequenceRng([0.55, 0.55]), // 4+4+12=20 vs 18 HIT
     });
     expect(kbEvts[0].knockbackFall).toBe(true);
-    expect(doom.pos).toEqual({ x: 3, y: 6 });
+    expect(doom.pos).toEqual({ x: 8, y: 3 });
     expect(kbEvts[0].clicksDealt).toBe(4); // (3+1+1=5) - 2 Invuln = 3 + 1 Fall = 4!
 
     // Hindering movement stops grounded walkers (Doctor Doom, boot) but NOT Winged Flyers (Thor) or Leap/Climb (Spidey)!

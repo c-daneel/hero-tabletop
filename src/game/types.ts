@@ -243,8 +243,10 @@ export interface MapDefinition {
   width: number;
   height: number;
   elevated: Array<[number, number]>;
-  /** Optional Level-2 elevated summit tiles (elevation = 2, y = 0.90) */
+  /** Optional Level-2 elevated summit tiles (elevation = 2, default y = 0.90) */
   elevated2?: Array<[number, number]>;
+  /** Optional custom world-Y heights for elevation levels [0, 1, 2] (defaults to [0, 0.45, 0.90]) */
+  elevHeights?: [number, number, number];
   blocking: Array<[number, number, 'van' | 'pillar']>;
   hindering: Array<[number, number, number?]>;
   /** Optional recessed molten lava / void / abyss / crevasse / canyon chasm tiles (impassable to walkers; Flyers/Leap/Phasing cross over!) */

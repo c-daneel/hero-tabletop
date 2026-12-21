@@ -1373,7 +1373,9 @@
       id: 'manhattan', name: 'Downtown Manhattan', shortName: 'Manhattan', sizeLabel: '10×8 • Std',
       tagline: 'Full-3D Midtown 4-way cross-street — corner brick brownstones, Art-Deco limestone facade, subway entrance, Yellow Cab & newsstands!',
       theme: 'manhattan', trimColor: '#c29848', dioramaModel: 'diorama_manhattan', width: 10, height: 8,
-      elevated: [[0,6],[1,6],[0,7],[1,7],[8,0],[9,0],[8,1],[9,1]],
+      elevHeights: [0, 0.72, 1.00],
+      elevated: [[1,6],[1,7],[8,0],[9,0],[8,1],[9,1]],
+      elevated2: [[0,6],[0,7]],
       blocking: [[0,0,'pillar'],[1,0,'pillar'],[1,1,'pillar'],[2,4,'van'],[2,5,'pillar'],[6,1,'pillar'],[6,6,'pillar']],
       hindering: [[2,0],[3,2],[0,5],[3,5],[3,6],[8,2],[7,2],[7,5],[8,5],[9,5]],
       heroSpawns: [['hero_thor',4,7],['hero_ironman',5,7],['hero_spiderman',3,7]],
@@ -4428,7 +4430,12 @@
   const webLines = [];
   const slashArcs = [];
 
-  const gridToWorld = (c, elev = 0) => ({ x: c.x - (W - 1) / 2, y: elev * ELEV_H, z: c.y - (H - 1) / 2 });
+  const getElevY = (elev = 0) => {
+    if (!elev || elev <= 0) return 0;
+    const md = MAPS[(state && state.mapId) || selectedMapId];
+    return (md && md.elevHeights && md.elevHeights[elev] != null) ? md.elevHeights[elev] : elev * ELEV_H;
+  };
+  const gridToWorld = (c, elev = 0) => ({ x: c.x - (W - 1) / 2, y: getElevY(elev), z: c.y - (H - 1) / 2 });
 
   function initRigs() {
     rigs.clear();
@@ -4618,7 +4625,7 @@
         const tile = state.tiles[gy][gx];
         if (tile.terrain !== 'elevated') continue;
         const p = gridToWorld({ x: gx, y: gy }, 0);
-        const t = intersectRayAABB(ray, p.x - 0.5, 0.0, p.z - 0.5, p.x + 0.5, tile.elev * ELEV_H + 0.02, p.z + 0.5);
+        const t = intersectRayAABB(ray, p.x - 0.5, 0.0, p.z - 0.5, p.x + 0.5, getElevY(tile.elev) + 0.02, p.z + 0.5);
         if (t !== null && t < bestTileT) {
           bestTileT = t;
           bestTileCoord = { x: gx, y: gy };
@@ -7981,7 +7988,7 @@
       const tile = state.tiles[gy]?.[gx];
       if (!tile) return null;
       const p = gridToWorld({ x: gx, y: gy }, 0);
-      const tElevY = tile.terrain === 'elevated' ? tile.elev * ELEV_H : 0;
+      const tElevY = tile.terrain === 'elevated' ? getElevY(tile.elev) : 0;
       let wx = p.x, wy = tElevY, wz = p.z;
       if (tile.terrain === 'elevated') {
         if (part === 'frontWall') { wy = tElevY * 0.45; wz = p.z + 0.46; }

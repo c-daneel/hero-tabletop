@@ -606,10 +606,19 @@ export class TabletopScene {
     await this.ensureUrlsLoaded(this.catalogUrls);
   }
 
+  public getElevationY(elevation: number): number {
+    if (elevation <= 0) return 0;
+    const mapDef = getMapDefinition(this.currentState?.mapId);
+    if (mapDef.elevHeights && mapDef.elevHeights[elevation] !== undefined) {
+      return mapDef.elevHeights[elevation];
+    }
+    return elevation * ELEVATED_Y;
+  }
+
   public gridToWorld(coord: GridCoord, elevation = 0): THREE.Vector3 {
     const x = coord.x - (this.boardWidth - 1) / 2;
     const z = coord.y - (this.boardHeight - 1) / 2;
-    const y = elevation * ELEVATED_Y;
+    const y = this.getElevationY(elevation);
     return new THREE.Vector3(x, y, z);
   }
 
@@ -1267,7 +1276,7 @@ export class TabletopScene {
     if (!tile) return null;
     const p = this.gridToWorld(coord, 0);
     let wx = p.x;
-    const tileElevY = tile.terrain === 'elevated' ? tile.elevation * ELEVATED_Y : 0;
+    const tileElevY = tile.terrain === 'elevated' ? this.getElevationY(tile.elevation) : 0;
     let wy = tileElevY;
     let wz = p.z;
     if (tile.terrain === 'elevated') {
@@ -3325,7 +3334,7 @@ export class TabletopScene {
       const wz = gy - halfH;
       for (let gx = 0; gx < this.boardWidth; gx++) {
         if (row[gx].terrain !== 'elevated') continue;
-        const elevH = row[gx].elevation * ELEVATED_Y + 0.02;
+        const elevH = this.getElevationY(row[gx].elevation) + 0.02;
         const wx = gx - halfW;
         const tHit = TabletopScene.intersectRayAABB(
           ox, oy, oz, dx, dy, dz,
