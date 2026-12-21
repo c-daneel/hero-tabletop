@@ -1607,35 +1607,193 @@ export function createBattleMatTexture(
   return tex;
 }
 
+export interface WoodTablePbrMaps {
+  albedo: THREE.CanvasTexture;
+  bump: THREE.CanvasTexture;
+  roughness: THREE.CanvasTexture;
+}
+
+let cachedWoodPbr: WoodTablePbrMaps | null = null;
+
+/** High-craftsmanship hand-planed antique walnut plank tabletop PBR texture set (albedo + bump + roughness). */
+export function createWoodTablePbrMaps(): WoodTablePbrMaps {
+  if (cachedWoodPbr) return cachedWoodPbr;
+
+  const size = 1024;
+  const albCanvas = document.createElement('canvas');
+  albCanvas.width = size;
+  albCanvas.height = size;
+  const ctx = albCanvas.getContext('2d')!;
+
+  const bSize = 512;
+  const bumpCanvas = document.createElement('canvas');
+  bumpCanvas.width = bSize;
+  bumpCanvas.height = bSize;
+  const bCtx = bumpCanvas.getContext('2d')!;
+
+  const rghCanvas = document.createElement('canvas');
+  rghCanvas.width = bSize;
+  rghCanvas.height = bSize;
+  const rCtx = rghCanvas.getContext('2d')!;
+
+  // Deterministic PRNG so table wood is richly organic and identical every session
+  let seed = 48271;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+
+  // Base fill
+  ctx.fillStyle = '#311d11';
+  ctx.fillRect(0, 0, size, size);
+  bCtx.fillStyle = '#888888';
+  bCtx.fillRect(0, 0, bSize, bSize);
+  rCtx.fillStyle = '#8c8c8c';
+  rCtx.fillRect(0, 0, bSize, bSize);
+
+  const plankCount = 8;
+  const plankH = size / plankCount;
+
+  // Render 8 distinct hand-planed antique walnut & chestnut boards with staggered butt joints & knots
+  for (let p = 0; p < plankCount; p++) {
+    const y0 = Math.round(p * plankH);
+    const h = Math.round((p + 1) * plankH) - y0;
+    const baseR = 58 + Math.floor((rand() - 0.5) * 18);
+    const baseG = 35 + Math.floor((rand() - 0.5) * 11);
+    const baseB = 20 + Math.floor((rand() - 0.5) * 7);
+    const phase = rand() * Math.PI * 2;
+    const freq = 0.042 + rand() * 0.024;
+    const cathedralX = rand() * size;
+
+    // Smooth plank background gradient
+    const pGrad = ctx.createLinearGradient(0, y0, 0, y0 + h);
+    pGrad.addColorStop(0, `rgb(${Math.max(18, baseR - 12)}, ${Math.max(10, baseG - 8)}, ${Math.max(6, baseB - 5)})`);
+    pGrad.addColorStop(0.14, `rgb(${baseR + 6}, ${baseG + 4}, ${baseB + 2})`);
+    pGrad.addColorStop(0.55, `rgb(${baseR}, ${baseG}, ${baseB})`);
+    pGrad.addColorStop(0.88, `rgb(${baseR + 4}, ${baseG + 2}, ${baseB + 1})`);
+    pGrad.addColorStop(1, `rgb(${Math.max(16, baseR - 14)}, ${Math.max(9, baseG - 9)}, ${Math.max(5, baseB - 6)})`);
+    ctx.fillStyle = pGrad;
+    ctx.fillRect(0, y0, size, h);
+
+    // Subtle per-plank roughness variation (hand-rubbed beeswax satin sheen)
+    const rTone = 112 + Math.floor((rand() - 0.5) * 28);
+    rCtx.fillStyle = `rgb(${rTone},${rTone},${rTone})`;
+    rCtx.fillRect(0, Math.round(y0 * 0.5), bSize, Math.ceil(h * 0.5));
+
+    // Flowing organic cathedral wood grain ribbons
+    for (let g = 0; g < 46; g++) {
+      const gy = y0 + 2 + (g / 46) * (h - 4);
+      const dark = rand() < 0.62;
+      const alpha = dark ? 0.10 + rand() * 0.16 : 0.05 + rand() * 0.09;
+      ctx.strokeStyle = dark
+        ? `rgba(18, 9, 4, ${alpha.toFixed(3)})`
+        : `rgba(126, 82, 46, ${alpha.toFixed(3)})`;
+      ctx.lineWidth = 0.8 + rand() * 2.1;
+      ctx.beginPath();
+      const amp = 1.6 + rand() * 4.5;
+      const waveOff = rand() * Math.PI * 2;
+      for (let x = 0; x <= size; x += 24) {
+        const distK = Math.abs(x - cathedralX);
+        const swell = Math.exp(-(distK * distK) / (150 * 150)) * (gy - (y0 + h * 0.5)) * 0.16;
+        const wy = gy + Math.sin(x * freq * 0.16 + phase + waveOff) * amp + swell;
+        if (x === 0) ctx.moveTo(x, wy);
+        else ctx.lineTo(x, wy);
+      }
+      ctx.stroke();
+
+      // Mirror fine wood grain grooves into bump & roughness maps
+      if (g % 2 === 0) {
+        bCtx.strokeStyle = dark ? 'rgba(65,65,65,0.22)' : 'rgba(185,185,185,0.16)';
+        bCtx.lineWidth = 1;
+        bCtx.beginPath();
+        bCtx.moveTo(0, gy * 0.5);
+        bCtx.lineTo(bSize, (gy + Math.sin(waveOff) * 2) * 0.5);
+        bCtx.stroke();
+      }
+    }
+
+    // Fine wood pores & micro-scratches
+    for (let s = 0; s < 90; s++) {
+      const sx = rand() * size;
+      const sy = y0 + 2 + rand() * (h - 4);
+      const sl = 18 + rand() * 68;
+      ctx.fillStyle = rand() < 0.7 ? 'rgba(14, 7, 3, 0.24)' : 'rgba(142, 96, 56, 0.12)';
+      ctx.fillRect(sx, sy, sl, 1 + rand() * 1.1);
+    }
+
+    // Realistic organic wood knot on half the planks
+    if (rand() < 0.55) {
+      const kx = 90 + rand() * (size - 180);
+      const ky = y0 + h * (0.28 + rand() * 0.44);
+      const krx = 16 + rand() * 14;
+      const kry = 6 + rand() * 5;
+      for (let ring = 4; ring >= 1; ring--) {
+        ctx.fillStyle = ring === 1 ? 'rgba(16, 8, 4, 0.75)' : `rgba(28, 15, 8, ${(0.18 + (4 - ring) * 0.08).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.ellipse(kx, ky, krx * (ring / 4), kry * (ring / 4), 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      bCtx.fillStyle = 'rgba(42,42,42,0.45)';
+      bCtx.beginPath();
+      bCtx.ellipse(kx * 0.5, ky * 0.5, krx * 0.35, kry * 0.35, 0, 0, Math.PI * 2);
+      bCtx.fill();
+    }
+
+    // Staggered vertical plank butt-joint + tiny antique brass/ebony peg dowels
+    const jointX = Math.round(((p * 337 + 160) % (size - 160)) + 80);
+    ctx.fillStyle = 'rgba(11, 5, 2, 0.72)';
+    ctx.fillRect(jointX, y0, 2.5, h);
+    ctx.fillStyle = 'rgba(128, 86, 50, 0.22)';
+    ctx.fillRect(jointX + 2.5, y0, 2, h);
+    bCtx.fillStyle = '#202020';
+    bCtx.fillRect(jointX * 0.5, y0 * 0.5, 2, h * 0.5);
+    rCtx.fillStyle = '#e0e0e0';
+    rCtx.fillRect(jointX * 0.5, y0 * 0.5, 2, h * 0.5);
+
+    // Subtle wooden peg dowels beside butt joint
+    for (const dxPeg of [-11, 12]) {
+      for (const dyFrac of [0.28, 0.72]) {
+        ctx.fillStyle = 'rgba(20, 10, 5, 0.75)';
+        ctx.beginPath();
+        ctx.arc(jointX + dxPeg, y0 + h * dyFrac, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Crisp horizontal bevel seam between planks
+    ctx.fillStyle = 'rgba(10, 5, 2, 0.85)';
+    ctx.fillRect(0, y0, size, 3);
+    ctx.fillStyle = 'rgba(138, 92, 54, 0.22)';
+    ctx.fillRect(0, y0 + 3, size, 2);
+    bCtx.fillStyle = '#141414';
+    bCtx.fillRect(0, Math.round(y0 * 0.5), bSize, 2);
+    bCtx.fillStyle = '#c8c8c8';
+    bCtx.fillRect(0, Math.round(y0 * 0.5) + 2, bSize, 1);
+    rCtx.fillStyle = '#ececec';
+    rCtx.fillRect(0, Math.round(y0 * 0.5), bSize, 2);
+  }
+
+  const setupTex = (canvas: HTMLCanvasElement, isSrgb: boolean) => {
+    const t = new THREE.CanvasTexture(canvas);
+    if (isSrgb) t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(3, 2.5);
+    t.anisotropy = 8;
+    t.needsUpdate = true;
+    return t;
+  };
+
+  cachedWoodPbr = {
+    albedo: setupTex(albCanvas, true),
+    bump: setupTex(bumpCanvas, false),
+    roughness: setupTex(rghCanvas, false),
+  };
+  cachedWoodTex = cachedWoodPbr.albedo;
+  return cachedWoodPbr;
+}
+
 /** Procedural rich walnut tabletop wood texture surrounding the Hero-Tabletop battle mat. */
 export function createWoodTableTexture(): THREE.CanvasTexture {
-  if (cachedWoodTex) return cachedWoodTex;
-  const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 512;
-  const ctx = canvas.getContext('2d')!;
-
-  ctx.fillStyle = '#2d1c12';
-  ctx.fillRect(0, 0, 512, 512);
-
-  for (let y = 0; y < 512; y += 2) {
-    const wave = Math.sin(y * 0.045) * 10 + Math.sin(y * 0.13) * 4;
-    const tone = 34 + Math.floor(Math.sin((y + wave) * 0.09) * 11);
-    ctx.fillStyle = `rgb(${tone + 18}, ${tone}, ${Math.max(10, tone - 12)})`;
-    ctx.fillRect(0, y, 512, 2);
-  }
-  // Fine darker wood grain streaks
-  for (let i = 0; i < 140; i++) {
-    const y = Math.random() * 512;
-    ctx.fillStyle = 'rgba(15, 8, 4, 0.22)';
-    ctx.fillRect(0, y, 512, 1 + Math.random() * 2);
-  }
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(4, 3);
-  cachedWoodTex = tex;
-  return tex;
+  return createWoodTablePbrMaps().albedo;
 }

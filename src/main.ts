@@ -85,6 +85,7 @@ const turnTitle = document.getElementById('turn-title')!;
 const actionPipsEl = document.getElementById('action-pips')!;
 const btnEndTurn = document.getElementById('btn-end-turn') as HTMLButtonElement;
 const btnTopCards = document.getElementById('btn-top-cards') as HTMLButtonElement;
+const btnHudScenery = document.getElementById('btn-hud-scenery') as HTMLButtonElement;
 const btnCamMode = document.getElementById('btn-cam-mode') as HTMLButtonElement;
 const btnMute = document.getElementById('btn-mute') as HTMLButtonElement;
 const btnResetCam = document.getElementById('btn-reset-cam') as HTMLButtonElement;
@@ -141,6 +142,7 @@ const btnEnemyAiToggle = document.getElementById('btn-enemy-ai-toggle') as HTMLB
 const btnEnemyReroll = document.getElementById('btn-enemy-reroll') as HTMLButtonElement;
 const btnStageHero = document.getElementById('btn-stage-hero') as HTMLButtonElement;
 const btnAutoRotate = document.getElementById('btn-autorotate') as HTMLButtonElement;
+const btnScenery = document.getElementById('btn-scenery') as HTMLButtonElement;
 const studio3dStage = document.getElementById('studio-3d-stage')!;
 const studioStagePill = document.getElementById('studio-stage-pill')!;
 const cardHandFan = document.getElementById('card-hand-fan')!;
@@ -170,6 +172,14 @@ const btnVictoryMenu = document.getElementById('btn-victory-menu') as HTMLButton
 // ---------------------------------------------------------------------------
 
 const tabletop = new TabletopScene(viewportEl);
+let sceneryEnabled = (() => {
+  try {
+    return window.localStorage.getItem('ht_scenery') !== '0';
+  } catch {
+    return true;
+  }
+})();
+tabletop.setSceneryEnabled(sceneryEnabled);
 let selectedMapId: MapId = INITIAL_UI_MAP_ID;
 let heroPointLimit = DEFAULT_TEAM_POINTS;
 let villainPointLimit = DEFAULT_TEAM_POINTS;
@@ -1641,6 +1651,28 @@ function syncAutoRotateButton(): void {
   btnAutoRotate.textContent = on ? '⟳ Auto' : '⏸ Auto';
 }
 
+function syncSceneryButtons(): void {
+  btnScenery.classList.toggle('active', sceneryEnabled);
+  btnScenery.textContent = sceneryEnabled ? '🕯️ Room' : '🪵 Table';
+  btnScenery.title = sceneryEnabled
+    ? 'Cozy Library Room Scenery ON (click to switch to clean table only)'
+    : 'Cozy Library Room Scenery OFF (click to enable dimly lit library room)';
+  btnHudScenery.classList.toggle('active', sceneryEnabled);
+  btnHudScenery.title = btnScenery.title;
+}
+
+function setSceneryPreference(enabled: boolean): void {
+  sceneryEnabled = enabled;
+  tabletop.setSceneryEnabled(enabled);
+  try {
+    window.localStorage.setItem('ht_scenery', enabled ? '1' : '0');
+  } catch {
+    // ignore storage errors
+  }
+  syncSceneryButtons();
+}
+syncSceneryButtons();
+
 function drawArenaBlueprint(mapId: MapId): void {
   const m = getMapDefinition(mapId);
   const ctx = arenaBlueprintCanvas.getContext('2d');
@@ -1856,6 +1888,8 @@ function setStudioStep(step: 'heroes' | 'arena'): void {
 
   btnStageHero.textContent = isArena ? '🏙️ 3D' : '🧍 3D';
   btnStageHero.title = isArena ? 'Reset 3D Arena camera' : 'Reset 3D Hero angle';
+  btnScenery.classList.toggle('hidden', !isArena);
+  syncSceneryButtons();
 
   if (isArena) {
     renderMapPicker();
@@ -2540,6 +2574,14 @@ btnAutoRotate.onclick = () => {
   sound.playUiSelect();
   updateStudio3DStage();
 };
+btnScenery.onclick = () => {
+  setSceneryPreference(!sceneryEnabled);
+  sound.playUiSelect();
+};
+btnHudScenery.onclick = () => {
+  setSceneryPreference(!sceneryEnabled);
+  sound.playUiSelect();
+};
 
 btnHandPrev.onclick = () => {
   setFocusedCardIndex(focusedCardIdx - 1);
@@ -2818,6 +2860,7 @@ window.addEventListener('keydown', (e) => {
     reachable: Array.from(activeReachable.keys()),
     targets: Array.from(validTargetIds),
     showcase: tabletop.getShowcaseState(),
+    sceneryEnabled,
     studioStep,
     focusedCardId: ALL_ROSTER_IDS[focusedCardIdx],
     aiDynamicEnemy,
@@ -2849,6 +2892,14 @@ window.addEventListener('keydown', (e) => {
   figureToClient: (figId: string) => tabletop.projectFigureToClient(figId),
   setShowcaseView: (yaw: number, pitch: number, dist: number, pivotY = 1.05, centerYRatio?: number) =>
     tabletop.setShowcaseView(yaw, pitch, dist, pivotY, centerYRatio),
+  setSceneryEnabled: (enabled: boolean) => setSceneryPreference(enabled),
+  setArenaCamera: (yaw: number, pitch: number, dist: number) => {
+    tabletop.orbitArenaPreview(yaw - 0.28, pitch - 0.66);
+    tabletop.zoomArenaPreview(dist - 15.2);
+  },
+  setMatchCamera: (px: number, py: number, pz: number, tx = 0, ty = 0.25, tz = 0) => {
+    tabletop.setMatchCameraPosition(px, py, pz, tx, ty, tz);
+  },
 };
 
 btnPresetClassic.onclick = () => {

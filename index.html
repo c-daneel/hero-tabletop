@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23111827' stroke='%23facc15' stroke-width='3'/><text x='16' y='22' text-anchor='middle' font-size='16' font-weight='900' fill='%23facc15' font-family='sans-serif'>H</text></svg>" />
     <title>HERO-TABLETOP — Living 3D Tabletop</title>
   </head>
   <body>
@@ -26,6 +27,7 @@
           <div class="team-strip villains" id="villains-strip"></div>
           <div class="util-buttons">
             <button id="btn-top-cards" class="btn btn-icon" title="Inspect Hero-Tabletop Character Cards">🃏</button>
+            <button id="btn-hud-scenery" class="btn btn-icon active" title="Toggle Cozy Library Scenery">🕯️</button>
             <button id="btn-cam-mode" class="btn btn-icon active" title="Toggle Wizard's Chess Clash Camera">🎥</button>
             <button id="btn-mute" class="btn btn-icon active" title="Toggle Tabletop Audio">🔊</button>
             <button id="btn-reset-cam" class="btn btn-icon" title="Reset Camera (R)">↺</button>
@@ -88,6 +90,7 @@
             <div class="studio-stage-toggle">
               <button id="btn-stage-hero" class="preset-chip active" title="Reset 3D view angle">🧍 3D</button>
               <button id="btn-autorotate" class="preset-chip active" title="Toggle Auto-Rotate">⟳ Auto</button>
+              <button id="btn-scenery" class="preset-chip active hidden" title="Toggle Cozy Library Room Scenery">🕯️ Room</button>
               <span id="hero-step-presets" class="squad-presets">
                 <button id="btn-preset-classic" class="preset-chip">Classic</button>
                 <button id="btn-preset-wave2" class="preset-chip">Wave 2</button>

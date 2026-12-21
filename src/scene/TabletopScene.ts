@@ -3,7 +3,8 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { sound } from '../audio/sound';
-import { createBattleMatTexture, createWoodTableTexture, type BaseDialModifiers } from './dialTexture';
+import { createBattleMatTexture, createWoodTablePbrMaps, type BaseDialModifiers } from './dialTexture';
+import { CozyLibraryScenery } from './libraryScenery';
 import { MiniatureRig } from './MiniatureRig';
 import { checkLineOfSight, faceToward, getBlueprint, getFigure } from '../game/engine';
 import { ALL_DIORAMA_MODEL_IDS, getMapDefinition, resolveTilePropMesh } from '../game/map';
@@ -82,6 +83,8 @@ export class TabletopScene {
   private readonly pointer = new THREE.Vector2();
 
   private readonly boardGroup = new THREE.Group();
+  private readonly libraryScenery = new CozyLibraryScenery();
+  private sceneryEnabled = true;
   private readonly overlayGroup = new THREE.Group();
   private readonly fxGroup = new THREE.Group();
   private readonly figuresGroup = new THREE.Group();
@@ -117,7 +120,10 @@ export class TabletopScene {
   private readonly pathMarkers: THREE.Mesh[] = [];
   private readonly losGroup = new THREE.Group();
   private readonly hoverTileMesh: THREE.Mesh;
+  private hemiLight!: THREE.HemisphereLight;
   private keyLight!: THREE.DirectionalLight;
+  private studioFillLight!: THREE.DirectionalLight;
+  private rimLight!: THREE.DirectionalLight;
 
   private readonly rigs = new Map<string, MiniatureRig>();
   private readonly loadedModels = new Map<string, THREE.Object3D>();
@@ -225,8 +231,8 @@ export class TabletopScene {
     this.scene.fog = new THREE.FogExp2('#0c1018', 0.015);
     this.studioEnvMap = this.createFastStudioEnvMap();
 
-    // 3. Camera & Smooth Tabletop OrbitControls (extended far plane for colossal 24x16 arenas!)
-    this.camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.35, 130);
+    // 3. Camera & Smooth Tabletop OrbitControls (extended far plane for colossal 24x16 arenas & surrounding library!)
+    this.camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.35, 165);
     this.camera.position.set(0, 9.6, 10.0);
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
@@ -254,6 +260,7 @@ export class TabletopScene {
     this.setupLighting();
 
     this.scene.add(this.boardGroup);
+    this.scene.add(this.libraryScenery.root);
     this.scene.add(this.overlayGroup);
     this.scene.add(this.figuresGroup);
     this.scene.add(this.fxGroup);
@@ -310,6 +317,7 @@ export class TabletopScene {
   private setupLighting(): void {
     // Balanced warm/cool game-room ambient so shadowed crevices & weathered diorama stone stay rich and grounded
     const hemi = new THREE.HemisphereLight('#d8e6ff', '#3a2c22', 0.92);
+    this.hemiLight = hemi;
     this.scene.add(hemi);
 
     // Warm overhead tabletop gaming lamp casting razor-crisp 2048x2048 miniature shadows (on-demand only = 0ms steady cost!)
@@ -332,15 +340,71 @@ export class TabletopScene {
 
     // Subtle opposite-side studio fill to sculpt facial planes without washing out diorama shadow contrast
     const studioFill = new THREE.DirectionalLight('#c7dcff', 0.62);
+    this.studioFillLight = studioFill;
     studioFill.position.set(6.0, 4.2, 7.0);
     this.scene.add(studioFill);
 
     // Cool comic-book rim backlight to pop painted miniature silhouettes
     const rim = new THREE.DirectionalLight('#7dd3fc', 0.95);
+    this.rimLight = rim;
     rim.position.set(6.5, 7.5, -8.5);
     this.scene.add(rim);
 
     this.boardFillLight = null;
+  }
+
+  public setSceneryEnabled(enabled: boolean): void {
+    if (this.sceneryEnabled === enabled) return;
+    this.sceneryEnabled = enabled;
+    this.syncSceneryAppearance();
+  }
+
+  public isSceneryEnabled(): boolean {
+    return this.sceneryEnabled;
+  }
+
+  private syncSceneryAppearance(): void {
+    const showLibrary = !this.showcaseBpId && this.sceneryEnabled;
+    this.libraryScenery.root.visible = showLibrary;
+
+    const maxDim = Math.max(8, this.boardWidth, this.boardHeight);
+    const boardScale = Math.max(this.boardWidth / 10, this.boardHeight / 8);
+
+    if (showLibrary) {
+      // Cozy dimly-lit candlelit library atmosphere (keeps tabletop diorama heroically crisp while walls sit in warm depth!)
+      this.scene.background = new THREE.Color('#110a06');
+      if (this.scene.fog instanceof THREE.FogExp2) {
+        this.scene.fog.color.set('#160d08');
+        this.scene.fog.density = Math.min(0.0155, 0.21 / maxDim);
+      }
+      this.hemiLight.color.set('#ffdfb4');
+      this.hemiLight.groundColor.set('#28160c');
+      this.hemiLight.intensity = 0.78;
+      this.keyLight.color.set('#ffecd2');
+      this.keyLight.intensity = 2.38;
+      this.studioFillLight.color.set('#ffd29e');
+      this.studioFillLight.intensity = 0.48;
+      this.rimLight.color.set('#94b8e6');
+      this.rimLight.intensity = 0.68;
+      this.controls.maxDistance = Math.min(Math.max(24.0, 20.0 * boardScale), this.libraryScenery.getRoomSafeMaxDist());
+    } else {
+      // Crisp dark studio void (Scenery OFF or Screen 1 Hero Pedestal)
+      this.scene.background = new THREE.Color('#0c1018');
+      if (this.scene.fog instanceof THREE.FogExp2) {
+        this.scene.fog.color.set('#0c1018');
+        this.scene.fog.density = Math.min(0.015, 0.15 / maxDim);
+      }
+      this.hemiLight.color.set('#d8e6ff');
+      this.hemiLight.groundColor.set('#3a2c22');
+      this.hemiLight.intensity = 0.92;
+      this.keyLight.color.set('#fff3df');
+      this.keyLight.intensity = 2.55;
+      this.studioFillLight.color.set('#c7dcff');
+      this.studioFillLight.intensity = 0.62;
+      this.rimLight.color.set('#7dd3fc');
+      this.rimLight.intensity = 0.95;
+      this.controls.maxDistance = Math.max(26.0, 22.0 * boardScale);
+    }
   }
 
   public markShadowsDirty(): void {
@@ -675,21 +739,87 @@ export class TabletopScene {
     const isDiorama = Boolean(mapDef.dioramaModel);
     this.isDioramaBoard = isDiorama;
 
-    // 1. Rich Walnut Gaming Table Surface scaled cleanly from Small 8x6 up to Colossal 24x16 arenas
-    //    For Full-3D Dioramas, lower table top to y = -0.40 so thick diorama slabs & recessed lava/chasms sit solidly atop the wood!
-    const woodTex = createWoodTableTexture();
-    const tableW = Math.max(24, state.width + 14);
-    const tableD = Math.max(18, state.height + 10);
-    const tableGeo = new THREE.BoxGeometry(tableW, 0.6, tableD);
-    const tableMat = new THREE.MeshLambertMaterial({ map: woodTex });
+    // 1. Handcrafted Antique Multi-Plank Walnut Gaming Table Surface + Stepped Mahogany Molding & Brass Corner Inlays
+    //    (Displayed in BOTH Scenery OFF & Scenery ON modes so the table always feels heirloom-quality!)
+    const woodPbr = createWoodTablePbrMaps();
+    const tableW = Math.max(18.5, state.width + 9.5);
+    const tableD = Math.max(15.0, state.height + 8.2);
+    const tableThick = 0.56;
+    const tableTopY = isDiorama ? -0.40 : -0.12;
+    const repX = Math.max(1.4, tableW / 10.5);
+    const repZ = Math.max(1.1, tableD / 10.5);
+    woodPbr.albedo.repeat.set(repX, repZ);
+    woodPbr.bump.repeat.set(repX, repZ);
+    woodPbr.roughness.repeat.set(repX, repZ);
+
+    const tableGeo = new THREE.BoxGeometry(tableW, tableThick, tableD);
+    const tableMat = new THREE.MeshStandardMaterial({
+      map: woodPbr.albedo,
+      bumpMap: woodPbr.bump,
+      bumpScale: 0.045,
+      roughness: 0.92,
+      metalness: 0.0,
+      envMap: this.studioEnvMap,
+      envMapIntensity: 0.14,
+    });
     this.boardOwnedGeos.push(tableGeo);
     this.boardOwnedMats.push(tableMat);
     const tableMesh = new THREE.Mesh(tableGeo, tableMat);
-    tableMesh.position.set(0, isDiorama ? -0.70 : -0.42, 0);
+    tableMesh.position.set(0, tableTopY - tableThick * 0.5, 0);
     tableMesh.receiveShadow = isDiorama;
     tableMesh.matrixAutoUpdate = false;
     tableMesh.updateMatrix();
     this.boardGroup.add(tableMesh);
+
+    // Sculpted beveled dark-mahogany outer rim molding & antique-brass corner brackets around the walnut table
+    const rimWoodMat = new THREE.MeshStandardMaterial({
+      color: '#26150c',
+      roughness: 0.66,
+      metalness: 0.03,
+      envMap: this.studioEnvMap,
+      envMapIntensity: 0.24,
+    });
+    const rimBrassMat = new THREE.MeshStandardMaterial({
+      color: '#c79a40',
+      roughness: 0.30,
+      metalness: 0.84,
+      envMap: this.studioEnvMap,
+      envMapIntensity: 0.92,
+    });
+    this.boardOwnedMats.push(rimWoodMat, rimBrassMat);
+
+    const moldingH = tableThick + 0.07;
+    const moldingW = 0.38;
+    const nsMoldGeo = new THREE.BoxGeometry(tableW + moldingW * 2, moldingH, moldingW);
+    const ewMoldGeo = new THREE.BoxGeometry(moldingW, moldingH, tableD - 0.06);
+    const cornerGeo = new THREE.BoxGeometry(0.66, moldingH + 0.025, 0.66);
+    this.boardOwnedGeos.push(nsMoldGeo, ewMoldGeo, cornerGeo);
+
+    for (const sz of [-1, 1]) {
+      const m = new THREE.Mesh(nsMoldGeo, rimWoodMat);
+      m.position.set(0, tableTopY - tableThick * 0.5 - 0.015, sz * (tableD * 0.5 + moldingW * 0.5 - 0.02));
+      m.matrixAutoUpdate = false;
+      m.updateMatrix();
+      this.boardGroup.add(m);
+    }
+    for (const sx of [-1, 1]) {
+      const m = new THREE.Mesh(ewMoldGeo, rimWoodMat);
+      m.position.set(sx * (tableW * 0.5 + moldingW * 0.5 - 0.02), tableTopY - tableThick * 0.5 - 0.015, 0);
+      m.matrixAutoUpdate = false;
+      m.updateMatrix();
+      this.boardGroup.add(m);
+      for (const sz of [-1, 1]) {
+        const cb = new THREE.Mesh(cornerGeo, rimBrassMat);
+        cb.position.set(sx * (tableW * 0.5 + 0.08), tableTopY - tableThick * 0.5 - 0.01, sz * (tableD * 0.5 + 0.08));
+        cb.matrixAutoUpdate = false;
+        cb.updateMatrix();
+        this.boardGroup.add(cb);
+      }
+    }
+
+    // Build / update Cozy Candlelit Library Study Room scaled around this board & table
+    this.libraryScenery.rebuildForBoard(state.width, state.height, tableW, tableD, tableTopY, this.studioEnvMap);
+    this.syncSceneryAppearance();
 
     if (isDiorama && mapDef.dioramaModel) {
       // FULL-3D SCULPTED DIORAMA BOARD (Unified sculpted terrain, recessed lava, bridges, stairs & perimeter landmarks!)
@@ -1042,6 +1172,13 @@ export class TabletopScene {
     return { tx: t.x, ty: t.y, tz: t.z, px: p.x, py: p.y, pz: p.z, dist: p.distanceTo(t) };
   }
 
+  public setMatchCameraPosition(px: number, py: number, pz: number, tx = 0, ty = 0.25, tz = 0): void {
+    this.camOverride = null;
+    this.camera.position.set(px, py, pz);
+    this.controls.target.set(tx, ty, tz);
+    this.controls.update();
+  }
+
   /**
    * Enters or exits the pre-game Hero-Tabletop Showcase Turntable mode.
    * When blueprintId is set, displays the real sculpted 3D Hero-Tabletop miniature
@@ -1071,6 +1208,7 @@ export class TabletopScene {
       this.figuresGroup.visible = true;
       this.fxGroup.visible = true;
       this.losGroup.visible = true;
+      this.syncSceneryAppearance();
       this.markShadowsDirty();
       if (this.arenaPreviewPane) {
         this.controls.enabled = false;
@@ -1150,6 +1288,7 @@ export class TabletopScene {
     this.fxGroup.visible = false;
     this.losGroup.visible = false;
     this.showcaseGroup.visible = true;
+    this.syncSceneryAppearance();
     this.keyLight.castShadow = false;
     this.controls.enabled = false;
     this.camOverride = null;
@@ -3482,6 +3621,11 @@ export class TabletopScene {
         this.applyArenaPreviewCamera();
       }
 
+      // Update cozy library candle flicker & drifting dust motes when visible
+      if (this.libraryScenery.root.visible) {
+        this.libraryScenery.update(elapsed);
+      }
+
       // Update all articulated miniatures (and detect active motion for on-demand shadow refresh!)
       let hasActiveMotion = false;
       for (const rig of this.rigs.values()) {
@@ -3661,6 +3805,7 @@ export class TabletopScene {
     this.showcaseRigCache.clear();
     for (const rig of this.rigs.values()) rig.dispose();
     this.rigs.clear();
+    this.libraryScenery.disposeContent();
     this.studioEnvMap?.dispose();
     this.dracoLoader.dispose();
     this.controls.dispose();

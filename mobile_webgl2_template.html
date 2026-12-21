@@ -41,6 +41,7 @@
       <div class="flex items-center gap-1.5 shrink-0">
         <button id="btn-end-turn" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] active:scale-95 transition">End Turn</button>
         <button id="btn-log-toggle" class="px-2 py-1 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]" title="Battle Log">Log</button>
+        <button id="btn-m-hud-scenery" class="px-2 py-1 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--warning)] border border-[var(--warning)]" title="Toggle Cozy Library Scenery">🕯️</button>
         <button id="btn-cam-toggle" class="px-2 py-1 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--primary)]" title="Clash Camera">Cam</button>
         <button id="btn-mute" class="px-2 py-1 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]" title="Sound">🔊</button>
         <button id="btn-menu" class="px-2 py-1 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]" title="Menu">☰</button>
@@ -119,13 +120,14 @@
       <div class="flex items-center gap-1 shrink-0">
         <button id="btn-m-stage-hero" class="px-1.5 py-0.5 rounded-full text-xs font-bold bg-[var(--secondary)] text-[var(--warning)] border border-[var(--warning)] active:scale-95" title="Reset 3D view">3D</button>
         <button id="btn-m-autorotate" class="px-1.5 py-0.5 rounded-full text-xs font-bold bg-[var(--secondary)] text-[var(--warning)] border border-[var(--warning)] active:scale-95" title="Toggle Auto-Rotate">⟳ Auto</button>
+        <button id="btn-m-scenery" class="hidden px-1.5 py-0.5 rounded-full text-xs font-bold bg-[var(--secondary)] text-[var(--warning)] border border-[var(--warning)] active:scale-95" title="Toggle Cozy Library Scenery">🕯️ Room</button>
         <div id="m-hero-presets" class="flex items-center gap-1">
           <button id="btn-m-classic" class="px-1.5 py-0.5 rounded-full text-xs font-bold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] active:scale-95">Classic</button>
           <button id="btn-m-wave2" class="px-1.5 py-0.5 rounded-full text-xs font-bold bg-[var(--secondary)] text-[var(--warning)] border border-[var(--border)] active:scale-95">Wave 2</button>
           <button id="btn-m-xmen" class="px-1.5 py-0.5 rounded-full text-xs font-bold bg-[var(--secondary)] text-[#60a5fa] border border-[var(--border)] active:scale-95">X-Men</button>
           <button id="btn-m-random" class="px-1 py-0.5 rounded-full text-xs font-bold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] active:scale-95" title="Random Squads">🎲</button>
         </div>
-        <button id="btn-m-back-heroes" class="hidden px-2 py-0.5 rounded-full text-xs font-extrabold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] active:scale-95">← Edit Squads</button>
+        <button id="btn-m-back-heroes" class="hidden px-2 py-0.5 rounded-full text-xs font-extrabold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] active:scale-95 whitespace-nowrap">← Squads</button>
       </div>
     </div>
 
@@ -3335,16 +3337,19 @@
       this.addQuad(p[0], p[1], p[5], p[4], rgb, matType); // -Y
     }
     addCylinder(cx, y0, y1, rBot, rTop, segs, hex, matType = 0) {
+      this.addCylinderAt(cx, 0, y0, y1, rBot, rTop, segs, hex, matType);
+    }
+    addCylinderAt(cx, cz, y0, y1, rBot, rTop, segs, hex, matType = 0) {
       const rgb = hexToRGB255(hex);
       for (let i = 0; i < segs; i++) {
         const a0 = (i / segs) * Math.PI * 2;
         const a1 = ((i + 1) / segs) * Math.PI * 2;
         const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
-        const b0 = [cx + s0 * rBot, y0, c0 * rBot], b1 = [cx + s1 * rBot, y0, c1 * rBot];
-        const t0 = [cx + s0 * rTop, y1, c0 * rTop], t1 = [cx + s1 * rTop, y1, c1 * rTop];
+        const b0 = [cx + s0 * rBot, y0, cz + c0 * rBot], b1 = [cx + s1 * rBot, y0, cz + c1 * rBot];
+        const t0 = [cx + s0 * rTop, y1, cz + c0 * rTop], t1 = [cx + s1 * rTop, y1, cz + c1 * rTop];
         this.addQuad(b0, b1, t1, t0, rgb, matType);
-        this.addTri([cx, y1, 0], t0, t1, rgb, matType);
-        this.addTri([cx, y0, 0], b1, b0, rgb, matType);
+        this.addTri([cx, y1, cz], t0, t1, rgb, matType);
+        this.addTri([cx, y0, cz], b1, b0, rgb, matType);
       }
     }
     addDiamond(cx, cy, cz, rx, ry, rz, hex, matType = 0) {
@@ -3490,12 +3495,12 @@
   let showcasePanX = 0, showcasePanY = 0, showcasePanZ = 0;
   let showcaseAutoRotate = true;
 
-  // Textured Unit Quad (Y=0 plane, CCW upward normal +Y, UV 0..1)
-  function createTexturedPlane(w, h) {
+  // Textured Quad Builders (Horizontal Y=0 plane or Vertical Wall facing +Z, custom UV repeat!)
+  function createTexturedPlane(w, h, repU = 1, repV = 1) {
     const hw = w * 0.5, hh = h * 0.5;
     const pos = new Float32Array([-hw, 0, -hh, -hw, 0, hh, hw, 0, hh, hw, 0, -hh]);
     const norm = new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]);
-    const uv = new Float32Array([0, 0, 0, 1, 1, 1, 1, 0]);
+    const uv = new Float32Array([0, 0, 0, repV, repU, repV, repU, 0]);
     const idx = new Uint16Array([0, 1, 2, 0, 2, 3]);
     const vao = gl.createVertexArray();
     gl.bindVertexArray(vao);
@@ -3517,7 +3522,32 @@
     return { vao, count: 6, posBuf, normBuf, uvBuf, idxBuf: ib };
   }
 
-  const walnutTablePlane = createTexturedPlane(46, 36);
+  function createVerticalTexturedWall(w, h, repU = 1, repV = 1) {
+    const hw = w * 0.5, hh = h * 0.5;
+    const pos = new Float32Array([-hw, hh, 0, -hw, -hh, 0, hw, -hh, 0, hw, hh, 0]);
+    const norm = new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]);
+    const uv = new Float32Array([0, 0, 0, repV, repU, repV, repU, 0]);
+    const idx = new Uint16Array([0, 1, 2, 0, 2, 3]);
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    const bindArr = (loc, data, size) => {
+      const b = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+      return b;
+    };
+    const posBuf = bindArr(0, pos, 3);
+    const normBuf = bindArr(1, norm, 3);
+    const uvBuf = bindArr(2, uv, 2);
+    const ib = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    return { vao, count: 6, posBuf, normBuf, uvBuf, idxBuf: ib };
+  }
+
   const unitQuad = createTexturedPlane(1, 1);
 
   // Instanced VAO for reachable tile highlight quads (1 draw call for up to 384+ tiles!)
@@ -4350,42 +4380,389 @@
   }
 
   function createWalnutTexture() {
+    // Rich 768x768 Hand-Planed Antique Multi-Plank Walnut Tabletop Texture (staggered boards, organic grain, knots & pegs!)
+    const S = 768;
     const c = document.createElement('canvas');
-    c.width = 512; c.height = 512;
+    c.width = S; c.height = S;
     const g = c.getContext('2d');
-    g.fillStyle = '#2b1a10';
-    g.fillRect(0, 0, 512, 512);
-    for (let y = 0; y < 512; y += 2) {
-      const wave = Math.sin(y * 0.045) * 10 + Math.sin(y * 0.13) * 4;
-      const tone = 34 + Math.floor(Math.sin((y + wave) * 0.085) * 11);
-      g.fillStyle = `rgb(${tone + 18}, ${tone}, ${Math.max(10, tone - 13)})`;
-      g.fillRect(0, y, 512, 2);
+    const planks = 8;
+    const ph = S / planks;
+    let seed = 42197;
+    const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    const tones = [
+      [76, 46, 26], [66, 39, 22], [86, 54, 31], [70, 42, 24],
+      [81, 50, 29], [61, 35, 19], [74, 45, 26], [68, 40, 22],
+    ];
+    for (let p = 0; p < planks; p++) {
+      const y0 = Math.round(p * ph), y1 = Math.round((p + 1) * ph), h = y1 - y0;
+      const [br, bg, bb] = tones[p];
+      const grad = g.createLinearGradient(0, y0, S, y0 + h * 0.35);
+      grad.addColorStop(0, `rgb(${br - 5},${bg - 3},${bb - 2})`);
+      grad.addColorStop(0.5, `rgb(${br + 7},${bg + 5},${bb + 3})`);
+      grad.addColorStop(1, `rgb(${br - 4},${bg - 3},${bb - 2})`);
+      g.fillStyle = grad;
+      g.fillRect(0, y0, S, h);
+
+      const phaseA = rand() * 6.28, phaseB = rand() * 6.28;
+      const knotX = (0.18 + rand() * 0.64) * S, knotY = y0 + (0.3 + rand() * 0.4) * h;
+      const hasKnot = p % 2 === 1;
+      for (let ly = 0; ly < h; ly += 2) {
+        const py = y0 + ly;
+        const v = Math.sin(ly * 0.24 + phaseA) * 0.55 + Math.sin(ly * 0.52 + phaseB) * 0.30;
+        const dr = Math.round(v * 11), dg = Math.round(v * 7.5), db = Math.round(v * 4.5);
+        g.strokeStyle = `rgba(${Math.max(12, br + dr)},${Math.max(8, bg + dg)},${Math.max(5, bb + db)},0.58)`;
+        g.lineWidth = 2.0;
+        g.beginPath();
+        for (let x = 0; x <= S; x += 24) {
+          let dy = Math.sin(x * 0.014 + phaseA) * 3.0 + Math.sin(x * 0.036 + phaseB) * 1.4;
+          if (hasKnot) {
+            const dx = x - knotX, ky = py - knotY;
+            const d2 = dx * dx * 0.25 + ky * ky;
+            if (d2 < 1200) dy += Math.sign(ky || 1) * (1 - d2 / 1200) * 7.5;
+          }
+          if (x === 0) g.moveTo(x, py + dy); else g.lineTo(x, py + dy);
+        }
+        g.stroke();
+      }
+      if (hasKnot) {
+        const kg = g.createRadialGradient(knotX, knotY, 1.5, knotX, knotY, 15);
+        kg.addColorStop(0, 'rgba(20,10,5,0.9)'); kg.addColorStop(0.5, 'rgba(42,22,11,0.55)'); kg.addColorStop(1, 'rgba(70,40,20,0)');
+        g.fillStyle = kg; g.beginPath(); g.ellipse(knotX, knotY, 17, 7, 0.08, 0, Math.PI * 2); g.fill();
+      }
+      // Staggered butt joint + wooden peg dowels
+      const jx = Math.round(((p * 0.37 + 0.21) % 0.78 + 0.11) * S);
+      g.fillStyle = 'rgba(14,7,3,0.68)'; g.fillRect(jx, y0, 2, h);
+      g.fillStyle = 'rgba(22,12,6,0.72)';
+      for (const pyOff of [0.28, 0.72]) {
+        g.beginPath(); g.arc(jx - 8, y0 + h * pyOff, 2.4, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(jx + 10, y0 + h * pyOff, 2.4, 0, Math.PI * 2); g.fill();
+      }
+      // Dark recessed plank seam + warm oiled bevel highlight
+      g.fillStyle = 'rgba(14,7,3,0.84)'; g.fillRect(0, y0, S, 2.5);
+      g.fillStyle = 'rgba(215,165,112,0.13)'; g.fillRect(0, y0 + 2.5, S, 1.5);
     }
-    g.fillStyle = 'rgba(0,0,0,0.16)';
-    for (let i = 0; i < 6; i++) g.fillRect(0, i * 86, 512, 2);
     return uploadCanvasTexture(c, true);
   }
 
+  function createLibraryBookshelfTexture() {
+    const S = 512;
+    const c = document.createElement('canvas');
+    c.width = S; c.height = S;
+    const g = c.getContext('2d');
+    let seed = 88211;
+    const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    g.fillStyle = '#140b06'; g.fillRect(0, 0, S, S);
+    const spines = ['#5e1d1c','#7a2620','#1f3c29','#274a33','#1e2c44','#6e4724','#8b5c2c','#8f6b32','#34261f','#967f5e'];
+    const rows = 6, rowH = S / rows, cols = 4, bayW = S / cols;
+    for (let r = 0; r < rows; r++) {
+      const y0 = Math.round(r * rowH), y1 = Math.round((r + 1) * rowH);
+      const inTop = y0 + 4, inBot = y1 - 10, inH = inBot - inTop;
+      for (let col = 0; col < cols; col++) {
+        const bx0 = Math.round(col * bayW) + 6, bx1 = Math.round((col + 1) * bayW) - 6;
+        const bg = g.createLinearGradient(0, inTop, 0, inBot);
+        bg.addColorStop(0, '#2c1a0e'); bg.addColorStop(1, '#0e0704');
+        g.fillStyle = bg; g.fillRect(bx0, inTop, bx1 - bx0, inH);
+        const hasNiche = (r === 2 || r === 4) && col === (r % cols);
+        let x = bx0 + 2;
+        while (x < bx1 - 8) {
+          if (hasNiche && x > bx0 + (bx1 - bx0) * 0.34 && x < bx0 + (bx1 - bx0) * 0.66) {
+            const cx = (bx0 + bx1) * 0.5;
+            const cg = g.createRadialGradient(cx, inBot - 22, 2, cx, inBot - 18, 40);
+            cg.addColorStop(0, 'rgba(255,210,115,0.92)'); cg.addColorStop(0.5, 'rgba(235,140,42,0.34)'); cg.addColorStop(1, 'rgba(0,0,0,0)');
+            g.fillStyle = cg; g.fillRect(bx0, inTop, bx1 - bx0, inH);
+            g.fillStyle = '#efe2c6'; g.fillRect(cx - 4, inBot - 18, 8, 18);
+            g.fillStyle = '#ffe594'; g.beginPath(); g.arc(cx, inBot - 22, 3.5, 0, Math.PI * 2); g.fill();
+            x = bx0 + (bx1 - bx0) * 0.68; continue;
+          }
+          const bw = Math.min(bx1 - x - 1, Math.round(7 + rand() * 10));
+          const bh = Math.round(inH * (0.64 + rand() * 0.28));
+          const by = inBot - bh;
+          g.fillStyle = spines[Math.floor(rand() * spines.length)];
+          g.fillRect(x, by, bw, bh);
+          g.fillStyle = 'rgba(255,222,165,0.16)'; g.fillRect(x, by, 1.5, bh);
+          g.fillStyle = 'rgba(0,0,0,0.42)'; g.fillRect(x + bw - 1.5, by, 1.5, bh);
+          if (rand() > 0.35) {
+            g.fillStyle = 'rgba(225,184,96,0.72)';
+            g.fillRect(x + 1, by + Math.round(bh * 0.22), bw - 2, 2);
+            g.fillRect(x + 1, by + Math.round(bh * 0.76), bw - 2, 2);
+          }
+          x += bw + 1;
+        }
+        // Subtle warm shelf backlight glow
+        if ((r + col) % 2 === 0) {
+          const lg = g.createRadialGradient((bx0 + bx1) * 0.5, inTop + 8, 3, (bx0 + bx1) * 0.5, inTop + 22, 54);
+          lg.addColorStop(0, 'rgba(255,182,80,0.34)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
+          g.fillStyle = lg; g.fillRect(bx0, inTop, bx1 - bx0, inH);
+        }
+      }
+      // Mahogany shelf plank & vertical stiles
+      g.fillStyle = '#3d2212'; g.fillRect(0, inBot, S, 10);
+      g.fillStyle = '#5a351e'; g.fillRect(0, inBot, S, 2);
+      g.fillStyle = '#180c06'; g.fillRect(0, y1 - 2, S, 2);
+    }
+    for (let col = 0; col <= cols; col++) {
+      const px = Math.round(col * bayW);
+      g.fillStyle = '#2d180c'; g.fillRect(px - 6, 0, 12, S);
+    }
+    return uploadCanvasTexture(c, true);
+  }
+
+  function createLibraryFloorRugTexture() {
+    const S = 512;
+    const c = document.createElement('canvas');
+    c.width = S; c.height = S;
+    const g = c.getContext('2d');
+    // Aged dark-oak wide floor planks
+    for (let p = 0; p < 10; p++) {
+      const y = Math.round(p * (S / 10)), h = Math.ceil(S / 10);
+      const v = 32 + ((p * 7) % 14);
+      g.fillStyle = `rgb(${v + 24},${v + 8},${v - 4})`;
+      g.fillRect(0, y, S, h);
+      g.fillStyle = 'rgba(10,5,2,0.65)'; g.fillRect(0, y, S, 2);
+    }
+    // Woven crimson & antique-gold Persian study carpet in center
+    const pad = 74;
+    g.fillStyle = '#4c1414'; g.fillRect(pad, pad, S - pad * 2, S - pad * 2);
+    g.strokeStyle = '#c59642'; g.lineWidth = 8; g.strokeRect(pad + 10, pad + 10, S - (pad + 10) * 2, S - (pad + 10) * 2);
+    g.strokeStyle = '#1c3144'; g.lineWidth = 10; g.strokeRect(pad + 24, pad + 24, S - (pad + 24) * 2, S - (pad + 24) * 2);
+    g.strokeStyle = '#d4a84e'; g.lineWidth = 3; g.strokeRect(pad + 34, pad + 34, S - (pad + 34) * 2, S - (pad + 34) * 2);
+    return uploadCanvasTexture(c, false);
+  }
+
+  function createLibraryAlcoveTexture() {
+    const S = 256;
+    const c = document.createElement('canvas');
+    c.width = S; c.height = S;
+    const g = c.getContext('2d');
+    const bg = g.createLinearGradient(0, 0, 0, S);
+    bg.addColorStop(0, '#160d07'); bg.addColorStop(0.5, '#2f1b0d'); bg.addColorStop(1, '#180d06');
+    g.fillStyle = bg; g.fillRect(0, 0, S, S);
+    // Receding hardwood floor & crimson runner rug
+    g.fillStyle = '#25140a';
+    g.beginPath(); g.moveTo(0, S); g.lineTo(78, 184); g.lineTo(178, 184); g.lineTo(S, S); g.closePath(); g.fill();
+    g.fillStyle = '#4e1615';
+    g.beginPath(); g.moveTo(60, S); g.lineTo(104, 186); g.lineTo(152, 186); g.lineTo(196, S); g.closePath(); g.fill();
+    // Recessed perspective side bookcases
+    const spines = ['#5e1d1c','#1f3c29','#1e2c44','#8b5c2c','#8f6b32','#967f5e'];
+    for (const [x0, x1] of [[8, 76], [180, 248]]) {
+      g.fillStyle = '#1b0f08'; g.fillRect(x0, 48, x1 - x0, 148);
+      for (let s = 0; s < 5; s++) {
+        const sy = 56 + s * 28;
+        g.fillStyle = '#382012'; g.fillRect(x0, sy + 20, x1 - x0, 3);
+        for (let bx = x0 + 2, idx = s; bx < x1 - 5; bx += 7, idx++) {
+          g.fillStyle = spines[idx % spines.length];
+          g.fillRect(bx, sy + 4, 5, 16);
+        }
+      }
+    }
+    // Warm parlor glow + soft hanging bokeh lights
+    const gl = g.createRadialGradient(128, 128, 4, 128, 134, 82);
+    gl.addColorStop(0, 'rgba(255,212,126,0.82)'); gl.addColorStop(0.4, 'rgba(235,144,50,0.34)'); gl.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gl; g.fillRect(36, 44, 184, 176);
+    for (const [bx, by, br] of [[92, 74, 7], [114, 64, 9], [136, 70, 8], [158, 62, 8], [172, 78, 6]]) {
+      const b = g.createRadialGradient(bx, by, 1, bx, by, br * 2);
+      b.addColorStop(0, 'rgba(255,244,198,0.95)'); b.addColorStop(0.45, 'rgba(255,186,82,0.42)'); b.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = b; g.beginPath(); g.arc(bx, by, br * 2, 0, Math.PI * 2); g.fill();
+    }
+    const vg = g.createRadialGradient(128, 140, 46, 128, 132, 144);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(8,4,2,0.86)');
+    g.fillStyle = vg; g.fillRect(0, 0, S, S);
+    return uploadCanvasTexture(c, false);
+  }
+
+  function buildTableMoldingMesh(tableW, tableD, tableTopY) {
+    const mb = new MeshBuilder();
+    const thick = 0.56, mW = 0.36, mH = thick + 0.06;
+    const cy = tableTopY - thick * 0.5 - 0.01;
+    // Solid underside slab & dark-mahogany beveled outer table edge molding
+    mb.addBox(0, tableTopY - thick * 0.5 - 0.02, 0, tableW, thick - 0.02, tableD, '#24140b', 0);
+    mb.addBox(0, cy, -(tableD * 0.5 + mW * 0.5 - 0.02), tableW + mW * 2, mH, mW, '#2a160c', 0);
+    mb.addBox(0, cy,  (tableD * 0.5 + mW * 0.5 - 0.02), tableW + mW * 2, mH, mW, '#2a160c', 0);
+    mb.addBox(-(tableW * 0.5 + mW * 0.5 - 0.02), cy, 0, mW, mH, tableD - 0.06, '#2a160c', 0);
+    mb.addBox( (tableW * 0.5 + mW * 0.5 - 0.02), cy, 0, mW, mH, tableD - 0.06, '#2a160c', 0);
+    // 4 Brushed Antique-Brass Corner Inlay Brackets
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      mb.addBox(sx * (tableW * 0.5 + 0.07), cy, sz * (tableD * 0.5 + 0.07), 0.64, mH + 0.025, 0.64, '#c79a40', 1);
+    }
+    return mb.build('walnut_molding_' + Math.round(tableW) + 'x' + Math.round(tableD));
+  }
+
+  function buildLibraryPropsMesh(boardW, boardH, tableW, tableD, tableTopY) {
+    const mb = new MeshBuilder();
+    const floorY = tableTopY - 6.4;
+    const ceilY = tableTopY + Math.max(16.0, Math.max(tableW, tableD) * 0.58);
+    const roomHalfW = Math.max(22.5, tableW * 0.5 + 12.0);
+    const roomHalfD = Math.max(20.5, tableD * 0.5 + 11.0);
+    const mah = '#2c190f', oak = '#4e2e1a', brass = '#cfa145', iron = '#1e1c1c';
+    const wax = '#efe2c6', flame = '#ffdf78', page = '#e7d9b9', leather = '#351c12';
+    const bookCols = ['#6e201f', '#22442e', '#1f3352', '#87572a', '#442b1d', '#9c7834'];
+    let seed = boardW * 313 + boardH * 97 + 19;
+    const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+    // 1. Table Apron & 4 Turned Mahogany Legs + H-Stretcher
+    const legH = tableTopY - 0.56 - floorY;
+    const legX = tableW * 0.5 - 1.5, legZ = tableD * 0.5 - 1.4;
+    mb.addBox(0, tableTopY - 0.92, 0, tableW - 1.8, 0.72, tableD - 1.6, mah, 0);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      mb.addCylinderAt(sx * legX, sz * legZ, floorY, floorY + legH, 0.28, 0.42, 8, mah, 0);
+    }
+    mb.addBox(0, floorY + 1.35, 0, legX * 2, 0.30, 0.36, mah, 0);
+
+    // 2. Cozy Tabletop Props outside Active Board Bounds
+    const px = Math.min(tableW * 0.5 - 1.15, boardW * 0.5 + 2.75);
+    const pz = Math.min(tableD * 0.5 - 1.05, boardH * 0.5 + 2.35);
+    const addCandle = (cx, cz, stemH, candH, rad = 0.09, holder = true) => {
+      let y0 = tableTopY;
+      if (holder) {
+        mb.addCylinderAt(cx, cz, tableTopY, tableTopY + 0.08, 0.28, 0.18, 10, brass, 1);
+        mb.addCylinderAt(cx, cz, tableTopY + 0.08, tableTopY + 0.08 + stemH, 0.085, 0.055, 8, brass, 1);
+        mb.addCylinderAt(cx, cz, tableTopY + 0.08 + stemH, tableTopY + 0.16 + stemH, rad * 0.75, rad * 1.45, 8, brass, 1);
+        y0 = tableTopY + 0.16 + stemH;
+      }
+      mb.addCylinderAt(cx, cz, y0, y0 + candH, rad, rad * 0.94, 8, wax, 0);
+      mb.addDiamond(cx, y0 + candH + 0.12, cz, 0.065, 0.14, 0.065, flame, 3);
+    };
+    const addBookPile = (sx, sz, n, baseY = tableTopY, sc = 1.0) => {
+      let y = baseY;
+      for (let i = 0; i < n; i++) {
+        const bw = (1.16 - i * 0.04) * sc, bd = (0.86 - i * 0.03) * sc, bh = (0.14 + (i % 2) * 0.04) * sc;
+        const ox = (rand() - 0.5) * 0.10 * sc, oz = (rand() - 0.5) * 0.08 * sc;
+        mb.addBox(sx + ox, y + bh * 0.5, sz + oz, bw, bh, bd, bookCols[(i + Math.floor(rand() * 6)) % bookCols.length], 0);
+        mb.addBox(sx + ox + 0.03 * sc, y + bh * 0.5, sz + oz, bw - 0.05 * sc, bh * 0.70, bd - 0.05 * sc, page, 0);
+        y += bh;
+      }
+    };
+
+    // Back-Left: Emerald Banker's Lamp + Vintage Book Stack + Brass Candlesticks
+    const lx = -px - 0.40, lz = -pz - 0.20;
+    mb.addCylinderAt(lx, lz, tableTopY, tableTopY + 0.14, 0.44, 0.34, 10, brass, 1);
+    mb.addCylinderAt(lx, lz, tableTopY + 0.14, tableTopY + 1.56, 0.08, 0.065, 8, brass, 1);
+    mb.addBox(lx + 0.24, tableTopY + 1.56, lz + 0.12, 0.72, 0.30, 0.44, '#1b7a52', 0);
+    mb.addDiamond(lx + 0.24, tableTopY + 1.38, lz + 0.12, 0.14, 0.12, 0.14, '#ffe194', 3);
+    addBookPile(-px + 1.25, -pz - 0.10, 5, tableTopY, 1.02);
+    addCandle(-px - 0.22, -pz + 1.32, 0.56, 0.60, 0.085, true);
+    addCandle(-px + 0.32, -pz + 1.66, 0.34, 0.42, 0.075, true);
+
+    // Back-Right: Tall Twin Candlesticks + Stacked Books + Potted Fern
+    addCandle(px - 0.10, -pz - 0.14, 0.64, 0.64, 0.09, true);
+    addCandle(px - 0.62, -pz - 0.38, 0.40, 0.46, 0.08, true);
+    addCandle(px + 0.26, -pz + 0.28, 0.0, 0.34, 0.11, false);
+    addBookPile(px - 1.80, -pz - 0.22, 4, tableTopY, 0.98);
+    mb.addCylinderAt(px + 0.15, -pz + 1.42, tableTopY, tableTopY + 0.50, 0.25, 0.36, 8, '#7c432a', 0);
+    for (let f = 0; f < 6; f++) {
+      const a = (f / 6) * Math.PI * 2;
+      mb.addDiamond(px + 0.15 + Math.cos(a) * 0.32, tableTopY + 0.64, -pz + 1.42 + Math.sin(a) * 0.32, 0.24, 0.28, 0.24, f % 2 ? '#417336' : '#2b5228', 0);
+    }
+
+    // Right Flank: Open Illustrated Antique Folio + Ceramic Tea Mug
+    mb.addBox(px + 0.12 - 0.42, tableTopY + 0.06, 0.65, 0.82, 0.10, 1.14, '#6e201f', 0);
+    mb.addBox(px + 0.12 + 0.42, tableTopY + 0.06, 0.65, 0.82, 0.10, 1.14, '#6e201f', 0);
+    mb.addBox(px + 0.12 - 0.40, tableTopY + 0.12, 0.65, 0.74, 0.07, 1.04, page, 0);
+    mb.addBox(px + 0.12 + 0.40, tableTopY + 0.12, 0.65, 0.74, 0.07, 1.04, page, 0);
+    mb.addCylinderAt(px - 0.24, pz - 0.54, tableTopY, tableTopY + 0.03, 0.28, 0.28, 10, brass, 1);
+    mb.addCylinderAt(px - 0.24, pz - 0.54, tableTopY + 0.03, tableTopY + 0.40, 0.18, 0.20, 10, '#3a4f4a', 0);
+
+    // Front-Left Corner: Low Pillar Candles & Notebooks
+    addCandle(-px - 0.20, pz - 0.48, 0.20, 0.36, 0.09, true);
+    addCandle(-px + 0.24, pz - 0.16, 0.0, 0.26, 0.095, false);
+    addBookPile(-px - 0.10, 0.55, 3, tableTopY, 0.90);
+
+    // 3. Tufted Leather Wingback Library Armchairs flanking the table
+    for (const [cx, cz] of [[tableW * 0.5 + 3.4, -tableD * 0.28], [-tableW * 0.5 - 3.4, -tableD * 0.18]]) {
+      mb.addBox(cx, floorY + 2.3, cz, 3.2, 1.1, 3.1, leather, 0);
+      mb.addBox(cx, floorY + 4.9, cz - 1.15, 3.2, 4.6, 0.85, leather, 0);
+      mb.addBox(cx - 1.45, floorY + 3.2, cz, 0.62, 1.5, 3.0, leather, 0);
+      mb.addBox(cx + 1.45, floorY + 3.2, cz, 0.62, 1.5, 3.0, leather, 0);
+    }
+
+    // 4. North Arched Book-and-Ivy Reading Doorway + Mezzanine Gallery + Chandelier!
+    const archZ = -roomHalfD + 0.45, archW = 6.8, archH = 10.0;
+    mb.addBox(-archW * 0.5 - 0.4, floorY + archH * 0.45, archZ, 1.1, archH * 0.9, 1.3, mah, 0);
+    mb.addBox( archW * 0.5 + 0.4, floorY + archH * 0.45, archZ, 1.1, archH * 0.9, 1.3, mah, 0);
+    mb.addBox(0, floorY + archH - 0.4, archZ, archW + 2.0, 1.2, 1.4, mah, 0);
+    // Delicate dark-green ivy leaves & warm glowing fairy-light beads framing arch
+    for (let i = 0; i <= 14; i++) {
+      const a = (i / 14) * Math.PI;
+      const gx = Math.cos(a) * (archW * 0.5 + 0.32), gy = floorY + archH - 2.6 + Math.sin(a) * 2.8;
+      mb.addDiamond(gx, gy, archZ + 0.72, 0.30, 0.26, 0.20, i % 2 ? '#315d2c' : '#1f4222', 0);
+      if (i % 3 === 1) mb.addDiamond(gx, gy - 0.12, archZ + 0.88, 0.09, 0.09, 0.09, '#ffe194', 3);
+    }
+    // Upper Mezzanine Balcony Deck & Top Rail along North Wall
+    const mezY = tableTopY + 5.2;
+    mb.addBox(0, mezY, -roomHalfD + 1.4, roomHalfW * 1.9, 0.55, 2.7, mah, 0);
+    mb.addBox(0, mezY + 2.05, -roomHalfD + 2.6, roomHalfW * 1.9, 0.24, 0.24, oak, 0);
+    for (let bx = -roomHalfW + 2; bx <= roomHalfW - 2; bx += 2.4) {
+      mb.addBox(bx, mezY + 1.05, -roomHalfD + 2.6, 0.14, 1.9, 0.14, oak, 0);
+    }
+    // Cozy Floor Book Stacks near corners
+    addBookPile(-roomHalfW + 3.0, -roomHalfD + 3.4, 6, floorY, 1.5);
+    addBookPile( roomHalfW - 3.2, -roomHalfD + 3.4, 7, floorY, 1.5);
+    // Overhead Wrought-Iron Chandelier & Warm Glowing Globes
+    const chanY = ceilY - 3.2, chanZ = -tableD * 0.35;
+    mb.addCylinderAt(0, chanZ, chanY, ceilY, 0.08, 0.08, 6, iron, 1);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const gx = Math.cos(a) * 2.5, gz = chanZ + Math.sin(a) * 2.5;
+      mb.addBox(gx * 0.5, chanY, chanZ + Math.sin(a) * 1.25, Math.abs(gx) + 0.15, 0.12, Math.abs(Math.sin(a) * 2.5) + 0.15, iron, 1);
+      mb.addDiamond(gx, chanY + 0.28, gz, 0.30, 0.34, 0.30, '#ffe29c', 3);
+    }
+
+    return {
+      mesh: mb.build('library_props_' + boardW + 'x' + boardH),
+      floorY, ceilY, roomHalfW, roomHalfD,
+    };
+  }
+
+  let sceneryEnabled = (() => {
+    try { return window.localStorage.getItem('ht_scenery') !== '0'; } catch (_) { return true; }
+  })();
   const mapGpuCache = new Map();
   let boardFrameMesh = null;
   let battleMatPlane = null;
   let battleMapTex = null;
   let walnutTex = null;
+  let libBookshelfTex = null;
+  let libFloorTex = null;
+  let libAlcoveTex = null;
+  let activeTableEntry = null;
   function loadMapGpuAssets(mapId) {
     if (!walnutTex) walnutTex = createWalnutTexture();
+    if (!libBookshelfTex) libBookshelfTex = createLibraryBookshelfTexture();
+    if (!libFloorTex) libFloorTex = createLibraryFloorRugTexture();
+    if (!libAlcoveTex) libAlcoveTex = createLibraryAlcoveTexture();
     const mapDef = MAPS[mapId] || MAPS.manhattan;
     let entry = mapGpuCache.get(mapDef.id);
     if (!entry) {
+      const tableW = Math.max(18.5, mapDef.width + 9.5);
+      const tableD = Math.max(15.0, mapDef.height + 8.2);
+      const tableTopY = mapDef.dioramaModel ? -0.40 : -0.255;
+      const repX = Math.max(1.4, tableW / 10.5), repZ = Math.max(1.1, tableD / 10.5);
+      const libBuilt = buildLibraryPropsMesh(mapDef.width, mapDef.height, tableW, tableD, tableTopY);
+      const wallH = libBuilt.ceilY - libBuilt.floorY;
+      const wallRows = Math.max(2, Math.round(wallH / 10.5));
       entry = {
         frame: buildBoardFrameMesh(mapDef.width, mapDef.height, mapDef.trimColor),
         plane: createTexturedPlane(mapDef.width, mapDef.height),
         tex: createBattleMapTexture(mapDef),
+        tableW, tableD, tableTopY,
+        walnutPlane: createTexturedPlane(tableW, tableD, repX, repZ),
+        tableMolding: buildTableMoldingMesh(tableW, tableD, tableTopY),
+        libProps: libBuilt.mesh,
+        libFloorY: libBuilt.floorY,
+        libCeilY: libBuilt.ceilY,
+        libHalfW: libBuilt.roomHalfW,
+        libHalfD: libBuilt.roomHalfD,
+        libWallNS: createVerticalTexturedWall(libBuilt.roomHalfW * 2, wallH, Math.max(3, Math.round((libBuilt.roomHalfW * 2) / 10)), wallRows),
+        libWallEW: createVerticalTexturedWall(libBuilt.roomHalfD * 2, wallH, Math.max(3, Math.round((libBuilt.roomHalfD * 2) / 10)), wallRows),
+        libAlcoveWall: createVerticalTexturedWall(7.0, 10.2, 1, 1),
+        libFloorPlane: createTexturedPlane(libBuilt.roomHalfW * 2, libBuilt.roomHalfD * 2, 1, 1),
       };
       mapGpuCache.set(mapDef.id, entry);
     }
     boardFrameMesh = entry.frame;
     battleMatPlane = entry.plane;
     battleMapTex = entry.tex;
+    activeTableEntry = entry;
   }
 
   // =========================================================================
@@ -4518,7 +4895,7 @@
     const fovy = (viewW < 520 ? 48 : 42) * (Math.PI / 180);
     tanHalfFov = Math.tan(fovy * 0.5);
 
-    mat4Perspective(projMat, fovy, aspect, 0.35, 130.0);
+    mat4Perspective(projMat, fovy, aspect, 0.35, 165.0);
     // In Screen 2 Arena Selection, shift projection lens cleanly using cached layout rect (zero per-frame reflow!)
     if (!started && mStageMode === 'arena' && startModalVisible && cachedArenaShiftValid) {
       projMat[8] = cachedArenaShiftX;
@@ -4912,7 +5289,10 @@
     gl.disable(gl.BLEND);
     gl.disable(gl.CULL_FACE);
     gl.useProgram(bgProg);
-    if (isLightTheme) {
+    if (sceneryEnabled && !showcaseBpId) {
+      gl.uniform3f(bgLoc.uTopCol, 0.14, 0.085, 0.045);
+      gl.uniform3f(bgLoc.uBotCol, 0.045, 0.025, 0.012);
+    } else if (isLightTheme) {
       gl.uniform3f(bgLoc.uTopCol, 0.25, 0.29, 0.37);
       gl.uniform3f(bgLoc.uBotCol, 0.11, 0.14, 0.20);
     } else {
@@ -5137,6 +5517,16 @@
       drawMeshInstance(boardFrameMesh, tmpMat4A, WHITE_TINT, NO_TEAM, 0, 0);
     }
 
+    // Handcrafted Antique Walnut Table Edge Molding + Brass Corner Inlays (always visible!)
+    if (activeTableEntry) {
+      mat4TRS(tmpMat4A, 0, 0, 0, 0, 0, 0, 1, 1, 1);
+      drawMeshInstance(activeTableEntry.tableMolding, tmpMat4A, WHITE_TINT, NO_TEAM, 0, 0);
+      // Cozy Library Tabletop Props, Armchairs, Arched Ivy Doorway, Mezzanine & Chandelier (1 single draw call!)
+      if (sceneryEnabled) {
+        drawMeshInstance(activeTableEntry.libProps, tmpMat4A, WHITE_TINT, NO_TEAM, 0, 0);
+      }
+    }
+
     // 3D Sculpted Bespoke Map-Tailored Terrain Props via WebGL2 Hardware Instancing (4 draw calls total!)
     rebuildTerrainInstanceBatches();
     if (terrainInstBatches.length > 0) {
@@ -5292,12 +5682,53 @@
       gl.drawElements(gl.TRIANGLES, battleMatPlane.count, gl.UNSIGNED_SHORT, 0);
     }
 
-    // Rich Walnut Wood Table Slab SECOND (lowered to -0.40 beneath thick 3D diorama slabs!)
-    gl.bindTexture(gl.TEXTURE_2D, walnutTex);
-    mat4TRS(tmpMat4A, 0, dioramaMesh ? -0.40 : -0.255, 0, 0, 0, 0, 1, 1, 1);
-    gl.uniformMatrix4fv(texLoc.uModel, false, tmpMat4A);
-    gl.bindVertexArray(walnutTablePlane.vao);
-    gl.drawElements(gl.TRIANGLES, walnutTablePlane.count, gl.UNSIGNED_SHORT, 0);
+    // Rich Antique Multi-Plank Walnut Table Slab SECOND (lowered beneath thick 3D diorama slabs!)
+    if (activeTableEntry) {
+      gl.bindTexture(gl.TEXTURE_2D, walnutTex);
+      mat4TRS(tmpMat4A, 0, activeTableEntry.tableTopY, 0, 0, 0, 0, 1, 1, 1);
+      gl.uniformMatrix4fv(texLoc.uModel, false, tmpMat4A);
+      gl.bindVertexArray(activeTableEntry.walnutPlane.vao);
+      gl.drawElements(gl.TRIANGLES, activeTableEntry.walnutPlane.count, gl.UNSIGNED_SHORT, 0);
+
+      // Cozy Dimly-Lit Library Room Floor/Rug & 4 Backlit Mahogany Bookshelf Walls (5 lightweight quads!)
+      if (sceneryEnabled) {
+        const wallMidY = (activeTableEntry.libFloorY + activeTableEntry.libCeilY) * 0.5;
+        gl.uniform1i(texLoc.uMode, 4);
+        gl.uniform4f(texLoc.uColor, 0.68, 0.58, 0.48, 1.0);
+        gl.bindTexture(gl.TEXTURE_2D, libFloorTex);
+        mat4TRS(tmpMat4A, 0, activeTableEntry.libFloorY, 0, 0, 0, 0, 1, 1, 1);
+        gl.uniformMatrix4fv(texLoc.uModel, false, tmpMat4A);
+        gl.bindVertexArray(activeTableEntry.libFloorPlane.vao);
+        gl.drawElements(gl.TRIANGLES, activeTableEntry.libFloorPlane.count, gl.UNSIGNED_SHORT, 0);
+
+        gl.uniform4f(texLoc.uColor, 0.78, 0.64, 0.50, 1.0);
+        gl.bindTexture(gl.TEXTURE_2D, libBookshelfTex);
+        gl.bindVertexArray(activeTableEntry.libWallNS.vao);
+        mat4TRS(tmpMat4A, 0, wallMidY, -activeTableEntry.libHalfD, 0, 0, 0, 1, 1, 1);
+        gl.uniformMatrix4fv(texLoc.uModel, false, tmpMat4A);
+        gl.drawElements(gl.TRIANGLES, activeTableEntry.libWallNS.count, gl.UNSIGNED_SHORT, 0);
+        mat4TRS(tmpMat4A, 0, wallMidY, activeTableEntry.libHalfD, 0, Math.PI, 0, 1, 1, 1);
+        gl.uniformMatrix4fv(texLoc.uModel, false, tmpMat4A);
+        gl.drawElements(gl.TRIANGLES, activeTableEntry.libWallNS.count, gl.UNSIGNED_SHORT, 0);
+
+        gl.bindVertexArray(activeTableEntry.libWallEW.vao);
+        mat4TRS(tmpMat4A, -activeTableEntry.libHalfW, wallMidY, 0, 0, Math.PI * 0.5, 0, 1, 1, 1);
+        gl.uniformMatrix4fv(texLoc.uModel, false, tmpMat4A);
+        gl.drawElements(gl.TRIANGLES, activeTableEntry.libWallEW.count, gl.UNSIGNED_SHORT, 0);
+        mat4TRS(tmpMat4A, activeTableEntry.libHalfW, wallMidY, 0, 0, -Math.PI * 0.5, 0, 1, 1, 1);
+        gl.uniformMatrix4fv(texLoc.uModel, false, tmpMat4A);
+        gl.drawElements(gl.TRIANGLES, activeTableEntry.libWallEW.count, gl.UNSIGNED_SHORT, 0);
+
+        // Warm Perspective Inner Reading Parlor Painting inside the North Archway!
+        gl.uniform4f(texLoc.uColor, 0.94, 0.88, 0.80, 1.0);
+        gl.bindTexture(gl.TEXTURE_2D, libAlcoveTex);
+        gl.bindVertexArray(activeTableEntry.libAlcoveWall.vao);
+        mat4TRS(tmpMat4A, 0, activeTableEntry.libFloorY + 5.1, -activeTableEntry.libHalfD + 0.22, 0, 0, 0, 1, 1, 1);
+        gl.uniformMatrix4fv(texLoc.uModel, false, tmpMat4A);
+        gl.drawElements(gl.TRIANGLES, activeTableEntry.libAlcoveWall.count, gl.UNSIGNED_SHORT, 0);
+        gl.uniform4f(texLoc.uColor, 1, 1, 1, 1);
+      }
+    }
 
     // Studio Backdrop Gradient LAST at z=0.9999 (Early-Z rejects entire tabletop!)
     drawBackdropEarlyZ();
@@ -7053,8 +7484,9 @@
     document.getElementById('m-screen-heroes').classList.toggle('hidden', isArena);
     document.getElementById('m-screen-arena').classList.toggle('hidden', !isArena);
     document.getElementById('m-hero-presets').classList.toggle('hidden', isArena);
+    document.getElementById('btn-m-scenery').classList.toggle('hidden', !isArena);
     document.getElementById('btn-m-back-heroes').classList.toggle('hidden', !isArena);
-    document.getElementById('m-step-badge').classList.toggle('hidden', !isArena);
+    document.getElementById('m-step-badge').classList.add('hidden');
     if (isArena) {
       renderMapPicker();
       renderMobileArenaMatchup();
@@ -7081,6 +7513,7 @@
     bAuto.textContent = showcaseAutoRotate ? '⟳ Auto' : '❚❚ Auto';
     bAuto.style.borderColor = showcaseAutoRotate ? 'var(--warning)' : 'var(--border)';
     bAuto.style.color = showcaseAutoRotate ? 'var(--warning)' : 'var(--muted-foreground)';
+    syncMobileSceneryButtons();
 
     if (!startVisible) {
       showcaseBpId = null;
@@ -7587,6 +8020,34 @@
       cam.targetTx = 0; cam.targetTy = 0.25; cam.targetTz = 0;
     }
   };
+  function syncMobileSceneryButtons() {
+    const bStudio = document.getElementById('btn-m-scenery');
+    const bHud = document.getElementById('btn-m-hud-scenery');
+    if (bStudio) {
+      bStudio.textContent = sceneryEnabled ? '🕯️ Room' : '🪵 Table';
+      bStudio.style.borderColor = sceneryEnabled ? 'var(--warning)' : 'var(--border)';
+      bStudio.style.color = sceneryEnabled ? 'var(--warning)' : 'var(--muted-foreground)';
+    }
+    if (bHud) {
+      bHud.style.borderColor = sceneryEnabled ? 'var(--warning)' : 'var(--border)';
+      bHud.style.color = sceneryEnabled ? 'var(--warning)' : 'var(--muted-foreground)';
+      bHud.style.opacity = sceneryEnabled ? '1' : '0.6';
+    }
+  }
+  function setMobileSceneryEnabled(v) {
+    sceneryEnabled = Boolean(v);
+    try { window.localStorage.setItem('ht_scenery', sceneryEnabled ? '1' : '0'); } catch (_) {}
+    syncMobileSceneryButtons();
+  }
+  syncMobileSceneryButtons();
+  document.getElementById('btn-m-scenery').onclick = () => {
+    setMobileSceneryEnabled(!sceneryEnabled);
+    sound.select();
+  };
+  document.getElementById('btn-m-hud-scenery').onclick = () => {
+    setMobileSceneryEnabled(!sceneryEnabled);
+    sound.select();
+  };
   document.getElementById('btn-m-autorotate').onclick = () => {
     showcaseAutoRotate = !showcaseAutoRotate;
     sound.select();
@@ -7951,6 +8412,7 @@
       showcaseZoom,
       showcasePan: { x: showcasePanX, y: showcasePanY, z: showcasePanZ },
       showcaseAutoRotate,
+      sceneryEnabled,
       studioStep: mStageMode,
       focusedCardId: ALL_ROSTER_IDS[mFocusedIdx],
       aiDynamicEnemy,
@@ -7984,6 +8446,7 @@
       targetTx: cam.targetTx, targetTy: cam.targetTy, targetTz: cam.targetTz,
       yaw: cam.yaw, pitch: cam.pitch, dist: cam.dist, targetDist: cam.targetDist,
     }),
+    setSceneryEnabled: (v) => setMobileSceneryEnabled(v),
     tileToClient: (gx, gy, part = 'top') => {
       const tile = state.tiles[gy]?.[gx];
       if (!tile) return null;
