@@ -3,6 +3,128 @@ import type { GridCoord, MapDefinition, MapId, TeamId, TileData } from './types'
 export const DEFAULT_MAP_ID: MapId = 'manhattan';
 
 export const MAPS: Record<MapId, MapDefinition> = {
+  savage_land: {
+    id: 'savage_land',
+    name: 'The Savage Land',
+    sizeLabel: '14×10 • ✦ 3D Diorama',
+    sizeTier: 'xlarge',
+    tagline: 'Full-3D prehistoric caldera — molten lava river, twin arched stone bridges, Mayan temples & T-Rex fossil!',
+    theme: 'savage_land',
+    trimColor: '#f97316',
+    dioramaModel: 'diorama_savage_land',
+    width: 14,
+    height: 10,
+    elevated: [
+      [10, 1], [11, 1], [10, 2], [11, 2],
+      [2, 7], [3, 7], [2, 8], [3, 8],
+    ],
+    blocking: [
+      [2, 1, 'van'], [3, 1, 'van'], [4, 1, 'van'],
+      [6, 2, 'pillar'], [7, 7, 'pillar'],
+      [1, 2, 'pillar'], [12, 7, 'pillar'],
+    ],
+    hindering: [
+      [2, 3], [5, 3], [8, 3], [11, 3],
+      [2, 6], [5, 6], [8, 6], [11, 6],
+      [6, 7], [7, 2], [0, 7], [13, 2],
+    ],
+    lava: [
+      [0, 4], [1, 4], [2, 4], [0, 5], [1, 5],
+      [5, 4], [6, 4], [7, 4], [8, 4], [5, 5], [6, 5], [7, 5], [8, 5],
+      [11, 4], [12, 4], [13, 4], [11, 5], [12, 5], [13, 5],
+    ],
+    heroSpawns: [
+      { x: 6, y: 9 },
+      { x: 3, y: 9 },
+      { x: 10, y: 9 },
+    ],
+    villainSpawns: [
+      { x: 7, y: 0 },
+      { x: 10, y: 0 },
+      { x: 3, y: 0 },
+    ],
+  },
+
+  sakaar_arena: {
+    id: 'sakaar_arena',
+    name: 'Sakaar Grandmaster’s Arena',
+    sizeLabel: '14×14 • ✦ 3D Diorama',
+    sizeTier: 'large',
+    tagline: 'Full-3D sandstone colosseum — 2-level stepped stadium tiers, spiked chariots, bronze statues & holo-banners!',
+    theme: 'sakaar_arena',
+    trimColor: '#14b8a6',
+    dioramaModel: 'diorama_sakaar',
+    width: 14,
+    height: 14,
+    elevated: [
+      [2, 4], [2, 5], [2, 6], [2, 7], [2, 8], [2, 9],
+      [1, 3], [1, 4], [1, 9], [1, 10],
+      [11, 4], [11, 5], [11, 6], [11, 7], [11, 8], [11, 9],
+      [12, 3], [12, 4], [12, 9], [12, 10],
+    ],
+    elevated2: [
+      [1, 5], [1, 6], [1, 7], [1, 8],
+      [12, 5], [12, 6], [12, 7], [12, 8],
+    ],
+    blocking: [
+      [5, 6, 'van'], [8, 7, 'van'],
+      [4, 2, 'pillar'], [9, 2, 'pillar'], [4, 11, 'pillar'], [9, 11, 'pillar'],
+    ],
+    hindering: [
+      [6, 4], [7, 4], [6, 9], [7, 9],
+      [4, 6], [4, 7], [9, 6], [9, 7],
+      [3, 2], [10, 2], [3, 11], [10, 11],
+    ],
+    heroSpawns: [
+      { x: 6, y: 13 },
+      { x: 4, y: 13 },
+      { x: 9, y: 13 },
+    ],
+    villainSpawns: [
+      { x: 7, y: 0 },
+      { x: 9, y: 0 },
+      { x: 4, y: 0 },
+    ],
+  },
+
+  the_raft: {
+    id: 'the_raft',
+    name: 'The Raft: Super-Prison',
+    sizeLabel: '14×10 • ✦ 3D Diorama',
+    sizeTier: 'xlarge',
+    tagline: 'Full-3D cutaway prison cellblock — central armored watchtower, crimson laser cells & overturned riot vans!',
+    theme: 'the_raft',
+    trimColor: '#ef4444',
+    dioramaModel: 'diorama_raft',
+    width: 14,
+    height: 10,
+    elevated: [
+      [6, 4], [7, 4], [6, 5], [7, 5],
+      [1, 4], [1, 5], [12, 4], [12, 5],
+    ],
+    blocking: [
+      [4, 2, 'pillar'], [5, 2, 'pillar'], [8, 2, 'pillar'], [9, 2, 'pillar'],
+      [4, 7, 'pillar'], [5, 7, 'pillar'], [8, 7, 'pillar'], [9, 7, 'pillar'],
+      [3, 3, 'pillar'], [10, 6, 'pillar'],
+      [3, 5, 'van'], [10, 4, 'van'],
+    ],
+    hindering: [
+      [5, 4], [8, 5], [5, 5], [8, 4],
+      [2, 2], [11, 7], [2, 7], [11, 2],
+      [6, 1], [7, 8],
+    ],
+    heroSpawns: [
+      { x: 6, y: 9 },
+      { x: 3, y: 9 },
+      { x: 10, y: 9 },
+    ],
+    villainSpawns: [
+      { x: 7, y: 0 },
+      { x: 10, y: 0 },
+      { x: 3, y: 0 },
+    ],
+  },
+
   alley: {
     id: 'alley',
     name: 'Alleyway Ambush',
@@ -392,6 +514,9 @@ export const MAPS: Record<MapId, MapDefinition> = {
 };
 
 export const MAP_LIST: MapDefinition[] = [
+  MAPS.savage_land,
+  MAPS.sakaar_arena,
+  MAPS.the_raft,
   MAPS.alley,
   MAPS.manhattan,
   MAPS.helicarrier,
@@ -404,6 +529,10 @@ export const MAP_LIST: MapDefinition[] = [
   MAPS.titan_crater,
 ];
 
+export const ALL_DIORAMA_MODEL_IDS: string[] = MAP_LIST
+  .map((m) => m.dioramaModel)
+  .filter((id): id is string => Boolean(id));
+
 export interface MapTerrainProps {
   elev: string;
   blockA: string;
@@ -415,7 +544,7 @@ export interface MapTerrainProps {
   blockAYaw?: number;
 }
 
-export const MAP_TERRAIN_PROPS: Record<MapId, MapTerrainProps> = {
+export const MAP_TERRAIN_PROPS: Partial<Record<MapId, MapTerrainProps>> = {
   alley: {
     elev: 'terrain_alley_elev',
     blockA: 'terrain_alley_block_a', // Industrial Dumpster
@@ -490,7 +619,9 @@ export const MAP_TERRAIN_PROPS: Record<MapId, MapTerrainProps> = {
 
 export const ALL_TERRAIN_PROP_IDS: string[] = Array.from(
   new Set(
-    Object.values(MAP_TERRAIN_PROPS).flatMap((p) => [p.elev, p.blockA, p.blockB, p.hind]),
+    Object.values(MAP_TERRAIN_PROPS)
+      .filter((p): p is MapTerrainProps => Boolean(p))
+      .flatMap((p) => [p.elev, p.blockA, p.blockB, p.hind]),
   ),
 );
 
@@ -502,7 +633,8 @@ export function resolveTilePropMesh(
   y: number,
 ): { meshId: string; rotY: number } | null {
   if (!propVariant) return null;
-  const theme = MAP_TERRAIN_PROPS[mapId] ?? MAP_TERRAIN_PROPS.manhattan;
+  if (MAPS[mapId]?.dioramaModel) return null; // Full-3D diorama board already includes all sculpted terrain!
+  const theme = MAP_TERRAIN_PROPS[mapId] ?? MAP_TERRAIN_PROPS.manhattan!;
   if (propVariant === 'elevated') {
     return { meshId: theme.elev, rotY: 0 };
   }
@@ -571,11 +703,17 @@ export function createArenaTiles(mapId: MapId = DEFAULT_MAP_ID): TileData[][] {
   for (const [x, y] of map.elevated) {
     setTile(x, y, 'elevated', 1, 'elevated');
   }
+  for (const [x, y] of map.elevated2 ?? []) {
+    setTile(x, y, 'elevated', 2, 'elevated2');
+  }
   for (const [x, y, prop] of map.blocking) {
     setTile(x, y, 'blocking', 1, prop);
   }
   for (const [x, y] of map.hindering) {
     setTile(x, y, 'hindering', 0, 'rubble');
+  }
+  for (const [x, y] of map.lava ?? []) {
+    setTile(x, y, 'lava', 0, 'lava');
   }
 
   return tiles;
@@ -600,7 +738,7 @@ export function getTeamSpawnPositions(
     const key = `${x},${y}`;
     if (used.has(key)) return;
     const tile = tiles[y]?.[x];
-    if (!tile || tile.terrain === 'blocking') return;
+    if (!tile || tile.terrain === 'blocking' || tile.terrain === 'lava') return;
     if (!allowElevated && tile.elevation > 0) return;
     used.add(key);
     result.push({ x, y });

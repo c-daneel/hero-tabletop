@@ -69,6 +69,10 @@ const MESH_NAMES = [
   'terrain_wakanda_elev', 'terrain_wakanda_block_a', 'terrain_wakanda_block_b', 'terrain_wakanda_hind',
   'terrain_danger_elev', 'terrain_danger_block_a', 'terrain_danger_block_b', 'terrain_danger_hind',
   'terrain_titan_elev', 'terrain_titan_block_a', 'terrain_titan_block_b', 'terrain_titan_hind',
+  // 3 Full-3D Sculpted Diorama Prototype Arenas
+  'diorama_savage_land',
+  'diorama_sakaar',
+  'diorama_raft',
 ];
 
 const align4 = (n) => (n + 3) & ~3;

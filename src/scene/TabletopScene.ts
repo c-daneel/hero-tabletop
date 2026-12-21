@@ -7,7 +7,7 @@ import { createBattleMatTexture, createWoodTableTexture, type BaseDialModifiers 
 import { createSharedLodMaterials, fetchBoardLod, type BoardLodTemplate } from './lodLoader';
 import { MiniatureRig } from './MiniatureRig';
 import { checkLineOfSight, faceToward, getBlueprint, getFigure } from '../game/engine';
-import { ALL_TERRAIN_PROP_IDS, getMapDefinition, resolveTilePropMesh } from '../game/map';
+import { ALL_DIORAMA_MODEL_IDS, ALL_TERRAIN_PROP_IDS, getMapDefinition, resolveTilePropMesh } from '../game/map';
 import { ALL_ROSTER_IDS, ROSTER } from '../game/roster';
 import type { CombatEvent, GameState, GridCoord } from '../game/types';
 
@@ -188,6 +188,7 @@ export class TabletopScene {
   private hadMultiTouchGesture = false;
   private boardWidth = 10;
   private boardHeight = 8;
+  private isDioramaBoard = false;
   private currentState: GameState | null = null;
 
   constructor(container: HTMLElement) {
@@ -215,6 +216,7 @@ export class TabletopScene {
       new Set([
         './models/clix_base.glb',
         './models/action_token.glb',
+        ...ALL_DIORAMA_MODEL_IDS.map((id) => `./models/${id}.glb`),
         ...ALL_TERRAIN_PROP_IDS.map((id) => `./models/${id}.glb`),
         ...Object.values(ROSTER).map((r) => r.modelFile),
       ]),
@@ -489,7 +491,7 @@ export class TabletopScene {
     if (cached) return Promise.resolve(cached);
     const inflight = this.pendingLoads.get(url);
     if (inflight) return inflight;
-    const isTerrain = url.includes('/terrain_');
+    const isTerrain = url.includes('/terrain_') || url.includes('/diorama_');
     const p = new Promise<THREE.Object3D>((resolve, reject) => {
       this.gltfLoader.load(
         url,
@@ -554,6 +556,10 @@ export class TabletopScene {
 
   public async ensureStateAssetsLoaded(state: GameState): Promise<void> {
     const urls: string[] = ['./models/clix_base.glb', './models/action_token.glb'];
+    const mapDef = getMapDefinition(state.mapId);
+    if (mapDef.dioramaModel) {
+      urls.push(`./models/${mapDef.dioramaModel}.glb`);
+    }
     const lodIds = new Set<string>();
     for (const fig of state.figures) {
       const bp = getBlueprint(fig);
@@ -606,7 +612,7 @@ export class TabletopScene {
   public gridToWorld(coord: GridCoord, elevation = 0): THREE.Vector3 {
     const x = coord.x - (this.boardWidth - 1) / 2;
     const z = coord.y - (this.boardHeight - 1) / 2;
-    const y = elevation > 0 ? ELEVATED_Y : 0;
+    const y = elevation * ELEVATED_Y;
     return new THREE.Vector3(x, y, z);
   }
 
@@ -660,8 +666,11 @@ export class TabletopScene {
     }
     this.controls.maxDistance = Math.max(26.0, 22.0 * boardScale);
 
+    const isDiorama = Boolean(mapDef.dioramaModel);
+    this.isDioramaBoard = isDiorama;
+
     // 1. Rich Walnut Gaming Table Surface scaled cleanly from Small 8x6 up to Colossal 24x16 arenas
-    //    Uses fast Lambert shader on matte wood & battle mat (~80% of screen pixels!) while receiving crisp shadows!
+    //    For Full-3D Dioramas, lower table top to y = -0.40 so thick diorama slabs & recessed lava/chasms sit solidly atop the wood!
     const woodTex = createWoodTableTexture();
     const tableW = Math.max(24, state.width + 14);
     const tableD = Math.max(18, state.height + 10);
@@ -670,65 +679,104 @@ export class TabletopScene {
     this.boardOwnedGeos.push(tableGeo);
     this.boardOwnedMats.push(tableMat);
     const tableMesh = new THREE.Mesh(tableGeo, tableMat);
-    tableMesh.position.set(0, -0.42, 0);
-    tableMesh.receiveShadow = false;
+    tableMesh.position.set(0, isDiorama ? -0.70 : -0.42, 0);
+    tableMesh.receiveShadow = isDiorama;
     tableMesh.matrixAutoUpdate = false;
     tableMesh.updateMatrix();
     this.boardGroup.add(tableMesh);
 
-    // 2. Beveled Matte-Black & Theme-Accented Tabletop Game Board Frame
-    const frameW = state.width + 0.56;
-    const frameH = state.height + 0.56;
-    const frameGeo = new THREE.BoxGeometry(frameW, 0.24, frameH);
-    const frameMat = new THREE.MeshLambertMaterial({ color: '#141a28' });
-    this.boardOwnedGeos.push(frameGeo);
-    this.boardOwnedMats.push(frameMat);
-    const frameMesh = new THREE.Mesh(frameGeo, frameMat);
-    frameMesh.position.set(0, -0.135, 0);
-    frameMesh.receiveShadow = false;
-    frameMesh.castShadow = false;
-    frameMesh.matrixAutoUpdate = false;
-    frameMesh.updateMatrix();
-    this.boardGroup.add(frameMesh);
+    if (isDiorama && mapDef.dioramaModel) {
+      // FULL-3D SCULPTED DIORAMA BOARD (Unified sculpted terrain, recessed lava, bridges, stairs & perimeter landmarks!)
+      const dioramaTpl = this.loadedModels.get(`./models/${mapDef.dioramaModel}.glb`);
+      if (dioramaTpl) {
+        const dioramaClone = dioramaTpl.clone(true);
+        dioramaClone.traverse((c) => {
+          if (!(c as THREE.Mesh).isMesh) return;
+          const m = c as THREE.Mesh;
+          const mats = Array.isArray(m.material) ? m.material : [m.material];
+          const isTrans = mats.some((mt) => mt && (mt as THREE.Material).transparent);
+          m.castShadow = !isTrans;
+          m.receiveShadow = !isTrans;
+          m.matrixAutoUpdate = false;
+          m.updateMatrix();
+        });
+        dioramaClone.matrixAutoUpdate = false;
+        dioramaClone.updateMatrix();
+        this.boardGroup.add(dioramaClone);
+      }
 
-    // Theme-matched brushed metallic outer tabletop accent lip
-    const trimMat = new THREE.MeshStandardMaterial({
-      color: mapDef.trimColor,
-      metalness: 0.78,
-      roughness: 0.30,
-      envMap: this.studioEnvMap,
-      envMapIntensity: 0.72,
-    });
-    this.boardOwnedMats.push(trimMat);
-    const trimBars: Array<[number, number, number, number, number]> = [
-      [frameW + 0.06, 0.04, 0.05, 0, -frameH / 2 - 0.01],
-      [frameW + 0.06, 0.04, 0.05, 0, frameH / 2 + 0.01],
-      [0.05, 0.04, frameH + 0.06, -frameW / 2 - 0.01, 0],
-      [0.05, 0.04, frameH + 0.06, frameW / 2 + 0.01, 0],
-    ];
-    for (const [w, h, d, x, z] of trimBars) {
-      const barGeo = new THREE.BoxGeometry(w, h, d);
-      this.boardOwnedGeos.push(barGeo);
-      const bar = new THREE.Mesh(barGeo, trimMat);
-      bar.position.set(x, -0.02, z);
-      bar.matrixAutoUpdate = false;
-      bar.updateMatrix();
-      this.boardGroup.add(bar);
+      // Subtle translucent deployment-zone strip indicators on North/South start rows
+      const zoneGeo = new THREE.PlaneGeometry(state.width - 0.14, 0.08);
+      zoneGeo.rotateX(-Math.PI / 2);
+      const heroZoneMat = new THREE.MeshBasicMaterial({ color: '#3b82f6', transparent: true, opacity: 0.42, depthWrite: false });
+      const vilZoneMat = new THREE.MeshBasicMaterial({ color: '#ef4444', transparent: true, opacity: 0.42, depthWrite: false });
+      this.boardOwnedGeos.push(zoneGeo);
+      this.boardOwnedMats.push(heroZoneMat, vilZoneMat);
+      const hz = new THREE.Mesh(zoneGeo, heroZoneMat);
+      hz.position.set(0, 0.008, state.height / 2 - 1.0);
+      hz.matrixAutoUpdate = false;
+      hz.updateMatrix();
+      this.boardGroup.add(hz);
+      const vz = new THREE.Mesh(zoneGeo, vilZoneMat);
+      vz.position.set(0, 0.008, -(state.height / 2 - 1.0));
+      vz.matrixAutoUpdate = false;
+      vz.updateMatrix();
+      this.boardGroup.add(vz);
+    } else {
+      // 2. Beveled Matte-Black & Theme-Accented Tabletop Game Board Frame
+      const frameW = state.width + 0.56;
+      const frameH = state.height + 0.56;
+      const frameGeo = new THREE.BoxGeometry(frameW, 0.24, frameH);
+      const frameMat = new THREE.MeshLambertMaterial({ color: '#141a28' });
+      this.boardOwnedGeos.push(frameGeo);
+      this.boardOwnedMats.push(frameMat);
+      const frameMesh = new THREE.Mesh(frameGeo, frameMat);
+      frameMesh.position.set(0, -0.135, 0);
+      frameMesh.receiveShadow = false;
+      frameMesh.castShadow = false;
+      frameMesh.matrixAutoUpdate = false;
+      frameMesh.updateMatrix();
+      this.boardGroup.add(frameMesh);
+
+      // Theme-matched brushed metallic outer tabletop accent lip
+      const trimMat = new THREE.MeshStandardMaterial({
+        color: mapDef.trimColor,
+        metalness: 0.78,
+        roughness: 0.30,
+        envMap: this.studioEnvMap,
+        envMapIntensity: 0.72,
+      });
+      this.boardOwnedMats.push(trimMat);
+      const trimBars: Array<[number, number, number, number, number]> = [
+        [frameW + 0.06, 0.04, 0.05, 0, -frameH / 2 - 0.01],
+        [frameW + 0.06, 0.04, 0.05, 0, frameH / 2 + 0.01],
+        [0.05, 0.04, frameH + 0.06, -frameW / 2 - 0.01, 0],
+        [0.05, 0.04, frameH + 0.06, frameW / 2 + 0.01, 0],
+      ];
+      for (const [w, h, d, x, z] of trimBars) {
+        const barGeo = new THREE.BoxGeometry(w, h, d);
+        this.boardOwnedGeos.push(barGeo);
+        const bar = new THREE.Mesh(barGeo, trimMat);
+        bar.position.set(x, -0.02, z);
+        bar.matrixAutoUpdate = false;
+        bar.updateMatrix();
+        this.boardGroup.add(bar);
+      }
+
+      // 3. Bespoke Painted Hero-Tabletop Battle Mat Surface for Selected Custom Map (cached!)
+      const matTex = createBattleMatTexture(state.width, state.height, mapDef.theme);
+      const matGeo = new THREE.PlaneGeometry(state.width, state.height);
+      const battleMat = new THREE.MeshLambertMaterial({ map: matTex });
+      this.boardOwnedGeos.push(matGeo);
+      this.boardOwnedMats.push(battleMat);
+      const battleMatMesh = new THREE.Mesh(matGeo, battleMat);
+      battleMatMesh.rotation.x = -Math.PI / 2;
+      battleMatMesh.position.y = 0.0;
+      battleMatMesh.receiveShadow = true;
+      battleMatMesh.matrixAutoUpdate = false;
+      battleMatMesh.updateMatrix();
+      this.boardGroup.add(battleMatMesh);
     }
-
-    // 3. Bespoke Painted Hero-Tabletop Battle Mat Surface for Selected Custom Map (cached!)
-    const matTex = createBattleMatTexture(state.width, state.height, mapDef.theme);
-    const matGeo = new THREE.PlaneGeometry(state.width, state.height);
-    const battleMat = new THREE.MeshLambertMaterial({ map: matTex });
-    this.boardOwnedGeos.push(matGeo);
-    this.boardOwnedMats.push(battleMat);
-    const battleMatMesh = new THREE.Mesh(matGeo, battleMat);
-    battleMatMesh.rotation.x = -Math.PI / 2;
-    battleMatMesh.position.y = 0.0;
-    battleMatMesh.receiveShadow = true;
-    battleMatMesh.matrixAutoUpdate = false;
-    battleMatMesh.updateMatrix();
-    this.boardGroup.add(battleMatMesh);
 
     // 4. Single InstancedMesh for ALL Tile Highlights + GPU-Instanced Blender Terrain Diorama Props!
     const hlGeo = new THREE.PlaneGeometry(0.90, 0.90);
@@ -840,8 +888,9 @@ export class TabletopScene {
       return;
     }
     this.camera.clearViewOffset();
-    // Scale camera framing smoothly from compact 8x6 alleys up to XL 14x10 arenas
-    const scale = Math.max(this.boardWidth / 10, this.boardHeight / 8);
+    // Scale camera framing smoothly from compact 8x6 alleys up to XL 14x10 arenas (with extra margin for Full-3D diorama rims!)
+    const rimPad = this.isDioramaBoard ? 1.8 : 0;
+    const scale = Math.max((this.boardWidth + rimPad) / 10, (this.boardHeight + rimPad) / 8);
     this.camera.position.set(0, 9.6 * scale, 10.0 * scale);
     this.controls.target.set(0, 0.25, 0.55 * scale);
     this.controls.update();
@@ -851,7 +900,8 @@ export class TabletopScene {
     const w = Math.max(1, this.container.clientWidth);
     const paneW = this.arenaPreviewPane ? Math.max(300, this.arenaPreviewPane.width) : w;
     const widthFactor = Math.min(1.55, Math.max(1.0, (w * 0.72) / paneW));
-    const boardScale = Math.max(this.boardWidth / 10, this.boardHeight / 8);
+    const rimPad = this.isDioramaBoard ? 1.8 : 0;
+    const boardScale = Math.max((this.boardWidth + rimPad) / 10, (this.boardHeight + rimPad) / 8);
     return 14.6 * boardScale * widthFactor;
   }
 
@@ -1195,14 +1245,15 @@ export class TabletopScene {
     if (!tile) return null;
     const p = this.gridToWorld(coord, 0);
     let wx = p.x;
-    let wy = tile.terrain === 'elevated' ? ELEVATED_Y : 0;
+    const tileElevY = tile.terrain === 'elevated' ? tile.elevation * ELEVATED_Y : 0;
+    let wy = tileElevY;
     let wz = p.z;
     if (tile.terrain === 'elevated') {
       if (part === 'frontWall') {
-        wy = ELEVATED_Y * 0.45;
+        wy = tileElevY * 0.45;
         wz = p.z + 0.46;
       } else if (part === 'innerWall') {
-        wy = ELEVATED_Y * 0.48;
+        wy = tileElevY * 0.48;
         wx = coord.x < this.boardWidth / 2 ? p.x + 0.46 : p.x - 0.46;
       }
     }
@@ -3247,12 +3298,12 @@ export class TabletopScene {
       }
     }
 
-    const elevH = ELEVATED_Y + 0.02;
     for (let gy = 0; gy < this.boardHeight; gy++) {
       const row = this.currentState.tiles[gy];
       const wz = gy - halfH;
       for (let gx = 0; gx < this.boardWidth; gx++) {
         if (row[gx].terrain !== 'elevated') continue;
+        const elevH = row[gx].elevation * ELEVATED_Y + 0.02;
         const wx = gx - halfW;
         const tHit = TabletopScene.intersectRayAABB(
           ox, oy, oz, dx, dy, dz,

@@ -1650,6 +1650,9 @@ function drawArenaBlueprint(mapId: MapId): void {
   ctx.clearRect(0, 0, cw, ch);
 
   const bgPalette: Record<MapId, string> = {
+    savage_land: '#1e321a',
+    sakaar_arena: '#362616',
+    the_raft: '#1a232e',
     alley: '#1c1917',
     manhattan: '#1e293b',
     helicarrier: '#0f2438',
@@ -1689,6 +1692,10 @@ function drawArenaBlueprint(mapId: MapId): void {
     ctx.stroke();
   }
 
+  for (const [x, y] of m.lava ?? []) {
+    ctx.fillStyle = 'rgba(249, 115, 22, 0.92)';
+    ctx.fillRect(ox + x * cell + 0.8, oy + y * cell + 0.8, cell - 1.6, cell - 1.6);
+  }
   for (const [x, y] of m.hindering) {
     ctx.fillStyle = 'rgba(34, 197, 94, 0.72)';
     ctx.fillRect(ox + x * cell + 1.5, oy + y * cell + 1.5, cell - 3, cell - 3);
@@ -1696,6 +1703,10 @@ function drawArenaBlueprint(mapId: MapId): void {
   for (const [x, y] of m.elevated) {
     ctx.fillStyle = 'rgba(245, 158, 11, 0.88)';
     ctx.fillRect(ox + x * cell + 1, oy + y * cell + 1, cell - 2, cell - 2);
+  }
+  for (const [x, y] of m.elevated2 ?? []) {
+    ctx.fillStyle = 'rgba(254, 240, 138, 0.96)';
+    ctx.fillRect(ox + x * cell + 0.8, oy + y * cell + 0.8, cell - 1.6, cell - 1.6);
   }
   for (const [x, y] of m.blocking) {
     ctx.fillStyle = 'rgba(239, 68, 68, 0.9)';
@@ -2260,28 +2271,44 @@ function renderMapPicker(): void {
   arenaPreviewSize.textContent = activeMap.sizeLabel;
   arenaPreviewTiles.textContent = `${activeMap.width * activeMap.height} Tiles`;
   selectedMapTagline.textContent = activeMap.tagline;
+  const totalElev = activeMap.elevated.length + (activeMap.elevated2?.length ?? 0);
   arenaTerrainPills.innerHTML = `
-    <span class="arena-stat-chip">▲ ${activeMap.elevated.length} Elevated</span>
+    <span class="arena-stat-chip">▲ ${totalElev} Elevated${activeMap.elevated2?.length ? ' (2-Tier)' : ''}</span>
     <span class="arena-stat-chip">■ ${activeMap.blocking.length} Blocking</span>
     <span class="arena-stat-chip">░ ${activeMap.hindering.length} Cover</span>
+    ${activeMap.lava?.length ? `<span class="arena-stat-chip" style="border-color:#f97316;color:#fdba74">🌋 ${activeMap.lava.length} Lava Chasm</span>` : ''}
   `;
+  const bpLegend = document.getElementById('arena-blueprint-legend');
+  if (bpLegend) {
+    bpLegend.innerHTML = `
+      <span><i class="lg-dot elev"></i>Elevated</span>
+      ${activeMap.elevated2?.length ? `<span><i class="lg-dot" style="background:#fde047"></i>Tier 2</span>` : ''}
+      <span><i class="lg-dot block"></i>Blocking</span>
+      <span><i class="lg-dot hind"></i>Cover</span>
+      ${activeMap.lava?.length ? `<span><i class="lg-dot" style="background:#f97316"></i>Lava</span>` : ''}
+    `;
+  }
   drawArenaBlueprint(selectedMapId);
 
   mapPickerGrid.innerHTML = MAP_LIST.map(
-    (m) => `
+    (m) => {
+      const mElev = m.elevated.length + (m.elevated2?.length ?? 0);
+      return `
       <button class="arena-list-item${m.id === selectedMapId ? ' selected' : ''}" data-map-id="${m.id}" style="border-left-color:${m.trimColor}">
         <div class="arena-item-top">
           <span class="arena-item-name">${m.name}</span>
-          <span class="arena-item-size">${m.sizeLabel}</span>
+          <span class="arena-item-size"${m.dioramaModel ? ' style="color:#fde047"' : ''}>${m.sizeLabel}</span>
         </div>
         <div class="arena-item-tagline">${m.tagline}</div>
         <div class="arena-item-stats">
-          <span class="arena-stat-chip" title="${m.elevated.length} Elevated">▲ ${m.elevated.length}</span>
+          <span class="arena-stat-chip" title="${mElev} Elevated">▲ ${mElev}</span>
           <span class="arena-stat-chip" title="${m.blocking.length} Blocking">■ ${m.blocking.length}</span>
           <span class="arena-stat-chip" title="${m.hindering.length} Cover">░ ${m.hindering.length}</span>
+          ${m.lava?.length ? `<span class="arena-stat-chip" title="${m.lava.length} Lava Chasm" style="color:#fdba74">🌋 ${m.lava.length}</span>` : ''}
         </div>
       </button>
-    `,
+    `;
+    },
   ).join('');
 
   mapPickerGrid.querySelectorAll<HTMLButtonElement>('[data-map-id]').forEach((btn) => {

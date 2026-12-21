@@ -1,6 +1,6 @@
 export type TeamId = 'heroes' | 'villains';
 
-export type TerrainType = 'clear' | 'hindering' | 'blocking' | 'elevated';
+export type TerrainType = 'clear' | 'hindering' | 'blocking' | 'elevated' | 'lava';
 
 export type PowerSlot = 'speed' | 'attack' | 'defense' | 'damage';
 
@@ -203,6 +203,9 @@ export interface FigureState {
 export type GameMode = 'vs_ai' | 'hotseat';
 
 export type MapId =
+  | 'savage_land'
+  | 'sakaar_arena'
+  | 'the_raft'
   | 'alley'
   | 'manhattan'
   | 'helicarrier'
@@ -222,11 +225,17 @@ export interface MapDefinition {
   tagline: string;
   theme: MapId;
   trimColor: string;
+  /** Optional unified Full-3D sculpted Blender diorama board mesh ID (replaces flat mat + 1x1 props!) */
+  dioramaModel?: string;
   width: number;
   height: number;
   elevated: Array<[number, number]>;
+  /** Optional Level-2 elevated summit tiles (elevation = 2, y = 0.90) */
+  elevated2?: Array<[number, number]>;
   blocking: Array<[number, number, 'van' | 'pillar']>;
   hindering: Array<[number, number]>;
+  /** Optional recessed molten lava / chasm hazard tiles (impassable to walkers; Flyers/Leap/Phasing cross over!) */
+  lava?: Array<[number, number]>;
   heroSpawns: GridCoord[];
   villainSpawns: GridCoord[];
 }

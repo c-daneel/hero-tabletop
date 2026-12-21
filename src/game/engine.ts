@@ -412,7 +412,7 @@ export function checkLineOfSight(
 
   const fromTile = state.tiles[fromPos.y][fromPos.x];
   const toTile = state.tiles[toPos.y][toPos.x];
-  const sameLowElevation = fromTile.elevation === 0 && toTile.elevation === 0;
+  const sameElevation = fromTile.elevation === toTile.elevation;
   const maxElev = Math.max(fromTile.elevation, toTile.elevation);
 
   let hindered = toTile.terrain === 'hindering';
@@ -426,9 +426,9 @@ export function checkLineOfSight(
     const tile = state.tiles[ty]?.[tx];
     if (!tile) return null;
     if (tile.terrain === 'blocking') return 'Blocked by terrain';
-    if (sameLowElevation && tile.elevation > 0) return 'Blocked by elevated rooftop';
-    // Official Hero-Tabletop elevated-rim rule: firing between different elevations cannot cross another elevated tile!
-    if (fromTile.elevation !== toTile.elevation && tile.elevation >= maxElev) {
+    if (sameElevation && tile.elevation > maxElev) return 'Blocked by elevated terrain';
+    // Official Hero-Tabletop elevated-rim rule: firing between different elevations cannot cross another tile at or above maxElev!
+    if (!sameElevation && tile.elevation >= maxElev) {
       return 'Blocked by elevated rooftop rim';
     }
     const occ = getFigureAt(state, { x: tx, y: ty });
@@ -534,14 +534,15 @@ export function getReachableTiles(
 
   const paths = new Map<string, GridCoord[]>();
 
-  // Phasing / Teleport: ignore blocking terrain, hindering terrain, elevation & figures!
+  // Phasing / Teleport: ignore blocking terrain, lava chasms, hindering terrain, elevation & figures (cannot stop inside blocking or lava)!
   if (canPhase) {
     for (let y = 0; y < state.height; y++) {
       for (let x = 0; x < state.width; x++) {
         const c = { x, y };
         const dist = gridDistance(fig.pos, c);
         if (dist === 0 || dist > budget) continue;
-        if (state.tiles[y][x].terrain === 'blocking') continue;
+        const terr = state.tiles[y][x].terrain;
+        if (terr === 'blocking' || terr === 'lava') continue;
         if (getFigureAt(state, c)) continue;
         paths.set(coordKey(c), [{ ...fig.pos }, c]);
       }
@@ -575,13 +576,17 @@ export function getReachableTiles(
       if (!inBounds(state, next)) continue;
       const nextTile = state.tiles[next.y][next.x];
       if (nextTile.terrain === 'blocking') continue;
+      // Molten lava / chasm: grounded walkers must use bridges; Flyers & Leap/Climb cross over mid-move!
+      const isLava = nextTile.terrain === 'lava';
+      if (isLava && !canFly && !canLeap) continue;
 
       const occ = getFigureAt(state, next);
       // Grounded figures cannot walk through enemies; Flight & Leap/Climb pass over them
       if (occ && occ.team !== fig.team && !ignoreEnemyPassThrough) continue;
 
-      // Elevation climbing costs +1 extra step for standard grounded figures; Flight, Leap/Climb & Giants ignore it
+      // Elevation climbing: grounded figures step max 1 level at +1 step cost; Flight, Leap/Climb & Giants ignore it
       const elevDiff = Math.abs(nextTile.elevation - curTile.elevation);
+      if (!ignoreElevAndHindering && elevDiff > 1) continue;
       const stepCost = 1 + (!ignoreElevAndHindering && elevDiff > 0 ? 1 : 0);
       const newCost = cur.cost + stepCost;
       if (newCost > budget) continue;
@@ -596,7 +601,7 @@ export function getReachableTiles(
       // Entering hindering terrain ends movement for standard walkers; Flight, Leap/Climb & Giants ignore it
       const entersHinderingStop = !ignoreElevAndHindering && nextTile.terrain === 'hindering';
 
-      if (!occ) {
+      if (!occ && !isLava) {
         paths.set(nKey, nextPath);
       }
 
@@ -813,7 +818,7 @@ function computeKnockback(
     }
     const curTile = state.tiles[cur.y][cur.x];
     const nextTile = state.tiles[next.y][next.x];
-    if (nextTile.terrain === 'blocking' || nextTile.elevation > curTile.elevation) {
+    if (nextTile.terrain === 'blocking' || nextTile.terrain === 'lava' || nextTile.elevation > curTile.elevation) {
       wallSlam = true;
       break;
     }

@@ -321,8 +321,8 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
     expect(executedCount).toBeGreaterThan(0);
   });
 
-  it('builds all 10 custom maps (8x6 Small through 24x16 Colossal) with valid non-overlapping spawns and terrain', () => {
-    expect(MAP_LIST).toHaveLength(10);
+  it('builds all 13 custom maps (including 3 Full-3D Dioramas through 24x16 Colossal) with valid non-overlapping spawns and terrain', () => {
+    expect(MAP_LIST).toHaveLength(13);
     for (const m of MAP_LIST) {
       const st = createInitialGameState('vs_ai', m.id);
       expect(st.mapId).toBe(m.id);
@@ -331,7 +331,7 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
       expect(st.tiles).toHaveLength(m.height);
       expect(st.tiles[0]).toHaveLength(m.width);
 
-      // Verify zero overlapping terrain coordinates across elevated, blocking, and hindering
+      // Verify zero overlapping terrain coordinates across elevated, elevated2, blocking, hindering, and lava
       const terrainUsed = new Set<string>();
       const claimTerrain = (x: number, y: number, kind: string) => {
         expect(x, `${m.id} ${kind} x`).toBeGreaterThanOrEqual(0);
@@ -343,8 +343,10 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
         terrainUsed.add(key);
       };
       for (const [ex, ey] of m.elevated) claimTerrain(ex, ey, 'elevated');
+      for (const [ex2, ey2] of m.elevated2 ?? []) claimTerrain(ex2, ey2, 'elevated2');
       for (const [bx, by] of m.blocking) claimTerrain(bx, by, 'blocking');
       for (const [hx, hy] of m.hindering) claimTerrain(hx, hy, 'hindering');
+      for (const [lx, ly] of m.lava ?? []) claimTerrain(lx, ly, 'lava');
 
       // Every figure spawns in-bounds on clear walkable start-zone tiles without overlap
       const seen = new Set<string>();
@@ -360,10 +362,18 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
         expect(getReachableTiles(st, f).paths.size).toBeGreaterThan(3);
       }
 
-      // Verify elevated coords are applied cleanly
+      // Verify elevated, elevated2 & lava coords are applied cleanly
       expect(m.elevated.length).toBeGreaterThanOrEqual(4);
       for (const [ex, ey] of m.elevated) {
         expect(st.tiles[ey][ex].terrain).toBe('elevated');
+        expect(st.tiles[ey][ex].elevation).toBe(1);
+      }
+      for (const [ex2, ey2] of m.elevated2 ?? []) {
+        expect(st.tiles[ey2][ex2].terrain).toBe('elevated');
+        expect(st.tiles[ey2][ex2].elevation).toBe(2);
+      }
+      for (const [lx, ly] of m.lava ?? []) {
+        expect(st.tiles[ly][lx].terrain).toBe('lava');
       }
     }
   });
@@ -782,7 +792,7 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
     }
   });
 
-  it('maintains 1:1 desktop-to-mobile parity across all 10 custom arena boards', () => {
+  it('maintains 1:1 desktop-to-mobile parity across all 13 custom arena boards', () => {
     const match = mobileTemplateHtml.match(/const MAPS = (\{[\s\S]*?\n  \});/);
     expect(match).not.toBeNull();
     const mobileMaps = new Function(`return (${match![1]});`)() as Record<
@@ -790,9 +800,12 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
       {
         width: number;
         height: number;
+        dioramaModel?: string;
         elevated: Array<[number, number]>;
+        elevated2?: Array<[number, number]>;
         blocking: Array<[number, number, string]>;
         hindering: Array<[number, number]>;
+        lava?: Array<[number, number]>;
       }
     >;
 
@@ -801,9 +814,12 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
       const mm = mobileMaps[dm.id];
       expect(mm.width, `${dm.id} width`).toBe(dm.width);
       expect(mm.height, `${dm.id} height`).toBe(dm.height);
+      expect(mm.dioramaModel, `${dm.id} dioramaModel`).toBe(dm.dioramaModel);
       expect(mm.elevated, `${dm.id} elevated`).toEqual(dm.elevated);
+      expect(mm.elevated2 ?? [], `${dm.id} elevated2`).toEqual(dm.elevated2 ?? []);
       expect(mm.blocking, `${dm.id} blocking`).toEqual(dm.blocking);
       expect(mm.hindering, `${dm.id} hindering`).toEqual(dm.hindering);
+      expect(mm.lava ?? [], `${dm.id} lava`).toEqual(dm.lava ?? []);
     }
   });
 
@@ -1249,5 +1265,54 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
     for (const f of stWave4.figures) {
       expect(getReachableTiles(stWave4, f).paths.size).toBeGreaterThan(3);
     }
+  });
+
+  it('enforces Full-3D Diorama Lava Chasms (bridge-only for walkers, Flyer/Leap/Phasing cross over, Lava Knockback hazard) & 2-Level Elevation', () => {
+    // 1. Savage Land Lava Chasm: grounded walker cannot cross (6,4)/(6,5) lava directly; Flyer crosses cleanly without stopping on lava!
+    const stLava = createInitialGameState(
+      'hotseat',
+      'savage_land',
+      ['hero_captain_america', 'hero_ironman', 'hero_spiderman'],
+      ['villain_doom', 'villain_venom', 'villain_magneto'],
+    );
+    const cap = getFigure(stLava, 'hero_captain_america_1')!; // grounded boot walker
+    const iron = getFigure(stLava, 'hero_ironman_1')!; // wing Flyer
+    const doom = getFigure(stLava, 'villain_doom_1')!;
+    cap.pos = { x: 6, y: 6 }; // right south of center lava tiles (6,5) & (6,4)
+    iron.pos = { x: 7, y: 6 }; // right south of center lava tiles (7,5) & (7,4)
+    doom.pos = { x: 6, y: 3 }; // across the lava river!
+    const capReach = getReachableTiles(stLava, cap, { maxSteps: 3 });
+    expect(capReach.paths.has('6,5')).toBe(false); // cannot step into molten lava
+    expect(capReach.paths.has('6,3')).toBe(false); // cannot cross lava directly in 3 steps
+    const ironReach = getReachableTiles(stLava, iron, { maxSteps: 3 });
+    expect(ironReach.paths.has('7,5')).toBe(false); // cannot STOP inside molten lava
+    expect(ironReach.paths.has('7,3')).toBe(true); // flies cleanly right across (7,5)->(7,4)->(7,3)!
+    // Line of Sight is CLEAR straight across molten lava!
+    expect(checkLineOfSight(stLava, { x: 6, y: 6 }, { x: 6, y: 3 }).clear).toBe(true);
+
+    // Knocking an enemy into molten lava triggers hazard wallSlam (+1 dmg) and stops them at the brink!
+    const stKb = createInitialGameState('hotseat', 'savage_land', ['hero_thor'], ['villain_venom']);
+    const thor = getFigure(stKb, 'hero_thor_1')!; // Super Strength 2-sq KB
+    const venom = getFigure(stKb, 'villain_venom_1')!;
+    thor.pos = { x: 6, y: 7 };
+    venom.pos = { x: 6, y: 6 }; // molten lava immediately north at (6,5)!
+    const kbEvts = resolveAttack(stKb, thor.instanceId, venom.instanceId, {
+      isRanged: false,
+      rng: sequenceRng([0.8, 0.8]), // 5+5+12=22 HIT!
+    });
+    expect(kbEvts[0].knockbackWallSlam).toBe(true);
+    expect(venom.pos).toEqual({ x: 6, y: 6 }); // stopped at brink of lava!
+
+    // 2. Sakaar 2-Level Elevation: grounded figure steps 0 -> 1 -> 2, cannot jump 0 -> 2 in 1 step, and Level-2 has High Ground over Level-1!
+    const stSak = createInitialGameState('hotseat', 'sakaar_arena', ['hero_captain_america', 'hero_hawkeye'], ['villain_doom', 'villain_venom']);
+    const hawk = getFigure(stSak, 'hero_hawkeye_1')!;
+    const vSak = getFigure(stSak, 'villain_venom_1')!;
+    expect(stSak.tiles[6][2].elevation).toBe(1); // Level-1 stadium tier
+    expect(stSak.tiles[6][1].elevation).toBe(2); // Level-2 Royal Balcony
+    hawk.pos = { x: 1, y: 6 }; // Level 2
+    vSak.pos = { x: 2, y: 6 }; // Level 1 adjacent
+    // Different elevation -> NOT melee-adjacent, so Hawkeye can shoot down with +1 High Ground!
+    expect(areAdjacentOnBoard(stSak, hawk.pos, vSak.pos)).toBe(false);
+    expect(getValidRangedTargets(stSak, hawk).some((t) => t.target.instanceId === vSak.instanceId)).toBe(true);
   });
 });

@@ -215,7 +215,7 @@
           <!-- Crisp Overhead Tactical Map Picture -->
           <div class="pointer-events-auto shrink-0 rounded-2xl bg-[var(--card)]/96 border border-[var(--border)] p-2 flex flex-col items-center gap-1">
             <canvas id="m-arena-blueprint" width="212" height="122" class="w-full max-w-[212px] h-auto rounded-lg border border-[var(--border)]"></canvas>
-            <div class="flex items-center justify-center gap-2.5 text-xs text-[var(--muted-foreground)] font-semibold">
+            <div id="m-arena-blueprint-legend" class="flex flex-wrap items-center justify-center gap-2 text-xs text-[var(--muted-foreground)] font-semibold">
               <span><span class="inline-block w-2 h-2 rounded-sm bg-[#f59e0b] mr-1"></span>Elev</span>
               <span><span class="inline-block w-2 h-2 rounded-sm bg-[#ef4444] mr-1"></span>Block</span>
               <span><span class="inline-block w-2 h-2 rounded-sm bg-[#22c55e] mr-1"></span>Cover</span>
@@ -1245,6 +1245,38 @@
   let enemyStrategyLabel = 'AI Chooses Dynamically';
 
   const MAPS = {
+    savage_land: {
+      id: 'savage_land', name: 'The Savage Land', shortName: '✦ Savage Land', sizeLabel: '14×10 • ✦ 3D',
+      tagline: 'Full-3D prehistoric caldera — molten lava river, twin arched stone bridges, Mayan temples & T-Rex fossil!',
+      theme: 'savage_land', trimColor: '#f97316', dioramaModel: 'diorama_savage_land', width: 14, height: 10,
+      elevated: [[10,1],[11,1],[10,2],[11,2],[2,7],[3,7],[2,8],[3,8]],
+      blocking: [[2,1,'van'],[3,1,'van'],[4,1,'van'],[6,2,'pillar'],[7,7,'pillar'],[1,2,'pillar'],[12,7,'pillar']],
+      hindering: [[2,3],[5,3],[8,3],[11,3],[2,6],[5,6],[8,6],[11,6],[6,7],[7,2],[0,7],[13,2]],
+      lava: [[0,4],[1,4],[2,4],[0,5],[1,5],[5,4],[6,4],[7,4],[8,4],[5,5],[6,5],[7,5],[8,5],[11,4],[12,4],[13,4],[11,5],[12,5],[13,5]],
+      heroSpawns: [['hero_thor',6,9],['hero_ironman',3,9],['hero_spiderman',10,9]],
+      villainSpawns: [['villain_doom',7,0],['villain_magneto',10,0],['villain_venom',3,0]],
+    },
+    sakaar_arena: {
+      id: 'sakaar_arena', name: 'Sakaar Grandmaster’s Arena', shortName: '✦ Sakaar Arena', sizeLabel: '14×14 • ✦ 3D',
+      tagline: 'Full-3D sandstone colosseum — 2-level stepped stadium tiers, spiked chariots, bronze statues & holo-banners!',
+      theme: 'sakaar_arena', trimColor: '#14b8a6', dioramaModel: 'diorama_sakaar', width: 14, height: 14,
+      elevated: [[2,4],[2,5],[2,6],[2,7],[2,8],[2,9],[1,3],[1,4],[1,9],[1,10],[11,4],[11,5],[11,6],[11,7],[11,8],[11,9],[12,3],[12,4],[12,9],[12,10]],
+      elevated2: [[1,5],[1,6],[1,7],[1,8],[12,5],[12,6],[12,7],[12,8]],
+      blocking: [[5,6,'van'],[8,7,'van'],[4,2,'pillar'],[9,2,'pillar'],[4,11,'pillar'],[9,11,'pillar']],
+      hindering: [[6,4],[7,4],[6,9],[7,9],[4,6],[4,7],[9,6],[9,7],[3,2],[10,2],[3,11],[10,11]],
+      heroSpawns: [['hero_thor',6,13],['hero_ironman',4,13],['hero_spiderman',9,13]],
+      villainSpawns: [['villain_doom',7,0],['villain_magneto',9,0],['villain_venom',4,0]],
+    },
+    the_raft: {
+      id: 'the_raft', name: 'The Raft: Super-Prison', shortName: '✦ The Raft', sizeLabel: '14×10 • ✦ 3D',
+      tagline: 'Full-3D cutaway prison cellblock — central armored watchtower, crimson laser cells & overturned riot vans!',
+      theme: 'the_raft', trimColor: '#ef4444', dioramaModel: 'diorama_raft', width: 14, height: 10,
+      elevated: [[6,4],[7,4],[6,5],[7,5],[1,4],[1,5],[12,4],[12,5]],
+      blocking: [[4,2,'pillar'],[5,2,'pillar'],[8,2,'pillar'],[9,2,'pillar'],[4,7,'pillar'],[5,7,'pillar'],[8,7,'pillar'],[9,7,'pillar'],[3,3,'pillar'],[10,6,'pillar'],[3,5,'van'],[10,4,'van']],
+      hindering: [[5,4],[8,5],[5,5],[8,4],[2,2],[11,7],[2,7],[11,2],[6,1],[7,8]],
+      heroSpawns: [['hero_thor',6,9],['hero_ironman',3,9],['hero_spiderman',10,9]],
+      villainSpawns: [['villain_doom',7,0],['villain_magneto',10,0],['villain_venom',3,0]],
+    },
     alley: {
       id: 'alley', name: 'Alleyway Ambush', shortName: 'Alley Ambush', sizeLabel: '8×6 • Small',
       tagline: 'Tight Hell’s Kitchen brawl — instant Turn-1 clashes & fire-escape ledges.',
@@ -1347,6 +1379,7 @@
     },
   };
   const MAP_LIST = [
+    MAPS.savage_land, MAPS.sakaar_arena, MAPS.the_raft,
     MAPS.alley, MAPS.manhattan, MAPS.helicarrier, MAPS.latveria, MAPS.nexus,
     MAPS.stark_plaza, MAPS.asgard_bifrost, MAPS.wakanda_basin, MAPS.danger_room, MAPS.titan_crater,
   ];
@@ -1364,8 +1397,10 @@
     }
     const set = (x, y, terrain, elev, prop) => { tiles[y][x] = { x, y, terrain, elev, prop }; };
     mapDef.elevated.forEach(([x,y]) => set(x, y, 'elevated', 1, 'elevated'));
+    (mapDef.elevated2 || []).forEach(([x,y]) => set(x, y, 'elevated', 2, 'elevated2'));
     mapDef.blocking.forEach(([x,y,prop]) => set(x, y, 'blocking', 1, prop));
     mapDef.hindering.forEach(([x,y]) => set(x, y, 'hindering', 0, 'rubble'));
+    (mapDef.lava || []).forEach(([x,y]) => set(x, y, 'lava', 0, 'lava'));
     return tiles;
   }
 
@@ -1390,7 +1425,7 @@
       const k = `${x},${y}`;
       if (used.has(k)) return;
       const tile = tiles[y]?.[x];
-      if (!tile || tile.terrain === 'blocking') return;
+      if (!tile || tile.terrain === 'blocking' || tile.terrain === 'lava') return;
       if (!allowElev && tile.elev > 0) return;
       used.add(k);
       result.push({ x, y });
@@ -1611,7 +1646,7 @@
   function checkLoS(st, from, to, ignoreIds = new Set()) {
     if (from.x === to.x && from.y === to.y) return { clear: true, hindered: false };
     const ft = st.tiles[from.y][from.x], tt = st.tiles[to.y][to.x];
-    const bothLow = ft.elev === 0 && tt.elev === 0;
+    const sameElev = ft.elev === tt.elev;
     const maxE = Math.max(ft.elev, tt.elev);
     let hindered = tt.terrain === 'hindering';
     const dx = to.x - from.x, dy = to.y - from.y;
@@ -1621,8 +1656,8 @@
       const tile = st.tiles[ty]?.[tx];
       if (!tile) return false;
       if (tile.terrain === 'blocking') return true;
-      if (bothLow && tile.elev > 0) return true;
-      if (ft.elev !== tt.elev && tile.elev >= maxE) return true;
+      if (sameElev && tile.elev > maxE) return true;
+      if (!sameElev && tile.elev >= maxE) return true;
       const occ = getFigAt(st, { x: tx, y: ty });
       if (occ && !ignoreIds.has(occ.id) && tile.elev >= maxE) return true;
       return false;
@@ -1664,7 +1699,8 @@
         const c = { x, y };
         const d = gDist(f.pos, c);
         if (d === 0 || d > budget) continue;
-        if (st.tiles[y][x].terrain === 'blocking' || getFigAt(st, c)) continue;
+        const terr = st.tiles[y][x].terrain;
+        if (terr === 'blocking' || terr === 'lava' || getFigAt(st, c)) continue;
         paths.set(keyOf(c), [{ ...f.pos }, c]);
       }
       return paths;
@@ -1681,16 +1717,20 @@
         if (!inB(nxt)) continue;
         const nt = st.tiles[nxt.y][nxt.x];
         if (nt.terrain === 'blocking') continue;
+        const isLava = nt.terrain === 'lava';
+        if (isLava && !fly && !leap) continue;
         const occ = getFigAt(st, nxt);
         if (occ && occ.team !== f.team && !ignoreEnemies) continue;
-        const stepCost = 1 + (!ignoreElevHinder && Math.abs(nt.elev - ct.elev) > 0 ? 1 : 0);
+        const eDiff = Math.abs(nt.elev - ct.elev);
+        if (!ignoreElevHinder && eDiff > 1) continue;
+        const stepCost = 1 + (!ignoreElevHinder && eDiff > 0 ? 1 : 0);
         const nc = cur.cost + stepCost;
         if (nc > budget) continue;
         const nk = keyOf(nxt);
         if (best.has(nk) && best.get(nk) <= nc) continue;
         best.set(nk, nc);
         const np = [...cur.path, nxt];
-        if (!occ) paths.set(nk, np);
+        if (!occ && !isLava) paths.set(nk, np);
         const hinderStop = !ignoreElevHinder && nt.terrain === 'hindering';
         if (!hinderStop && nc < budget) q.push({ pos: nxt, cost: nc, path: np });
       }
@@ -1876,7 +1916,7 @@
       const nxt = { x: cur.x + sx, y: cur.y + sy };
       if (!inB(nxt)) { wall = true; break; }
       const ct = st.tiles[cur.y][cur.x], nt = st.tiles[nxt.y][nxt.x];
-      if (nt.terrain === 'blocking' || nt.elev > ct.elev || (getFigAt(st, nxt) && getFigAt(st, nxt).id !== def.id)) {
+      if (nt.terrain === 'blocking' || nt.terrain === 'lava' || nt.elev > ct.elev || (getFigAt(st, nxt) && getFigAt(st, nxt).id !== def.id)) {
         wall = true; break;
       }
       if (ct.elev > nt.elev) fall = true;
@@ -4214,7 +4254,7 @@
   const webLines = [];
   const slashArcs = [];
 
-  const gridToWorld = (c, elev = 0) => ({ x: c.x - (W - 1) / 2, y: elev > 0 ? ELEV_H : 0, z: c.y - (H - 1) / 2 });
+  const gridToWorld = (c, elev = 0) => ({ x: c.x - (W - 1) / 2, y: elev * ELEV_H, z: c.y - (H - 1) / 2 });
 
   function initRigs() {
     rigs.clear();
@@ -4404,7 +4444,7 @@
         const tile = state.tiles[gy][gx];
         if (tile.terrain !== 'elevated') continue;
         const p = gridToWorld({ x: gx, y: gy }, 0);
-        const t = intersectRayAABB(ray, p.x - 0.5, 0.0, p.z - 0.5, p.x + 0.5, ELEV_H + 0.02, p.z + 0.5);
+        const t = intersectRayAABB(ray, p.x - 0.5, 0.0, p.z - 0.5, p.x + 0.5, tile.elev * ELEV_H + 0.02, p.z + 0.5);
         if (t !== null && t < bestTileT) {
           bestTileT = t;
           bestTileCoord = { x: gx, y: gy };
@@ -4489,6 +4529,10 @@
     const key = `${state.mapId}|${W}x${H}|${inspectMode ? 'I' : mode}|${reachableVersion}`;
     if (key === terrainCachedKey) return;
     terrainCachedKey = key;
+    if (MAPS[state.mapId]?.dioramaModel) {
+      terrainInstBatches = [];
+      return;
+    }
     const grouped = new Map();
     for (let y = 0; y < H; y++) {
       for (let x = 0; x < W; x++) {
@@ -4870,10 +4914,6 @@
     gl.uniform1f(meshLoc.uTime, elapsed);
     gl.uniform1f(meshLoc.uAmbientBoost, ambBoost);
 
-    // Matte-Black & Brushed-Brass Tabletop Board Frame
-    mat4TRS(tmpMat4A, 0, 0, 0, 0, 0, 0, 1, 1, 1);
-    drawMeshInstance(boardFrameMesh, tmpMat4A, WHITE_TINT, NO_TEAM, 0, 0);
-
     drawQueueTranslucent.length = 0;
     transPoolIdx = 0;
     const queueIfTrans = (mesh, mat, tint, teamCol, flash) => {
@@ -4886,6 +4926,18 @@
         drawQueueTranslucent.push({ mesh, mat: mCopy, tint, teamCol, flash, distSq });
       }
     };
+
+    // Full-3D Sculpted Diorama Board OR Matte-Black Tabletop Board Frame!
+    const activeMapDef = MAPS[state.mapId] || MAPS.manhattan;
+    const dioramaMesh = activeMapDef.dioramaModel && hasMesh(activeMapDef.dioramaModel) ? getMesh(activeMapDef.dioramaModel) : null;
+    if (dioramaMesh) {
+      mat4TRS(tmpMat4A, 0, 0, 0, 0, 0, 0, 1, 1, 1);
+      drawMeshInstance(dioramaMesh, tmpMat4A, WHITE_TINT, NO_TEAM, 0, 0);
+      queueIfTrans(dioramaMesh, tmpMat4A, WHITE_TINT, NO_TEAM, 0);
+    } else {
+      mat4TRS(tmpMat4A, 0, 0, 0, 0, 0, 0, 1, 1, 1);
+      drawMeshInstance(boardFrameMesh, tmpMat4A, WHITE_TINT, NO_TEAM, 0, 0);
+    }
 
     // 3D Sculpted Bespoke Map-Tailored Terrain Props via WebGL2 Hardware Instancing (4 draw calls total!)
     rebuildTerrainInstanceBatches();
@@ -5033,16 +5085,18 @@
     gl.uniform1i(texLoc.uMode, 0);
     gl.uniform4f(texLoc.uColor, 1, 1, 1, 1);
 
-    // Battle Map FIRST (rejects walnut wood underneath!)
-    gl.bindTexture(gl.TEXTURE_2D, battleMapTex);
-    mat4TRS(tmpMat4A, 0, 0.0, 0, 0, 0, 0, 1, 1, 1);
-    gl.uniformMatrix4fv(texLoc.uModel, false, tmpMat4A);
-    gl.bindVertexArray(battleMatPlane.vao);
-    gl.drawElements(gl.TRIANGLES, battleMatPlane.count, gl.UNSIGNED_SHORT, 0);
+    // Battle Map FIRST (only for flat-mat arenas; Full-3D Diorama boards draw their sculpted 3D tiles in Pass 1!)
+    if (!dioramaMesh) {
+      gl.bindTexture(gl.TEXTURE_2D, battleMapTex);
+      mat4TRS(tmpMat4A, 0, 0.0, 0, 0, 0, 0, 1, 1, 1);
+      gl.uniformMatrix4fv(texLoc.uModel, false, tmpMat4A);
+      gl.bindVertexArray(battleMatPlane.vao);
+      gl.drawElements(gl.TRIANGLES, battleMatPlane.count, gl.UNSIGNED_SHORT, 0);
+    }
 
-    // Rich Walnut Wood Table Slab SECOND
+    // Rich Walnut Wood Table Slab SECOND (lowered to -0.40 beneath thick 3D diorama slabs!)
     gl.bindTexture(gl.TEXTURE_2D, walnutTex);
-    mat4TRS(tmpMat4A, 0, -0.255, 0, 0, 0, 0, 1, 1, 1);
+    mat4TRS(tmpMat4A, 0, dioramaMesh ? -0.40 : -0.255, 0, 0, 0, 0, 1, 1, 1);
     gl.uniformMatrix4fv(texLoc.uModel, false, tmpMat4A);
     gl.bindVertexArray(walnutTablePlane.vao);
     gl.drawElements(gl.TRIANGLES, walnutTablePlane.count, gl.UNSIGNED_SHORT, 0);
@@ -6673,7 +6727,8 @@
   }
 
   function getBoardCamDist() {
-    const scale = Math.max(W / 10, H / 8);
+    const rimPad = MAPS[state.mapId]?.dioramaModel ? 2.1 : 0;
+    const scale = Math.max((W + rimPad) / 10, (H + rimPad) / 8);
     return (viewW < 520 ? 15.6 : 12.2) * scale;
   }
   function getMaxCamDist() {
@@ -6812,6 +6867,7 @@
     const cw = cv.width, ch = cv.height;
     ctx.clearRect(0, 0, cw, ch);
     const bgMap = {
+      savage_land: '#1e321a', sakaar_arena: '#362616', the_raft: '#1a232e',
       alley: '#1c1917', manhattan: '#1e293b', helicarrier: '#0f2438', latveria: '#0d261f', nexus: '#1e1635',
       stark_plaza: '#132238', asgard_bifrost: '#1c1938', wakanda_basin: '#211634', danger_room: '#1a2230', titan_crater: '#2d1617',
     };
@@ -6826,8 +6882,10 @@
     ctx.strokeStyle = 'rgba(148,163,184,0.22)'; ctx.lineWidth = 1;
     for (let x = 0; x <= m.width; x++) { ctx.beginPath(); ctx.moveTo(ox + x * cell, oy); ctx.lineTo(ox + x * cell, oy + m.height * cell); ctx.stroke(); }
     for (let y = 0; y <= m.height; y++) { ctx.beginPath(); ctx.moveTo(ox, oy + y * cell); ctx.lineTo(ox + m.width * cell, oy + y * cell); ctx.stroke(); }
+    for (const [x, y] of (m.lava || [])) { ctx.fillStyle = 'rgba(249,115,22,0.92)'; ctx.fillRect(ox + x * cell + 0.8, oy + y * cell + 0.8, cell - 1.6, cell - 1.6); }
     for (const [x, y] of m.hindering) { ctx.fillStyle = 'rgba(34,197,94,0.75)'; ctx.fillRect(ox + x * cell + 1.5, oy + y * cell + 1.5, cell - 3, cell - 3); }
     for (const [x, y] of m.elevated) { ctx.fillStyle = 'rgba(245,158,11,0.88)'; ctx.fillRect(ox + x * cell + 1, oy + y * cell + 1, cell - 2, cell - 2); }
+    for (const [x, y] of (m.elevated2 || [])) { ctx.fillStyle = 'rgba(254,240,138,0.96)'; ctx.fillRect(ox + x * cell + 0.8, oy + y * cell + 0.8, cell - 1.6, cell - 1.6); }
     for (const [x, y] of m.blocking) { ctx.fillStyle = 'rgba(239,68,68,0.9)'; ctx.fillRect(ox + x * cell + 1.5, oy + y * cell + 1.5, cell - 3, cell - 3); }
     for (const sp of m.heroSpawns) { ctx.fillStyle = '#60a5fa'; ctx.beginPath(); ctx.arc(ox + (sp.x + 0.5) * cell, oy + (sp.y + 0.5) * cell, Math.max(2.6, cell * 0.28), 0, Math.PI * 2); ctx.fill(); }
     for (const sp of m.villainSpawns) { ctx.fillStyle = '#f87171'; ctx.beginPath(); ctx.arc(ox + (sp.x + 0.5) * cell, oy + (sp.y + 0.5) * cell, Math.max(2.6, cell * 0.28), 0, Math.PI * 2); ctx.fill(); }
@@ -7100,10 +7158,22 @@
     if (sizeBadge) sizeBadge.textContent = `${active.width}×${active.height}`;
     tag.textContent = active.tagline;
     if (terrainEl) {
-      terrainEl.innerHTML = `<span>▲ ${active.elevated.length} Elev</span><span>■ ${active.blocking.length} Block</span><span>░ ${active.hindering.length} Cover</span>`;
+      const tElev = active.elevated.length + (active.elevated2 ? active.elevated2.length : 0);
+      terrainEl.innerHTML = `<span>▲ ${tElev} Elev</span><span>■ ${active.blocking.length} Block</span><span>░ ${active.hindering.length} Cover</span>${active.lava?.length ? `<span class="text-[#fdba74]">🌋 ${active.lava.length}</span>` : ''}`;
+    }
+    const bpLeg = document.getElementById('m-arena-blueprint-legend');
+    if (bpLeg) {
+      bpLeg.innerHTML = `
+        <span><span class="inline-block w-2 h-2 rounded-sm bg-[#f59e0b] mr-1"></span>Elev</span>
+        ${active.elevated2?.length ? `<span><span class="inline-block w-2 h-2 rounded-sm bg-[#fde047] mr-1"></span>T2</span>` : ''}
+        <span><span class="inline-block w-2 h-2 rounded-sm bg-[#ef4444] mr-1"></span>Block</span>
+        <span><span class="inline-block w-2 h-2 rounded-sm bg-[#22c55e] mr-1"></span>Cover</span>
+        ${active.lava?.length ? `<span><span class="inline-block w-2 h-2 rounded-sm bg-[#f97316] mr-1"></span>Lava</span>` : ''}
+      `;
     }
     drawMobileArenaBlueprint(active.id);
     const compactMapLabel = {
+      savage_land: '✦ Savage Land', sakaar_arena: '✦ Sakaar 3D', the_raft: '✦ The Raft',
       alley: 'Alleyway', manhattan: 'Manhattan', helicarrier: 'Helicarrier', latveria: 'Castle Doom', nexus: 'Sanctum XL',
       stark_plaza: 'Stark Plaza', asgard_bifrost: 'Bifrost', wakanda_basin: 'Wakanda', danger_room: 'Danger Rm', titan_crater: 'Titan Ruin',
     };
@@ -7113,7 +7183,7 @@
           <span class="text-xs font-extrabold text-[var(--foreground)] whitespace-nowrap">${compactMapLabel[m.id] || m.shortName}</span>
           <span class="text-xs font-bold text-[var(--primary)] whitespace-nowrap">${m.width}×${m.height}</span>
         </div>
-        <div class="text-xs text-[var(--muted-foreground)] truncate">▲${m.elevated.length} ■${m.blocking.length} ░${m.hindering.length}</div>
+        <div class="text-xs text-[var(--muted-foreground)] truncate">▲${m.elevated.length + (m.elevated2 ? m.elevated2.length : 0)} ■${m.blocking.length} ░${m.hindering.length}${m.lava?.length ? ` 🌋${m.lava.length}` : ''}</div>
       </button>
     `).join('');
     picker.querySelectorAll('[data-map]').forEach(btn => {
@@ -7764,10 +7834,11 @@
       const tile = state.tiles[gy]?.[gx];
       if (!tile) return null;
       const p = gridToWorld({ x: gx, y: gy }, 0);
-      let wx = p.x, wy = tile.terrain === 'elevated' ? ELEV_H : 0, wz = p.z;
+      const tElevY = tile.terrain === 'elevated' ? tile.elev * ELEV_H : 0;
+      let wx = p.x, wy = tElevY, wz = p.z;
       if (tile.terrain === 'elevated') {
-        if (part === 'frontWall') { wy = ELEV_H * 0.45; wz = p.z + 0.46; }
-        else if (part === 'innerWall') { wy = ELEV_H * 0.48; wx = gx < W * 0.5 ? p.x + 0.46 : p.x - 0.46; }
+        if (part === 'frontWall') { wy = tElevY * 0.45; wz = p.z + 0.46; }
+        else if (part === 'innerWall') { wy = tElevY * 0.48; wx = gx < W * 0.5 ? p.x + 0.46 : p.x - 0.46; }
       }
       const scr = proj(wx, wy, wz);
       if (!scr) return null;
