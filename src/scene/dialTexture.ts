@@ -1579,7 +1579,7 @@ export function createBattleMatTexture(
   ctx.font = `700 ${Math.round(tilePx * 0.12)}px monospace`;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
-  const letters = 'ABCDEFGHIJKLMNOP';
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       ctx.fillText(`${letters[x]}${y + 1}`, x * tilePx + 7, y * tilePx + 6);

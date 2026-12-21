@@ -221,7 +221,7 @@ export class TabletopScene {
     this.sharedLodMaterials = createSharedLodMaterials(this.studioEnvMap);
 
     // 3. Camera & Smooth Tabletop OrbitControls (extended far plane for colossal 24x16 arenas!)
-    this.camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 240);
+    this.camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.35, 130);
     this.camera.position.set(0, 9.6, 10.0);
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);

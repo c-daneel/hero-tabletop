@@ -297,21 +297,23 @@ def build_helicarrier_elev():
             b_mat = m["amber"] if bi % 2 == 0 else m["rubber"]
             objs.append(add_chamfer_box(f"HazBar_{side_idx}_{bi}", _pt(bx, -0.483, 0.402), (0.148, 0.018, 0.056), rm, b_mat, bevel=0.0))
 
-        # Glowing cyan runway marker strip inlaid cleanly on top deck edge (top = 0.4400, zero z-fighting!)
-        objs.append(add_chamfer_box(f"RunwayCyan_{side_idx}", _pt(0.0, -0.418, 0.4375), (0.56, 0.026, 0.005), rm, m["cyan_glow"], bevel=0.0))
+        # Glowing cyan runway marker strip inlaid cleanly 6mm proud on outer deck collar (top = 0.428, zero z-fighting!)
+        objs.append(add_chamfer_box(f"RunwayCyan_{side_idx}", _pt(0.0, -0.444, 0.425), (0.56, 0.026, 0.006), rm, m["cyan_glow"], bevel=0.0))
 
-    # 5. Upper Steel Deck Platform & EXACT z=0.440 Flat Walkable Command Surface (ZERO Z-FIGHTING!)
-    # Base steel collar top at z = 0.4345
-    objs.append(add_chamfer_box("UpperDeckFrame", (0, 0, 0.3975), (0.974, 0.974, 0.074), None, m["gunmetal"], bevel=0.003))
-    # Anti-slip dark deck bed top at z = 0.4375
-    objs.append(add_chamfer_box("WalkableDeck", (0, 0, 0.4355), (0.81, 0.81, 0.004), None, m["deck_dark"], bevel=0.0))
-    # Crisp flush brushed-titanium carrier deck cross-plate & diamond pad sitting cleanly at z = 0.4388..0.4400!
-    objs.append(add_chamfer_box("DeckStripeX", (0, 0, 0.4382), (0.68, 0.044, 0.0024), None, m["gunmetal"], bevel=0.0))
-    objs.append(add_chamfer_box("DeckStripeY", (0, 0, 0.4382), (0.044, 0.68, 0.0024), None, m["gunmetal"], bevel=0.0))
-    objs.append(add_extruded_poly("DeckCenterOct", oct_pts(0.21, 0.414), 0.4368, 0.4394, m["gunmetal"], bevel=0.0))
-    objs.append(add_chamfer_box("DeckCenterMark", (0, 0, 0.4395), (0.14, 0.024, 0.0010), None, m["amber"], bevel=0.0))
-    objs.append(add_chamfer_box("DeckCenterMarkL", (-0.06, 0, 0.4395), (0.024, 0.14, 0.0010), None, m["amber"], bevel=0.0))
-    objs.append(add_chamfer_box("DeckCenterMarkR", (0.06, 0, 0.4395), (0.024, 0.14, 0.0010), None, m["amber"], bevel=0.0))
+    # 5. Upper Steel Deck Platform & Walkable Command Surface (>=5.5mm layer steps -> ZERO Z-FIGHTING!)
+    # Base steel collar top at z = 0.422
+    objs.append(add_chamfer_box("UpperDeckFrame", (0, 0, 0.391), (0.974, 0.974, 0.062), None, m["gunmetal"], bevel=0.003))
+    # Anti-slip dark deck bed top at z = 0.428 (6mm above frame!)
+    objs.append(add_chamfer_box("WalkableDeck", (0, 0, 0.424), (0.81, 0.81, 0.008), None, m["deck_dark"], bevel=0.0))
+    # Brushed-titanium carrier deck cross-plate top at z = 0.4335 (5.5mm above deck!)
+    objs.append(add_chamfer_box("DeckStripeX", (0, 0, 0.4305), (0.68, 0.044, 0.006), None, m["gunmetal"], bevel=0.0))
+    objs.append(add_chamfer_box("DeckStripeY", (0, 0, 0.4305), (0.044, 0.68, 0.006), None, m["gunmetal"], bevel=0.0))
+    # Octagonal command pad top at z = 0.4395 (6mm above stripes!)
+    objs.append(add_extruded_poly("DeckCenterOct", oct_pts(0.21, 0.414), 0.432, 0.4395, m["gunmetal"], bevel=0.0))
+    # Amber H-marker cleanly 5.5mm proud on top of center octagon (top = 0.445!)
+    objs.append(add_chamfer_box("DeckCenterMark", (0, 0, 0.442), (0.14, 0.024, 0.006), None, m["amber"], bevel=0.0))
+    objs.append(add_chamfer_box("DeckCenterMarkL", (-0.06, 0, 0.442), (0.024, 0.14, 0.006), None, m["amber"], bevel=0.0))
+    objs.append(add_chamfer_box("DeckCenterMarkR", (0.06, 0, 0.442), (0.024, 0.14, 0.006), None, m["amber"], bevel=0.0))
 
     validate_and_export_terrain("terrain_helicarrier_elev", objs, MODELS_DIR, MOBILE_DIR, kind='elev', mobile_target_tris=210)
 
@@ -646,19 +648,19 @@ def build_latveria_elev():
         for di in (-0.26, 0.0, 0.26):
             objs.append(add_chamfer_box(f"Corbel_{side_idx}_{di}", _pt(di, -0.468, 0.394), (0.105, 0.044, 0.034), rm, m["stone_hi"], bevel=0.0))
 
-    # 5. Top Battlement Cornice & EXACT z=0.440 Flat Walkable Carved Stone Deck (ZERO Z-FIGHTING!)
-    # Cornice top = 0.4345
-    objs.append(add_chamfer_box("UpperCornice", (0, 0, 0.4115), (0.974, 0.974, 0.046), None, m["granite"], bevel=0.003))
-    # Light-slate flagstone bed top = 0.4375
-    objs.append(add_chamfer_box("WalkableStoneTop", (0, 0, 0.4355), (0.86, 0.86, 0.004), None, m["stone_hi"], bevel=0.0))
-    # Distinct darker-granite carved octagonal courtyard floor inset cleanly at top = 0.4392!
-    objs.append(add_extruded_poly("FloorOctagon", oct_pts(0.32, 0.414), 0.4370, 0.4392, m["granite"], bevel=0.0))
-    # Subtle brass cross-line & emerald corner runes sitting cleanly at z = 0.4400 (no overlap!)
-    objs.append(add_chamfer_box("FloorCrossX", (0, 0, 0.4395), (0.50, 0.020, 0.0010), None, m["gold"], bevel=0.0))
-    objs.append(add_chamfer_box("FloorCrossY", (0, 0, 0.4395), (0.020, 0.50, 0.0010), None, m["gold"], bevel=0.0))
+    # 5. Top Battlement Cornice & Walkable Carved Stone Deck (6mm layer steps -> ZERO Z-FIGHTING!)
+    # Cornice top = 0.424
+    objs.append(add_chamfer_box("UpperCornice", (0, 0, 0.404), (0.974, 0.974, 0.040), None, m["granite"], bevel=0.003))
+    # Light-slate flagstone bed top = 0.430 (6mm above cornice!)
+    objs.append(add_chamfer_box("WalkableStoneTop", (0, 0, 0.426), (0.86, 0.86, 0.008), None, m["stone_hi"], bevel=0.0))
+    # Distinct darker-granite carved octagonal courtyard floor cleanly 6mm proud (top = 0.436!)
+    objs.append(add_extruded_poly("FloorOctagon", oct_pts(0.32, 0.414), 0.429, 0.436, m["granite"], bevel=0.0))
+    # Brass cross-line & emerald corner runes cleanly 6mm proud (top = 0.442 / 0.436!)
+    objs.append(add_chamfer_box("FloorCrossX", (0, 0, 0.439), (0.50, 0.020, 0.006), None, m["gold"], bevel=0.0))
+    objs.append(add_chamfer_box("FloorCrossY", (0, 0, 0.439), (0.020, 0.50, 0.006), None, m["gold"], bevel=0.0))
     for ai in range(4):
         rm = rot_deg(0, 0, ai * 90.0 + 45.0)
-        objs.append(add_chamfer_box(f"TopRune_{ai}", rm @ Vector((0, -0.37, 0.4388)), (0.095, 0.022, 0.0024), rm, m["emerald"], bevel=0.0))
+        objs.append(add_chamfer_box(f"TopRune_{ai}", rm @ Vector((0, -0.37, 0.433)), (0.095, 0.022, 0.006), rm, m["emerald"], bevel=0.0))
 
     validate_and_export_terrain("terrain_latveria_elev", objs, MODELS_DIR, MOBILE_DIR, kind='elev', mobile_target_tris=220)
 
@@ -962,20 +964,21 @@ def build_nexus_elev():
         for bx in (-0.21, 0.21):
             objs.append(add_chamfer_box(f"SideBrassBar_{side_idx}_{bx}", _pt(bx, -0.445, 0.224), (0.028, 0.024, 0.215), rm, m["brass"], bevel=0.0))
 
-    # 5. Stepped Cornice & EXACT z=0.440 Flat Walkable Sanctum Mandala Deck (Crisp 1.2mm layer steps -> ZERO Z-FIGHTING!)
-    objs.append(add_chamfer_box("CorniceBrass", (0, 0, 0.382), (0.945, 0.945, 0.028), None, m["brass"], bevel=0.0))
-    # Mahogany outer rim frame top = 0.4335
-    objs.append(add_chamfer_box("CorniceMahog", (0, 0, 0.4115), (0.974, 0.974, 0.044), None, m["mahogany"], bevel=0.003))
-    # Burgundy-marble walkable deck bed top = 0.4360
-    objs.append(add_chamfer_box("WalkableBurgundy", (0, 0, 0.4345), (0.87, 0.87, 0.003), None, m["burgundy"], bevel=0.0))
-    # Outer antique-brass octagonal mandala ring top = 0.4376
-    objs.append(add_extruded_poly("DeckBrassOct", oct_pts(0.365, 0.414), 0.4352, 0.4376, m["brass"], bevel=0.0))
-    # Inner burgundy marble recess top = 0.4388
-    objs.append(add_extruded_poly("DeckBurgundyIn", oct_pts(0.315, 0.414), 0.4370, 0.4388, m["burgundy"], bevel=0.0))
-    # Gleaming antique-brass cardinal mandala spokes & central warm-ivory Sanctum medallion top = 0.4400!
-    objs.append(add_chamfer_box("DeckCrossX", (0, 0, 0.4392), (0.68, 0.024, 0.0014), None, m["brass"], bevel=0.0))
-    objs.append(add_chamfer_box("DeckCrossY", (0, 0, 0.4392), (0.024, 0.68, 0.0014), None, m["brass"], bevel=0.0))
-    objs.append(add_extruded_poly("DeckIvoryCenter", oct_pts(0.165, 0.414), 0.4384, 0.4400, m["ivory"], bevel=0.0))
+    # 5. Stepped Cornice & Walkable Sanctum Mandala Deck (crisp 5.5mm layer steps -> ZERO Z-FIGHTING!)
+    objs.append(add_chamfer_box("CorniceBrass", (0, 0, 0.376), (0.945, 0.945, 0.024), None, m["brass"], bevel=0.0))
+    # Mahogany outer rim frame top = 0.417
+    objs.append(add_chamfer_box("CorniceMahog", (0, 0, 0.400), (0.974, 0.974, 0.034), None, m["mahogany"], bevel=0.003))
+    # Burgundy-marble walkable deck bed top = 0.423 (6mm above frame!)
+    objs.append(add_chamfer_box("WalkableBurgundy", (0, 0, 0.419), (0.87, 0.87, 0.008), None, m["burgundy"], bevel=0.0))
+    # Outer antique-brass octagonal mandala ring top = 0.4285 (5.5mm proud!)
+    objs.append(add_extruded_poly("DeckBrassOct", oct_pts(0.365, 0.414), 0.422, 0.4285, m["brass"], bevel=0.0))
+    # Inner burgundy marble medallion top = 0.434 (5.5mm proud!)
+    objs.append(add_extruded_poly("DeckBurgundyIn", oct_pts(0.315, 0.414), 0.427, 0.434, m["burgundy"], bevel=0.0))
+    # Antique-brass cardinal mandala spokes top = 0.4395 (5.5mm proud!)
+    objs.append(add_chamfer_box("DeckCrossX", (0, 0, 0.4365), (0.68, 0.024, 0.006), None, m["brass"], bevel=0.0))
+    objs.append(add_chamfer_box("DeckCrossY", (0, 0, 0.4365), (0.024, 0.68, 0.006), None, m["brass"], bevel=0.0))
+    # Central warm-ivory Sanctum medallion top = 0.4455 (6mm proud above spokes!)
+    objs.append(add_extruded_poly("DeckIvoryCenter", oct_pts(0.165, 0.414), 0.438, 0.4455, m["ivory"], bevel=0.0))
 
     validate_and_export_terrain("terrain_nexus_elev", objs, MODELS_DIR, MOBILE_DIR, kind='elev', mobile_target_tris=220)
 

@@ -3909,7 +3909,7 @@
     g.fillStyle = 'rgba(203, 213, 225, 0.24)';
     g.font = `700 ${Math.round(tilePx * 0.12)}px monospace`;
     g.textAlign = 'left'; g.textBaseline = 'top';
-    const cols = 'ABCDEFGHIJKLMNOP';
+    const cols = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
     for (let y = 0; y < mh; y++) {
       for (let x = 0; x < mw; x++) {
         g.fillText(`${cols[x]}${y + 1}`, x * tilePx + 6, y * tilePx + 5);
@@ -4082,7 +4082,7 @@
     const fovy = (viewW < 520 ? 48 : 42) * (Math.PI / 180);
     tanHalfFov = Math.tan(fovy * 0.5);
 
-    mat4Perspective(projMat, fovy, aspect, 0.12, 240.0);
+    mat4Perspective(projMat, fovy, aspect, 0.35, 130.0);
     // In Screen 2 Arena Selection, shift projection lens cleanly using cached layout rect (zero per-frame reflow!)
     if (!started && mStageMode === 'arena' && startModalVisible && cachedArenaShiftValid) {
       projMat[8] = cachedArenaShiftX;

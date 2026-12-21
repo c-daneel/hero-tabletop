@@ -457,11 +457,12 @@ def build_asgard_elev():
                 )
             )
 
-    # 4. Flared hammered-gold upper cornice + EXACT walkable flat deck at z = 0.440
-    objs.append(add_chamfer_box("AsgCornice", (0, 0, 0.382), (0.97, 0.97, 0.044), None, m["gold"], bevel=0.006))
-    objs.append(add_chamfer_box("AsgTopDeck", (0, 0, 0.4185), (0.98, 0.98, 0.041), None, m["ivory"], bevel=0.003))
+    # 4. Flared hammered-gold upper cornice + Walkable flat deck with crisp >=5.5mm layer steps (ZERO Z-FIGHTING!)
+    objs.append(add_chamfer_box("AsgCornice", (0, 0, 0.376), (0.97, 0.97, 0.040), None, m["gold"], bevel=0.006))
+    # Ivory marble deck bed top = 0.425
+    objs.append(add_chamfer_box("AsgTopDeck", (0, 0, 0.409), (0.98, 0.98, 0.032), None, m["ivory"], bevel=0.003))
 
-    # 5. Iridescent Rainbow-Prism Energy Bars inlaid FLUSH across top deck (top = 0.4402)
+    # 5. Iridescent Rainbow-Prism Energy Bars cleanly 6mm proud above deck (top = 0.431), rails cleanly 6mm proud (top = 0.431 non-overlapping!)
     prism_bands = [
         (-0.275, 0.050, m["violet"]),
         (-0.145, 0.056, m["cyan"]),
@@ -470,31 +471,24 @@ def build_asgard_elev():
         (0.275, 0.050, m["cyan"]),
     ]
     for bi, (bx, bw, bmat) in enumerate(prism_bands):
-        objs.append(add_chamfer_box(f"AsgTopPrism_{bi}", (bx, 0.0, 0.4362), (bw, 0.85, 0.008), None, bmat, bevel=0.0))
+        objs.append(add_chamfer_box(f"AsgTopPrism_{bi}", (bx, 0.0, 0.428), (bw, 0.79, 0.006), None, bmat, bevel=0.0))
 
     for ri, rx in enumerate((-0.340, -0.210, -0.075, 0.075, 0.210, 0.340)):
-        objs.append(add_chamfer_box(f"AsgTopRail_{ri}", (rx, 0.0, 0.4360), (0.020, 0.87, 0.008), None, m["gold"], bevel=0.0))
+        objs.append(add_chamfer_box(f"AsgTopRail_{ri}", (rx, 0.0, 0.428), (0.020, 0.79, 0.006), None, m["gold"], bevel=0.0))
 
-    # Subtle transverse Norse gold threshold bars at front & back of the rainbow bridge
+    # Transverse Norse gold threshold bars at front & back (cleanly separated in Y from prism_bands & rails -> top = 0.437!)
     for sy in (-1, 1):
-        objs.append(add_chamfer_box(f"AsgBridgeBar_{sy}", (0.0, sy * 0.415, 0.4362), (0.76, 0.024, 0.008), None, m["antique"], bevel=0.0))
+        objs.append(add_chamfer_box(f"AsgBridgeBar_{sy}", (0.0, sy * 0.415, 0.432), (0.76, 0.024, 0.010), None, m["antique"], bevel=0.0))
 
-    objs.append(add_extruded_poly("AsgCenterMedallion", regular_poly_2d(8, 0.135, 22.5), 0.433, 0.4404, m["gold"], bevel=0.0))
-    objs.append(add_extruded_poly("AsgCenterJewel", regular_poly_2d(4, 0.072, 0.0), 0.434, 0.4408, m["cyan"], bevel=0.0))
+    # Center medallion 6mm proud above prism bars (top = 0.437), jewel 6mm proud above medallion (top = 0.443!)
+    objs.append(add_extruded_poly("AsgCenterMedallion", regular_poly_2d(8, 0.135, 22.5), 0.428, 0.437, m["gold"], bevel=0.0))
+    objs.append(add_extruded_poly("AsgCenterJewel", regular_poly_2d(4, 0.072, 0.0), 0.435, 0.443, m["cyan"], bevel=0.0))
 
-    # 6. Low gilded perimeter rim trim STRICTLY at |x|,|y| > 0.445, max z = 0.451 (<= 0.456!)
-    for idx, yaw in enumerate((0, 90, 180, 270)):
-        rm = rot_deg(0, 0, yaw)
-        objs.append(
-            add_chamfer_box(
-                f"AsgRimEdge_{idx}",
-                rm @ Vector((0.0, -0.471, 0.443)),
-                (0.96, 0.036, 0.016),
-                rm,
-                m["gold"],
-                bevel=0.002,
-            )
-        )
+    # 6. Low gilded perimeter rim trim STRICTLY at |x|,|y| > 0.445, non-overlapping corners, max z = 0.448!
+    objs.append(add_chamfer_box("AsgRimEdge_0", (0.0, -0.471, 0.438), (0.96, 0.036, 0.020), None, m["gold"], bevel=0.002))
+    objs.append(add_chamfer_box("AsgRimEdge_2", (0.0, 0.471, 0.438), (0.96, 0.036, 0.020), None, m["gold"], bevel=0.002))
+    objs.append(add_chamfer_box("AsgRimEdge_1", (-0.471, 0.0, 0.438), (0.036, 0.888, 0.020), None, m["gold"], bevel=0.002))
+    objs.append(add_chamfer_box("AsgRimEdge_3", (0.471, 0.0, 0.438), (0.036, 0.888, 0.020), None, m["gold"], bevel=0.002))
 
     validate_and_export_terrain("terrain_asgard_elev", objs, MODELS_DIR, MOBILE_DIR, kind="elev", mobile_target_tris=220)
 
@@ -983,52 +977,56 @@ def build_wakanda_elev():
                 )
             )
 
-    # 4. Cantilevered Dark-Obsidian Terrace Lip + EXACT Walkable Sun Terrace Deck (z = 0.440)
-    objs.append(add_chamfer_box("WakUpperLip", (0, 0, 0.380), (0.98, 0.98, 0.044), None, m["obsidian"], bevel=0.005))
-    objs.append(add_chamfer_box("WakTopSand", (0, 0, 0.4185), (0.98, 0.98, 0.041), None, m["sandstone"], bevel=0.003))
+    # 4. Cantilevered Dark-Obsidian Terrace Lip + Walkable Sun Terrace Deck (crisp 6mm layer steps -> ZERO Z-FIGHTING!)
+    objs.append(add_chamfer_box("WakUpperLip", (0, 0, 0.376), (0.98, 0.98, 0.040), None, m["obsidian"], bevel=0.005))
+    # Sandstone deck top = 0.425
+    objs.append(add_chamfer_box("WakTopSand", (0, 0, 0.409), (0.98, 0.98, 0.032), None, m["sandstone"], bevel=0.003))
 
+    # Corner obsidian triangles cleanly 6mm proud above sandstone (top = 0.431!)
     for sx in (-1, 1):
         for sy in (-1, 1):
-            tri = [(sx * 0.465, sy * 0.465), (sx * 0.245, sy * 0.465), (sx * 0.465, sy * 0.245)]
+            tri = [(sx * 0.452, sy * 0.452), (sx * 0.245, sy * 0.452), (sx * 0.452, sy * 0.245)]
             if sx * sy < 0:
                 tri.reverse()
-            objs.append(add_extruded_poly(f"WakCornerPlate_{sx}_{sy}", tri, 0.432, 0.4398, m["obsidian"], bevel=0.0))
+            objs.append(add_extruded_poly(f"WakCornerPlate_{sx}_{sy}", tri, 0.423, 0.431, m["obsidian"], bevel=0.0))
 
-    # 5. Glowing Violet Vibranium Geometric Chevron Strips inlaid FLUSH on the top deck (top = 0.4405)
+    # 5. Glowing Violet Vibranium Geometric Chevron Strips cleanly 6mm proud above sandstone (top = 0.432!)
     for sgn, tag in ((-1.0, "F"), (1.0, "B")):
         objs.append(
             add_angled_chevron_bar(
                 f"WakTopVibOuter_{tag}",
-                (0.0, sgn * 0.34, 0.4368),
-                (-0.31, sgn * 0.11, 0.4368),
-                (0.31, sgn * 0.11, 0.4368),
+                (0.0, sgn * 0.34, 0.4285),
+                (-0.31, sgn * 0.11, 0.4285),
+                (0.31, sgn * 0.11, 0.4285),
                 half_w=0.027,
-                z_thick=0.0074,
+                z_thick=0.007,
                 mat=m["vib_glow"],
             )
         )
         objs.append(
             add_angled_chevron_bar(
                 f"WakTopBrzInner_{tag}",
-                (0.0, sgn * 0.215, 0.4366),
-                (-0.20, sgn * 0.065, 0.4366),
-                (0.20, sgn * 0.065, 0.4366),
+                (0.0, sgn * 0.215, 0.4285),
+                (-0.20, sgn * 0.065, 0.4285),
+                (0.20, sgn * 0.065, 0.4285),
                 half_w=0.020,
-                z_thick=0.0070,
+                z_thick=0.007,
                 mat=m["bronze"],
             )
         )
 
-    objs.append(add_extruded_poly("WakCenterBronze", regular_poly_2d(4, 0.105, 0.0), 0.433, 0.4402, m["bronze"], bevel=0.0))
-    objs.append(add_extruded_poly("WakCenterVib", regular_poly_2d(4, 0.062, 0.0), 0.434, 0.4406, m["vib_bright"], bevel=0.0))
+    # Center bronze diamond 6mm proud above chevrons (top = 0.438), center vibranium diamond 6mm proud (top = 0.444!)
+    objs.append(add_extruded_poly("WakCenterBronze", regular_poly_2d(4, 0.105, 0.0), 0.428, 0.438, m["bronze"], bevel=0.0))
+    objs.append(add_extruded_poly("WakCenterVib", regular_poly_2d(4, 0.062, 0.0), 0.436, 0.444, m["vib_bright"], bevel=0.0))
 
     for sx in (-1, 1):
-        objs.append(add_chamfer_box(f"WakSideInlay_{sx}", (sx * 0.32, 0.0, 0.4366), (0.16, 0.036, 0.007), None, m["bronze"], bevel=0.0))
+        objs.append(add_chamfer_box(f"WakSideInlay_{sx}", (sx * 0.32, 0.0, 0.4285), (0.16, 0.036, 0.007), None, m["bronze"], bevel=0.0))
 
-    # 6. Brushed Bronze-Gold Outer Rim Trim STRICTLY at |x|,|y| > 0.448, max z = 0.451 (<= 0.456!)
-    for idx, yaw in enumerate((0, 90, 180, 270)):
-        rm = rot_deg(0, 0, yaw)
-        objs.append(add_chamfer_box(f"WakRimTrim_{idx}", rm @ Vector((0.0, -0.472, 0.443)), (0.96, 0.034, 0.016), rm, m["bronze"], bevel=0.002))
+    # 6. Brushed Bronze-Gold Outer Rim Trim STRICTLY at |x|,|y| > 0.448, non-overlapping corners, max z = 0.448!
+    objs.append(add_chamfer_box("WakRimTrim_0", (0.0, -0.472, 0.438), (0.96, 0.034, 0.020), None, m["bronze"], bevel=0.002))
+    objs.append(add_chamfer_box("WakRimTrim_2", (0.0, 0.472, 0.438), (0.96, 0.034, 0.020), None, m["bronze"], bevel=0.002))
+    objs.append(add_chamfer_box("WakRimTrim_1", (-0.472, 0.0, 0.438), (0.034, 0.892, 0.020), None, m["bronze"], bevel=0.002))
+    objs.append(add_chamfer_box("WakRimTrim_3", (0.472, 0.0, 0.438), (0.034, 0.892, 0.020), None, m["bronze"], bevel=0.002))
 
     validate_and_export_terrain("terrain_wakanda_elev", objs, MODELS_DIR, MOBILE_DIR, kind="elev", mobile_target_tris=220)
 

@@ -389,11 +389,11 @@ def build_danger_elev():
                 segs=7,
                 cap_ends=True,
             ))
-            # Compact corner bumper lug strictly outside r > 0.445, max z = 0.446 <= 0.456
+            # Compact corner bumper lug strictly proud of DeckRimRail (outer 0.493 vs rail 0.486 -> zero Z-fighting!)
             objs.append(add_chamfer_box(
                 f"RimClamp_{sx}_{sy}",
-                (sx * 0.468, sy * 0.468, 0.422),
-                (0.044, 0.044, 0.048),
+                (sx * 0.470, sy * 0.470, 0.422),
+                (0.046, 0.046, 0.052),
                 None,
                 m["gunmetal"],
                 bevel=0.0,
@@ -430,61 +430,58 @@ def build_danger_elev():
             m["charcoal"],
             bevel=0.0,
         ))
-        # Crisp parallelogram yellow hazard stripes with strictly flush horizontal top/bottom edges!
+        # Crisp parallelogram yellow hazard stripes proud of ApronBack (outer -0.493 vs ApronBack -0.481 -> 12mm relief!)
         for hi, hx in enumerate((-0.30, -0.15, 0.0, 0.15, 0.30)):
             objs.append(add_skewed_stripe(
                 f"HazStripe_{side_idx}_{hi}",
-                rm @ Vector((hx, -0.480, 0.356)),
+                rm @ Vector((hx, -0.485, 0.356)),
                 width=0.076,
-                depth=0.014,
+                depth=0.016,
                 height=0.054,
                 skew_x=0.018,
                 rot_mat3=rm,
                 mat=m["hazard_y"],
             ))
 
-    # 5. Recessed glowing hard-light deck sub-grid plate (strictly BELOW z = 0.440!)
-    objs.append(add_chamfer_box("DeckSubBase", (0.0, 0.0, 0.406), (0.96, 0.96, 0.044), None, m["gunmetal"], bevel=0.0))
-    objs.append(add_chamfer_box("DeckGlowGrid", (0.0, 0.0, 0.431), (0.92, 0.92, 0.006), None, m["glow_amber"], bevel=0.0))
+    # 5. Recessed glowing hard-light deck sub-grid plate (strictly 8mm BELOW titanium deck!)
+    objs.append(add_chamfer_box("DeckSubBase", (0.0, 0.0, 0.402), (0.94, 0.94, 0.040), None, m["gunmetal"], bevel=0.0))
+    objs.append(add_chamfer_box("DeckGlowGrid", (0.0, 0.0, 0.427), (0.90, 0.90, 0.006), None, m["glow_amber"], bevel=0.0))
     for side_idx, yaw in enumerate((0.0, 90.0, 180.0, 270.0)):
         rm = rot_deg(0.0, 0.0, yaw)
         objs.append(add_chamfer_box(
             f"RimGlow_{side_idx}",
-            rm @ Vector((0.0, -0.445, 0.434)),
-            (0.82, 0.024, 0.008),
+            rm @ Vector((0.0, -0.445, 0.431)),
+            (0.80, 0.024, 0.006),
             rm,
             m["glow_red"],
             bevel=0.0,
         ))
 
-    # 6. EXACT FLAT WALKABLE TITANIUM DECK QUADRANTS + PERIMETER FRAME (top face EXACT z = 0.440!)
-    for side_idx, yaw in enumerate((0.0, 90.0, 180.0, 270.0)):
-        rm = rot_deg(0.0, 0.0, yaw)
-        objs.append(add_chamfer_box(
-            f"DeckRimRail_{side_idx}",
-            rm @ Vector((0.0, -0.473, 0.418)),
-            (0.98, 0.034, 0.044),
-            rm,
-            m["steel_mid"],
-            bevel=0.0,
-        ))
+    # 6. WALKABLE TITANIUM DECK QUADRANTS + NON-OVERLAPPING PERIMETER FRAME + PROUD CENTER HUB (ZERO Z-FIGHTING!)
+    # Perimeter frame rails (outer 0.486, top = 0.440, North/South & East/West non-overlapping corners!)
+    objs.append(add_chamfer_box("DeckRimRail_0", (0.0, -0.469, 0.418), (0.972, 0.034, 0.044), None, m["steel_mid"], bevel=0.0))
+    objs.append(add_chamfer_box("DeckRimRail_2", (0.0, 0.469, 0.418), (0.972, 0.034, 0.044), None, m["steel_mid"], bevel=0.0))
+    objs.append(add_chamfer_box("DeckRimRail_1", (-0.469, 0.0, 0.418), (0.034, 0.904, 0.044), None, m["steel_mid"], bevel=0.0))
+    objs.append(add_chamfer_box("DeckRimRail_3", (0.469, 0.0, 0.418), (0.034, 0.904, 0.044), None, m["steel_mid"], bevel=0.0))
 
+    # Titanium deck quadrants top = 0.438 (8mm above amber hard-light cross-grid!)
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
             objs.append(add_chamfer_box(
                 f"DeckQuad_{sx}_{sy}",
-                (sx * 0.222, sy * 0.222, 0.422),
+                (sx * 0.222, sy * 0.222, 0.420),
                 (0.418, 0.418, 0.036),
                 None,
                 m["titanium"],
                 bevel=0.002,
             ))
 
+    # Center octagonal hub cleanly 7mm proud above DeckQuad (top = 0.445 vs DeckQuad 0.438 -> ZERO Z-FIGHTING!)
     objs.append(add_extruded_poly(
         "DeckCenterHub",
         oct_pts(0.145, 0.145, chamfer=0.30),
         0.410,
-        ELEV_TOP_Z,
+        0.445,
         m["steel_mid"],
         bevel=0.0,
     ))

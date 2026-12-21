@@ -192,8 +192,176 @@ def add_jagged_rock(name, center, radii, mat, seed=1, flat_top_z=None):
     return obj
 
 
+def _sat_tri_2d_overlap(t1, t2, eps=0.0025):
+    for tri in (t1, t2):
+        for i in range(3):
+            x1, y1 = tri[i]
+            x2, y2 = tri[(i + 1) % 3]
+            nx, ny = -(y2 - y1), x2 - x1
+            nl = math.hypot(nx, ny)
+            if nl < 1e-9:
+                continue
+            nx /= nl
+            ny /= nl
+            p1 = [u * nx + v * ny for u, v in t1]
+            p2 = [u * nx + v * ny for u, v in t2]
+            if max(p1) <= min(p2) + eps or max(p2) <= min(p1) + eps:
+                return False
+    return True
+
+
+def resolve_coplanar_zfighting(prop_id, objs, kind='block', min_sep=0.0055):
+    """
+    Mathematically detects and separates any overlapping cross-material coplanar
+    or near-coplanar planar face clusters across distinct sub-objects before
+    merging/exporting, eliminating Z-fighting on both Desktop Draco GLB and
+    Mobile 1mm-quantized meshes.
+    """
+    mesh_objs = [o for o in objs if o.type == 'MESH' and len(o.data.polygons) > 0]
+    if len(mesh_objs) < 2:
+        return
+
+    def collect_clusters():
+        clusters = []
+        for oi, obj in enumerate(mesh_objs):
+            mw = obj.matrix_world
+            mw_inv_t = mw.inverted_safe().transposed().to_3x3()
+            mats = obj.data.materials
+            verts_w = [mw @ v.co for v in obj.data.vertices]
+            buckets = {}
+            for poly in obj.data.polygons:
+                if poly.area < 0.00025:
+                    continue
+                n = (mw_inv_t @ poly.normal)
+                if n.length < 1e-8:
+                    continue
+                n.normalize()
+                # Skip hidden ground underside faces
+                v_ids = list(poly.vertices)
+                pts = [verts_w[vi] for vi in v_ids]
+                d = n.dot(pts[0])
+                if n.z < -0.7 and max(p.z for p in pts) <= 0.004:
+                    continue
+                mat_name = mats[poly.material_index].name if poly.material_index < len(mats) and mats[poly.material_index] else f"__none_{oi}"
+                key = (round(n.x * 20), round(n.y * 20), round(n.z * 20), round(d * 400), mat_name)
+                b = buckets.get(key)
+                if b is None:
+                    b = {
+                        'oi': oi,
+                        'obj': obj,
+                        'mat': mat_name,
+                        'n': n.copy(),
+                        'd': d,
+                        'area': 0.0,
+                        'tris': [],
+                        'v_set': set(),
+                        'mn': [999.0, 999.0, 999.0],
+                        'mx': [-999.0, -999.0, -999.0],
+                    }
+                    buckets[key] = b
+                b['area'] += poly.area
+                b['v_set'].update(v_ids)
+                for p in pts:
+                    for k in range(3):
+                        if p[k] < b['mn'][k]:
+                            b['mn'][k] = p[k]
+                        if p[k] > b['mx'][k]:
+                            b['mx'][k] = p[k]
+                # Fan-triangulate polygon
+                for ti in range(1, len(pts) - 1):
+                    b['tris'].append((pts[0], pts[ti], pts[ti + 1]))
+            clusters.extend(buckets.values())
+        return clusters
+
+    total_fixes = 0
+    for _pass in range(4):
+        clusters = collect_clusters()
+        moved_this_pass = 0
+        for a in range(len(clusters)):
+            ca = clusters[a]
+            na = ca['n']
+            ax = 0 if abs(na.x) >= abs(na.y) and abs(na.x) >= abs(na.z) else (1 if abs(na.y) >= abs(na.z) else 2)
+            keep = [k for k in range(3) if k != ax]
+            for b in range(a + 1, len(clusters)):
+                cb = clusters[b]
+                if ca['oi'] == cb['oi'] or ca['mat'] == cb['mat']:
+                    continue
+                if na.dot(cb['n']) < 0.992:
+                    continue
+                diff = abs(ca['d'] - cb['d'])
+                if diff >= min_sep - 0.0002:
+                    continue
+                # Fast 2D bbox check
+                if min(ca['mx'][keep[0]], cb['mx'][keep[0]]) - max(ca['mn'][keep[0]], cb['mn'][keep[0]]) <= 0.004:
+                    continue
+                if min(ca['mx'][keep[1]], cb['mx'][keep[1]]) - max(ca['mn'][keep[1]], cb['mn'][keep[1]]) <= 0.004:
+                    continue
+                # Exact 2D SAT triangle-triangle overlap check
+                overlaps = False
+                for t1 in ca['tris']:
+                    t1_2d = [(p[keep[0]], p[keep[1]]) for p in t1]
+                    for t2 in cb['tris']:
+                        t2_2d = [(p[keep[0]], p[keep[1]]) for p in t2]
+                        if _sat_tri_2d_overlap(t1_2d, t2_2d):
+                            overlaps = True
+                            break
+                    if overlaps:
+                        break
+                if not overlaps:
+                    continue
+
+                # Separate detail cluster cleanly from base cluster along outward normal
+                if ca['area'] < cb['area'] * 0.85:
+                    detail, base = ca, cb
+                elif cb['area'] < ca['area'] * 0.85:
+                    detail, base = cb, ca
+                else:
+                    detail, base = (cb, ca) if cb['oi'] > ca['oi'] else (ca, cb)
+
+                shift_n = base['n']
+                needed = (base['d'] + min_sep) - detail['d']
+                if needed <= 0.0:
+                    continue
+
+                # Clamp top of elevated platform strictly below miniature base elevation (0.450)
+                if kind == 'elev' and shift_n.z > 0.9 and detail['d'] + needed > 0.4485:
+                    recess = (detail['d'] + needed) - 0.4485
+                    up_shift = max(0.0, needed - recess)
+                    if up_shift > 0.0001:
+                        mw_inv = detail['obj'].matrix_world.inverted_safe().to_3x3()
+                        local_d = mw_inv @ (shift_n * up_shift)
+                        for vi in detail['v_set']:
+                            detail['obj'].data.vertices[vi].co += local_d
+                        detail['d'] += up_shift
+                    if recess > 0.0001:
+                        mw_inv_b = base['obj'].matrix_world.inverted_safe().to_3x3()
+                        local_b = mw_inv_b @ (-shift_n * recess)
+                        for vi in base['v_set']:
+                            base['obj'].data.vertices[vi].co += local_b
+                        base['d'] -= recess
+                else:
+                    mw_inv = detail['obj'].matrix_world.inverted_safe().to_3x3()
+                    local_d = mw_inv @ (shift_n * needed)
+                    for vi in detail['v_set']:
+                        detail['obj'].data.vertices[vi].co += local_d
+                    detail['d'] += needed
+
+                moved_this_pass += 1
+                total_fixes += 1
+
+        if moved_this_pass == 0:
+            break
+        for o in mesh_objs:
+            o.data.update()
+
+    if total_fixes > 0:
+        print(f"  [Z-FIGHT RESOLVED] {prop_id}: separated {total_fixes} coplanar cluster pair(s)")
+
+
 def validate_and_export_terrain(prop_id, objs, models_dir, mobile_dir, kind='block', mobile_target_tris=240):
-    """Verify strict tabletop footprint & height bounds, then dual-export GLB + Mobile JSON."""
+    """Verify strict tabletop footprint & height bounds, resolve any coplanar Z-fighting, then dual-export GLB + Mobile JSON."""
+    bpy.context.view_layer.update()
+    resolve_coplanar_zfighting(prop_id, objs, kind=kind, min_sep=0.0055)
     bpy.context.view_layer.update()
     min_x = min_y = min_z = 999.0
     max_x = max_y = max_z = -999.0

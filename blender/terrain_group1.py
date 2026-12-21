@@ -309,12 +309,12 @@ def build_alley_elev():
     # Recessed dark mortar inner core (z=0.055..0.412)
     objs.append(add_box("MortarCore", Vector((0, 0, 0.2335)), (0.936, 0.936, 0.357), None, m_mortar))
 
-    # 4 Distinct weathered brick courses creating crisp physical mortar shadow bands
+    # 4 Distinct weathered brick courses creating crisp physical mortar shadow bands (width 0.956 so quoins sit cleanly proud!)
     courses = [
-        (0.055, 0.132, 0.968, m_brick_b),
-        (0.146, 0.224, 0.966, m_brick_a),
-        (0.238, 0.316, 0.968, m_brick_b),
-        (0.330, 0.402, 0.966, m_brick_a),
+        (0.055, 0.132, 0.956, m_brick_b),
+        (0.146, 0.224, 0.954, m_brick_a),
+        (0.238, 0.316, 0.956, m_brick_b),
+        (0.330, 0.402, 0.954, m_brick_a),
     ]
     for idx, (z0, z1, w, mat) in enumerate(courses):
         objs.append(add_box(f"BrickCourse_{idx}", Vector((0, 0, (z0 + z1) * 0.5)), (w, w, z1 - z0), None, mat))
@@ -364,8 +364,9 @@ def build_alley_elev():
         sy = -0.375 + i * 0.125
         # Subdivide center slat (i==3) so exact vertex exists at (0, 0, 0.440) for validation!
         objs.append(add_box(f"GrateSlat_{i}", Vector((0, sy, slat_z)), (0.876, 0.068, slat_h), None, m_grate, subdiv_xy=(i == 3)))
+    # Cross stringers recessed 8mm cleanly beneath the grate slats (top = 0.432, zero Z-fighting!)
     for sx in (-0.28, 0.0, 0.28):
-        objs.append(add_box(f"GrateCross_{sx:+.2f}", Vector((sx, 0, 0.431)), (0.036, 0.876, 0.016), None, m_iron))
+        objs.append(add_box(f"GrateCross_{sx:+.2f}", Vector((sx, 0, 0.424)), (0.036, 0.876, 0.016), None, m_iron))
 
     # Bright riveted corner steel bolt studs at |x|,|y| > 0.445, height = 0.452 (<= 0.456!)
     for sx in (-1, 1):
@@ -664,18 +665,17 @@ def build_manhattan_elev():
     objs.append(add_box("CorniceStep1", Vector((0, 0, 0.368)), (0.960, 0.960, 0.026), None, m_lime_dk))
     objs.append(add_box("CorniceStep2", Vector((0, 0, 0.398)), (0.980, 0.980, 0.036), None, m_lime, bevel=0.003))
 
-    # 5. Walkable EXACT z=0.440 top rooftop deck:
-    #    4 concrete roof slab quadrants flush at EXACT z=0.440 separated by recessed dark tar expansion joints (z=0.4385)!
-    top_h = 0.024
-    top_z = ELEV_TOP_Z - top_h * 0.5  # top = EXACT 0.440!
-    # Tar seam backing plate underneath concrete quadrants (top = 0.4385, zero z-fighting!)
-    objs.append(add_box("RoofSeamBase", Vector((0, 0, 0.42725)), (0.760, 0.760, 0.0225), None, m_seam, subdiv_xy=True))
+    # 5. Walkable top rooftop deck (crisp >=6mm layer separation -> ZERO Z-fighting!)
+    top_h = 0.022
+    top_z = 0.438 - top_h * 0.5  # concrete quadrants & yellow border top = 0.438
+    # Tar seam backing plate 6mm below concrete quadrants (top = 0.432, zero z-fighting!)
+    objs.append(add_box("RoofSeamBase", Vector((0, 0, 0.424)), (0.760, 0.760, 0.016), None, m_seam, subdiv_xy=True))
     # 4 flush concrete quadrants (each 0.370 x 0.370, leaving a crisp 0.020 expansion seam cross at x=0, y=0)
     for sx in (-1, 1):
         for sy in (-1, 1):
             objs.append(add_box(f"RoofQuad_{sx}_{sy}", Vector((sx * 0.195, sy * 0.195, top_z)), (0.370, 0.370, top_h), None, m_conc))
-    # Flush central steel rooftop drain plate at exact (0, 0, 0.440) -> also ensures center_max_z = 0.440!
-    objs.append(add_box("RoofCenterDrain", Vector((0, 0, top_z)), (0.100, 0.100, top_h), None, m_steel))
+    # Central steel rooftop drain plate cleanly raised 6mm above concrete (top = 0.444 -> zero overlap flicker!)
+    objs.append(add_box("RoofCenterDrain", Vector((0, 0, 0.434)), (0.100, 0.100, 0.020), None, m_steel))
 
     # Crisp yellow rooftop safety border ring (from 0.380 to 0.442, EXACT z=0.440 flush!)
     yw = 0.062
@@ -1027,23 +1027,23 @@ def build_stark_elev():
         for sy in (-1, 1):
             objs.append(add_box(f"CornerPillar_{sx}_{sy}", Vector((sx * 0.454, sy * 0.454, 0.224)), (0.068, 0.068, 0.335), None, m_ti))
 
-    # 5. Walkable EXACT z=0.440 top terrace deck (flush modular Stark panels + recessed cyan circuit + titanium center emblem!)
-    deck_h = 0.054
-    deck_z = ELEV_TOP_Z - deck_h * 0.5  # top = EXACT 0.440!
-    # Recessed dark-titanium seam backing under center deck (top = 0.4385)
-    objs.append(add_box("TopSeamBacking", Vector((0, 0, 0.41225)), (0.660, 0.660, 0.0525), None, m_ti_dk))
-    # 4 modular pearl-white center deck panels flush at EXACT z=0.440 with crisp Stark cross-seam!
+    # 5. Walkable top terrace deck (crisp >=5mm layer separation -> ZERO Z-fighting!)
+    deck_h = 0.052
+    deck_z = 0.438 - deck_h * 0.5  # pearl panels & titanium perimeter top = 0.438
+    # Recessed dark-titanium seam backing 6mm under center deck (top = 0.432)
+    objs.append(add_box("TopSeamBacking", Vector((0, 0, 0.409)), (0.660, 0.660, 0.046), None, m_ti_dk))
+    # 4 modular pearl-white center deck panels at z=0.438 with crisp Stark cross-seam!
     for sx in (-1, 1):
         for sy in (-1, 1):
             objs.append(add_box(f"TopPearlQuad_{sx}_{sy}", Vector((sx * 0.170, sy * 0.170, deck_z)), (0.320, 0.320, deck_h), None, m_white))
-    # Flush brushed-titanium octagonal Stark deck medallion at exact (0, 0, 0.440) -> also verifies center_max_z = 0.440!
-    objs.append(add_cyl("TopCenterMedallion", Vector((0, 0, deck_z)), 0.115, 0.115, deck_h, rot_deg(0, 0, 22.5), m_ti, segs=8, smooth=False))
-    objs.append(add_cyl("TopCenterArcDot", Vector((0, 0, 0.4125)), 0.048, 0.048, 0.053, None, m_cyan, segs=8, smooth=False))
+    # Brushed-titanium octagonal Stark medallion cleanly 5mm proud (top = 0.443) + Arc dot 5mm proud (top = 0.448)!
+    objs.append(add_cyl("TopCenterMedallion", Vector((0, 0, 0.429)), 0.115, 0.115, 0.028, rot_deg(0, 0, 22.5), m_ti, segs=8, smooth=False))
+    objs.append(add_cyl("TopCenterArcDot", Vector((0, 0, 0.442)), 0.048, 0.048, 0.012, None, m_cyan, segs=8, smooth=False))
 
-    # Glowing cyan Arc-energy inlay frame recessed 1mm in the gap (0.660..0.716, top = 0.439)
+    # Glowing cyan Arc-energy inlay frame cleanly recessed 6mm in the perimeter channel (top = 0.432)
     cw = 0.028
-    cz = 0.4125
-    ch = 0.053
+    cz = 0.409
+    ch = 0.046
     objs.append(add_box("TopCyanF", Vector((0, -0.330 - cw * 0.5, cz)), (0.716, cw, ch), None, m_cyan))
     objs.append(add_box("TopCyanB", Vector((0, 0.330 + cw * 0.5, cz)), (0.716, cw, ch), None, m_cyan))
     objs.append(add_box("TopCyanL", Vector((-0.330 - cw * 0.5, 0, cz)), (cw, 0.660, ch), None, m_cyan))
