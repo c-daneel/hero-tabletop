@@ -321,9 +321,10 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
     expect(executedCount).toBeGreaterThan(0);
   });
 
-  it('builds all 20 custom maps (including 10 Full-3D Dioramas through 24x16 Colossal) with valid non-overlapping spawns and terrain', () => {
+  it('builds all 20 custom Full-3D Diorama arenas (8x6 Small through 24x16 Colossal) with valid non-overlapping spawns and terrain', () => {
     expect(MAP_LIST).toHaveLength(20);
     for (const m of MAP_LIST) {
+      expect(m.dioramaModel, `${m.id} should have a Full-3D dioramaModel`).toBeTruthy();
       const st = createInitialGameState('vs_ai', m.id);
       expect(st.mapId).toBe(m.id);
       expect(st.width).toBe(m.width);

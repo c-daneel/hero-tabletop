@@ -6,7 +6,7 @@ import { sound } from '../audio/sound';
 import { createBattleMatTexture, createWoodTableTexture, type BaseDialModifiers } from './dialTexture';
 import { MiniatureRig } from './MiniatureRig';
 import { checkLineOfSight, faceToward, getBlueprint, getFigure } from '../game/engine';
-import { ALL_DIORAMA_MODEL_IDS, ALL_TERRAIN_PROP_IDS, getMapDefinition, resolveTilePropMesh } from '../game/map';
+import { ALL_DIORAMA_MODEL_IDS, getMapDefinition, resolveTilePropMesh } from '../game/map';
 import { ALL_ROSTER_IDS, ROSTER } from '../game/roster';
 import type { CombatEvent, GameState, GridCoord } from '../game/types';
 
@@ -215,7 +215,6 @@ export class TabletopScene {
         './models/clix_base.glb',
         './models/action_token.glb',
         ...ALL_DIORAMA_MODEL_IDS.map((id) => `./models/${id}.glb`),
-        ...ALL_TERRAIN_PROP_IDS.map((id) => `./models/${id}.glb`),
         ...Object.values(ROSTER).map((r) => r.modelFile),
       ]),
     );

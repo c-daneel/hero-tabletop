@@ -453,11 +453,12 @@ export const MAPS: Record<MapId, MapDefinition> = {
   alley: {
     id: 'alley',
     name: 'Alleyway Ambush',
-    sizeLabel: '8×6 • Small',
+    sizeLabel: '8×6 • ✦ 3D Diorama',
     sizeTier: 'small',
-    tagline: 'Tight Hell’s Kitchen brawl — instant Turn-1 clashes & fire-escape ledges.',
+    tagline: 'Full-3D Hell’s Kitchen brick alley — warm cozy streetlights, fire-escape landings, green dumpster & steam stack!',
     theme: 'alley',
     trimColor: '#d97706',
+    dioramaModel: 'diorama_alley',
     width: 8,
     height: 6,
     elevated: [
@@ -486,11 +487,12 @@ export const MAPS: Record<MapId, MapDefinition> = {
   manhattan: {
     id: 'manhattan',
     name: 'Downtown Manhattan',
-    sizeLabel: '10×8 • Standard',
+    sizeLabel: '10×8 • ✦ 3D Diorama',
     sizeTier: 'standard',
-    tagline: 'Classic Midtown intersection with flanking rooftops & street cover.',
+    tagline: 'Full-3D Midtown intersection — classic NYC Yellow Checker Cab, brownstone rooftops, newsstands & subway kiosks!',
     theme: 'manhattan',
     trimColor: '#b48a3e',
+    dioramaModel: 'diorama_manhattan',
     width: 10,
     height: 8,
     elevated: [
@@ -521,11 +523,12 @@ export const MAPS: Record<MapId, MapDefinition> = {
   helicarrier: {
     id: 'helicarrier',
     name: 'Helicarrier Deck',
-    sizeLabel: '12×8 • Wide',
+    sizeLabel: '12×8 • ✦ 3D Diorama',
     sizeTier: 'wide',
-    tagline: 'S.H.I.E.L.D. flight runway with twin command bridges & long sniper lanes.',
+    tagline: 'Full-3D S.H.I.E.L.D. flight deck — 4 glowing lift turbines, parked Quinjets, twin bridges & CIWS radar turrets!',
     theme: 'helicarrier',
     trimColor: '#38bdf8',
+    dioramaModel: 'diorama_helicarrier',
     width: 12,
     height: 8,
     elevated: [
@@ -556,11 +559,12 @@ export const MAPS: Record<MapId, MapDefinition> = {
   latveria: {
     id: 'latveria',
     name: 'Castle Doom',
-    sizeLabel: '12×10 • Large',
+    sizeLabel: '12×10 • ✦ 3D Diorama',
     sizeTier: 'large',
-    tagline: 'King-of-the-Hill Latverian courtyard — seize the central 2×2 Arcane Dais!',
+    tagline: 'Full-3D gothic Latverian courtyard — central 2×2 Arcane Dais, hooded Doom statues, emerald braziers & castle gate!',
     theme: 'latveria',
     trimColor: '#10b981',
+    dioramaModel: 'diorama_latveria',
     width: 12,
     height: 10,
     elevated: [
@@ -594,11 +598,12 @@ export const MAPS: Record<MapId, MapDefinition> = {
   nexus: {
     id: 'nexus',
     name: 'Grand Sanctum Nexus',
-    sizeLabel: '14×10 • X-Large',
+    sizeLabel: '14×10 • ✦ 3D Diorama',
     sizeTier: 'xlarge',
-    tagline: '140-tile multiverse arena with twin sky-bridges & central arcane spires!',
+    tagline: 'Full-3D Sanctum Sanctorum hall — jewel-lit Seal of Vishanti rose window, sling-ring portals & grand oak balconies!',
     theme: 'nexus',
     trimColor: '#eab308',
+    dioramaModel: 'diorama_nexus',
     width: 14,
     height: 10,
     elevated: [
@@ -634,11 +639,12 @@ export const MAPS: Record<MapId, MapDefinition> = {
   stark_plaza: {
     id: 'stark_plaza',
     name: 'Stark Tower Plaza',
-    sizeLabel: '16×12 • Huge',
+    sizeLabel: '16×12 • ✦ 3D Diorama',
     sizeTier: 'huge',
-    tagline: '192-tile Avengers corporate plaza — central Arc Reactor terrace, twin helipads & convoy cover.',
+    tagline: 'Full-3D Avengers rooftop plaza — glowing Arc Reactor terrace, holographic Stark pylons, Quinjet pads & hover-SUVs!',
     theme: 'stark_plaza',
     trimColor: '#0ea5e9',
+    dioramaModel: 'diorama_stark',
     width: 16,
     height: 12,
     elevated: [
@@ -671,11 +677,12 @@ export const MAPS: Record<MapId, MapDefinition> = {
   asgard_bifrost: {
     id: 'asgard_bifrost',
     name: 'Asgard Bifrost Bridge',
-    sizeLabel: '18×12 • Huge',
+    sizeLabel: '18×12 • ✦ 3D Diorama',
     sizeTier: 'huge',
-    tagline: '216-tile Rainbow Bridge spanning the cosmos — fortified gate towers & sweeping golden lanes.',
+    tagline: 'Full-3D crystalline Rainbow Bridge — cosmic starfield deck, golden winged pillars, eternal braziers & Asgard gate!',
     theme: 'asgard_bifrost',
     trimColor: '#f59e0b',
+    dioramaModel: 'diorama_asgard',
     width: 18,
     height: 12,
     elevated: [
@@ -710,11 +717,12 @@ export const MAPS: Record<MapId, MapDefinition> = {
   wakanda_basin: {
     id: 'wakanda_basin',
     name: 'Wakanda Citadel Basin',
-    sizeLabel: '20×14 • Massive',
+    sizeLabel: '20×14 • ✦ 3D Diorama',
     sizeTier: 'massive',
-    tagline: '280-tile Vibranium basin — seize the central Warrior’s Mesa between twin terraced ridges!',
+    tagline: 'Full-3D Vibranium citadel basin — Warrior’s Mesa, glowing violet falls, Panther totems & Royal Talon hover-skiffs!',
     theme: 'wakanda_basin',
     trimColor: '#a855f7',
+    dioramaModel: 'diorama_wakanda',
     width: 20,
     height: 14,
     elevated: [
@@ -750,11 +758,12 @@ export const MAPS: Record<MapId, MapDefinition> = {
   danger_room: {
     id: 'danger_room',
     name: 'X-Mansion Danger Grounds',
-    sizeLabel: '22×14 • Massive',
+    sizeLabel: '22×14 • ✦ 3D Diorama',
     sizeTier: 'massive',
-    tagline: '308-tile holographic combat simulator — long catwalk spans, corner towers & sentinel kill-zones.',
+    tagline: 'Full-3D X-Mansion combat chamber — hard-light grid, Sentinel mecha busts, yellow catwalks & observation deck!',
     theme: 'danger_room',
     trimColor: '#f43f5e',
+    dioramaModel: 'diorama_danger',
     width: 22,
     height: 14,
     elevated: [
@@ -793,11 +802,12 @@ export const MAPS: Record<MapId, MapDefinition> = {
   titan_crater: {
     id: 'titan_crater',
     name: 'Titan Wasteland',
-    sizeLabel: '24×16 • Colossal',
+    sizeLabel: '24×16 • ✦ 3D Diorama',
     sizeTier: 'colossal',
-    tagline: 'Colossal 384-tile alien ruin — multi-ridge sieges, shattered citadel plateau & grand flanking warfare!',
+    tagline: 'Colossal 384-tile alien wasteland — ruined citadel plateau, fallen Q-ship ribs, shattered monoliths & amber dust!',
     theme: 'titan_crater',
     trimColor: '#ef4444',
+    dioramaModel: 'diorama_titan',
     width: 24,
     height: 16,
     elevated: [

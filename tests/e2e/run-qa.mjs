@@ -792,8 +792,8 @@ async function runDesktopSuite(browser, baseUrl) {
     await waitFrames(page, 10);
     const vp = await page.evaluate(() => window.__CLIX_QA__.getViewport());
     assert(
-      (vp.catalogModelCount ?? vp.loadedModelCount) === 73 && vp.loadedModelCount >= 3,
-      `Expected 73 catalog GLB models with lazy boot (>=3 loaded immediately), got catalog=${vp.catalogModelCount}, loaded=${vp.loadedModelCount}`,
+      (vp.catalogModelCount ?? vp.loadedModelCount) === 64 && vp.loadedModelCount >= 3,
+      `Expected 64 catalog GLB models (2 base + 20 dioramas + 42 roster) with lazy boot (>=3 loaded immediately), got catalog=${vp.catalogModelCount}, loaded=${vp.loadedModelCount}`,
     );
     assert(vp.glError === 0, `WebGL error on desktop boot: ${vp.glError}`);
 
