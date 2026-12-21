@@ -1612,7 +1612,8 @@ def _build_rocket_ammo_plinth(plinth_top_z, mat_crate, mat_crate_d, mat_orange, 
     objs = []
     deck_h = 0.048
     objs.append(_add_diorama_disc("RocketShipDeck", 0.395, deck_h, mat_crate_d, segs=20, z_base=0.0))
-    objs.append(_build_torus_ribbon("RocketDeckRing", Vector((0, 0, deck_h - 0.004)), 0.376, 0.026, 0.012, Matrix.Identity(3), mat_crate, segs=20))
+    # Proud metallic deck rim embedded 2mm into RocketShipDeck (top=0.060 -> 12mm proud of 0.048 deck!)
+    objs.append(_build_torus_ribbon("RocketDeckRing", Vector((0, 0, deck_h + 0.005)), 0.378, 0.024, 0.014, Matrix.Identity(3), mat_crate, segs=20))
 
     crate_h = plinth_top_z - deck_h
     crate_rot = rot_deg(0, 0, 14.0)
@@ -2489,9 +2490,10 @@ def build_hero_groot(models_dir, mobile_dir, audit_dir=None):
         ang = k * (2.0 * math.pi / 7.0) + 0.35
         rr = plinth_r * 0.72
         px, py = math.cos(ang) * rr, math.sin(ang) * rr
+        # Deeply embedded rocks standing >= 12.5mm proud of GrootSoilPlinth (top ~0.0815 vs 0.062)
         hero.add_post_prop(add_faceted_box(
-            f"GrootSoilRock_{k}", Vector((px, py, plinth_h * 0.85)),
-            (0.115, 0.088, 0.034), rot_deg((k % 2) * 8 - 4, 6, math.degrees(ang)), mat_rock, bevel=0.008,
+            f"GrootSoilRock_{k}", Vector((px, py, plinth_h * 0.96)),
+            (0.115, 0.088, 0.044), rot_deg((k % 2) * 8 - 4, 6, math.degrees(ang)), mat_rock, bevel=0.008,
         ))
 
     bm_gr = bmesh.new()

@@ -2195,13 +2195,14 @@ def _build_mantis_empath_fx(hero, bones, palm_local_l, palm_local_r, target_scal
 
 def _build_mantis_garden_plinth(hero, bones, mat_stone, mat_stone_dk, mat_moss, mat_moss_hi, mat_fern, mat_blossom):
     """Build Mantis's sculpted mossy cosmic-garden stepping-stone plinth (r <= 0.39, z_base = 0.0):
-    terraced carved stone disc, plush multi-toned moss cushions, delicate botanical fern fronds, and
-    glowing chartreuse-gold cosmic garden lotus blossoms!"""
+    terraced carved stone disc (14.0mm vertical step -> ZERO Z-fighting!), plush multi-toned moss
+    cushions, delicate botanical fern fronds, and glowing chartreuse-gold cosmic garden lotus blossoms!"""
     plinth_h = 0.056
+    base_h = 0.042
     fL = bones["foot.L"]["head"]
     fR = bones["foot.R"]["head"]
 
-    # 1. Sculpted Terraced Ancient Stepping-Stone Plinth (strictly r <= 0.388 <= 0.39!)
+    # 1. Sculpted Terraced Ancient Stepping-Stone Plinth (strictly r <= 0.388 <= 0.39, top at z = 0.042!)
     bm_st = bmesh.new()
     segs = 22
     bot_r, top_r = [], []
@@ -2211,7 +2212,7 @@ def _build_mantis_garden_plinth(hero, bones, mat_stone, mat_stone_dk, mat_moss, 
         rb = min(0.388, 0.378 * stone_w)
         rt = min(0.368, 0.358 * stone_w)
         bot_r.append(bm_st.verts.new(Vector((math.cos(ang) * rb, math.sin(ang) * rb, 0.0))))
-        top_r.append(bm_st.verts.new(Vector((math.cos(ang) * rt, math.sin(ang) * rt, plinth_h))))
+        top_r.append(bm_st.verts.new(Vector((math.cos(ang) * rt, math.sin(ang) * rt, base_h))))
     for k in range(segs):
         nk = (k + 1) % segs
         bm_st.faces.new((bot_r[k], bot_r[nk], top_r[nk], top_r[k]))
@@ -2219,28 +2220,29 @@ def _build_mantis_garden_plinth(hero, bones, mat_stone, mat_stone_dk, mat_moss, 
     bm_st.faces.new(top_r)
     stone_obj = _make_mesh_obj("MantisGardenStoneBase", bm_st, mat_stone, smooth=False)
     bv = stone_obj.modifiers.new("Bevel", 'BEVEL')
-    bv.width = 0.008
+    bv.width = 0.006
     bv.segments = 2
     bv.limit_method = 'ANGLE'
     bv.angle_limit = math.radians(30.0)
     apply_modifiers(stone_obj)
     hero.add_post_prop(stone_obj)
 
+    # Upper carved ancient stepping-stone dais (z = 0.036..0.056 -> 14.0mm above base, exact match with floor_z = 0.056!)
     hero.add_post_prop(add_faceted_cylinder(
-        "MantisSteppingSlab", Vector((0.0, 0.0, plinth_h - 0.004)),
-        0.305, 0.295, 0.012, None, mat_stone_dk, segs=18, bevel=0.003, smooth=False,
+        "MantisSteppingSlab", Vector((0.0, 0.0, plinth_h - 0.010)),
+        0.308, 0.296, 0.020, None, mat_stone_dk, segs=18, bevel=0.004, smooth=False,
     ))
 
     # 2. Lush Layered Velvet Emerald & Bright-Moss Cushions around stepping-stone rim (clear of boots!)
     moss_spots = [
-        (-0.25, -0.17, 0.062, 0.076, (1.28, 0.94, 0.44), mat_moss),
-        (-0.20, -0.22, 0.064, 0.050, (1.15, 0.90, 0.48), mat_moss_hi),
-        ( 0.26,  0.14, 0.062, 0.080, (1.22, 0.96, 0.46), mat_moss),
-        ( 0.21,  0.20, 0.064, 0.052, (1.12, 0.92, 0.46), mat_moss_hi),
-        (-0.08,  0.26, 0.061, 0.070, (1.30, 0.88, 0.42), mat_moss),
-        ( 0.23, -0.18, 0.060, 0.066, (1.15, 0.90, 0.42), mat_moss),
-        (-0.27,  0.11, 0.061, 0.068, (1.18, 0.88, 0.42), mat_moss_hi),
-        ( 0.06, -0.27, 0.059, 0.060, (1.22, 0.85, 0.36), mat_moss),
+        (-0.25, -0.17, 0.059, 0.076, (1.28, 0.94, 0.44), mat_moss),
+        (-0.20, -0.22, 0.061, 0.050, (1.15, 0.90, 0.48), mat_moss_hi),
+        ( 0.26,  0.14, 0.059, 0.080, (1.22, 0.96, 0.46), mat_moss),
+        ( 0.21,  0.20, 0.061, 0.052, (1.12, 0.92, 0.46), mat_moss_hi),
+        (-0.08,  0.26, 0.058, 0.070, (1.30, 0.88, 0.42), mat_moss),
+        ( 0.23, -0.18, 0.057, 0.066, (1.15, 0.90, 0.42), mat_moss),
+        (-0.27,  0.11, 0.058, 0.068, (1.18, 0.88, 0.42), mat_moss_hi),
+        ( 0.06, -0.27, 0.056, 0.060, (1.22, 0.85, 0.36), mat_moss),
     ]
     for mi, (mx, my, mz, mrad, msc, mmat) in enumerate(moss_spots):
         if math.hypot(mx - fL.x, my - fL.y) < 0.135 or math.hypot(mx - fR.x, my - fR.y) < 0.135:
@@ -2254,11 +2256,11 @@ def _build_mantis_garden_plinth(hero, bones, mat_stone, mat_stone_dk, mat_moss, 
     bm_f = bmesh.new()
     bm_fl = bmesh.new()
     fern_clusters = [
-        (-0.25, -0.16, 0.064, -2.5),
-        ( 0.26,  0.15, 0.064,  0.5),
-        (-0.10,  0.26, 0.062,  1.9),
-        ( 0.24, -0.17, 0.062, -0.7),
-        (-0.26,  0.10, 0.062,  2.8),
+        (-0.25, -0.16, 0.061, -2.5),
+        ( 0.26,  0.15, 0.061,  0.5),
+        (-0.10,  0.26, 0.059,  1.9),
+        ( 0.24, -0.17, 0.059, -0.7),
+        (-0.26,  0.10, 0.059,  2.8),
     ]
     for fx, fy, fz, base_ang in fern_clusters:
         if math.hypot(fx - fL.x, fy - fL.y) < 0.14 or math.hypot(fx - fR.x, fy - fR.y) < 0.14:

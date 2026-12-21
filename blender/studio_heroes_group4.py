@@ -717,9 +717,9 @@ def build_villain_thanos(models_dir, mobile_dir, audit_dir=None):
     sole_r_b = hero.get_posed_mesh_bounds(lambda n: "sole_r" in n.lower())
     base_xy = ((sole_l_b["center"].x + sole_r_b["center"].x) * 0.5, (sole_l_b["center"].y + sole_r_b["center"].y) * 0.5)
     mat_obs = make_pbr_mat("ThanosObsidian", "#261f38", metallic=0.32, roughness=0.44, coat=0.25, mobile_mat_type=0)
-    hero.add_post_prop(_add_diorama_disc("ThanosBaseLower", 0.385, 0.036, mat_obs, segs=8, z_base=0.0, bevel=0.006, center_xy=base_xy))
-    hero.add_post_prop(_add_diorama_disc("ThanosBaseTrim",  0.360, 0.010, mat_gold_dark, segs=8, z_base=0.032, bevel=0.002, center_xy=base_xy))
-    hero.add_post_prop(_add_diorama_disc("ThanosBaseUpper", 0.345, 0.026, mat_obs, segs=8, z_base=0.038, bevel=0.006, center_xy=base_xy))
+    hero.add_post_prop(_add_diorama_disc("ThanosBaseLower", 0.385, 0.030, mat_obs, segs=8, z_base=0.0, bevel=0.005, center_xy=base_xy))
+    hero.add_post_prop(_add_diorama_disc("ThanosBaseTrim",  0.360, 0.016, mat_gold_dark, segs=8, z_base=0.028, bevel=0.002, center_xy=base_xy))
+    hero.add_post_prop(_add_diorama_disc("ThanosBaseUpper", 0.345, 0.024, mat_obs, segs=8, z_base=0.040, bevel=0.005, center_xy=base_xy))
 
     ground_scene_objects(hero.all_objs, 0.0)
     export_hero_dual("villain_thanos", hero.all_objs, models_dir, mobile_dir, mobile_target_tris=7400)

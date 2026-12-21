@@ -206,6 +206,81 @@ def _add_diorama_disc(name, radius, height, mat, center_xy=(0.0, 0.0), segs=24, 
     )
 
 
+def _add_fractured_slab_mosaic(prefix, disc_radius, z_bot, z_top, seeds_and_mats, segs=24, half_gap=0.007, bevel=0.0025):
+    """Build non-overlapping convex Voronoi-clipped beveled concrete/stone slabs inside disc_radius,
+    separated horizontally by 2*half_gap crisp 3D fracture fissures (ZERO inter-slab coplanar overlap!)."""
+    def _clip_halfplane(poly, mid_x, mid_y, nx, ny, limit):
+        if not poly:
+            return []
+        out = []
+        s = poly[-1]
+        sd = (s[0] - mid_x) * nx + (s[1] - mid_y) * ny - limit
+        for e in poly:
+            ed = (e[0] - mid_x) * nx + (e[1] - mid_y) * ny - limit
+            if ed <= 1e-9:
+                if sd > 1e-9:
+                    t = sd / (sd - ed)
+                    out.append((s[0] + t * (e[0] - s[0]), s[1] + t * (e[1] - s[1])))
+                out.append(e)
+            elif sd <= 1e-9:
+                t = sd / (sd - ed)
+                out.append((s[0] + t * (e[0] - s[0]), s[1] + t * (e[1] - s[1])))
+            s, sd = e, ed
+        return out
+
+    base_disc = [
+        (math.cos(2.0 * math.pi * k / segs) * disc_radius, math.sin(2.0 * math.pi * k / segs) * disc_radius)
+        for k in range(segs)
+    ]
+    objs = []
+    for idx, (sx, sy, smat) in enumerate(seeds_and_mats):
+        poly = list(base_disc)
+        for jdx, (ox, oy, _) in enumerate(seeds_and_mats):
+            if jdx == idx:
+                continue
+            dx, dy = ox - sx, oy - sy
+            dist = math.hypot(dx, dy)
+            if dist < 1e-5:
+                continue
+            nx, ny = dx / dist, dy / dist
+            mx, my = 0.5 * (sx + ox), 0.5 * (sy + oy)
+            poly = _clip_halfplane(poly, mx, my, nx, ny, -half_gap)
+            if len(poly) < 3:
+                break
+        # Deduplicate near-coincident vertices before extruding
+        clean = []
+        for p in poly:
+            if not clean or math.hypot(p[0] - clean[-1][0], p[1] - clean[-1][1]) > 1e-4:
+                clean.append(p)
+        if len(clean) >= 2 and math.hypot(clean[0][0] - clean[-1][0], clean[0][1] - clean[-1][1]) <= 1e-4:
+            clean.pop()
+        if len(clean) < 3:
+            continue
+        area2 = sum(clean[i][0] * clean[(i + 1) % len(clean)][1] - clean[(i + 1) % len(clean)][0] * clean[i][1] for i in range(len(clean)))
+        if area2 < 0.0:
+            clean.reverse()
+        if abs(area2) * 0.5 < 1e-4:
+            continue
+
+        bm = bmesh.new()
+        bot_v = [bm.verts.new(Vector((x, y, z_bot))) for x, y in clean]
+        top_v = [bm.verts.new(Vector((x, y, z_top))) for x, y in clean]
+        n_v = len(clean)
+        for i in range(n_v):
+            ni = (i + 1) % n_v
+            bm.faces.new((bot_v[i], bot_v[ni], top_v[ni], top_v[i]))
+        bm.faces.new(list(reversed(bot_v)))
+        bm.faces.new(top_v)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        if bevel > 1e-5:
+            top_set = set(top_v)
+            top_edges = [e for e in bm.edges if (e.verts[0] in top_set and e.verts[1] in top_set)]
+            if top_edges:
+                bmesh.ops.bevel(bm, geom=top_edges, offset=bevel, segments=2, affect='EDGES', clamp_overlap=True)
+        objs.append(_make_mesh_obj(f"{prefix}_{idx}", bm, smat, smooth=False))
+    return objs
+
+
 def _measure_body_fs_bounds(hero, fs_set):
     pts = [
         v.co.copy()
@@ -1057,29 +1132,19 @@ def build_villain_juggernaut(models_dir, mobile_dir, audit_dir=None):
     mat_crack   = make_pbr_mat("JuggImpactCrack",  "#181b22", roughness=0.92, coat=0.0, specular=0.14, mobile_mat_type=0)
 
     crater_r = 0.400
-    hero.add_post_prop(_add_diorama_disc("JuggCraterBase", crater_r, 0.060, mat_conc_dk, segs=22, z_base=0.0, bevel=0.008))
+    # Lower sub-crater disc to 0.048 so non-overlapping fractured concrete slabs sit 12mm proud at z=0.060 (=floor_z!)
+    hero.add_post_prop(_add_diorama_disc("JuggCraterBase", crater_r, 0.048, mat_conc_dk, segs=22, z_base=0.0, bevel=0.008))
 
-    for pi, (px, py, sx, sy, rz) in enumerate([
-        ( 0.00,  0.00, 0.22, 0.20,  10),
-        ( 0.17, -0.13, 0.19, 0.16, -16),
-        (-0.17,  0.12, 0.19, 0.16,  20),
-        (-0.15, -0.15, 0.15, 0.14,  30),
-        ( 0.15,  0.15, 0.15, 0.14, -24),
-    ]):
-        hero.add_post_prop(add_faceted_box(
-            f"JuggConcretePlate_{pi}", Vector((px, py, 0.051)), (sx, sy, 0.018),
-            rot_deg(0, 0, rz), mat_conc, bevel=0.004,
-        ))
-
-    for k in range(6):
-        a = k * (math.pi / 3.0) + 0.30
-        p0 = Vector((math.cos(a) * 0.04, math.sin(a) * 0.04, 0.0605))
-        p1 = Vector((math.cos(a + 0.08) * 0.18, math.sin(a + 0.08) * 0.18, 0.0605))
-        p2 = Vector((math.cos(a - 0.04) * 0.33, math.sin(a - 0.04) * 0.33, 0.0595))
-        hero.add_post_prop(_build_spline_tube(
-            f"JuggCrackLine_{k}", [p0, p1, p2], [0.0052, 0.0045, 0.0028],
-            mat_crack, segs=6, samples_per_seg=2, aspect=(1.4, 0.35), taper_tip=False,
-        ))
+    jugg_slabs = [
+        ( 0.21, -0.05, mat_conc),    # Left boot solid concrete slab
+        (-0.21,  0.06, mat_conc),    # Right boot solid concrete slab
+        (-0.15, -0.25, mat_conc_lt), # Front-SW fractured concrete shard
+        ( 0.15,  0.25, mat_conc_lt), # Back-NE fractured concrete shard
+    ]
+    for slab_o in _add_fractured_slab_mosaic(
+        "JuggConcretePlate", 0.386, 0.046, 0.060, jugg_slabs, segs=22, half_gap=0.007, bevel=0.0025,
+    ):
+        hero.add_post_prop(slab_o)
 
     # Measure exact posed boot XY boxes so crater slabs NEVER clip boots AND stay inside r <= 0.39!
     boot_l_b = hero.get_posed_mesh_bounds(lambda n: "bootfoot_l" in n.lower() or "sole_l" in n.lower())
@@ -1594,30 +1659,20 @@ def build_hero_she_hulk(models_dir, mobile_dir, audit_dir=None):
     mat_metro_lt = make_pbr_mat("SHMetroGranite", "#7b8494", roughness=0.80, coat=0.0, specular=0.20, mobile_mat_type=0)
     mat_crack    = make_pbr_mat("SHMetroCrack",   "#1a1f28", roughness=0.92, coat=0.0, specular=0.14, mobile_mat_type=0)
 
-    hero.add_post_prop(_add_diorama_disc("SHMetroBase", 0.385, 0.056, mat_metro_dk, segs=22, z_base=0.0, bevel=0.008))
+    # Lower sub-plinth to 0.044 so non-overlapping metropolitan stone pavers sit 12mm proud at z=0.056 (=floor_z!)
+    hero.add_post_prop(_add_diorama_disc("SHMetroBase", 0.385, 0.044, mat_metro_dk, segs=22, z_base=0.0, bevel=0.008))
 
-    for pi, (px, py, sx, sy, rz) in enumerate([
-        ( 0.00,  0.00, 0.21, 0.19,   6),
-        ( 0.17, -0.13, 0.18, 0.16, -12),
-        (-0.17,  0.13, 0.18, 0.16,  14),
-        (-0.15, -0.15, 0.15, 0.14,  22),
-        ( 0.15,  0.15, 0.15, 0.14, -20),
-    ]):
-        hero.add_post_prop(add_faceted_box(
-            f"SHMetroPaver_{pi}", Vector((px, py, 0.048)), (sx, sy, 0.017),
-            rot_deg(0, 0, rz), mat_metro if (pi % 2 == 0) else mat_metro_lt, bevel=0.004,
-        ))
-
-    crack_paths = [
-        [Vector((-0.29, -0.06, 0.0565)), Vector((-0.08, -0.02, 0.0565)), Vector(( 0.12,  0.05, 0.0565)), Vector(( 0.28,  0.09, 0.0565))],
-        [Vector((-0.08, -0.02, 0.0565)), Vector((-0.02,  0.24, 0.0565))],
-        [Vector(( 0.04, -0.02, 0.0565)), Vector(( 0.10, -0.26, 0.0565))],
+    sh_pavers = [
+        ( 0.00,  0.00, mat_metro),    # Central plaza paver
+        ( 0.22, -0.15, mat_metro_lt), # Left boot granite paver
+        (-0.20,  0.16, mat_metro_lt), # Right boot granite paver
+        (-0.18, -0.20, mat_metro),    # Front-SW plaza paver
+        ( 0.18,  0.20, mat_metro),    # Back-NE plaza paver
     ]
-    for ci, cp in enumerate(crack_paths):
-        hero.add_post_prop(_build_spline_tube(
-            f"SHMetroCrack_{ci}", cp, [0.0042] * len(cp),
-            mat_crack, segs=6, samples_per_seg=2, aspect=(1.5, 0.35), taper_tip=False,
-        ))
+    for pav_o in _add_fractured_slab_mosaic(
+        "SHMetroPaver", 0.372, 0.042, 0.056, sh_pavers, segs=22, half_gap=0.0065, bevel=0.0025,
+    ):
+        hero.add_post_prop(pav_o)
 
     boot_l_b = hero.get_posed_mesh_bounds(lambda n: "bootfoot_l" in n.lower() or "sole_l" in n.lower())
     boot_r_b = hero.get_posed_mesh_bounds(lambda n: "bootfoot_r" in n.lower() or "sole_r" in n.lower())
@@ -2287,31 +2342,19 @@ def build_hero_thing(models_dir, mobile_dir, audit_dir=None):
     mat_curb_yel = make_pbr_mat("ThingNYCCurbYel",  "#c89b2b", roughness=0.82, coat=0.0, specular=0.18, mobile_mat_type=0)
     mat_crack    = make_pbr_mat("ThingNYCCrack",    "#14171e", roughness=0.92, coat=0.0, specular=0.12, mobile_mat_type=0)
 
-    hero.add_post_prop(_add_diorama_disc("ThingNYCBase", 0.395, 0.058, mat_asphalt, segs=22, z_base=0.0, bevel=0.008))
+    # Lower dark NYC asphalt disc to 0.046 so non-overlapping shattered sidewalk slabs sit 12mm proud at z=0.058 (=floor_z!)
+    hero.add_post_prop(_add_diorama_disc("ThingNYCBase", 0.395, 0.046, mat_asphalt, segs=22, z_base=0.0, bevel=0.008))
 
-    sidewalk_slabs = [
-        ( 0.00,  0.00, 0.24, 0.22,   8, mat_sidewalk),
-        ( 0.17, -0.13, 0.20, 0.17, -14, mat_sidewalk),
-        (-0.17,  0.12, 0.20, 0.17,  18, mat_sidewalk),
-        (-0.15, -0.15, 0.15, 0.14,  28, mat_slab_dk),
-        ( 0.15,  0.15, 0.15, 0.14, -22, mat_slab_dk),
+    thing_slabs = [
+        ( 0.22, -0.08, mat_sidewalk), # Left bare rocky foot sidewalk slab
+        (-0.21,  0.11, mat_sidewalk), # Right bare rocky foot sidewalk slab
+        (-0.16, -0.26, mat_slab_dk),  # Front-SW cracked curb slab
+        ( 0.16,  0.26, mat_slab_dk),  # Back-NE cracked sidewalk slab
     ]
-    for si, (sx, sy, w, d, rz, smat) in enumerate(sidewalk_slabs):
-        hero.add_post_prop(add_faceted_box(
-            f"ThingSidewalkSlab_{si}", Vector((sx, sy, 0.050)), (w, d, 0.018),
-            rot_deg(0, 0, rz), smat, bevel=0.004,
-        ))
-
-    crack_lines = [
-        [Vector((-0.31, -0.10, 0.059)), Vector((-0.09, -0.03, 0.059)), Vector(( 0.12,  0.05, 0.059)), Vector(( 0.30,  0.12, 0.058))],
-        [Vector((-0.09, -0.03, 0.059)), Vector(( 0.02, -0.28, 0.058))],
-        [Vector(( 0.06,  0.03, 0.059)), Vector((-0.04,  0.28, 0.058))],
-    ]
-    for ci, cp in enumerate(crack_lines):
-        hero.add_post_prop(_build_spline_tube(
-            f"ThingNYCCrack_{ci}", cp, [0.0048] * len(cp),
-            mat_crack, segs=6, samples_per_seg=2, aspect=(1.5, 0.35), taper_tip=False,
-        ))
+    for slab_o in _add_fractured_slab_mosaic(
+        "ThingSidewalkSlab", 0.382, 0.044, 0.058, thing_slabs, segs=22, half_gap=0.007, bevel=0.0025,
+    ):
+        hero.add_post_prop(slab_o)
 
     foot_l_b = hero.get_posed_mesh_bounds(lambda n: "thingfootplates_l" in n.lower())
     foot_r_b = hero.get_posed_mesh_bounds(lambda n: "thingfootplates_r" in n.lower())

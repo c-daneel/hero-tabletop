@@ -1348,35 +1348,35 @@ def build_hero_gambit(models_dir, mobile_dir, audit_dir=None):
     mat_cob_b  = make_pbr_mat("AlleyCobbleB", "#5c544e", metallic=0.02, roughness=0.86, coat=0.0, mobile_mat_type=0)
     mat_curb   = make_pbr_mat("AlleyCurb",    "#6e7480", metallic=0.02, roughness=0.80, coat=0.0, mobile_mat_type=0)
 
-    hero.add_post_prop(_add_diorama_disc("GambitAlleyBase", 0.39, 0.052, mat_asph, segs=22, z_base=0.0, center_xy=(px, py), bevel=0.008))
+    hero.add_post_prop(_add_diorama_disc("GambitAlleyBase", 0.39, 0.042, mat_asph, segs=22, z_base=0.0, center_xy=(px, py), bevel=0.007))
 
     cob_specs = [
-        (-0.22, -0.14, 0.13, 0.095,  8, mat_cob_a),
-        (-0.07, -0.16, 0.14, 0.100, -5, mat_cob_b),
-        ( 0.09, -0.15, 0.14, 0.098,  6, mat_cob_a),
-        ( 0.23, -0.11, 0.12, 0.095, -9, mat_cob_b),
-        (-0.25,  0.00, 0.13, 0.100, -6, mat_cob_b),
-        (-0.10, -0.01, 0.14, 0.102,  4, mat_cob_a),
-        ( 0.06,  0.00, 0.14, 0.102, -4, mat_cob_b),
-        ( 0.22,  0.02, 0.13, 0.098,  7, mat_cob_a),
-        (-0.18,  0.14, 0.14, 0.096,  9, mat_cob_a),
-        (-0.02,  0.15, 0.14, 0.098, -7, mat_cob_b),
-        ( 0.14,  0.14, 0.14, 0.096,  5, mat_cob_a),
-        ( 0.00, -0.27, 0.15, 0.082,  3, mat_cob_b),
+        (-0.22, -0.14, 0.125, 0.095,  6, mat_cob_a),
+        (-0.08, -0.16, 0.125, 0.100, -4, mat_cob_b),
+        ( 0.065,-0.16, 0.125, 0.100,  5, mat_cob_a),
+        ( 0.22, -0.165,0.140, 0.155, -6, mat_cob_b),
+        (-0.25,  0.00, 0.13,  0.100, -5, mat_cob_b),
+        (-0.10, -0.01, 0.13,  0.102,  4, mat_cob_a),
+        ( 0.06,  0.00, 0.13,  0.102, -4, mat_cob_b),
+        ( 0.22,  0.02, 0.13,  0.100,  5, mat_cob_a),
+        (-0.21,  0.14, 0.15,  0.115,  5, mat_cob_a),
+        (-0.04,  0.15, 0.13,  0.098, -6, mat_cob_b),
+        ( 0.13,  0.15, 0.13,  0.098,  5, mat_cob_a),
+        ( 0.00, -0.28, 0.15,  0.082,  3, mat_cob_b),
     ]
     for ci, (cx_o, cy_o, sx, sy, rz_d, cmat) in enumerate(cob_specs):
         hero.add_post_prop(add_faceted_box(
             f"GambitCobble_{ci}",
-            Vector((px + cx_o, py + cy_o, 0.048)),
-            (sx, sy, 0.016),
+            Vector((px + cx_o, py + cy_o, 0.045)),
+            (sx, sy, 0.022),
             rot_deg(0, 0, rz_d),
             cmat,
             bevel=0.004,
         ))
     hero.add_post_prop(add_faceted_box(
         "GambitAlleyCurb",
-        Vector((px + 0.04, py + 0.27, 0.068)),
-        (0.32, 0.095, 0.036),
+        Vector((px + 0.04, py + 0.27, 0.062)),
+        (0.32, 0.095, 0.048),
         rot_deg(0, 0, -10),
         mat_curb,
         bevel=0.006,
@@ -1794,28 +1794,28 @@ def build_hero_beast(models_dir, mobile_dir, audit_dir=None):
     mat_stone_w = make_pbr_mat("MansionAshlar",    "#818792", metallic=0.02, roughness=0.78, coat=0.0, mobile_mat_type=0)
     mat_lab_trm = make_pbr_mat("MansionLabSteel",  "#475569", metallic=0.72, roughness=0.34, coat=0.14, mobile_mat_type=1)
 
-    hero.add_post_prop(_add_diorama_disc("BeastMansionBase", 0.41, 0.054, mat_stone_d, segs=20, z_base=0.0, center_xy=(px, py), bevel=0.008))
+    hero.add_post_prop(_add_diorama_disc("BeastMansionBase", 0.41, 0.042, mat_stone_d, segs=20, z_base=0.0, center_xy=(px, py), bevel=0.007))
 
     slab_specs = [
-        ( 0.00,  0.00, 0.24, 0.22,  10, mat_stone),
-        ( 0.20, -0.02, 0.22, 0.22, -14, mat_stone_w),
-        (-0.20,  0.10, 0.22, 0.20,  18, mat_stone_w),
-        (-0.18, -0.15, 0.18, 0.17,  28, mat_stone),
-        ( 0.12,  0.18, 0.18, 0.17, -22, mat_stone),
+        ( 0.00, -0.01, 0.19, 0.18,   5, mat_stone),
+        ( 0.265, 0.005,0.25, 0.20,  -4, mat_stone_w),
+        (-0.262, 0.100,0.24, 0.145, 22, mat_stone_w),
+        (-0.20, -0.18, 0.16, 0.14,  12, mat_stone),
+        ( 0.08,  0.22, 0.17, 0.14, -10, mat_stone),
     ]
     for si, (sx_o, sy_o, sx, sy, rz_d, smat) in enumerate(slab_specs):
         hero.add_post_prop(add_faceted_box(
             f"BeastMansionSlab_{si}",
-            Vector((px + sx_o, py + sy_o, 0.047)),
-            (sx, sy, 0.018),
+            Vector((px + sx_o, py + sy_o, 0.045)),
+            (sx, sy, 0.022),
             rot_deg(0, 0, rz_d),
             smat,
             bevel=0.004,
         ))
     hero.add_post_prop(add_faceted_box(
         "BeastLabStrip",
-        Vector((px - 0.02, py + 0.02, 0.055)),
-        (0.56, 0.022, 0.006),
+        Vector((px - 0.01, py + 0.02, 0.054)),
+        (0.26, 0.022, 0.028),
         rot_deg(0, 0, -24),
         mat_lab_trm,
         bevel=0.002,
@@ -1823,7 +1823,7 @@ def build_hero_beast(models_dir, mobile_dir, audit_dir=None):
 
     # Sculpted Cracked Angular Masonry Outcrop seated STRICTLY beneath bracing Left Palm (ZERO foot clipping!)
     rock_top_z = max(0.098, hb_L["min"].z + 0.007)
-    rock_h = max(0.052, rock_top_z - 0.046)
+    rock_h = max(0.062, rock_top_z - 0.036)
     rcx = hb_L["center"].x
     # Strictly ensure rear edge of rock sits cleanly forward of left toes!
     rcy = min(hb_L["center"].y, fb_L["min"].y - 0.105)
@@ -1841,8 +1841,8 @@ def build_hero_beast(models_dir, mobile_dir, audit_dir=None):
         rb = 0.102 * jag
         rm = 0.092 * jag
         rt = 0.074 * (0.95 + 0.08 * math.cos(a * 2.0))
-        r_bot.append(bm_rk.verts.new(Vector((rcx + math.cos(a) * rb, rcy + math.sin(a) * rb * 0.86, 0.046))))
-        r_mid.append(bm_rk.verts.new(Vector((rcx + math.cos(a) * rm, rcy + math.sin(a) * rm * 0.86, 0.046 + rock_h * 0.54))))
+        r_bot.append(bm_rk.verts.new(Vector((rcx + math.cos(a) * rb, rcy + math.sin(a) * rb * 0.86, 0.036))))
+        r_mid.append(bm_rk.verts.new(Vector((rcx + math.cos(a) * rm, rcy + math.sin(a) * rm * 0.86, 0.036 + rock_h * 0.54))))
         r_top.append(bm_rk.verts.new(Vector((rcx + math.cos(a) * rt, rcy + math.sin(a) * rt * 0.86, rock_top_z))))
     for ra, rb_v in ((r_bot, r_mid), (r_mid, r_top)):
         for k in range(n_rk):
@@ -1856,7 +1856,7 @@ def build_hero_beast(models_dir, mobile_dir, audit_dir=None):
     for ri, (dx, dy, sz, ry_d) in enumerate([(-0.22, -0.20, 0.052, 22), (0.04, 0.27, 0.060, -18), (-0.12, 0.28, 0.046, 35)]):
         hero.add_post_prop(add_faceted_box(
             f"BeastRubble_{ri}",
-            Vector((px + dx, py + dy, 0.050 + sz * 0.40)),
+            Vector((px + dx, py + dy, 0.042 + sz * 0.40)),
             (0.088, 0.076, sz),
             rot_deg(8, -6, ry_d),
             mat_stone if ri % 2 == 0 else mat_stone_w,

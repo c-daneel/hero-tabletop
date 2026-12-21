@@ -968,22 +968,22 @@ def build_hero_professor_x(models_dir, mobile_dir, audit_dir=None):
 
     plinth_h = 0.048
     chair_objs.append(add_faceted_cylinder(
-        "ProfX_TechPlinth",
-        Vector((turb_cx, turb_cy, plinth_h * 0.5)),
-        0.392, 0.376, plinth_h, None, mat_plinth, segs=28, bevel=0.008, smooth=False,
+        "ProfX_TechPlinthGoldTrim",
+        Vector((turb_cx, turb_cy, 0.016)),
+        0.388, 0.380, 0.032, None, mat_chair_gold_d, segs=28, bevel=0.003, smooth=True,
     ))
     chair_objs.append(add_faceted_cylinder(
-        "ProfX_TechPlinthGoldTrim",
-        Vector((turb_cx, turb_cy, plinth_h - 0.006)),
-        0.382, 0.378, 0.012, None, mat_chair_gold_d, segs=28, bevel=0.002, smooth=True,
+        "ProfX_TechPlinth",
+        Vector((turb_cx, turb_cy, 0.030)),
+        0.370, 0.358, 0.036, None, mat_plinth, segs=28, bevel=0.005, smooth=False,
     ))
     chair_objs.append(add_faceted_cylinder(
         "ProfX_TechPlinthGlowPad",
-        Vector((turb_cx, turb_cy, plinth_h + 0.003)),
-        0.240, 0.228, 0.008, None, mat_led_cyan, segs=24, bevel=0.002, smooth=True,
+        Vector((turb_cx, turb_cy, plinth_h + 0.004)),
+        0.236, 0.228, 0.016, None, mat_led_cyan, segs=24, bevel=0.002, smooth=True,
     ))
 
-    cone_z0 = plinth_h + 0.002
+    cone_z0 = plinth_h + 0.010
     cone_z1 = turb_z - 0.022
     cone_h = max(0.08, cone_z1 - cone_z0)
     chair_objs.append(add_faceted_cylinder(
@@ -2035,8 +2035,8 @@ def build_hero_jean_grey(models_dir, mobile_dir, audit_dir=None):
         0.398, 0.376, plinth_h, None, mat_obsidian, segs=18, bevel=0.010, smooth=False,
     ))
     hero.add_post_prop(add_faceted_cylinder(
-        "PhoenixBase_EmberCore", Vector((vx, vy, plinth_h + 0.002)),
-        0.215, 0.190, 0.008, None, mat_ember, segs=16, bevel=0.002, smooth=True,
+        "PhoenixBase_EmberCore", Vector((vx, vy, plinth_h + 0.004)),
+        0.210, 0.200, 0.018, None, mat_ember, segs=16, bevel=0.002, smooth=True,
     ))
     for ri in range(7):
         ang = ri * (2.0 * math.pi / 7.0) + 0.25

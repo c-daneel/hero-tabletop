@@ -966,15 +966,15 @@ def build_villain_doc_ock(models_dir, mobile_dir, audit_dir=None):
     ))
     hero.add_post_prop(add_faceted_cylinder(
         "DocOckManhole",
-        Vector((-0.02, -0.08, plinth_h + 0.003)),
-        0.105, 0.102, 0.009,
+        Vector((-0.02, -0.08, plinth_h + 0.004)),
+        0.105, 0.102, 0.018,
         None, mat_manhole, segs=16, bevel=0.002, smooth=False,
     ))
     for off_s in (-0.022, 0.022):
         hero.add_post_prop(add_faceted_box(
             f"DocOckRoadStripe_{off_s:+.3f}",
-            Vector((0.03 + off_s, 0.14, plinth_h + 0.0015)),
-            (0.018, 0.40, 0.004),
+            Vector((0.03 + off_s, 0.14, plinth_h + 0.0025)),
+            (0.018, 0.40, 0.017),
             rot_deg(0, 0, 28),
             mat_roadline,
             bevel=0.001,
@@ -1752,29 +1752,35 @@ def build_villain_mystique(models_dir, mobile_dir, audit_dir=None):
     mat_deck_glow = make_pbr_mat("MystiqueDeckStrip", "#38bdf8", metallic=0.0,  roughness=0.18, coat=0.0,
                                  emission_hex="#0ea5e9", emission_strength=2.4, mobile_mat_type=3)
 
+    deck_base_h = plinth_h - 0.014
     hero.add_post_prop(add_faceted_cylinder(
         "MystiqueDeckBase",
-        Vector((px, py, plinth_h * 0.5)),
-        0.398, 0.382, plinth_h,
-        None, mat_deck_dark, segs=8, bevel=0.007, smooth=False,
+        Vector((px, py, deck_base_h * 0.5)),
+        0.394, 0.380, deck_base_h,
+        None, mat_deck_dark, segs=8, bevel=0.006, smooth=False,
     ))
     hero.add_post_prop(add_faceted_cylinder(
         "MystiqueDeckTop",
-        Vector((px, py, plinth_h - 0.008)),
-        0.352, 0.346, 0.016,
+        Vector((px, py, plinth_h - 0.010)),
+        0.354, 0.348, 0.020,
         None, mat_deck, segs=8, bevel=0.003, smooth=False,
     ))
-    for gi in range(-2, 3):
+    for gi, (rx_o, ry_o, sx, sy) in enumerate([
+        (-0.270, -0.020, 0.022, 0.220),
+        ( 0.270,  0.020, 0.022, 0.220),
+        (-0.110, -0.210, 0.140, 0.020),
+        ( 0.110,  0.210, 0.140, 0.020),
+    ]):
         hero.add_post_prop(add_faceted_box(
             f"MystiqueDeckRib_{gi}",
-            Vector((px, py + gi * 0.095, plinth_h + 0.001)),
-            (0.46 - abs(gi) * 0.07, 0.016, 0.006),
-            None, mat_deck_dark, bevel=0.001,
+            Vector((px + rx_o, py + ry_o, plinth_h + 0.0035)),
+            (sx, sy, 0.016),
+            None, mat_deck_dark, bevel=0.0015,
         ))
     hero.add_post_prop(add_faceted_cylinder(
         "MystiqueDeckGlowRing",
-        Vector((px, py, plinth_h * 0.56)),
-        0.394, 0.394, 0.009,
+        Vector((px, py, 0.019)),
+        0.392, 0.391, 0.008,
         None, mat_deck_glow, segs=8, bevel=0.0, smooth=False,
     ))
 

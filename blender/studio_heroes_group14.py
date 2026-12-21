@@ -309,6 +309,95 @@ def _center_hero_xy_on_feet(hero, bones):
         binfo["matrix"] = m4
 
 
+def _clip_poly_halfplane(poly, ox, oy, nx, ny):
+    """Clip a 2D convex polygon to the half-plane (x - ox)*nx + (y - oy)*ny >= 0."""
+    if len(poly) < 3:
+        return []
+    out = []
+    s = poly[-1]
+    ds = (s[0] - ox) * nx + (s[1] - oy) * ny
+    for e in poly:
+        de = (e[0] - ox) * nx + (e[1] - oy) * ny
+        if de >= -1e-9:
+            if ds < -1e-9:
+                t = ds / (ds - de)
+                out.append((s[0] + t * (e[0] - s[0]), s[1] + t * (e[1] - s[1])))
+            out.append(e)
+        elif ds >= -1e-9:
+            t = ds / (ds - de)
+            out.append((s[0] + t * (e[0] - s[0]), s[1] + t * (e[1] - s[1])))
+        s, ds = e, de
+    cleaned = []
+    for p in out:
+        if not cleaned or math.hypot(p[0] - cleaned[-1][0], p[1] - cleaned[-1][1]) > 1e-5:
+            cleaned.append(p)
+    if len(cleaned) >= 2 and math.hypot(cleaned[0][0] - cleaned[-1][0], cleaned[0][1] - cleaned[-1][1]) <= 1e-5:
+        cleaned.pop()
+    return cleaned if len(cleaned) >= 3 else []
+
+
+def _extrude_chamfered_poly(bm, poly_2d, z_bot, z_top, chamfer=0.002):
+    """Extrude a 2D convex polygon into a watertight 3D slab with optional 45-deg top chamfer."""
+    n = len(poly_2d)
+    if n < 3:
+        return
+    area = 0.0
+    for i in range(n):
+        x1, y1 = poly_2d[i]
+        x2, y2 = poly_2d[(i + 1) % n]
+        area += x1 * y2 - x2 * y1
+    if abs(area) < 1e-7:
+        return
+    pts = list(poly_2d) if area > 0.0 else list(reversed(poly_2d))
+    cx = sum(p[0] for p in pts) / n
+    cy = sum(p[1] for p in pts) / n
+    enorms = []
+    min_edge_d = 1e9
+    for i in range(n):
+        p0, p1 = pts[i], pts[(i + 1) % n]
+        ex, ey = p1[0] - p0[0], p1[1] - p0[1]
+        el = math.hypot(ex, ey)
+        if el < 1e-6:
+            return
+        nx, ny = -ey / el, ex / el
+        enorms.append((nx, ny))
+        d = (cx - p0[0]) * nx + (cy - p0[1]) * ny
+        if d < min_edge_d:
+            min_edge_d = d
+
+    use_ch = (chamfer > 1e-5) and (min_edge_d > chamfer * 2.2) and ((z_top - z_bot) > chamfer * 2.5)
+    bot_v = [bm.verts.new(Vector((x, y, z_bot))) for x, y in pts]
+    if use_ch:
+        mid_v = [bm.verts.new(Vector((x, y, z_top - chamfer))) for x, y in pts]
+        top_v = []
+        for i in range(n):
+            n0x, n0y = enorms[(i - 1) % n]
+            n1x, n1y = enorms[i]
+            bx, by = n0x + n1x, n0y + n1y
+            bl = math.hypot(bx, by)
+            if bl > 1e-5:
+                denom = max(0.5, (n0x * bx + n0y * by) / bl)
+                scale = min(chamfer * 1.8, chamfer / denom)
+                ix = pts[i][0] + (bx / bl) * scale
+                iy = pts[i][1] + (by / bl) * scale
+            else:
+                ix, iy = pts[i][0] + n1x * chamfer, pts[i][1] + n1y * chamfer
+            top_v.append(bm.verts.new(Vector((ix, iy, z_top))))
+        for i in range(n):
+            ni = (i + 1) % n
+            bm.faces.new((bot_v[i], bot_v[ni], mid_v[ni], mid_v[i]))
+            bm.faces.new((mid_v[i], mid_v[ni], top_v[ni], top_v[i]))
+        bm.faces.new(list(reversed(bot_v)))
+        bm.faces.new(top_v)
+    else:
+        top_v = [bm.verts.new(Vector((x, y, z_top))) for x, y in pts]
+        for i in range(n):
+            ni = (i + 1) % n
+            bm.faces.new((bot_v[i], bot_v[ni], top_v[ni], top_v[i]))
+        bm.faces.new(list(reversed(bot_v)))
+        bm.faces.new(top_v)
+
+
 def _build_fractured_cosmic_plinth(
     prefix,
     radius,
@@ -320,9 +409,12 @@ def _build_fractured_cosmic_plinth(
     seed=1.0,
 ):
     """Sculpt a compact fractured obsidian/basalt monolith plinth strictly within radius <= 0.326
-    (even-harmonic symmetry guarantees center=(0,0) and rLow <= 0.330 < 0.344 -> fitScale === 1.000!)."""
+    (even-harmonic symmetry guarantees center=(0,0) and rLow <= 0.330 < 0.344 -> fitScale === 1.000!).
+    Every stacked surface maintains >= 11–14mm vertical separation (ZERO coplanar Z-fighting!)."""
     objs = []
-    # 1. Core stepped dark monolith base (symmetric even harmonics -> exact centered bounding box!)
+    base_h = height - 0.012  # Lower stepped monolith base (12.0mm below top crust plates!)
+
+    # 1. Core stepped dark monolith base (top at z = height - 0.012; symmetric even harmonics!)
     bm = bmesh.new()
     bot_r, mid_r, top_r = [], [], []
     for k in range(segs):
@@ -330,11 +422,11 @@ def _build_fractured_cosmic_plinth(
         jag = 1.0 + 0.024 * math.sin(ang * 4.0 + seed) + 0.016 * math.cos(ang * 6.0 - seed * 0.7)
         r_b = min(0.324, radius * 1.00 * jag)
         r_m = min(0.320, radius * 0.97 * jag)
-        r_t = min(0.308, radius * 0.91 * jag)
+        r_t = min(0.312, radius * 0.93 * jag)
         ca, sa = math.cos(ang), math.sin(ang)
         bot_r.append(bm.verts.new(Vector((ca * r_b, sa * r_b, 0.0))))
-        mid_r.append(bm.verts.new(Vector((ca * r_m, sa * r_m, height * 0.76))))
-        top_r.append(bm.verts.new(Vector((ca * r_t, sa * r_t, height))))
+        mid_r.append(bm.verts.new(Vector((ca * r_m, sa * r_m, base_h * 0.74))))
+        top_r.append(bm.verts.new(Vector((ca * r_t, sa * r_t, base_h))))
     for k in range(segs):
         nk = (k + 1) % segs
         bm.faces.new((bot_r[k], bot_r[nk], mid_r[nk], mid_r[k]))
@@ -343,20 +435,67 @@ def _build_fractured_cosmic_plinth(
     bm.faces.new(top_r)
     objs.append(_make_bmesh_obj(f"{prefix}_Core", bm, mat_base, smooth=False))
 
-    # 2. Fractured angular perimeter crust slabs tucked strictly inside radius <= 0.324
+    # 2. Upper Fractured Monolith Crust Plates (z = base_h - 0.004 .. height -> 12.0mm above Core!)
+    #    Sliced cleanly by 2 crossing cosmic fault canyons so glowing fissures sit strictly inside the gaps!
+    r_plate = min(0.294, radius * 0.91)
+    plate_poly = [(math.cos(2.0 * math.pi * k / segs) * r_plate, math.sin(2.0 * math.pi * k / segs) * r_plate) for k in range(segs)]
+    fa1 = math.radians(24.0) + 0.08 * math.sin(seed)
+    fa2 = math.radians(-68.0) + 0.08 * math.cos(seed)
+    fn1x, fn1y = -math.sin(fa1), math.cos(fa1)
+    fn2x, fn2y = -math.sin(fa2), math.cos(fa2)
+    fg = 0.0075  # 15mm crisp glowing cosmic canyon gap
+    fcx, fcy = 0.0, -0.015
+
+    bm_top = bmesh.new()
+    for s1 in (-1.0, 1.0):
+        p1 = _clip_poly_halfplane(plate_poly, fcx + s1 * fn1x * fg, fcy + s1 * fn1y * fg, s1 * fn1x, s1 * fn1y)
+        for s2 in (-1.0, 1.0):
+            p2 = _clip_poly_halfplane(p1, fcx + s2 * fn2x * fg, fcy + s2 * fn2y * fg, s2 * fn2x, s2 * fn2y)
+            _extrude_chamfered_poly(bm_top, p2, base_h - 0.004, height, chamfer=0.0018)
+    objs.append(_make_bmesh_obj(f"{prefix}_TopPlates", bm_top, mat_base, smooth=False))
+
+    # 3. Disjoint Glowing Cosmic Fissure Inlays sitting strictly INSIDE the fault canyons (z = base_h - 0.002 .. height - 0.001 -> 11.0mm above Core, ZERO overlap w/ TopPlates!)
+    bm_fis = bmesh.new()
+    fhw = fg - 0.0014
+    r_f_lim = r_plate - 0.010
+    fis_segs = [
+        (fa1, -r_f_lim, r_f_lim),
+        (fa2, -r_f_lim, -fg - 0.0015),
+        (fa2,  fg + 0.0015, r_f_lim),
+    ]
+    for ang_f, t0, t1 in fis_segs:
+        dx, dy = math.cos(ang_f), math.sin(ang_f)
+        nx, ny = -dy, dx
+        bar = [
+            (fcx + dx * t0 - nx * fhw, fcy + dy * t0 - ny * fhw),
+            (fcx + dx * t1 - nx * fhw, fcy + dy * t1 - ny * fhw),
+            (fcx + dx * t1 + nx * fhw, fcy + dy * t1 + ny * fhw),
+            (fcx + dx * t0 + nx * fhw, fcy + dy * t0 + ny * fhw),
+        ]
+        # Clip cleanly inside inner plate radius so glowing fissure stays nested inside canyon!
+        clipped = bar
+        for k in range(segs):
+            ak = 2.0 * math.pi * (k + 0.5) / segs
+            clipped = _clip_poly_halfplane(clipped, math.cos(ak) * r_f_lim, math.sin(ak) * r_f_lim, -math.cos(ak), -math.sin(ak))
+        _extrude_chamfered_poly(bm_fis, clipped, base_h - 0.002, height - 0.001, chamfer=0.0)
+    objs.append(_make_bmesh_obj(f"{prefix}_Fissure_0", bm_fis, mat_fissure, smooth=False))
+
+    # 4. Fractured angular perimeter crust boulders tucked strictly inside radius <= 0.324
+    #    Raised cleanly >= 13.0mm above TopPlates (z_top ~ height + 0.014..0.020) -> ZERO coplanar Z-fighting!
     bm_sl = bmesh.new()
     for idx in range(8):
         ang = idx * (2.0 * math.pi / 8.0) + 0.25 * seed
-        sr = radius * 0.73
+        sr = radius * 0.80
         cx, cy = math.cos(ang) * sr, math.sin(ang) * sr
         ret = bmesh.ops.create_cube(bm_sl, size=1.0)
-        sx = 0.084 + 0.014 * (idx % 2)
-        sy = 0.058 + 0.012 * ((idx + 1) % 2)
-        sz = height * (0.48 + 0.16 * (idx % 2))
+        sx = 0.080 + 0.012 * (idx % 2)
+        sy = 0.052 + 0.010 * ((idx + 1) % 2)
+        sz = 0.028 + 0.006 * (idx % 2)
+        cz = height + 0.0015 + 0.0025 * (idx % 2)
         mat4 = (
-            Matrix.Translation(Vector((cx, cy, height * 0.80)))
+            Matrix.Translation(Vector((cx, cy, cz)))
             @ Matrix.Rotation(ang + 0.32, 4, 'Z')
-            @ Matrix.Rotation(0.08 if idx % 2 == 0 else -0.07, 4, 'X')
+            @ Matrix.Rotation(0.06 if idx % 2 == 0 else -0.05, 4, 'X')
             @ Matrix.Diagonal((sx, sy, sz, 1.0))
         )
         bmesh.ops.transform(bm_sl, matrix=mat4, verts=ret["verts"])
@@ -369,20 +508,6 @@ def _build_fractured_cosmic_plinth(
         if v.co.z < 0.002:
             v.co.z = 0.002
     objs.append(_make_bmesh_obj(f"{prefix}_Slabs", bm_sl, mat_slab, smooth=False))
-
-    # 3. Glowing cosmic fissure seams radiating across top face & cracking down the side rim!
-    fissure_paths = [
-        [Vector((-0.26, -0.10, height + 0.002)), Vector((-0.09, -0.03, height + 0.002)), Vector((0.06, 0.04, height + 0.002)), Vector((0.25, 0.13, height + 0.002))],
-        [Vector((-0.09, -0.03, height + 0.002)), Vector((-0.14, 0.14, height + 0.002)), Vector((-0.18, 0.24, height + 0.002))],
-        [Vector((0.06, 0.04, height + 0.002)), Vector((0.12, -0.13, height + 0.002)), Vector((0.16, -0.24, height + 0.002))],
-        [Vector((-0.02, -0.06, height + 0.002)), Vector((-0.04, -0.25, height + 0.002))],
-    ]
-    for fi, fpts in enumerate(fissure_paths):
-        rads = [0.0045 if (k == 0 or k == len(fpts) - 1) else 0.0082 for k in range(len(fpts))]
-        objs.append(_build_spline_tube(
-            f"{prefix}_Fissure_{fi}", fpts, rads, mat_fissure,
-            segs=6, samples_per_seg=2, aspect=(1.55, 0.35),
-        ))
 
     return objs
 

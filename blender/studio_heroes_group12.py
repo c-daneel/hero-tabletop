@@ -334,6 +334,97 @@ def _add_diorama_disc(name, radius, height, mat, center_xy=(0.0, 0.0), segs=24, 
     )
 
 
+def _clip_poly_halfplane(poly, ox, oy, nx, ny):
+    """Clip a 2D convex polygon to the half-plane (x - ox)*nx + (y - oy)*ny >= 0."""
+    if len(poly) < 3:
+        return []
+    out = []
+    s = poly[-1]
+    ds = (s[0] - ox) * nx + (s[1] - oy) * ny
+    for e in poly:
+        de = (e[0] - ox) * nx + (e[1] - oy) * ny
+        if de >= -1e-9:
+            if ds < -1e-9:
+                t = ds / (ds - de)
+                out.append((s[0] + t * (e[0] - s[0]), s[1] + t * (e[1] - s[1])))
+            out.append(e)
+        elif ds >= -1e-9:
+            t = ds / (ds - de)
+            out.append((s[0] + t * (e[0] - s[0]), s[1] + t * (e[1] - s[1])))
+        s, ds = e, de
+    cleaned = []
+    for p in out:
+        if not cleaned or math.hypot(p[0] - cleaned[-1][0], p[1] - cleaned[-1][1]) > 1e-5:
+            cleaned.append(p)
+    if len(cleaned) >= 2 and math.hypot(cleaned[0][0] - cleaned[-1][0], cleaned[0][1] - cleaned[-1][1]) <= 1e-5:
+        cleaned.pop()
+    return cleaned if len(cleaned) >= 3 else []
+
+
+def _extrude_chamfered_poly(bm, poly_2d, z_bot, z_top, chamfer=0.002):
+    """Extrude a 2D convex polygon into a watertight 3D slab with optional 45-deg top chamfer."""
+    n = len(poly_2d)
+    if n < 3:
+        return
+    area = 0.0
+    for i in range(n):
+        x1, y1 = poly_2d[i]
+        x2, y2 = poly_2d[(i + 1) % n]
+        area += x1 * y2 - x2 * y1
+    if abs(area) < 1e-7:
+        return
+    pts = list(poly_2d) if area > 0.0 else list(reversed(poly_2d))
+
+    # Compute inward edge normals and check whether a uniform chamfer fits cleanly inside polygon
+    cx = sum(p[0] for p in pts) / n
+    cy = sum(p[1] for p in pts) / n
+    enorms = []
+    min_edge_d = 1e9
+    for i in range(n):
+        p0, p1 = pts[i], pts[(i + 1) % n]
+        ex, ey = p1[0] - p0[0], p1[1] - p0[1]
+        el = math.hypot(ex, ey)
+        if el < 1e-6:
+            return
+        nx, ny = -ey / el, ex / el
+        enorms.append((nx, ny))
+        d = (cx - p0[0]) * nx + (cy - p0[1]) * ny
+        if d < min_edge_d:
+            min_edge_d = d
+
+    use_ch = (chamfer > 1e-5) and (min_edge_d > chamfer * 2.2) and ((z_top - z_bot) > chamfer * 2.5)
+    bot_v = [bm.verts.new(Vector((x, y, z_bot))) for x, y in pts]
+    if use_ch:
+        mid_v = [bm.verts.new(Vector((x, y, z_top - chamfer))) for x, y in pts]
+        top_v = []
+        for i in range(n):
+            n0x, n0y = enorms[(i - 1) % n]
+            n1x, n1y = enorms[i]
+            bx, by = n0x + n1x, n0y + n1y
+            bl = math.hypot(bx, by)
+            if bl > 1e-5:
+                denom = max(0.5, (n0x * bx + n0y * by) / bl)
+                scale = min(chamfer * 1.8, chamfer / denom)
+                ix = pts[i][0] + (bx / bl) * scale
+                iy = pts[i][1] + (by / bl) * scale
+            else:
+                ix, iy = pts[i][0] + n1x * chamfer, pts[i][1] + n1y * chamfer
+            top_v.append(bm.verts.new(Vector((ix, iy, z_top))))
+        for i in range(n):
+            ni = (i + 1) % n
+            bm.faces.new((bot_v[i], bot_v[ni], mid_v[ni], mid_v[i]))
+            bm.faces.new((mid_v[i], mid_v[ni], top_v[ni], top_v[i]))
+        bm.faces.new(list(reversed(bot_v)))
+        bm.faces.new(top_v)
+    else:
+        top_v = [bm.verts.new(Vector((x, y, z_top))) for x, y in pts]
+        for i in range(n):
+            ni = (i + 1) % n
+            bm.faces.new((bot_v[i], bot_v[ni], top_v[ni], top_v[i]))
+        bm.faces.new(list(reversed(bot_v)))
+        bm.faces.new(top_v)
+
+
 def _recenter_hero_xy(hero, bones, ref_xy):
     """Shift all posed hero objects & bone snapshots horizontally so ref_xy lands cleanly at (0, 0)."""
     dx, dy = -float(ref_xy[0]), -float(ref_xy[1])
@@ -801,27 +892,66 @@ def build_hero_quicksilver(models_dir, mobile_dir, audit_dir=None):
         mat_trail_out, segs=8, samples_per_seg=4, aspect=(2.5, 0.20), min_z_clamp=0.057,
     ))
 
-    # 7. CRACKED URBAN ROAD PLINTH (r = 0.39 <= 0.40, z_base = 0.0!)
+    # 7. CRACKED URBAN ROAD PLINTH (r = 0.39 <= 0.40, z_base = 0.0; >=14mm vertical step, ZERO coplanar Z-fighting!)
     plinth_h = 0.056
-    hero.add_post_prop(_add_diorama_disc("QSRoadPlinth", 0.39, plinth_h, mat_asphalt, center_xy=(0.0, 0.0), segs=24, z_base=0.0, bevel=0.008))
+    sub_h = 0.042
+    # Lower dark fractured sub-base & curb (visible around rim AND inside real 3D road launch cracks!)
+    hero.add_post_prop(_add_diorama_disc("QSRoadPlinthBase", 0.39, sub_h, mat_crack, center_xy=(0.0, 0.0), segs=24, z_base=0.0, bevel=0.007))
 
-    # Faded yellow highway dashed road stripe running straight along sprint direction (-Y -> +Y)
-    for sy_off in (-0.21, 0.04, 0.23):
-        hero.add_post_prop(add_faceted_box(
-            f"QSRoadDash_{sy_off:+.2f}", Vector((-0.14, sy_off, plinth_h + 0.001)),
-            (0.036, 0.105, 0.0035), None, mat_stripe, bevel=0.0008,
-        ))
-
-    # Shattered road launch cracks radiating from his planted push-off right boot!
+    # Upper fractured asphalt road slabs (z=0.036..0.056 -> 14.0mm above sub-base!) with EXACT non-overlapping
+    # cutout slots for the 3 yellow highway dashes AND true 3D radial fracture fissures around push-off boot!
     rx0, ry0 = r_boot_b["center"].x, r_boot_b["center"].y
-    crack_rays = [
-        [Vector((rx0, ry0, plinth_h + 0.001)), Vector((rx0 - 0.11, ry0 + 0.08, plinth_h + 0.001)), Vector((rx0 - 0.22, ry0 + 0.15, plinth_h + 0.001))],
-        [Vector((rx0, ry0, plinth_h + 0.001)), Vector((rx0 + 0.09, ry0 + 0.12, plinth_h + 0.001)), Vector((rx0 + 0.18, ry0 + 0.21, plinth_h + 0.001))],
-        [Vector((rx0, ry0, plinth_h + 0.001)), Vector((rx0 + 0.12, ry0 - 0.09, plinth_h + 0.001)), Vector((rx0 + 0.23, ry0 - 0.17, plinth_h + 0.001))],
-        [Vector((rx0, ry0, plinth_h + 0.001)), Vector((rx0 - 0.08, ry0 - 0.14, plinth_h + 0.001))],
+    r_road = 0.365
+    road_circle = [(math.cos(2.0 * math.pi * k / 32.0) * r_road, math.sin(2.0 * math.pi * k / 32.0) * r_road) for k in range(32)]
+    dash_x0, dash_x1 = -0.158, -0.122
+    dash_ys = [(-0.2625, -0.1575), (-0.0125, 0.0925), (0.1775, 0.2825)]
+
+    bm_road = bmesh.new()
+    # A. Left asphalt shoulder (x <= dash_x0), split by a subtle transverse launch crack
+    left_poly = _clip_poly_halfplane(road_circle, dash_x0, 0.0, -1.0, 0.0)
+    ca_l, sa_l = math.cos(math.radians(16.0)), math.sin(math.radians(16.0))
+    for sgn in (-1.0, 1.0):
+        piece = _clip_poly_halfplane(left_poly, -0.22 - sgn * sa_l * 0.0045, 0.06 + sgn * ca_l * 0.0045, -sgn * sa_l, sgn * ca_l)
+        _extrude_chamfered_poly(bm_road, piece, 0.036, plinth_h, chamfer=0.002)
+
+    # B. Center stripe lane asphalt spacers (between/outside the 3 yellow dash cutouts — ZERO overlap with dashes!)
+    lane_poly = _clip_poly_halfplane(_clip_poly_halfplane(road_circle, dash_x0, 0.0, 1.0, 0.0), dash_x1, 0.0, -1.0, 0.0)
+    spacer_intervals = [(-1.0, dash_ys[0][0]), (dash_ys[0][1], dash_ys[1][0]), (dash_ys[1][1], dash_ys[2][0]), (dash_ys[2][1], 1.0)]
+    for ya, yb in spacer_intervals:
+        sp = _clip_poly_halfplane(_clip_poly_halfplane(lane_poly, 0.0, ya, 0.0, 1.0), 0.0, yb, 0.0, -1.0)
+        _extrude_chamfered_poly(bm_road, sp, 0.036, plinth_h, chamfer=0.0018)
+
+    # C. Right asphalt lane (x >= dash_x1) fractured into 4 beveled slabs radiating from push-off right boot!
+    right_poly = _clip_poly_halfplane(road_circle, dash_x1, 0.0, 1.0, 0.0)
+    cx_cr = max(dash_x1 + 0.06, rx0)
+    cy_cr = ry0
+    crack_lines = [
+        (math.radians(32.0),  0.0045),
+        (math.radians(-48.0), 0.0045),
     ]
-    for ci, cp in enumerate(crack_rays):
-        hero.add_post_prop(_build_spline_tube(f"QSRoadCrack_{ci}", cp, [0.0045] * len(cp), mat_crack, segs=6, samples_per_seg=2, aspect=(1.5, 0.35), taper_tip=False))
+    a1, g1 = crack_lines[0]
+    a2, g2 = crack_lines[1]
+    n1x, n1y = -math.sin(a1), math.cos(a1)
+    n2x, n2y = -math.sin(a2), math.cos(a2)
+    for s1 in (-1.0, 1.0):
+        p1 = _clip_poly_halfplane(right_poly, cx_cr + s1 * n1x * g1, cy_cr + s1 * n1y * g1, s1 * n1x, s1 * n1y)
+        for s2 in (-1.0, 1.0):
+            p2 = _clip_poly_halfplane(p1, cx_cr + s2 * n2x * g2, cy_cr + s2 * n2y * g2, s2 * n2x, s2 * n2y)
+            _extrude_chamfered_poly(bm_road, p2, 0.036, plinth_h, chamfer=0.002)
+
+    hero.add_post_prop(_make_bmesh_obj("QSRoadPlinth", bm_road, mat_asphalt, smooth=False))
+
+    # D. Flush Inlaid Yellow Highway Dashes filling the EXACT 3 cutout pockets (14.5mm above sub-base, ZERO asphalt beneath!)
+    bm_dash = bmesh.new()
+    for ya, yb in dash_ys:
+        dp = [
+            (dash_x0 + 0.0008, ya + 0.0008),
+            (dash_x1 - 0.0008, ya + 0.0008),
+            (dash_x1 - 0.0008, yb - 0.0008),
+            (dash_x0 + 0.0008, yb - 0.0008),
+        ]
+        _extrude_chamfered_poly(bm_dash, dp, 0.036, plinth_h + 0.0005, chamfer=0.0)
+    hero.add_post_prop(_make_bmesh_obj("QSRoadDashes", bm_dash, mat_stripe, smooth=False))
 
     # Small kicked-up cracked asphalt debris chunks behind push-off boot (strictly clear of boot!)
     debris = [
@@ -1703,20 +1833,88 @@ def build_hero_valkyrie(models_dir, mobile_dir, audit_dir=None):
     enforce_body_clearance(cape_obj, cape_blockers, min_gap=0.020, push_bias=cape_back, smooth_iters=3, pin_top_z=bones["neck"]["head"].z - 0.04)
     hero.add_post_prop(cape_obj)
 
-    # 9. GOLDEN-VEINED ASGARDIAN BIFROST MARBLE PLINTH (r = 0.39 <= 0.39, z_base = 0.0!)
+    # 9. GOLDEN-VEINED ASGARDIAN BIFROST MARBLE PLINTH (r = 0.39 <= 0.39, z_base = 0.0; >=11–14mm step, ZERO Z-fighting!)
     plinth_h = 0.056
-    hero.add_post_prop(_add_diorama_disc("ValkMarbleBase", 0.39, plinth_h, mat_marble, center_xy=(0.0, 0.0), segs=24, z_base=0.0, bevel=0.008))
-    hero.add_post_prop(_add_diorama_disc("ValkMarbleInner", 0.325, 0.008, mat_marb_d, center_xy=(0.0, 0.0), segs=12, z_base=plinth_h - 0.002, bevel=0.003))
-    # Carved metallic-gold Bifrost temple trim ring + radial golden marble vein inlays!
-    hero.add_post_prop(_build_torus_ribbon("ValkBifrostGoldRing", Vector((0.0, 0.0, plinth_h + 0.005)), 0.352, 0.016, 0.007, Matrix.Identity(3), mat_gold, segs=32))
-    hero.add_post_prop(_build_torus_ribbon("ValkBifrostInnerRing", Vector((0.0, 0.0, plinth_h + 0.005)), 0.255, 0.009, 0.005, Matrix.Identity(3), mat_gold, segs=24))
-    vein_specs = [
-        [Vector((-0.31, -0.10, plinth_h + 0.006)), Vector((-0.14, -0.06, plinth_h + 0.006)), Vector(( 0.06,  0.04, plinth_h + 0.006)), Vector(( 0.29,  0.14, plinth_h + 0.006))],
-        [Vector((-0.12,  0.26, plinth_h + 0.006)), Vector((-0.02,  0.10, plinth_h + 0.006)), Vector(( 0.14, -0.12, plinth_h + 0.006)), Vector(( 0.26, -0.22, plinth_h + 0.006))],
-        [Vector((-0.24,  0.18, plinth_h + 0.006)), Vector((-0.08,  0.04, plinth_h + 0.006))],
+    base_h = 0.042
+    # Lower white Asgardian marble terrace (top at z = 0.042 -> 14.0mm below inner temple dais!)
+    hero.add_post_prop(_add_diorama_disc("ValkMarbleBase", 0.39, base_h, mat_marble, center_xy=(0.0, 0.0), segs=24, z_base=0.0, bevel=0.007))
+
+    # Upper 12-sided carved grey-marble temple dais (z = 0.036..0.056, exact match with floor_z = 0.056!)
+    # Built as strictly disjoint non-overlapping marble slabs separated by inlaid golden Bifrost ring & vein channels!
+    r_in_ring = 0.246
+    r_out_ring = 0.258
+    r_dais = 0.325
+    vein_a1, vein_a2 = math.radians(22.0), math.radians(-52.0)
+    vn1x, vn1y = -math.sin(vein_a1), math.cos(vein_a1)
+    vn2x, vn2y = -math.sin(vein_a2), math.cos(vein_a2)
+    vg = 0.0055
+
+    bm_dais = bmesh.new()
+    # Inner marble medallion (r <= 0.246), sliced cleanly into 4 convex paving stones by the 2 vein channels
+    inner_circle = [(math.cos(2.0 * math.pi * k / 24.0) * r_in_ring, math.sin(2.0 * math.pi * k / 24.0) * r_in_ring) for k in range(24)]
+    for s1 in (-1.0, 1.0):
+        p1 = _clip_poly_halfplane(inner_circle, s1 * vn1x * vg, s1 * vn1y * vg, s1 * vn1x, s1 * vn1y)
+        for s2 in (-1.0, 1.0):
+            p2 = _clip_poly_halfplane(p1, s2 * vn2x * vg, s2 * vn2y * vg, s2 * vn2x, s2 * vn2y)
+            _extrude_chamfered_poly(bm_dais, p2, 0.036, plinth_h, chamfer=0.0018)
+
+    # Outer 12-sided marble ring (r = 0.258..0.325), built as 12 convex trapezoids clipped against the 2 vein channels
+    for k in range(12):
+        a0 = 2.0 * math.pi * k / 12.0
+        a1 = 2.0 * math.pi * (k + 1) / 12.0
+        trap = [
+            (math.cos(a0) * r_out_ring, math.sin(a0) * r_out_ring),
+            (math.cos(a0) * r_dais,     math.sin(a0) * r_dais),
+            (math.cos(a1) * r_dais,     math.sin(a1) * r_dais),
+            (math.cos(a1) * r_out_ring, math.sin(a1) * r_out_ring),
+        ]
+        for s1 in (-1.0, 1.0):
+            p1 = _clip_poly_halfplane(trap, s1 * vn1x * vg, s1 * vn1y * vg, s1 * vn1x, s1 * vn1y)
+            for s2 in (-1.0, 1.0):
+                p2 = _clip_poly_halfplane(p1, s2 * vn2x * vg, s2 * vn2y * vg, s2 * vn2x, s2 * vn2y)
+                _extrude_chamfered_poly(bm_dais, p2, 0.036, plinth_h, chamfer=0.0018)
+    hero.add_post_prop(_make_bmesh_obj("ValkMarbleInner", bm_dais, mat_marb_d, smooth=False))
+
+    # Disjoint Inlaid Metallic-Gold Inner Ring & Bifrost Marble Vein Bars (z = 0.038..0.0555 -> 13.5mm above ValkMarbleBase, ZERO overlap w/ marble!)
+    bm_gold_in = bmesh.new()
+    # Continuous inlaid gold inner ring filling exact groove r = 0.247..0.257
+    for k in range(24):
+        a0 = 2.0 * math.pi * k / 24.0
+        a1 = 2.0 * math.pi * (k + 1) / 24.0
+        ring_seg = [
+            (math.cos(a0) * (r_in_ring + 0.0008),  math.sin(a0) * (r_in_ring + 0.0008)),
+            (math.cos(a0) * (r_out_ring - 0.0008), math.sin(a0) * (r_out_ring - 0.0008)),
+            (math.cos(a1) * (r_out_ring - 0.0008), math.sin(a1) * (r_out_ring - 0.0008)),
+            (math.cos(a1) * (r_in_ring + 0.0008),  math.sin(a1) * (r_in_ring + 0.0008)),
+        ]
+        _extrude_chamfered_poly(bm_gold_in, ring_seg, 0.038, plinth_h - 0.0005, chamfer=0.0)
+
+    # Disjoint radial gold vein segments filling the exact vein grooves (split cleanly at center & inner gold ring!)
+    vhw = vg - 0.0010
+    vein_bars = [
+        # (angle, t_start, t_end)
+        (vein_a1, -r_in_ring + 0.002,  r_in_ring - 0.002),
+        (vein_a1, -r_dais + 0.012,    -r_out_ring - 0.002),
+        (vein_a1,  r_out_ring + 0.002, r_dais - 0.012),
+        (vein_a2, -r_in_ring + 0.002, -0.0075),
+        (vein_a2,  0.0075,             r_in_ring - 0.002),
+        (vein_a2, -r_dais + 0.012,    -r_out_ring - 0.002),
+        (vein_a2,  r_out_ring + 0.002, r_dais - 0.012),
     ]
-    for vi, vp in enumerate(vein_specs):
-        hero.add_post_prop(_build_spline_tube(f"ValkMarbleGoldVein_{vi}", vp, [0.0042] * len(vp), mat_gold, segs=6, samples_per_seg=2, aspect=(1.5, 0.32), taper_tip=False))
+    for vang, t0, t1 in vein_bars:
+        dx, dy = math.cos(vang), math.sin(vang)
+        nx, ny = -dy, dx
+        bar = [
+            (dx * t0 - nx * vhw, dy * t0 - ny * vhw),
+            (dx * t1 - nx * vhw, dy * t1 - ny * vhw),
+            (dx * t1 + nx * vhw, dy * t1 + ny * vhw),
+            (dx * t0 + nx * vhw, dy * t0 + ny * vhw),
+        ]
+        _extrude_chamfered_poly(bm_gold_in, bar, 0.038, plinth_h - 0.0005, chamfer=0.0)
+    hero.add_post_prop(_make_bmesh_obj("ValkBifrostGoldInlays", bm_gold_in, mat_gold, smooth=False))
+
+    # Carved metallic-gold Bifrost outer temple rim ring on z=0.042 terrace (r = 0.342..0.362, top z = 0.053 -> 11.0mm above base!)
+    hero.add_post_prop(_build_torus_ribbon("ValkBifrostGoldRing", Vector((0.0, 0.0, base_h + 0.005)), 0.352, 0.020, 0.012, Matrix.Identity(3), mat_gold, segs=32))
 
     ground_scene_objects(hero.all_objs, 0.0)
     _log_export_stats("hero_valkyrie", hero.all_objs)
@@ -2472,29 +2670,57 @@ def build_hero_war_machine(models_dir, mobile_dir, audit_dir=None):
         hero.add_post_prop(add_sphere_part("WMRepulsorCore", rep_p, 0.024, mat_red_glow, segs=14, rings=10))
         hero.add_post_prop(add_sphere_part("WMRepulsorHalo", rep_p, 0.044, mat_red_halo, segs=14, rings=10))
 
-    # 8. RIVETED DARK STARK STEEL DECK PLINTH (r = 0.40 <= 0.40, z_base = 0.0!)
+    # 8. RIVETED DARK STARK STEEL DECK PLINTH (r = 0.40 <= 0.40, z_base = 0.0; >=11–14mm step, ZERO Z-fighting!)
     plinth_h = 0.056
-    hero.add_post_prop(_add_diorama_disc("WMDeckBase", 0.40, plinth_h, mat_deck, center_xy=(0.0, 0.0), segs=24, z_base=0.0, bevel=0.008))
-    hero.add_post_prop(_add_diorama_disc("WMDeckInner", 0.325, 0.009, mat_deck_dk, center_xy=(0.0, 0.0), segs=12, z_base=plinth_h - 0.002, bevel=0.003))
-    hero.add_post_prop(_build_torus_ribbon("WMDeckSteelRing", Vector((0.0, 0.0, plinth_h + 0.005)), 0.352, 0.018, 0.007, Matrix.Identity(3), mat_silver, segs=24))
+    base_h = 0.042
+    # Lower beveled Stark steel rim deck (top at z = 0.042 -> 14.0mm below inner armored grating deck!)
+    hero.add_post_prop(_add_diorama_disc("WMDeckBase", 0.40, base_h, mat_deck, center_xy=(0.0, 0.0), segs=24, z_base=0.0, bevel=0.007))
 
-    # 12 Raised Brushed-Silver Deck Rivets around perimeter + 4 Tactical Crimson-Red Deck Indicator Strips!
+    # Upper 12-sided dark armored steel deck (z = 0.036..0.056, exact match with floor_z = 0.056!)
+    # Partitioned cleanly into 5 disjoint armor deck planks separated by 4 recessed steel grating tread grooves!
+    r_inner = 0.316
+    deck_dodec = [(math.cos(2.0 * math.pi * k / 12.0) * r_inner, math.sin(2.0 * math.pi * k / 12.0) * r_inner) for k in range(12)]
+    groove_ys = (-0.18, -0.06, 0.06, 0.18)
+    ghw = 0.009
+    plank_bands = [
+        (-1.0,              groove_ys[0] - ghw),
+        (groove_ys[0] + ghw, groove_ys[1] - ghw),
+        (groove_ys[1] + ghw, groove_ys[2] - ghw),
+        (groove_ys[2] + ghw, groove_ys[3] - ghw),
+        (groove_ys[3] + ghw, 1.0),
+    ]
+    bm_inner = bmesh.new()
+    for ya, yb in plank_bands:
+        pl = _clip_poly_halfplane(_clip_poly_halfplane(deck_dodec, 0.0, ya, 0.0, 1.0), 0.0, yb, 0.0, -1.0)
+        _extrude_chamfered_poly(bm_inner, pl, 0.036, plinth_h, chamfer=0.0018)
+    hero.add_post_prop(_make_bmesh_obj("WMDeckInner", bm_inner, mat_deck_dk, smooth=False))
+
+    # Recessed industrial steel tread grating bars sitting strictly INSIDE the 4 grooves (z = 0.038..0.053 -> 11.0mm above base, ZERO overlap!)
+    bm_ribs = bmesh.new()
+    r_rib_lim = 0.304
+    rib_dodec = [(math.cos(2.0 * math.pi * k / 12.0) * r_rib_lim, math.sin(2.0 * math.pi * k / 12.0) * r_rib_lim) for k in range(12)]
+    for gy in groove_ys:
+        rb = _clip_poly_halfplane(_clip_poly_halfplane(rib_dodec, 0.0, gy - (ghw - 0.0012), 0.0, 1.0), 0.0, gy + (ghw - 0.0012), 0.0, -1.0)
+        _extrude_chamfered_poly(bm_ribs, rb, 0.038, base_h + 0.011, chamfer=0.0)
+    hero.add_post_prop(_make_bmesh_obj("WMDeckRibs", bm_ribs, mat_deck, smooth=False))
+
+    # 4 Tactical Crimson-Red Deck Indicator Strips on outer z=0.042 ledge (r = 0.328..0.342, top z = 0.054 -> 12.0mm above base!)
+    for hi in range(4):
+        ang = math.radians(hi * 90.0 + 45.0)
+        hp = Vector((math.cos(ang) * 0.335, math.sin(ang) * 0.335, base_h + 0.005))
+        hero.add_post_prop(add_faceted_box(f"WMDeckHazard_{hi}", hp, (0.058, 0.013, 0.014), rot_deg(0, 0, math.degrees(ang) + 90.0), mat_red_glow, bevel=0.0015))
+
+    # Perimeter Brushed-Silver Steel Collar Ring (r = 0.351..0.369, top z = 0.053 -> 11.0mm above base, clear of hazards & rivets!)
+    hero.add_post_prop(_build_torus_ribbon("WMDeckSteelRing", Vector((0.0, 0.0, base_h + 0.005)), 0.360, 0.018, 0.012, Matrix.Identity(3), mat_silver, segs=24))
+
+    # 12 Raised Brushed-Silver Deck Rivets around outer steel rim (r = 0.381, top z = 0.053 -> 11.0mm above base!)
     bm_riv = bmesh.new()
     for ri in range(12):
         ang = 2.0 * math.pi * ri / 12.0
-        rp = Vector((math.cos(ang) * 0.352, math.sin(ang) * 0.352, plinth_h + 0.009))
-        ret = bmesh.ops.create_cone(bm_riv, cap_ends=True, cap_tris=False, segments=8, radius1=0.010, radius2=0.007, depth=0.008)
+        rp = Vector((math.cos(ang) * 0.381, math.sin(ang) * 0.381, base_h + 0.0045))
+        ret = bmesh.ops.create_cone(bm_riv, cap_ends=True, cap_tris=False, segments=8, radius1=0.009, radius2=0.006, depth=0.013)
         bmesh.ops.transform(bm_riv, matrix=Matrix.Translation(rp), verts=ret["verts"])
     hero.add_post_prop(_make_bmesh_obj("WMDeckRivets", bm_riv, mat_silver, smooth=False))
-
-    for hi in range(4):
-        ang = math.radians(hi * 90.0 + 45.0)
-        hp = Vector((math.cos(ang) * 0.312, math.sin(ang) * 0.312, plinth_h + 0.006))
-        hero.add_post_prop(add_faceted_box(f"WMDeckHazard_{hi}", hp, (0.055, 0.012, 0.005), rot_deg(0, 0, math.degrees(ang) + 90.0), mat_red_glow, bevel=0.001))
-
-    # Raised dark steel deck grating tread ribs across center deck
-    for gy in (-0.18, -0.06, 0.06, 0.18):
-        hero.add_post_prop(add_faceted_box(f"WMDeckRib_{gy:+.2f}", Vector((0.0, gy, plinth_h + 0.002)), (0.42, 0.016, 0.004), None, mat_deck, bevel=0.001))
 
     ground_scene_objects(hero.all_objs, 0.0)
     _log_export_stats("hero_war_machine", hero.all_objs)

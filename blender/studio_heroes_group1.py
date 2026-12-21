@@ -64,7 +64,7 @@ def _star_mask(px, py, r_outer, r_inner):
     return np.hypot(px, py) <= r_edge
 
 
-def _add_diorama_disc(name, radius, height, mat, segs=24, z_base=0.0):
+def _add_diorama_disc(name, radius, height, mat, segs=24, z_base=0.0, bevel=0.010):
     return add_faceted_cylinder(
         name,
         Vector((0.0, 0.0, z_base + height * 0.5)),
@@ -74,7 +74,7 @@ def _add_diorama_disc(name, radius, height, mat, segs=24, z_base=0.0):
         None,
         mat,
         segs=segs,
-        bevel=0.010,
+        bevel=bevel,
         smooth=False,
     )
 
@@ -575,33 +575,33 @@ def build_hero_captain_america(models_dir, mobile_dir, audit_dir=None):
     fR = bones["foot.R"]["head"]
     req_r = max(0.35, math.hypot(fL.x, fL.y) + 0.12, math.hypot(fR.x, fR.y) + 0.12)
     base_r = min(0.40, req_r)
-    hero.add_post_prop(_add_diorama_disc("CapBaseStone", base_r, 0.058, mat_stone_d, segs=24, z_base=0.0))
+    hero.add_post_prop(_add_diorama_disc("CapBaseStone", base_r, 0.046, mat_stone_d, segs=24, z_base=0.0, bevel=0.005))
 
     cobble_specs = [
-        ( 0.00,  0.00, 0.16, 0.15,   8),
-        ( 0.17, -0.13, 0.17, 0.14, -14),
-        (-0.16,  0.14, 0.17, 0.15,  18),
-        (-0.17, -0.12, 0.14, 0.13,  25),
-        ( 0.16,  0.14, 0.15, 0.13, -22),
-        ( 0.01, -0.22, 0.15, 0.11,   4),
-        (-0.02,  0.22, 0.15, 0.11,  -6),
+        ( 0.00,  0.00, 0.15, 0.14,   8),
+        ( 0.21, -0.22, 0.21, 0.20, -18),
+        (-0.22,  0.17, 0.21, 0.19,  18),
+        (-0.18, -0.15, 0.15, 0.13,  22),
+        ( 0.18,  0.16, 0.15, 0.13, -20),
+        (-0.01, -0.24, 0.14, 0.11,   4),
+        ( 0.01,  0.24, 0.14, 0.11,  -6),
     ]
     for ci, (cx, cy, sx, sy, rz) in enumerate(cobble_specs):
         hero.add_post_prop(add_faceted_box(
             f"CapCobble_{ci}",
-            Vector((cx, cy, 0.049)),
+            Vector((cx, cy, 0.048)),
             (sx, sy, 0.020),
             rot_deg(0, 0, rz),
             mat_stone,
-            bevel=0.005,
+            bevel=0.004,
         ))
 
     brick_specs = [
-        (-0.23, -0.18, 0.072, (0.078, 0.044, 0.028), (4, -6, 26)),
-        (-0.17, -0.24, 0.068, (0.064, 0.038, 0.022), (-3, 5, -18)),
-        ( 0.25,  0.14, 0.072, (0.076, 0.042, 0.028), (5, 4, -34)),
-        ( 0.14,  0.24, 0.068, (0.062, 0.036, 0.022), (-2, -4, 15)),
-        (-0.05,  0.27, 0.070, (0.066, 0.040, 0.024), (3, 2, 42)),
+        (-0.20, -0.16, 0.071, (0.078, 0.044, 0.028), (4, -6, 26)),
+        (-0.18, -0.27, 0.056, (0.064, 0.038, 0.022), (-3, 5, -18)),
+        ( 0.20,  0.16, 0.071, (0.076, 0.042, 0.028), (5, 4, -34)),
+        ( 0.14,  0.28, 0.056, (0.062, 0.036, 0.022), (-2, -4, 15)),
+        (-0.01,  0.25, 0.069, (0.066, 0.040, 0.024), (3, 2, 42)),
     ]
     for bi, (bx, by, bz, dims, rxyz) in enumerate(brick_specs):
         if math.hypot(bx - fL.x, by - fL.y) < 0.12 or math.hypot(bx - fR.x, by - fR.y) < 0.12:
@@ -1033,9 +1033,10 @@ def build_hero_spiderman(models_dir, mobile_dir, audit_dir=None):
     mat_vent    = make_pbr_mat("SpideyRoofMetal", "#374151", metallic=0.62, roughness=0.42, mobile_mat_type=1)
 
     # Main NYC concrete/tar rooftop base slab directly underneath his braced Right Foot!
-    roof_top_z = fb_R["min"].z + 0.002
-    hero.add_post_prop(_add_diorama_disc("SpideyRoofSlab", 0.37, roof_top_z, mat_conc, segs=20, z_base=0.0))
-    hero.add_post_prop(_add_diorama_disc("SpideyRoofTarPad", 0.33, 0.006, mat_tar, segs=18, z_base=roof_top_z - 0.004))
+    roof_top_z = fb_R["min"].z
+    slab_top_z = max(0.032, roof_top_z - 0.012)
+    hero.add_post_prop(_add_diorama_disc("SpideyRoofSlab", 0.37, slab_top_z, mat_conc, segs=20, z_base=0.0, bevel=0.005))
+    hero.add_post_prop(_add_diorama_disc("SpideyRoofTarPad", 0.35, (roof_top_z - slab_top_z) + 0.002, mat_tar, segs=18, z_base=slab_top_z - 0.002, bevel=0.003))
 
     # Build a UNIFIED stepped L-shaped NYC rooftop corner parapet connecting Left Perch -> Front-Right Stone Ledge!
     l_top_z = fb_L["min"].z + 0.004
@@ -1044,12 +1045,14 @@ def build_hero_spiderman(models_dir, mobile_dir, audit_dir=None):
     l_cy = fb_L["center"].y + 0.004
     cap_h = 0.036
     brick_h = max(0.04, l_h - cap_h)
+    brick_bot_z = slab_top_z - 0.002
+    brick_full_h = (roof_top_z + brick_h) - brick_bot_z
 
     # Corner Brick Pier under Left Perched Foot
     hero.add_post_prop(add_faceted_box(
         "SpideyParapetPier_L",
-        Vector((l_cx, l_cy, roof_top_z + brick_h * 0.5)),
-        (0.22, 0.24, brick_h),
+        Vector((l_cx, l_cy, brick_bot_z + brick_full_h * 0.5)),
+        (0.22, 0.24, brick_full_h),
         rot_deg(0, 0, -8),
         mat_brick,
         bevel=0.005,
@@ -1079,10 +1082,11 @@ def build_hero_spiderman(models_dir, mobile_dir, audit_dir=None):
     r_cy = hb_R["center"].y - 0.004
     r_cap_h = 0.032
     r_brick_h = max(0.03, r_h - r_cap_h)
+    r_brick_full_h = (roof_top_z + r_brick_h) - brick_bot_z
     hero.add_post_prop(add_faceted_box(
         "SpideyParapetPier_R",
-        Vector((r_cx, r_cy, roof_top_z + r_brick_h * 0.5)),
-        (0.19, 0.18, r_brick_h),
+        Vector((r_cx, r_cy, brick_bot_z + r_brick_full_h * 0.5)),
+        (0.19, 0.18, r_brick_full_h),
         rot_deg(0, 0, 8),
         mat_brick,
         bevel=0.005,
@@ -1098,6 +1102,7 @@ def build_hero_spiderman(models_dir, mobile_dir, audit_dir=None):
 
     # Continuous Front-Edge Brick Parapet Curtain Wall bridging Left Pier & Front-Right Ledge into ONE cohesive corner!
     bridge_h = min(r_h, l_h) * 0.72
+    bridge_full_h = (roof_top_z + bridge_h) - brick_bot_z
     b_p0 = Vector((l_cx - 0.04, l_cy - 0.05, 0.0))
     b_p1 = Vector((r_cx + 0.04, r_cy - 0.02, 0.0))
     b_mid = (b_p0 + b_p1) * 0.5
@@ -1105,8 +1110,8 @@ def build_hero_spiderman(models_dir, mobile_dir, audit_dir=None):
     b_yaw = math.degrees(math.atan2(b_vec.y, b_vec.x))
     hero.add_post_prop(add_faceted_box(
         "SpideyFrontBridgeBrick",
-        Vector((b_mid.x, b_mid.y, roof_top_z + bridge_h * 0.5)),
-        (b_vec.length + 0.06, 0.11, bridge_h),
+        Vector((b_mid.x, b_mid.y, brick_bot_z + bridge_full_h * 0.5)),
+        (b_vec.length + 0.06, 0.11, bridge_full_h),
         rot_deg(0, 0, b_yaw),
         mat_brick_d,
         bevel=0.004,
@@ -1134,10 +1139,11 @@ def build_hero_spiderman(models_dir, mobile_dir, audit_dir=None):
         ))
 
     # Low roof parapet curbing along rear-left side + compact roof vent pipe (keeps Right Foot 100% clear!)
+    rear_curb_full_h = (roof_top_z + 0.096) - brick_bot_z
     hero.add_post_prop(add_faceted_box(
         "SpideyRearCurb",
-        Vector((0.14, 0.18, roof_top_z + 0.048)),
-        (0.16, 0.14, 0.096),
+        Vector((0.14, 0.18, brick_bot_z + rear_curb_full_h * 0.5)),
+        (0.16, 0.14, rear_curb_full_h),
         rot_deg(0, 0, -12),
         mat_brick_d,
         bevel=0.004,
@@ -1150,10 +1156,11 @@ def build_hero_spiderman(models_dir, mobile_dir, audit_dir=None):
         mat_limest,
         bevel=0.004,
     ))
+    pipe_full_h = (roof_top_z + 0.136) - brick_bot_z
     hero.add_post_prop(add_faceted_cylinder(
         "SpideyRoofPipe",
-        Vector((0.23, 0.16, roof_top_z + 0.068)),
-        0.026, 0.026, 0.136, None, mat_vent, segs=12, bevel=0.003,
+        Vector((0.23, 0.16, brick_bot_z + pipe_full_h * 0.5)),
+        0.026, 0.026, pipe_full_h, None, mat_vent, segs=12, bevel=0.003,
     ))
 
     # 5. SLEEK CURVING BRAIDED DOUBLE-HELIX SILK WEB LINE + LAYERED COMIC SPIDERWEB IMPACT BURST!
@@ -1597,19 +1604,18 @@ def build_hero_hulk(models_dir, mobile_dir, audit_dir=None):
         math.hypot(fb_R["min"].x, fb_R["max"].y) + 0.03,
     )
     crater_r = min(0.41, foot_r)
-    hero.add_post_prop(_add_diorama_disc("HulkCraterBase", crater_r, 0.056, mat_slab_d, segs=18, z_base=0.0))
+    hero.add_post_prop(_add_diorama_disc("HulkCraterBase", crater_r, 0.034, mat_slab_d, segs=18, z_base=0.0, bevel=0.005))
 
     for pi, (px, py, sx, sy, rz) in enumerate([
-        ( 0.00,  0.00, 0.22, 0.20,  12),
-        ( 0.22, -0.14, 0.20, 0.18, -18),
-        (-0.22,  0.10, 0.20, 0.18,  24),
-        (-0.14, -0.18, 0.16, 0.15,  32),
-        ( 0.16,  0.18, 0.16, 0.15, -26),
+        ( 0.27, -0.20, 0.22, 0.20, -35),
+        (-0.29,  0.11, 0.22, 0.20,  20),
+        (-0.14, -0.23, 0.17, 0.15,  28),
+        ( 0.15,  0.22, 0.17, 0.15, -26),
     ]):
         hero.add_post_prop(add_faceted_box(
             f"HulkFloorPlate_{pi}",
-            Vector((px, py, 0.048)),
-            (sx, sy, 0.018),
+            Vector((px, py, 0.044)),
+            (sx, sy, 0.024),
             rot_deg(0, 0, rz),
             mat_slab,
             bevel=0.004,
@@ -1619,8 +1625,8 @@ def build_hero_hulk(models_dir, mobile_dir, audit_dir=None):
         a = k * (math.pi / 3.0) + 0.25
         hero.add_post_prop(add_faceted_box(
             f"HulkGammaCrack_{k}",
-            Vector((math.cos(a) * 0.14, math.sin(a) * 0.14, 0.0555)),
-            (0.22, 0.011, 0.005),
+            Vector((math.cos(a) * 0.13, math.sin(a) * 0.13, 0.039)),
+            (0.22, 0.011, 0.012),
             rot_deg(0, 0, math.degrees(a)),
             mat_glow,
             bevel=0.001,
@@ -1642,8 +1648,8 @@ def build_hero_hulk(models_dir, mobile_dir, audit_dir=None):
         slab_rot = Matrix.Rotation(a, 3, 'Z') @ Matrix.Rotation(math.radians(-tilt), 3, 'Y')
         hero.add_post_prop(add_faceted_box(
             f"HulkCraterSlab_{k}",
-            Vector((sx, sy, 0.078 + (k % 2) * 0.016)),
-            (0.105, 0.092, 0.040),
+            Vector((sx, sy, 0.062 + (k % 2) * 0.014)),
+            (0.105, 0.092, 0.048),
             slab_rot,
             mat_slab,
             bevel=0.005,

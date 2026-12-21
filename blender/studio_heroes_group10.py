@@ -1086,10 +1086,12 @@ def build_hero_captain_marvel(models_dir, mobile_dir, audit_dir=None):
     hero.add_post_prop(add_sphere_part("CMLeftFistGlow", fl_c, 0.044, mat_phot_f, segs=14, rings=10))
 
     # 8. STARSHIP DECK PLINTH (radius=0.40 <= 0.42) + SLEEK SWIRLING GOLDEN-AMBER FLIGHT ENERGY PLUME!
-    pad_h = 0.052
+    pad_h = 0.048
+    inner_top = pad_h + 0.013  # 0.061 (13mm proud of CMDeckBase)
     hero.add_post_prop(_add_diorama_disc("CMDeckBase", 0.40, pad_h, mat_deck, segs=16, z_base=0.0, bevel=0.008))
-    hero.add_post_prop(_add_diorama_disc("CMDeckInner", 0.31, 0.010, mat_deck_d, segs=16, z_base=pad_h - 0.002, bevel=0.003))
-    hero.add_post_prop(_build_torus_ribbon("CMDeckRing", Vector((0, 0, pad_h + 0.006)), 0.34, 0.012, 0.005, Matrix.Identity(3), mat_gold, segs=32))
+    hero.add_post_prop(_add_diorama_disc("CMDeckInner", 0.31, 0.015, mat_deck_d, segs=16, z_base=pad_h - 0.002, bevel=0.003))
+    # Proud gold perimeter trim embedded 2mm into CMDeckBase (top=0.060 -> 12mm proud, clear of CMDeckInner)
+    hero.add_post_prop(_build_torus_ribbon("CMDeckRing", Vector((0, 0, pad_h + 0.005)), 0.34, 0.012, 0.014, Matrix.Identity(3), mat_gold, segs=32))
 
     r_boot_b = hero.get_posed_mesh_bounds(lambda n: "cmboots_bootfoot_r" in n.lower() or "cmboots_sole_r" in n.lower())
     l_boot_b = hero.get_posed_mesh_bounds(lambda n: "cmboots_bootfoot_l" in n.lower() or "cmboots_sole_l" in n.lower())
@@ -1124,8 +1126,9 @@ def build_hero_captain_marvel(models_dir, mobile_dir, audit_dir=None):
             mat_plume, segs=10, samples_per_seg=4, aspect=(1.30, 0.55), twist_turns=0.55, wave_amp=0.12, min_z_clamp=pad_h * 0.45,
         ))
 
+    # Steep-rimmed glowing energy pool seated cleanly onto CMDeckInner (top=0.075 -> 14mm proud, zero grazing Z-fight)
     hero.add_post_prop(add_faceted_cylinder(
-        "CMPlumeDeckWash", Vector((0.0, 0.02, pad_h + 0.007)), 0.24, 0.15, 0.012, None, mat_plume, segs=20, bevel=0.0,
+        "CMPlumeDeckWash", Vector((0.0, 0.02, inner_top + 0.006)), 0.22, 0.205, 0.016, None, mat_plume, segs=20, bevel=0.003,
     ))
 
     ground_scene_objects(hero.all_objs, 0.0)

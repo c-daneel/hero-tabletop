@@ -44,10 +44,10 @@ from studio_hero_engine import (
 # Shared Clean Hard-Surface & Diorama Geometry Builders
 # ---------------------------------------------------------------------------
 
-def _add_diorama_disc(name, radius, height, mat, segs=24, z_base=0.0):
+def _add_diorama_disc(name, radius, height, mat, segs=24, z_base=0.0, bevel=0.008):
     return add_faceted_cylinder(
         name, Vector((0.0, 0.0, z_base + height * 0.5)),
-        radius * 1.03, radius, height, None, mat, segs=segs, bevel=0.008, smooth=False,
+        radius * 1.03, radius, height, None, mat, segs=segs, bevel=bevel, smooth=False,
     )
 
 
@@ -1356,6 +1356,7 @@ def build_hero_ironman(models_dir, mobile_dir, audit_dir=None):
     hero.add_post_prop(add_sphere_part("IMRepulsorFlare", rep_p, 0.052, mat_jet_out, segs=16, rings=10))
     hero.add_post_prop(_build_torus_ribbon("IMRepulsorShock", rep_p + Vector((0.0, -0.018, 0.0)), 0.062, 0.008, 0.005, rot_deg(85, 0, -14), mat_cyan, segs=24))
 
+    base_rim_z = 0.038
     pad_top_z = 0.052
     for side in ("L", "R"):
         sole_b = hero.get_posed_mesh_bounds(lambda n, s=side: n == f"IMBoots_Sole_{s}")
@@ -1378,12 +1379,12 @@ def build_hero_ironman(models_dir, mobile_dir, audit_dir=None):
             rp = src.lerp(dst, frac)
             r_ring = 0.028 + 0.022 * frac
             hero.add_post_prop(_build_torus_ribbon(f"IMJetShock_{side}_{k}", rp, r_ring, 0.007, 0.004, q_jet, mat_cyan, segs=20))
-        hero.add_post_prop(add_faceted_cylinder(f"IMJetWash_{side}", Vector((dst.x, dst.y, pad_top_z + 0.004)), 0.088, 0.056, 0.007, None, mat_jet_out, segs=18, bevel=0.0))
+        hero.add_post_prop(add_faceted_cylinder(f"IMJetWash_{side}", Vector((dst.x, dst.y, pad_top_z + 0.006)), 0.078, 0.064, 0.016, None, mat_jet_out, segs=18, bevel=0.0))
 
     mat_pad = make_pbr_mat("IMStarkPad", "#2c3748", metallic=0.68, roughness=0.34, coat=0.22, mobile_mat_type=1)
-    hero.add_post_prop(_add_diorama_disc("IMBase", 0.315, pad_top_z, mat_pad, segs=24))
-    hero.add_post_prop(_add_diorama_disc("IMBaseDeck", 0.255, 0.008, mat_gunmetal, segs=24, z_base=pad_top_z - 0.002))
-    hero.add_post_prop(_build_torus_ribbon("IMBaseGlowRing", Vector((0, 0, pad_top_z + 0.005)), 0.276, 0.012, 0.006, Matrix.Identity(3), mat_cyan, segs=32))
+    hero.add_post_prop(_add_diorama_disc("IMBase", 0.315, base_rim_z, mat_pad, segs=24, bevel=0.005))
+    hero.add_post_prop(_add_diorama_disc("IMBaseDeck", 0.255, (pad_top_z - base_rim_z) + 0.002, mat_gunmetal, segs=24, z_base=base_rim_z - 0.002, bevel=0.004))
+    hero.add_post_prop(_build_torus_ribbon("IMBaseGlowRing", Vector((0, 0, base_rim_z + 0.006)), 0.276, 0.012, 0.012, Matrix.Identity(3), mat_cyan, segs=32))
 
     ground_scene_objects(hero.all_objs, 0.0)
     export_hero_dual("hero_ironman", hero.all_objs, models_dir, mobile_dir, mobile_target_tris=7400)
