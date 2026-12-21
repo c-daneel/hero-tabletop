@@ -321,8 +321,8 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
     expect(executedCount).toBeGreaterThan(0);
   });
 
-  it('builds all 13 custom maps (including 3 Full-3D Dioramas through 24x16 Colossal) with valid non-overlapping spawns and terrain', () => {
-    expect(MAP_LIST).toHaveLength(13);
+  it('builds all 20 custom maps (including 10 Full-3D Dioramas through 24x16 Colossal) with valid non-overlapping spawns and terrain', () => {
+    expect(MAP_LIST).toHaveLength(20);
     for (const m of MAP_LIST) {
       const st = createInitialGameState('vs_ai', m.id);
       expect(st.mapId).toBe(m.id);
@@ -1314,5 +1314,18 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
     // Different elevation -> NOT melee-adjacent, so Hawkeye can shoot down with +1 High Ground!
     expect(areAdjacentOnBoard(stSak, hawk.pos, vSak.pos)).toBe(false);
     expect(getValidRangedTargets(stSak, hawk).some((t) => t.target.instanceId === vSak.instanceId)).toBe(true);
+
+    // 3. Knowhere & Quantum Realm Paired Teleporter / Warp Pads + Cairo 2-Level Summit
+    const stKw = createInitialGameState('hotseat', 'knowhere_docks', ['hero_captain_america'], ['villain_doom']);
+    const capKw = getFigure(stKw, 'hero_captain_america_1')!;
+    capKw.pos = { x: 0, y: 1 }; // adjacent to golden Teleporter Pad A at (0,2)
+    const warpEvts = resolveMove(stKw, capKw.instanceId, { x: 0, y: 2 });
+    expect(warpEvts[0].warpedTo).toEqual({ x: 15, y: 9 });
+    expect(capKw.pos).toEqual({ x: 15, y: 9 });
+
+    const stCairo = createInitialGameState('hotseat', 'cairo_ziggurat', ['hero_thor'], ['villain_doom']);
+    expect(stCairo.tiles[6][7].elevation).toBe(2); // Level-2 Celestial Summit
+    expect(stCairo.tiles[5][7].elevation).toBe(1); // Level-1 Ziggurat Terrace
+    expect(stCairo.tiles[3][7].elevation).toBe(0); // Desert Courtyard
   });
 });

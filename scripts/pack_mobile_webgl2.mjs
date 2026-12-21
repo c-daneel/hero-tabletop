@@ -69,10 +69,17 @@ const MESH_NAMES = [
   'terrain_wakanda_elev', 'terrain_wakanda_block_a', 'terrain_wakanda_block_b', 'terrain_wakanda_hind',
   'terrain_danger_elev', 'terrain_danger_block_a', 'terrain_danger_block_b', 'terrain_danger_hind',
   'terrain_titan_elev', 'terrain_titan_block_a', 'terrain_titan_block_b', 'terrain_titan_hind',
-  // 3 Full-3D Sculpted Diorama Prototype Arenas
+  // 10 Full-3D Sculpted Diorama Arenas (Wave 1 + Wave 2)
   'diorama_savage_land',
   'diorama_sakaar',
   'diorama_raft',
+  'diorama_knowhere',
+  'diorama_atlantis',
+  'diorama_jotunheim',
+  'diorama_madripoor',
+  'diorama_subway',
+  'diorama_quantum',
+  'diorama_cairo',
 ];
 
 const align4 = (n) => (n + 3) & ~3;
@@ -229,8 +236,19 @@ for (const m of prepared) {
 const gzBuf = zlib.gzipSync(buf, { level: 9 });
 const b64 = gzBuf.toString('base64');
 
-// Pack compact 784px Mobile Diorama Board JPEGs for WebGL2 floor/lava texture parity!
-const DIORAMA_TEX_IDS = ['diorama_savage_land', 'diorama_sakaar', 'diorama_raft'];
+// Pack compact 784px Mobile Diorama Board JPEGs for WebGL2 floor/chasm texture parity!
+const DIORAMA_TEX_IDS = [
+  'diorama_savage_land',
+  'diorama_sakaar',
+  'diorama_raft',
+  'diorama_knowhere',
+  'diorama_atlantis',
+  'diorama_jotunheim',
+  'diorama_madripoor',
+  'diorama_subway',
+  'diorama_quantum',
+  'diorama_cairo',
+];
 const dioramaTexMap = {};
 let dioramaTexBytes = 0;
 for (const did of DIORAMA_TEX_IDS) {

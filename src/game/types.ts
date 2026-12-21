@@ -206,6 +206,13 @@ export type MapId =
   | 'savage_land'
   | 'sakaar_arena'
   | 'the_raft'
+  | 'knowhere_docks'
+  | 'atlantis_reef'
+  | 'jotunheim_spire'
+  | 'madripoor_market'
+  | 'midtown_subway'
+  | 'quantum_realm'
+  | 'cairo_ziggurat'
   | 'alley'
   | 'manhattan'
   | 'helicarrier'
@@ -216,6 +223,12 @@ export type MapId =
   | 'wakanda_basin'
   | 'danger_room'
   | 'titan_crater';
+
+export interface TeleporterPair {
+  a: [number, number];
+  b: [number, number];
+  color?: string;
+}
 
 export interface MapDefinition {
   id: MapId;
@@ -234,8 +247,14 @@ export interface MapDefinition {
   elevated2?: Array<[number, number]>;
   blocking: Array<[number, number, 'van' | 'pillar']>;
   hindering: Array<[number, number]>;
-  /** Optional recessed molten lava / chasm hazard tiles (impassable to walkers; Flyers/Leap/Phasing cross over!) */
+  /** Optional recessed molten lava / void / abyss / crevasse / canyon chasm tiles (impassable to walkers; Flyers/Leap/Phasing cross over!) */
   lava?: Array<[number, number]>;
+  /** Optional custom chasm display label, icon & blueprint tint (defaults to 'Lava Chasm', '🌋', '#f97316') */
+  chasmLabel?: string;
+  chasmIcon?: string;
+  chasmColor?: string;
+  /** Optional paired Teleporter / Warp Pads: ending a move on pad A warps immediately to unoccupied pad B (and vice versa!) */
+  teleporters?: TeleporterPair[];
   heroSpawns: GridCoord[];
   villainSpawns: GridCoord[];
 }
@@ -257,6 +276,7 @@ export interface CombatEvent {
   isTeleport?: boolean;
   isLeap?: boolean;
   isFlight?: boolean;
+  warpedTo?: GridCoord;
   breakAwayRoll?: number;
   breakAwayFailed?: boolean;
   isRanged?: boolean;

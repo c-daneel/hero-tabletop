@@ -1653,6 +1653,13 @@ function drawArenaBlueprint(mapId: MapId): void {
     savage_land: '#1e321a',
     sakaar_arena: '#362616',
     the_raft: '#1a232e',
+    knowhere_docks: '#17132a',
+    atlantis_reef: '#0c2c38',
+    jotunheim_spire: '#17293b',
+    madripoor_market: '#191329',
+    midtown_subway: '#1f2320',
+    quantum_realm: '#1d1033',
+    cairo_ziggurat: '#3a2b17',
     alley: '#1c1917',
     manhattan: '#1e293b',
     helicarrier: '#0f2438',
@@ -1693,7 +1700,7 @@ function drawArenaBlueprint(mapId: MapId): void {
   }
 
   for (const [x, y] of m.lava ?? []) {
-    ctx.fillStyle = 'rgba(249, 115, 22, 0.92)';
+    ctx.fillStyle = m.chasmColor ?? 'rgba(249, 115, 22, 0.92)';
     ctx.fillRect(ox + x * cell + 0.8, oy + y * cell + 0.8, cell - 1.6, cell - 1.6);
   }
   for (const [x, y] of m.hindering) {
@@ -1711,6 +1718,15 @@ function drawArenaBlueprint(mapId: MapId): void {
   for (const [x, y] of m.blocking) {
     ctx.fillStyle = 'rgba(239, 68, 68, 0.9)';
     ctx.fillRect(ox + x * cell + 1.5, oy + y * cell + 1.5, cell - 3, cell - 3);
+  }
+  for (const tp of m.teleporters ?? []) {
+    ctx.strokeStyle = tp.color ?? '#22d3ee';
+    ctx.lineWidth = 2;
+    for (const [x, y] of [tp.a, tp.b]) {
+      ctx.beginPath();
+      ctx.arc(ox + (x + 0.5) * cell, oy + (y + 0.5) * cell, Math.max(2.6, cell * 0.36), 0, Math.PI * 2);
+      ctx.stroke();
+    }
   }
 
   for (const sp of m.heroSpawns) {
@@ -2272,11 +2288,15 @@ function renderMapPicker(): void {
   arenaPreviewTiles.textContent = `${activeMap.width * activeMap.height} Tiles`;
   selectedMapTagline.textContent = activeMap.tagline;
   const totalElev = activeMap.elevated.length + (activeMap.elevated2?.length ?? 0);
+  const cIcon = activeMap.chasmIcon ?? '🌋';
+  const cLabel = activeMap.chasmLabel ?? 'Lava Chasm';
+  const cCol = activeMap.chasmColor ?? '#f97316';
   arenaTerrainPills.innerHTML = `
     <span class="arena-stat-chip">▲ ${totalElev} Elevated${activeMap.elevated2?.length ? ' (2-Tier)' : ''}</span>
     <span class="arena-stat-chip">■ ${activeMap.blocking.length} Blocking</span>
     <span class="arena-stat-chip">░ ${activeMap.hindering.length} Cover</span>
-    ${activeMap.lava?.length ? `<span class="arena-stat-chip" style="border-color:#f97316;color:#fdba74">🌋 ${activeMap.lava.length} Lava Chasm</span>` : ''}
+    ${activeMap.lava?.length ? `<span class="arena-stat-chip" style="border-color:${cCol};color:#f8fafc">${cIcon} ${activeMap.lava.length} ${cLabel}</span>` : ''}
+    ${activeMap.teleporters?.length ? `<span class="arena-stat-chip" style="border-color:#22d3ee;color:#a5f3fc">🌀 ${activeMap.teleporters.length * 2} Warp Pads</span>` : ''}
   `;
   const bpLegend = document.getElementById('arena-blueprint-legend');
   if (bpLegend) {
@@ -2285,7 +2305,8 @@ function renderMapPicker(): void {
       ${activeMap.elevated2?.length ? `<span><i class="lg-dot" style="background:#fde047"></i>Tier 2</span>` : ''}
       <span><i class="lg-dot block"></i>Blocking</span>
       <span><i class="lg-dot hind"></i>Cover</span>
-      ${activeMap.lava?.length ? `<span><i class="lg-dot" style="background:#f97316"></i>Lava</span>` : ''}
+      ${activeMap.lava?.length ? `<span><i class="lg-dot" style="background:${cCol}"></i>${cLabel.split(' ')[0]}</span>` : ''}
+      ${activeMap.teleporters?.length ? `<span><i class="lg-dot" style="background:#22d3ee"></i>Warp</span>` : ''}
     `;
   }
   drawArenaBlueprint(selectedMapId);
@@ -2293,6 +2314,8 @@ function renderMapPicker(): void {
   mapPickerGrid.innerHTML = MAP_LIST.map(
     (m) => {
       const mElev = m.elevated.length + (m.elevated2?.length ?? 0);
+      const mCIcon = m.chasmIcon ?? '🌋';
+      const mCLabel = m.chasmLabel ?? 'Lava Chasm';
       return `
       <button class="arena-list-item${m.id === selectedMapId ? ' selected' : ''}" data-map-id="${m.id}" style="border-left-color:${m.trimColor}">
         <div class="arena-item-top">
@@ -2304,7 +2327,8 @@ function renderMapPicker(): void {
           <span class="arena-stat-chip" title="${mElev} Elevated">▲ ${mElev}</span>
           <span class="arena-stat-chip" title="${m.blocking.length} Blocking">■ ${m.blocking.length}</span>
           <span class="arena-stat-chip" title="${m.hindering.length} Cover">░ ${m.hindering.length}</span>
-          ${m.lava?.length ? `<span class="arena-stat-chip" title="${m.lava.length} Lava Chasm" style="color:#fdba74">🌋 ${m.lava.length}</span>` : ''}
+          ${m.lava?.length ? `<span class="arena-stat-chip" title="${m.lava.length} ${mCLabel}">${mCIcon} ${m.lava.length}</span>` : ''}
+          ${m.teleporters?.length ? `<span class="arena-stat-chip" title="${m.teleporters.length * 2} Warp Pads" style="color:#67e8f9">🌀 ${m.teleporters.length * 2}</span>` : ''}
         </div>
       </button>
     `;

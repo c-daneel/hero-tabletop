@@ -891,25 +891,49 @@ export function resolveMove(
   }
 
   const prev = path[path.length - 2];
-  actor.pos = { ...destination };
+  let finalDest: GridCoord = { ...destination };
+  let warpedTo: GridCoord | undefined;
+
+  // Paired Teleporter / Warp Pad trigger: ending a move on pad A immediately warps to unoccupied pad B (and vice versa!)
+  const mapDef = getMapDefinition(state.mapId);
+  if (mapDef.teleporters && mapDef.teleporters.length > 0) {
+    for (const pair of mapDef.teleporters) {
+      let partner: [number, number] | null = null;
+      if (finalDest.x === pair.a[0] && finalDest.y === pair.a[1]) partner = pair.b;
+      else if (finalDest.x === pair.b[0] && finalDest.y === pair.b[1]) partner = pair.a;
+      if (partner) {
+        const destCoord: GridCoord = { x: partner[0], y: partner[1] };
+        const occ = getFigureAt(state, destCoord);
+        if (!occ || occ.instanceId === actor.instanceId) {
+          finalDest = destCoord;
+          warpedTo = destCoord;
+        }
+        break;
+      }
+    }
+  }
+
+  actor.pos = { ...finalDest };
   actor.facing = faceToward(prev, destination);
 
-  const isTeleport = hasActivePower(state, actor, 'phasing');
-  const isLeap = hasActivePower(state, actor, 'leap_climb');
+  const isTeleport = hasActivePower(state, actor, 'phasing') || Boolean(warpedTo);
+  const isLeap = !warpedTo && hasActivePower(state, actor, 'leap_climb');
   const isFlight = !isTeleport && !isLeap && hasFlight(actor);
 
-  const verb = isTeleport ? 'phased to' : isLeap ? 'leapt to' : isFlight ? 'flew to' : 'moved to';
+  const verb = warpedTo ? 'warped via Teleporter to' : isTeleport ? 'phased to' : isLeap ? 'leapt to' : isFlight ? 'flew to' : 'moved to';
   const baTag = breakAwayRoll !== undefined ? ` (Break Away ${breakAwayRoll}!)` : '';
+  const finalPath = warpedTo ? [...path, { ...warpedTo }] : path;
   const moveEvent: CombatEvent = {
     type: 'move',
     actorId: actor.instanceId,
-    path,
+    path: finalPath,
     isTeleport,
     isLeap,
     isFlight,
+    warpedTo,
     breakAwayRoll,
     breakAwayFailed: false,
-    summary: `${actor.name} ${verb} (${destination.x + 1}, ${destination.y + 1})${baTag}.`,
+    summary: `${actor.name} ${verb} (${finalDest.x + 1}, ${finalDest.y + 1})${baTag}.`,
   };
   const events: CombatEvent[] = [moveEvent];
   state.log.unshift(moveEvent.summary);
