@@ -24,7 +24,6 @@ import * as THREE from 'three';
 
 interface SharedLibraryTextures {
   bookshelfAlbedo: THREE.CanvasTexture;
-  bookshelfEmissive: THREE.CanvasTexture;
   floorAlbedo: THREE.CanvasTexture;
   rugAlbedo: THREE.CanvasTexture;
   windowAlbedo: THREE.CanvasTexture;
@@ -48,7 +47,7 @@ function getSharedLibraryTextures(): SharedLibraryTextures {
   if (cachedLibTex) return cachedLibTex;
 
   // -------------------------------------------------------------------------
-  // 1. 1024x1024 Cozy Backlit Antique Mahogany Bookshelf Texture + Emissive
+  // 1. 1024x1024 Authentic Antique Mahogany Bookshelf Texture (Pure Books — No Shelf Lights!)
   // -------------------------------------------------------------------------
   const bsSize = 1024;
   const bsCanvas = document.createElement('canvas');
@@ -56,25 +55,18 @@ function getSharedLibraryTextures(): SharedLibraryTextures {
   bsCanvas.height = bsSize;
   const bctx = bsCanvas.getContext('2d')!;
 
-  const emCanvas = document.createElement('canvas');
-  emCanvas.width = bsSize;
-  emCanvas.height = bsSize;
-  const ectx = emCanvas.getContext('2d')!;
-
   const rand = makePrng(71933);
   bctx.fillStyle = '#140c07';
   bctx.fillRect(0, 0, bsSize, bsSize);
-  ectx.fillStyle = '#000000';
-  ectx.fillRect(0, 0, bsSize, bsSize);
 
   const spinePalette = [
-    '#5e1d1c', '#7a2520', '#4a1818', // deep oxblood / crimson leather
-    '#1f3b28', '#294c34', '#172e22', // forest hunter green
-    '#1e2c44', '#263957', '#1a2335', // midnight navy
-    '#6e4724', '#8b5c2c', '#54351c', // warm tan / sienna leather
-    '#8f6b32', '#a8813c', '#735425', // antique ochre / gilt ochre
-    '#30241e', '#241b17', '#3f3028', // aged espresso & dark calfskin
-    '#9a8462', '#7d6b4f',            // parchment vellum
+    '#6d2321', '#882c25', '#551d1c', // deep oxblood / crimson leather
+    '#254731', '#31593d', '#1d3829', // forest hunter green
+    '#243652', '#2d4468', '#1e2a40', // midnight navy
+    '#7c522a', '#996633', '#623e21', // warm tan / sienna leather
+    '#9e7839', '#b58d45', '#82602c', // antique ochre / gilt ochre
+    '#3d2e26', '#2e221d', '#4c3a30', // aged espresso & dark calfskin
+    '#aa936f', '#8d795a',            // parchment vellum
   ];
 
   const shelfRows = 7;
@@ -90,56 +82,20 @@ function getSharedLibraryTextures(): SharedLibraryTextures {
     const innerBot = yBot - shelfThick;
     const innerH = innerBot - innerTop;
 
-    // Dark recessed bookshelf back panel with soft warm upper backlight pool per bay
+    // Dark recessed mahogany back panel + richly packed antique books (zero artificial shelf lights!)
     for (let c = 0; c < bayCols; c++) {
       const bx0 = Math.round(c * bayW) + 10;
       const bx1 = Math.round((c + 1) * bayW) - 10;
       const bGrad = bctx.createLinearGradient(0, innerTop, 0, innerBot);
-      bGrad.addColorStop(0, '#2a1a0f');
-      bGrad.addColorStop(0.35, '#190f09');
-      bGrad.addColorStop(1, '#0e0805');
+      bGrad.addColorStop(0, '#120a06');
+      bGrad.addColorStop(0.45, '#1d110a');
+      bGrad.addColorStop(1, '#140b06');
       bctx.fillStyle = bGrad;
       bctx.fillRect(bx0, innerTop, bx1 - bx0, innerH);
 
-      // Soft warm amber shelf-light glow in selected upper/middle bays
-      if ((r + c) % 2 === 0 || r === 2 || r === 4) {
-        const cx = (bx0 + bx1) * 0.5;
-        const eGrad = ectx.createRadialGradient(cx, innerTop + 14, 4, cx, innerTop + 34, (bx1 - bx0) * 0.58);
-        eGrad.addColorStop(0, 'rgba(255, 178, 76, 0.72)');
-        eGrad.addColorStop(0.45, 'rgba(215, 122, 38, 0.28)');
-        eGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        ectx.fillStyle = eGrad;
-        ectx.fillRect(bx0, innerTop, bx1 - bx0, innerH);
-      }
-
-      // Pack bay with richly varied leather-bound antique books (+ occasional leaning/horizontal stack)
+      // Pack every bay densely with richly varied leather-bound antique books (+ occasional horizontal stacks!)
       let x = bx0 + 3;
-      const hasCandleNiche = (r === 2 || r === 4) && c === (r % bayCols);
-      const nicheX0 = bx0 + (bx1 - bx0) * 0.36;
-      const nicheX1 = bx0 + (bx1 - bx0) * 0.64;
-
-      while (x < bx1 - 12) {
-        if (hasCandleNiche && x > nicheX0 - 8 && x < nicheX1) {
-          // Cozy little glowing candle tucked right inside a book alcove!
-          const nx = (nicheX0 + nicheX1) * 0.5;
-          bctx.fillStyle = '#a07832';
-          bctx.fillRect(nx - 10, innerBot - 7, 20, 7);
-          bctx.fillStyle = '#e8d7b4';
-          bctx.fillRect(nx - 6, innerBot - 36, 12, 29);
-          bctx.fillStyle = '#ffdf85';
-          bctx.beginPath();
-          bctx.ellipse(nx, innerBot - 44, 4.5, 8.5, 0, 0, Math.PI * 2);
-          bctx.fill();
-          const cg = ectx.createRadialGradient(nx, innerBot - 44, 2, nx, innerBot - 42, 58);
-          cg.addColorStop(0, 'rgba(255, 224, 128, 1.0)');
-          cg.addColorStop(0.35, 'rgba(255, 152, 48, 0.65)');
-          cg.addColorStop(1, 'rgba(0, 0, 0, 0)');
-          ectx.fillStyle = cg;
-          ectx.fillRect(bx0, innerTop, bx1 - bx0, innerH);
-          x = nicheX1 + 4;
-          continue;
-        }
-
+      while (x < bx1 - 11) {
         // Occasional horizontal stack of 3-4 books
         if (rand() < 0.08 && x < bx1 - 68) {
           const stackW = 46 + rand() * 18;
@@ -150,7 +106,7 @@ function getSharedLibraryTextures(): SharedLibraryTextures {
             sy -= bh;
             bctx.fillStyle = spinePalette[Math.floor(rand() * spinePalette.length)];
             bctx.fillRect(x, sy, stackW, bh - 1);
-            bctx.fillStyle = 'rgba(218, 178, 96, 0.55)';
+            bctx.fillStyle = 'rgba(218, 178, 96, 0.50)';
             bctx.fillRect(x + 4, sy + bh * 0.45, stackW - 8, 1.5);
           }
           x += stackW + 4;
@@ -165,10 +121,10 @@ function getSharedLibraryTextures(): SharedLibraryTextures {
 
         // Spine body with rounded cylindrical shading
         const sGrad = bctx.createLinearGradient(x, 0, x + bw, 0);
-        sGrad.addColorStop(0, 'rgba(0,0,0,0.45)');
+        sGrad.addColorStop(0, 'rgba(0,0,0,0.42)');
         sGrad.addColorStop(0.28, col);
         sGrad.addColorStop(0.65, col);
-        sGrad.addColorStop(1, 'rgba(0,0,0,0.55)');
+        sGrad.addColorStop(1, 'rgba(0,0,0,0.52)');
         bctx.fillStyle = col;
         bctx.fillRect(x, by, bw, bh);
         bctx.fillStyle = sGrad;
@@ -176,33 +132,33 @@ function getSharedLibraryTextures(): SharedLibraryTextures {
 
         // Embossed gold spine bands & title plates
         if (rand() < 0.72) {
-          bctx.fillStyle = 'rgba(222, 180, 92, 0.55)';
+          bctx.fillStyle = 'rgba(222, 180, 92, 0.52)';
           bctx.fillRect(x + 1, by + Math.round(bh * 0.14), bw - 2, 2);
           bctx.fillRect(x + 1, by + Math.round(bh * 0.22), bw - 2, 1.5);
           bctx.fillRect(x + 1, by + Math.round(bh * 0.80), bw - 2, 2);
           if (bw >= 13 && rand() < 0.55) {
-            bctx.fillStyle = 'rgba(205, 165, 88, 0.35)';
+            bctx.fillStyle = 'rgba(205, 165, 88, 0.32)';
             bctx.fillRect(x + 3, by + Math.round(bh * 0.30), bw - 6, Math.round(bh * 0.22));
           }
         }
         // Subtle dark crease between adjacent books
         bctx.fillStyle = 'rgba(8, 4, 2, 0.75)';
         bctx.fillRect(x + bw - 1, by, 1.5, bh);
-        x += bw + (rand() < 0.14 ? 2 : 0);
+        x += bw + (rand() < 0.12 ? 2 : 0);
       }
 
-      // Soft top ambient-occlusion shadow cast by the shelf above
-      const aoGrad = bctx.createLinearGradient(0, innerTop, 0, innerTop + 26);
-      aoGrad.addColorStop(0, 'rgba(6, 3, 1, 0.72)');
-      aoGrad.addColorStop(1, 'rgba(6, 3, 1, 0)');
+      // Natural dark overhang ambient-occlusion shadow cast by the shelf above
+      const aoGrad = bctx.createLinearGradient(0, innerTop, 0, innerTop + 34);
+      aoGrad.addColorStop(0, 'rgba(5, 2, 1, 0.78)');
+      aoGrad.addColorStop(1, 'rgba(5, 2, 1, 0)');
       bctx.fillStyle = aoGrad;
-      bctx.fillRect(bx0, innerTop, bx1 - bx0, 26);
+      bctx.fillRect(bx0, innerTop, bx1 - bx0, 34);
     }
 
     // Thick carved dark-mahogany horizontal shelf plank
     const shGrad = bctx.createLinearGradient(0, innerBot, 0, yBot);
-    shGrad.addColorStop(0, '#5a361f');
-    shGrad.addColorStop(0.28, '#3f2414');
+    shGrad.addColorStop(0, '#5d3820');
+    shGrad.addColorStop(0.28, '#412615');
     shGrad.addColorStop(1, '#201109');
     bctx.fillStyle = shGrad;
     bctx.fillRect(0, innerBot, bsSize, shelfThick);
@@ -213,7 +169,7 @@ function getSharedLibraryTextures(): SharedLibraryTextures {
     const px = Math.round(c * bayW);
     const pGrad = bctx.createLinearGradient(px - 10, 0, px + 10, 0);
     pGrad.addColorStop(0, '#22120a');
-    pGrad.addColorStop(0.5, '#52311b');
+    pGrad.addColorStop(0.5, '#55331d');
     pGrad.addColorStop(1, '#1d0f08');
     bctx.fillStyle = pGrad;
     bctx.fillRect(px - 10, 0, 20, bsSize);
@@ -224,11 +180,6 @@ function getSharedLibraryTextures(): SharedLibraryTextures {
   bookshelfAlbedo.wrapS = THREE.RepeatWrapping;
   bookshelfAlbedo.wrapT = THREE.RepeatWrapping;
   bookshelfAlbedo.anisotropy = 8;
-
-  const bookshelfEmissive = new THREE.CanvasTexture(emCanvas);
-  bookshelfEmissive.colorSpace = THREE.SRGBColorSpace;
-  bookshelfEmissive.wrapS = THREE.RepeatWrapping;
-  bookshelfEmissive.wrapT = THREE.RepeatWrapping;
 
   // -------------------------------------------------------------------------
   // 2. 512x512 Aged Wide-Plank Library Hardwood Floor
@@ -585,7 +536,6 @@ function getSharedLibraryTextures(): SharedLibraryTextures {
 
   cachedLibTex = {
     bookshelfAlbedo,
-    bookshelfEmissive,
     floorAlbedo,
     rugAlbedo,
     windowAlbedo,
@@ -1129,18 +1079,15 @@ export class CozyLibraryScenery {
     addWingbackChair(-tableW * 0.5 - 3.4, -tableD * 0.15, Math.PI * 0.58);
 
     // =========================================================================
-    // 4. FLOOR-TO-CEILING BACKLIT MAHOGANY BOOKCASE WALLS (360° STUDY!)
+    // 4. FLOOR-TO-CEILING ANTIQUE MAHOGANY BOOKCASE WALLS (Lit Naturally by Room Lights!)
     // =========================================================================
     const wallH = ceilY - floorY;
     const wallMidY = (floorY + ceilY) * 0.5;
     const bsMatNS = this.trackMat(
       new THREE.MeshStandardMaterial({
         map: tex.bookshelfAlbedo,
-        emissiveMap: tex.bookshelfEmissive,
-        emissive: '#ffb85c',
-        emissiveIntensity: 0.72,
-        roughness: 0.76,
-        metalness: 0.02,
+        roughness: 0.84,
+        metalness: 0.0,
       }),
     );
     // Cloned repeat textures for crisp proportional bookshelves on all 4 walls (tracked for zero-leak disposal!)
@@ -1148,22 +1095,14 @@ export class CozyLibraryScenery {
     const bsTexNS = this.trackTex(tex.bookshelfAlbedo.clone());
     bsTexNS.needsUpdate = true;
     bsTexNS.repeat.set(Math.max(3, Math.round((roomHalfW * 2) / 10)), wallRowsRep);
-    const bsEmNS = this.trackTex(tex.bookshelfEmissive.clone());
-    bsEmNS.needsUpdate = true;
-    bsEmNS.repeat.copy(bsTexNS.repeat);
     bsMatNS.map = bsTexNS;
-    bsMatNS.emissiveMap = bsEmNS;
 
     const bsMatEW = bsMatNS.clone();
     this.trackMat(bsMatEW);
     const bsTexEW = this.trackTex(tex.bookshelfAlbedo.clone());
     bsTexEW.needsUpdate = true;
     bsTexEW.repeat.set(Math.max(3, Math.round((roomHalfD * 2) / 10)), wallRowsRep);
-    const bsEmEW = this.trackTex(tex.bookshelfEmissive.clone());
-    bsEmEW.needsUpdate = true;
-    bsEmEW.repeat.copy(bsTexEW.repeat);
     bsMatEW.map = bsTexEW;
-    bsMatEW.emissiveMap = bsEmEW;
 
     // 4 Perimeter Bookcase Walls
     const nWall = new THREE.Mesh(this.trackGeo(new THREE.PlaneGeometry(roomHalfW * 2, wallH)), bsMatNS);
@@ -1498,7 +1437,11 @@ export class CozyLibraryScenery {
     };
     addCandleLight(-px - 0.1, tableTopY + 1.8, -pz + 0.6, '#ffad4d', 14.0, 26);
     addCandleLight(px - 0.1, tableTopY + 1.7, -pz + 0.2, '#ffa442', 13.0, 26);
-    addCandleLight(0, tableTopY + 6.5, -roomHalfD + 5.0, '#ffae4f', 18.0, 38);
+    // Warm soft overhead chandelier wash so bookcases are naturally & smoothly lit without fake shelf puck lights!
+    const roomWash = new THREE.PointLight('#ffbe6b', 34.0, 72, 1.28);
+    roomWash.position.set(0, ceilY - 4.4, -tableD * 0.22);
+    this.root.add(roomWash);
+    this.candleLights.push({ light: roomWash, baseIntensity: 34.0, phase: rand() * Math.PI * 2 });
   }
 
   /** Gentle organic candlelight flicker (~0.01ms/frame). */

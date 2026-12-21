@@ -4452,7 +4452,7 @@
     let seed = 88211;
     const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
     g.fillStyle = '#140b06'; g.fillRect(0, 0, S, S);
-    const spines = ['#5e1d1c','#7a2620','#1f3c29','#274a33','#1e2c44','#6e4724','#8b5c2c','#8f6b32','#34261f','#967f5e'];
+    const spines = ['#6b2220','#842b24','#244630','#2f573c','#233550','#7a5029','#966432','#9c7638','#3d2d25','#a68f6c'];
     const rows = 6, rowH = S / rows, cols = 4, bayW = S / cols;
     for (let r = 0; r < rows; r++) {
       const y0 = Math.round(r * rowH), y1 = Math.round((r + 1) * rowH);
@@ -4460,44 +4460,43 @@
       for (let col = 0; col < cols; col++) {
         const bx0 = Math.round(col * bayW) + 6, bx1 = Math.round((col + 1) * bayW) - 6;
         const bg = g.createLinearGradient(0, inTop, 0, inBot);
-        bg.addColorStop(0, '#2c1a0e'); bg.addColorStop(1, '#0e0704');
+        bg.addColorStop(0, '#120a05'); bg.addColorStop(0.5, '#1d110a'); bg.addColorStop(1, '#120a05');
         g.fillStyle = bg; g.fillRect(bx0, inTop, bx1 - bx0, inH);
-        const hasNiche = (r === 2 || r === 4) && col === (r % cols);
         let x = bx0 + 2;
         while (x < bx1 - 8) {
-          if (hasNiche && x > bx0 + (bx1 - bx0) * 0.34 && x < bx0 + (bx1 - bx0) * 0.66) {
-            const cx = (bx0 + bx1) * 0.5;
-            const cg = g.createRadialGradient(cx, inBot - 22, 2, cx, inBot - 18, 40);
-            cg.addColorStop(0, 'rgba(255,210,115,0.92)'); cg.addColorStop(0.5, 'rgba(235,140,42,0.34)'); cg.addColorStop(1, 'rgba(0,0,0,0)');
-            g.fillStyle = cg; g.fillRect(bx0, inTop, bx1 - bx0, inH);
-            g.fillStyle = '#efe2c6'; g.fillRect(cx - 4, inBot - 18, 8, 18);
-            g.fillStyle = '#ffe594'; g.beginPath(); g.arc(cx, inBot - 22, 3.5, 0, Math.PI * 2); g.fill();
-            x = bx0 + (bx1 - bx0) * 0.68; continue;
+          if (rand() < 0.08 && x < bx1 - 36) {
+            const sw = 26 + Math.round(rand() * 10);
+            let sy = inBot;
+            for (let k = 0; k < 3; k++) {
+              const bh = 7 + Math.round(rand() * 3);
+              sy -= bh;
+              g.fillStyle = spines[Math.floor(rand() * spines.length)];
+              g.fillRect(x, sy, sw, bh - 1);
+            }
+            x += sw + 2; continue;
           }
           const bw = Math.min(bx1 - x - 1, Math.round(7 + rand() * 10));
           const bh = Math.round(inH * (0.64 + rand() * 0.28));
           const by = inBot - bh;
           g.fillStyle = spines[Math.floor(rand() * spines.length)];
           g.fillRect(x, by, bw, bh);
-          g.fillStyle = 'rgba(255,222,165,0.16)'; g.fillRect(x, by, 1.5, bh);
-          g.fillStyle = 'rgba(0,0,0,0.42)'; g.fillRect(x + bw - 1.5, by, 1.5, bh);
+          g.fillStyle = 'rgba(255,222,165,0.14)'; g.fillRect(x, by, 1.5, bh);
+          g.fillStyle = 'rgba(0,0,0,0.44)'; g.fillRect(x + bw - 1.5, by, 1.5, bh);
           if (rand() > 0.35) {
-            g.fillStyle = 'rgba(225,184,96,0.72)';
-            g.fillRect(x + 1, by + Math.round(bh * 0.22), bw - 2, 2);
-            g.fillRect(x + 1, by + Math.round(bh * 0.76), bw - 2, 2);
+            g.fillStyle = 'rgba(225,184,96,0.62)';
+            g.fillRect(x + 1, by + Math.round(bh * 0.22), bw - 2, 1.5);
+            g.fillRect(x + 1, by + Math.round(bh * 0.76), bw - 2, 1.5);
           }
           x += bw + 1;
         }
-        // Subtle warm shelf backlight glow
-        if ((r + col) % 2 === 0) {
-          const lg = g.createRadialGradient((bx0 + bx1) * 0.5, inTop + 8, 3, (bx0 + bx1) * 0.5, inTop + 22, 54);
-          lg.addColorStop(0, 'rgba(255,182,80,0.34)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
-          g.fillStyle = lg; g.fillRect(bx0, inTop, bx1 - bx0, inH);
-        }
+        // Soft natural top-of-shelf overhang shadow (zero artificial shelf lights!)
+        const ao = g.createLinearGradient(0, inTop, 0, inTop + 20);
+        ao.addColorStop(0, 'rgba(6,3,1,0.75)'); ao.addColorStop(1, 'rgba(6,3,1,0)');
+        g.fillStyle = ao; g.fillRect(bx0, inTop, bx1 - bx0, 20);
       }
       // Mahogany shelf plank & vertical stiles
-      g.fillStyle = '#3d2212'; g.fillRect(0, inBot, S, 10);
-      g.fillStyle = '#5a351e'; g.fillRect(0, inBot, S, 2);
+      g.fillStyle = '#3f2414'; g.fillRect(0, inBot, S, 10);
+      g.fillStyle = '#5c371f'; g.fillRect(0, inBot, S, 2);
       g.fillStyle = '#180c06'; g.fillRect(0, y1 - 2, S, 2);
     }
     for (let col = 0; col <= cols; col++) {
