@@ -1838,7 +1838,7 @@ function updateStudio3DStage(resetArenaDist = false): void {
     tabletop.setArenaPreviewFraming(null);
     const bpId = ALL_ROSTER_IDS[focusedCardIdx];
     const bp = ROSTER[bpId];
-    studioStagePill.textContent = `${autoOn ? '⟳' : '✋'} ${bp.name} (#${bp.collectorNumber}) • Drag freely in 3D • Scroll to zoom`;
+    studioStagePill.textContent = `${autoOn ? '⟳' : '✋'} ${bp.name} (#${bp.collectorNumber})`;
     void tabletop.ensureHeroLoaded(bpId).then(() => {
       if (reqId !== studioStageReqSeq || studioStep !== 'heroes' || startOverlay.classList.contains('hidden')) return;
       tabletop.setShowcaseModel(bpId);
@@ -1847,7 +1847,7 @@ function updateStudio3DStage(resetArenaDist = false): void {
   } else {
     tabletop.setShowcaseModel(null);
     const m = getMapDefinition(selectedMapId);
-    arenaStagePill.textContent = `${autoOn ? '⟳' : '✋'} ${m.name} (${m.sizeLabel}) • Drag freely in 3D • Scroll to zoom`;
+    arenaStagePill.textContent = `${autoOn ? '⟳' : '✋'} ${m.name} (${m.sizeLabel})`;
     void refreshPreviewDiorama(reqId, resetArenaDist);
   }
 }
@@ -2170,7 +2170,7 @@ function renderSquadDraft(): void {
   const canAdvance = assetsLoaded && readyP1 && readyP2;
   btnNextArena.disabled = !canAdvance;
   btnStepArena.disabled = !canAdvance;
-  nextArenaSub.textContent =
+  const nextArenaErr =
     selectedHeroes.length === 0
       ? `Draft at least 1 hero (up to ${heroPointLimit}pt)`
       : hOver
@@ -2179,7 +2179,9 @@ function renderSquadDraft(): void {
       ? `Draft at least 1 enemy (up to ${villainPointLimit}pt)`
       : vOver
       ? `Enemy Squad over by ${vPts - villainPointLimit}pt — remove a foe or raise limit`
-      : `Next: Pick from 10 arenas (${getMapDefinition(selectedMapId).name})`;
+      : '';
+  nextArenaSub.textContent = nextArenaErr;
+  nextArenaSub.classList.toggle('hidden', !nextArenaErr);
   if (assetsLoaded) {
     btnStartAi.disabled = !readyP1 || !readyP2;
     btnStartHotseat.disabled = !readyP1 || !isSquadValid(selectedVillains, villainPointLimit);

@@ -133,7 +133,7 @@
     <div id="m-screen-heroes" class="flex-1 min-h-0 flex flex-col justify-between pointer-events-none">
       <!-- Transparent Open 3D Showcase Window (drag freely in 3D!) -->
       <div id="m-3d-stage" class="pointer-events-auto flex-1 min-h-[120px] flex items-end justify-center pb-1.5" style="touch-action:none;">
-        <span id="m-stage-pill" class="pointer-events-none px-2.5 py-0.5 rounded-full text-xs font-bold bg-[var(--card)]/80 border border-[var(--border)] text-[var(--foreground)]">⟳ Rotating 3D Model • Drag freely in 3D</span>
+        <span id="m-stage-pill" class="pointer-events-none px-2.5 py-0.5 rounded-full text-xs font-bold bg-[var(--card)]/80 border border-[var(--border)] text-[var(--foreground)]">⟳ Loading 3D Model...</span>
       </div>
 
       <!-- Bottom Interactive Draft Dock: Cards FIRST, Squad Bar BELOW Cards at the Bottom! -->
@@ -209,7 +209,7 @@
 
           <!-- Big Live 3D Interactive Arena Window -->
           <div id="m-arena-preview-stage" class="pointer-events-auto flex-1 min-h-[150px] rounded-2xl border border-[var(--border)] flex items-end justify-center pb-1.5 relative overflow-hidden" style="touch-action:none;">
-            <span id="m-arena-stage-pill" class="pointer-events-none px-2 py-0.5 rounded-full text-xs font-bold bg-[var(--card)]/82 border border-[var(--border)] text-[var(--foreground)]">⟳ Drag freely in 3D</span>
+            <span id="m-arena-stage-pill" class="pointer-events-none px-2 py-0.5 rounded-full text-xs font-bold bg-[var(--card)]/82 border border-[var(--border)] text-[var(--foreground)]">⟳ Arena</span>
           </div>
 
           <!-- Crisp Overhead Tactical Map Picture -->
@@ -6661,7 +6661,7 @@
     if (mStageMode === 'hero') {
       const bpId = ALL_ROSTER_IDS[mFocusedIdx];
       showcaseBpId = bpId;
-      document.getElementById('m-stage-pill').textContent = `${showcaseAutoRotate ? '⟳' : '✋'} ${ROSTER[bpId].name} • Drag freely in 3D • Pinch zoom`;
+      document.getElementById('m-stage-pill').textContent = `${showcaseAutoRotate ? '⟳' : '✋'} ${ROSTER[bpId].name}`;
     } else {
       showcaseBpId = null;
       loadMapGpuAssets(selectedMapId);
@@ -6673,7 +6673,7 @@
       cam.targetDist = getBoardCamDist() * (viewW < 520 ? 1.88 : 1.18);
       cam.targetPitch = 0.86;
       cam.targetTx = 0; cam.targetTy = 0.25; cam.targetTz = 0;
-      document.getElementById('m-arena-stage-pill').textContent = `${showcaseAutoRotate ? '⟳' : '✋'} ${MAPS[selectedMapId].shortName} • Drag freely in 3D`;
+      document.getElementById('m-arena-stage-pill').textContent = `${showcaseAutoRotate ? '⟳' : '✋'} ${MAPS[selectedMapId].shortName}`;
     }
     syncCanvasSize();
     syncStageLayoutCache();

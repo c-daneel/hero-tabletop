@@ -1307,9 +1307,10 @@ body,
 }
 
 .studio-next-btn {
-  padding: 10px 22px;
+  padding: 12px 24px;
   min-width: 215px;
   border-radius: 12px;
+  justify-content: center;
 }
 
 .studio-next-btn strong {
