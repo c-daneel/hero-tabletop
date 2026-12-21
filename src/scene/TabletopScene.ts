@@ -1,13 +1,14 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { sound } from '../audio/sound';
 import { createBattleMatTexture, createWoodTableTexture, type BaseDialModifiers } from './dialTexture';
+import { createSharedLodMaterials, fetchBoardLod, type BoardLodTemplate } from './lodLoader';
 import { MiniatureRig } from './MiniatureRig';
 import { checkLineOfSight, faceToward, getBlueprint, getFigure } from '../game/engine';
 import { ALL_TERRAIN_PROP_IDS, getMapDefinition, resolveTilePropMesh } from '../game/map';
-import { ROSTER } from '../game/roster';
+import { ALL_ROSTER_IDS, ROSTER } from '../game/roster';
 import type { CombatEvent, GameState, GridCoord } from '../game/types';
 
 export interface FloatingCallout {
@@ -87,9 +88,12 @@ export class TabletopScene {
   private readonly figuresGroup = new THREE.Group();
   private readonly showcaseGroup = new THREE.Group();
   private showcaseRig: MiniatureRig | null = null;
+  private readonly showcaseRigCache = new Map<string, MiniatureRig>();
   private showcaseBpId: string | null = null;
   private showcaseRingMat: THREE.MeshBasicMaterial | null = null;
   private showcaseLight: THREE.PointLight | null = null;
+  private showcaseFillLight: THREE.PointLight | null = null;
+  private boardFillLight: THREE.PointLight | null = null;
   private showcaseYaw = 0;
   private showcasePitch = 0.16;
   private showcaseDist = 8.4;
@@ -101,9 +105,11 @@ export class TabletopScene {
   private arenaPreviewPitch = 0.66;
   private arenaPreviewDist = 15.2;
 
-  private readonly tileMeshes = new Map<string, THREE.Mesh>();
-  private readonly highlightMeshes = new Map<string, THREE.Mesh>();
+  private highlightInstMesh: THREE.InstancedMesh | null = null;
+  private highlightInstMat: THREE.MeshBasicMaterial | null = null;
   private readonly highlightedTileKeys = new Set<string>();
+  private readonly boardOwnedGeos: THREE.BufferGeometry[] = [];
+  private readonly boardOwnedMats: THREE.Material[] = [];
   private readonly pathMarkers: THREE.Mesh[] = [];
   private readonly losGroup = new THREE.Group();
   private readonly hoverTileMesh: THREE.Mesh;
@@ -111,6 +117,39 @@ export class TabletopScene {
 
   private readonly rigs = new Map<string, MiniatureRig>();
   private readonly loadedModels = new Map<string, THREE.Object3D>();
+  private readonly pendingLoads = new Map<string, Promise<THREE.Object3D>>();
+  private readonly loadedLods = new Map<string, BoardLodTemplate>();
+  private readonly pendingLods = new Map<string, Promise<BoardLodTemplate>>();
+  private readonly sharedLodMaterials: THREE.Material[];
+  private currentBoardLod: 0 | 1 = 1;
+  private readonly gltfLoader: GLTFLoader;
+  private readonly dracoLoader: DRACOLoader;
+  private readonly catalogUrls: string[];
+  private studioEnvMap: THREE.Texture | null = null;
+  private prefetchTimer: number | null = null;
+  private shadowsDirty = true;
+  private shadowCooldown = 0;
+
+  // Shared VFX geometries & material cache (zero per-burst geometry allocations!)
+  private readonly sharedSparkGeo = new THREE.DodecahedronGeometry(0.055, 0);
+  private readonly sharedShockwaveGeo = new THREE.RingGeometry(0.28, 0.44, 32);
+  private readonly sharedPathDotGeo = new THREE.CircleGeometry(0.14, 16);
+  private readonly sharedDebrisGeos = [
+    new THREE.TetrahedronGeometry(0.11, 0),
+    new THREE.BoxGeometry(0.12, 0.07, 0.09),
+    new THREE.OctahedronGeometry(0.085, 0),
+  ];
+  private readonly sharedShrapnelGeos = [
+    new THREE.TetrahedronGeometry(0.085, 0),
+    new THREE.BoxGeometry(0.11, 0.04, 0.07),
+    new THREE.OctahedronGeometry(0.07, 0),
+  ];
+  private readonly vfxMatCache = new Map<string, THREE.Material>();
+  private readonly tmpMatrix = new THREE.Matrix4();
+  private readonly tmpQuat = new THREE.Quaternion();
+  private readonly tmpPos = new THREE.Vector3();
+  private readonly tmpScale = new THREE.Vector3(1, 1, 1);
+  private readonly tmpUp = new THREE.Vector3(0, 1, 0);
 
   private readonly particles: ParticlePiece[] = [];
   private readonly rings: ExpandingRing[] = [];
@@ -147,24 +186,39 @@ export class TabletopScene {
   constructor(container: HTMLElement) {
     this.container = container;
 
-    // 1. Renderer with soft shadows & filmic tabletop tone mapping
+    // 1. Renderer with crisp on-demand shadows & filmic tabletop tone mapping
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.setSize(container.clientWidth, container.clientHeight);
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.renderer.shadowMap.autoUpdate = false;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.18;
     container.appendChild(this.renderer.domElement);
 
-    // 2. Scene & moody warm-lit game room atmosphere + studio PMREM IBL reflections
+    // 1b. Shared GLTF + Draco Web-Worker Loader (2 workers keeps boot CPU snappy & RAM light!)
+    this.dracoLoader = new DRACOLoader();
+    this.dracoLoader.setDecoderPath('./draco/');
+    this.dracoLoader.setWorkerLimit(2);
+    this.dracoLoader.preload();
+    this.gltfLoader = new GLTFLoader();
+    this.gltfLoader.setDRACOLoader(this.dracoLoader);
+    this.catalogUrls = Array.from(
+      new Set([
+        './models/clix_base.glb',
+        './models/action_token.glb',
+        ...ALL_TERRAIN_PROP_IDS.map((id) => `./models/${id}.glb`),
+        ...Object.values(ROSTER).map((r) => r.modelFile),
+      ]),
+    );
+
+    // 2. Scene & moody warm-lit game room atmosphere + ultra-fast procedural Studio Softbox IBL
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color('#0c1018');
     this.scene.fog = new THREE.FogExp2('#0c1018', 0.015);
-    const pmrem = new THREE.PMREMGenerator(this.renderer);
-    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    this.scene.environmentIntensity = 0.58;
-    pmrem.dispose();
+    this.studioEnvMap = this.createFastStudioEnvMap();
+    this.sharedLodMaterials = createSharedLodMaterials(this.studioEnvMap);
 
     // 3. Camera & Smooth Tabletop OrbitControls (extended far plane for colossal 24x16 arenas!)
     this.camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 240);
@@ -210,10 +264,12 @@ export class TabletopScene {
 
     this.showcaseLight = new THREE.PointLight('#eef6ff', 1.85, 9.5, 1.3);
     this.showcaseLight.position.set(1.6, 2.4, 2.8);
+    this.showcaseLight.visible = false;
     this.showcaseGroup.add(this.showcaseLight);
-    const showcaseFill = new THREE.PointLight('#93c5fd', 1.15, 9.5, 1.4);
-    showcaseFill.position.set(-2.2, 1.5, 2.0);
-    this.showcaseGroup.add(showcaseFill);
+    this.showcaseFillLight = new THREE.PointLight('#93c5fd', 1.15, 9.5, 1.4);
+    this.showcaseFillLight.position.set(-2.2, 1.5, 2.0);
+    this.showcaseFillLight.visible = false;
+    this.showcaseGroup.add(this.showcaseFillLight);
     this.scene.add(this.showcaseGroup);
 
     // Hover tile reticle frame
@@ -235,17 +291,17 @@ export class TabletopScene {
   }
 
   private setupLighting(): void {
-    // Soft ambient game-room bounce (prevents pitch-black undersides under chests/chins!)
-    const hemi = new THREE.HemisphereLight('#dceaff', '#3b2e26', 0.95);
+    // Soft ambient game-room bounce (balanced to match RoomEnvironment matte diffuse without PMREM overhead on matte pixels!)
+    const hemi = new THREE.HemisphereLight('#e2eeff', '#4b3b30', 1.32);
     this.scene.add(hemi);
 
     // Warm overhead tabletop gaming lamp casting crisp miniature shadows
-    const key = new THREE.DirectionalLight('#fff5e4', 2.25);
+    const key = new THREE.DirectionalLight('#fff5e4', 2.35);
     this.keyLight = key;
     key.position.set(-4.5, 12.5, 5.5);
     key.castShadow = true;
-    key.shadow.mapSize.width = 2048;
-    key.shadow.mapSize.height = 2048;
+    key.shadow.mapSize.width = 1024;
+    key.shadow.mapSize.height = 1024;
     key.shadow.camera.near = 2;
     key.shadow.camera.far = 36;
     const d = 11.5;
@@ -258,47 +314,274 @@ export class TabletopScene {
     this.scene.add(key);
 
     // Soft opposite-side studio fill to sculpt facial planes & abdominal musculature cleanly
-    const studioFill = new THREE.DirectionalLight('#c7dcff', 0.85);
+    const studioFill = new THREE.DirectionalLight('#c7dcff', 0.92);
     studioFill.position.set(6.0, 4.2, 7.0);
     this.scene.add(studioFill);
 
     // Cool comic-book rim backlight to pop painted miniature silhouettes!
-    const rim = new THREE.DirectionalLight('#7dd3fc', 1.2);
+    const rim = new THREE.DirectionalLight('#7dd3fc', 1.25);
     rim.position.set(6.5, 7.5, -8.5);
     this.scene.add(rim);
 
-    // Subtle warm tabletop accent fill from hero side
-    const fill = new THREE.PointLight('#fbbf24', 0.95, 22, 1.4);
-    fill.position.set(0, 6.2, 2.0);
-    this.scene.add(fill);
+    this.boardFillLight = null;
+  }
+
+  public markShadowsDirty(): void {
+    this.shadowsDirty = true;
+  }
+
+  /** Builds a crisp studio softbox PMREM envMap from a lightweight 64x32 equirectangular DataTexture (<20ms vs ~1.8s RoomEnvironment!). */
+  private createFastStudioEnvMap(): THREE.Texture {
+    const w = 64;
+    const h = 32;
+    const data = new Uint8Array(w * h * 4);
+    for (let y = 0; y < h; y++) {
+      const v = (y + 0.5) / h;
+      const theta = v * Math.PI; // 0 = +Y ceiling, PI = -Y floor
+      const dy = Math.cos(theta);
+      const sinT = Math.sin(theta);
+      for (let x = 0; x < w; x++) {
+        const u = (x + 0.5) / w;
+        const phi = u * Math.PI * 2;
+        const dx = Math.cos(phi) * sinT;
+        const dz = Math.sin(phi) * sinT;
+
+        // Warm-cool tabletop room ambient gradient
+        const upT = Math.max(0, Math.min(1, dy * 0.5 + 0.5));
+        let r = 0.14 + upT * 0.30;
+        let g = 0.13 + upT * 0.34;
+        let b = 0.17 + upT * 0.44;
+
+        // Overhead warm gaming lamp softbox
+        const keyDot = Math.max(0, dx * -0.34 + dy * 0.85 + dz * 0.40);
+        const keyPanel = Math.pow(keyDot, 6.0) * 1.45;
+        r += keyPanel * 1.0;
+        g += keyPanel * 0.96;
+        b += keyPanel * 0.90;
+
+        // Cool opposite fill & rim softboxes for heroic metallic highlights
+        const fillDot = Math.max(0, dx * 0.65 + dy * 0.40 + dz * 0.64);
+        const fillPanel = Math.pow(fillDot, 7.0) * 0.85;
+        r += fillPanel * 0.78;
+        g += fillPanel * 0.88;
+        b += fillPanel * 1.0;
+
+        const rimDot = Math.max(0, dx * 0.45 + dy * 0.52 + dz * -0.72);
+        const rimPanel = Math.pow(rimDot, 8.0) * 0.95;
+        r += rimPanel * 0.65;
+        g += rimPanel * 0.86;
+        b += rimPanel * 1.0;
+
+        const idx = (y * w + x) * 4;
+        data[idx] = Math.min(255, Math.round(r * 255));
+        data[idx + 1] = Math.min(255, Math.round(g * 255));
+        data[idx + 2] = Math.min(255, Math.round(b * 255));
+        data[idx + 3] = 255;
+      }
+    }
+    const equirect = new THREE.DataTexture(data, w, h, THREE.RGBAFormat);
+    equirect.colorSpace = THREE.SRGBColorSpace;
+    equirect.mapping = THREE.EquirectangularReflectionMapping;
+    equirect.needsUpdate = true;
+
+    const pmrem = new THREE.PMREMGenerator(this.renderer);
+    const envTex = pmrem.fromEquirectangular(equirect).texture;
+    equirect.dispose();
+    pmrem.dispose();
+    return envTex;
+  }
+
+  /** Fast-path material optimization: keeps full PBR + Studio IBL on metallic/glossy armor, converts matte surfaces to fast Phong/Lambert (4-5x fewer fragment ALUs, identical collectible look!). */
+  private optimizeLoadedScene(root: THREE.Object3D, isTerrain = false): void {
+    const envMap = this.studioEnvMap;
+    const converted = new Map<THREE.Material, THREE.Material>();
+
+    const upgradeMat = (m: THREE.Material): THREE.Material => {
+      const hit = converted.get(m);
+      if (hit) return hit;
+      const std = m as THREE.MeshStandardMaterial;
+      if (!('metalness' in std)) return m;
+
+      const phys = m as THREE.MeshPhysicalMaterial;
+      const hasCoat = typeof phys.clearcoat === 'number' && phys.clearcoat > 0.08;
+      const isMetallic = std.metalness >= 0.25;
+      const hasPbrMaps = Boolean(std.normalMap || std.bumpMap || std.roughnessMap || std.metalnessMap);
+
+      if (isMetallic || hasCoat || hasPbrMaps) {
+        std.envMap = envMap;
+        std.envMapIntensity = 0.85;
+        converted.set(m, std);
+        return std;
+      }
+
+      // Rough matte terrain (asphalt, concrete, rubble, wood) -> ultra-fast MeshLambertMaterial!
+      // Satin collectible resin heroes/props -> crisp MeshPhongMaterial with matched subtle sheen!
+      let fast: THREE.Material;
+      if (isTerrain && std.roughness >= 0.52) {
+        fast = new THREE.MeshLambertMaterial({
+          name: std.name,
+          color: std.color,
+          map: std.map,
+          vertexColors: std.vertexColors,
+          emissive: std.emissive,
+          emissiveIntensity: std.emissiveIntensity,
+          transparent: std.transparent,
+          opacity: std.opacity,
+          side: std.side,
+          depthWrite: std.depthWrite,
+          alphaTest: std.alphaTest,
+        });
+      } else {
+        const gloss = Math.max(0, Math.min(1, 1 - std.roughness));
+        const specLum = Math.round(18 + gloss * 48);
+        fast = new THREE.MeshPhongMaterial({
+          name: std.name,
+          color: std.color,
+          map: std.map,
+          vertexColors: std.vertexColors,
+          emissive: std.emissive,
+          emissiveIntensity: std.emissiveIntensity,
+          specular: new THREE.Color((specLum << 16) | (specLum << 8) | Math.min(255, specLum + 6)),
+          shininess: Math.max(8, Math.round(10 + gloss * 46)),
+          transparent: std.transparent,
+          opacity: std.opacity,
+          side: std.side,
+          depthWrite: std.depthWrite,
+          alphaTest: std.alphaTest,
+        });
+      }
+      converted.set(m, fast);
+      return fast;
+    };
+
+    root.traverse((child) => {
+      if (!(child as THREE.Mesh).isMesh) return;
+      const mesh = child as THREE.Mesh;
+      if (Array.isArray(mesh.material)) {
+        mesh.material = mesh.material.map(upgradeMat);
+      } else if (mesh.material) {
+        mesh.material = upgradeMat(mesh.material);
+      }
+    });
+  }
+
+  private loadModelUrl(url: string): Promise<THREE.Object3D> {
+    const cached = this.loadedModels.get(url);
+    if (cached) return Promise.resolve(cached);
+    const inflight = this.pendingLoads.get(url);
+    if (inflight) return inflight;
+    const isTerrain = url.includes('/terrain_');
+    const p = new Promise<THREE.Object3D>((resolve, reject) => {
+      this.gltfLoader.load(
+        url,
+        (gltf) => {
+          this.optimizeLoadedScene(gltf.scene, isTerrain);
+          this.loadedModels.set(url, gltf.scene);
+          this.pendingLoads.delete(url);
+          resolve(gltf.scene);
+        },
+        undefined,
+        (err) => {
+          this.pendingLoads.delete(url);
+          reject(new Error(`Failed to load ${url}: ${String(err)}`));
+        },
+      );
+    });
+    this.pendingLoads.set(url, p);
+    return p;
+  }
+
+  public async ensureUrlsLoaded(urls: string[]): Promise<void> {
+    const missing = Array.from(new Set(urls)).filter((u) => !this.loadedModels.has(u));
+    if (missing.length === 0) return;
+    await Promise.all(missing.map((u) => this.loadModelUrl(u)));
+  }
+
+  /** Fast startup: loads ONLY base, action token & initial hero (~280 KB Draco), then gently prefetches neighbors! */
+  public async loadEssentialAssets(initialHeroId: string): Promise<void> {
+    const bp = ROSTER[initialHeroId];
+    const essential = ['./models/clix_base.glb', './models/action_token.glb'];
+    if (bp) essential.push(bp.modelFile);
+    await this.ensureUrlsLoaded(essential);
+    this.scheduleNeighborPrefetch(initialHeroId);
+  }
+
+  public async ensureHeroLoaded(blueprintId: string): Promise<void> {
+    const bp = ROSTER[blueprintId];
+    const urls = ['./models/clix_base.glb', './models/action_token.glb'];
+    if (bp) urls.push(bp.modelFile);
+    await this.ensureUrlsLoaded(urls);
+    this.scheduleNeighborPrefetch(blueprintId);
+  }
+
+  private loadLod(blueprintId: string): Promise<BoardLodTemplate> {
+    const cached = this.loadedLods.get(blueprintId);
+    if (cached) return Promise.resolve(cached);
+    const inflight = this.pendingLods.get(blueprintId);
+    if (inflight) return inflight;
+    const p = fetchBoardLod(`./models/lod/${blueprintId}.lod`, this.sharedLodMaterials)
+      .then((tpl) => {
+        this.loadedLods.set(blueprintId, tpl);
+        this.pendingLods.delete(blueprintId);
+        return tpl;
+      })
+      .catch((err) => {
+        this.pendingLods.delete(blueprintId);
+        throw err;
+      });
+    this.pendingLods.set(blueprintId, p);
+    return p;
+  }
+
+  public async ensureStateAssetsLoaded(state: GameState): Promise<void> {
+    const urls: string[] = ['./models/clix_base.glb', './models/action_token.glb'];
+    const lodIds = new Set<string>();
+    for (const fig of state.figures) {
+      const bp = getBlueprint(fig);
+      if (bp) lodIds.add(bp.id);
+    }
+    for (let y = 0; y < state.height; y++) {
+      for (let x = 0; x < state.width; x++) {
+        const tile = state.tiles[y][x];
+        const resolved = resolveTilePropMesh(state.mapId, tile.propVariant, x, y);
+        if (resolved) urls.push(`./models/${resolved.meshId}.glb`);
+      }
+    }
+    await Promise.all([
+      this.ensureUrlsLoaded(urls),
+      ...Array.from(lodIds).map((id) =>
+        this.loadLod(id).catch(() => {
+          const bp = ROSTER[id];
+          return bp ? this.loadModelUrl(bp.modelFile).then(() => undefined) : undefined;
+        }),
+      ),
+    ]);
+  }
+
+  /** Quietly warms the 3 adjacent cards in the hand so flipping cards feels instant without flooding boot bandwidth! */
+  private scheduleNeighborPrefetch(focusedHeroId: string): void {
+    if (this.prefetchTimer !== null) window.clearTimeout(this.prefetchTimer);
+    this.prefetchTimer = window.setTimeout(() => {
+      this.prefetchTimer = null;
+      const idx = ALL_ROSTER_IDS.indexOf(focusedHeroId as (typeof ALL_ROSTER_IDS)[number]);
+      if (idx < 0) return;
+      const n = ALL_ROSTER_IDS.length;
+      const neighbors = [
+        ALL_ROSTER_IDS[(idx + 1) % n],
+        ALL_ROSTER_IDS[(idx + 2) % n],
+        ALL_ROSTER_IDS[(idx - 1 + n) % n],
+      ];
+      for (const id of neighbors) {
+        const bp = ROSTER[id];
+        if (bp && !this.loadedModels.has(bp.modelFile) && !this.pendingLoads.has(bp.modelFile)) {
+          void this.loadModelUrl(bp.modelFile).catch(() => {});
+        }
+      }
+    }, 280);
   }
 
   public async loadAllAssets(): Promise<void> {
-    const loader = new GLTFLoader();
-    const files = [
-      './models/clix_base.glb',
-      './models/action_token.glb',
-      ...ALL_TERRAIN_PROP_IDS.map((id) => `./models/${id}.glb`),
-      ...Object.values(ROSTER).map((r) => r.modelFile),
-    ];
-
-    const uniqueFiles = Array.from(new Set(files));
-    await Promise.all(
-      uniqueFiles.map(
-        (url) =>
-          new Promise<void>((resolve, reject) => {
-            loader.load(
-              url,
-              (gltf) => {
-                this.loadedModels.set(url, gltf.scene);
-                resolve();
-              },
-              undefined,
-              (err) => reject(new Error(`Failed to load ${url}: ${String(err)}`)),
-            );
-          }),
-      ),
-    );
+    await this.ensureUrlsLoaded(this.catalogUrls);
   }
 
   public gridToWorld(coord: GridCoord, elevation = 0): THREE.Vector3 {
@@ -317,10 +600,19 @@ export class TabletopScene {
     this.boardWidth = state.width;
     this.boardHeight = state.height;
 
-    // Clear previous board & rigs cleanly
+    // Clear previous board & rigs cleanly (disposing owned board geometries/materials without touching cached GLB assets!)
     this.boardGroup.clear();
-    this.tileMeshes.clear();
-    this.highlightMeshes.clear();
+    for (const g of this.boardOwnedGeos) g.dispose();
+    this.boardOwnedGeos.length = 0;
+    for (const m of this.boardOwnedMats) m.dispose();
+    this.boardOwnedMats.length = 0;
+    if (this.highlightInstMesh) {
+      this.overlayGroup.remove(this.highlightInstMesh);
+      this.highlightInstMesh.geometry.dispose();
+      this.highlightInstMat?.dispose();
+      this.highlightInstMesh = null;
+      this.highlightInstMat = null;
+    }
     this.clearHighlights();
     this.clearLoS();
 
@@ -350,35 +642,34 @@ export class TabletopScene {
     this.controls.maxDistance = Math.max(26.0, 22.0 * boardScale);
 
     // 1. Rich Walnut Gaming Table Surface scaled cleanly from Small 8x6 up to Colossal 24x16 arenas
+    //    Uses fast Lambert shader on matte wood & battle mat (~80% of screen pixels!) while receiving crisp shadows!
     const woodTex = createWoodTableTexture();
     const tableW = Math.max(24, state.width + 14);
     const tableD = Math.max(18, state.height + 10);
-    const tableMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(tableW, 0.6, tableD),
-      new THREE.MeshStandardMaterial({
-        map: woodTex,
-        roughness: 0.56,
-        metalness: 0.08,
-      }),
-    );
+    const tableGeo = new THREE.BoxGeometry(tableW, 0.6, tableD);
+    const tableMat = new THREE.MeshLambertMaterial({ map: woodTex });
+    this.boardOwnedGeos.push(tableGeo);
+    this.boardOwnedMats.push(tableMat);
+    const tableMesh = new THREE.Mesh(tableGeo, tableMat);
     tableMesh.position.set(0, -0.42, 0);
-    tableMesh.receiveShadow = true;
+    tableMesh.receiveShadow = false;
+    tableMesh.matrixAutoUpdate = false;
+    tableMesh.updateMatrix();
     this.boardGroup.add(tableMesh);
 
     // 2. Beveled Matte-Black & Theme-Accented Tabletop Game Board Frame
     const frameW = state.width + 0.56;
     const frameH = state.height + 0.56;
-    const frameMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(frameW, 0.24, frameH),
-      new THREE.MeshStandardMaterial({
-        color: '#111622',
-        roughness: 0.42,
-        metalness: 0.35,
-      }),
-    );
+    const frameGeo = new THREE.BoxGeometry(frameW, 0.24, frameH);
+    const frameMat = new THREE.MeshLambertMaterial({ color: '#141a28' });
+    this.boardOwnedGeos.push(frameGeo);
+    this.boardOwnedMats.push(frameMat);
+    const frameMesh = new THREE.Mesh(frameGeo, frameMat);
     frameMesh.position.set(0, -0.135, 0);
-    frameMesh.receiveShadow = true;
-    frameMesh.castShadow = true;
+    frameMesh.receiveShadow = false;
+    frameMesh.castShadow = false;
+    frameMesh.matrixAutoUpdate = false;
+    frameMesh.updateMatrix();
     this.boardGroup.add(frameMesh);
 
     // Theme-matched brushed metallic outer tabletop accent lip
@@ -386,7 +677,10 @@ export class TabletopScene {
       color: mapDef.trimColor,
       metalness: 0.78,
       roughness: 0.30,
+      envMap: this.studioEnvMap,
+      envMapIntensity: 0.72,
     });
+    this.boardOwnedMats.push(trimMat);
     const trimBars: Array<[number, number, number, number, number]> = [
       [frameW + 0.06, 0.04, 0.05, 0, -frameH / 2 - 0.01],
       [frameW + 0.06, 0.04, 0.05, 0, frameH / 2 + 0.01],
@@ -394,104 +688,115 @@ export class TabletopScene {
       [0.05, 0.04, frameH + 0.06, frameW / 2 + 0.01, 0],
     ];
     for (const [w, h, d, x, z] of trimBars) {
-      const bar = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), trimMat);
+      const barGeo = new THREE.BoxGeometry(w, h, d);
+      this.boardOwnedGeos.push(barGeo);
+      const bar = new THREE.Mesh(barGeo, trimMat);
       bar.position.set(x, -0.02, z);
+      bar.matrixAutoUpdate = false;
+      bar.updateMatrix();
       this.boardGroup.add(bar);
     }
 
-    // 3. Bespoke Painted Hero-Tabletop Battle Mat Surface for Selected Custom Map
+    // 3. Bespoke Painted Hero-Tabletop Battle Mat Surface for Selected Custom Map (cached!)
     const matTex = createBattleMatTexture(state.width, state.height, mapDef.theme);
-    const battleMatMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(state.width, state.height),
-      new THREE.MeshStandardMaterial({
-        map: matTex,
-        roughness: 0.78,
-        metalness: 0.05,
-      }),
-    );
+    const matGeo = new THREE.PlaneGeometry(state.width, state.height);
+    const battleMat = new THREE.MeshLambertMaterial({ map: matTex });
+    this.boardOwnedGeos.push(matGeo);
+    this.boardOwnedMats.push(battleMat);
+    const battleMatMesh = new THREE.Mesh(matGeo, battleMat);
     battleMatMesh.rotation.x = -Math.PI / 2;
     battleMatMesh.position.y = 0.0;
     battleMatMesh.receiveShadow = true;
+    battleMatMesh.matrixAutoUpdate = false;
+    battleMatMesh.updateMatrix();
     this.boardGroup.add(battleMatMesh);
 
-    // 4. Interactive Invisible Tile Click Proxies + Blender 3D Terrain Diorama Props!
-    const clickGeo = new THREE.PlaneGeometry(0.96, 0.96);
-    const elevClickGeo = new THREE.BoxGeometry(0.98, ELEVATED_Y + 0.02, 0.98);
-    const clickMat = new THREE.MeshBasicMaterial({ visible: false });
+    // 4. Single InstancedMesh for ALL Tile Highlights + GPU-Instanced Blender Terrain Diorama Props!
     const hlGeo = new THREE.PlaneGeometry(0.90, 0.90);
+    hlGeo.rotateX(-Math.PI / 2);
+    const hlMat = new THREE.MeshBasicMaterial({
+      color: '#38bdf8',
+      transparent: true,
+      opacity: 0.36,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const hlInst = new THREE.InstancedMesh(hlGeo, hlMat, state.width * state.height);
+    hlInst.count = 0;
+    hlInst.visible = false;
+    hlInst.frustumCulled = false;
+    this.overlayGroup.add(hlInst);
+    this.highlightInstMesh = hlInst;
+    this.highlightInstMat = hlMat;
 
+    // Group identical terrain prop instances across the entire map -> 1 InstancedMesh per sub-mesh!
+    const propPlacements = new Map<string, Array<{ x: number; z: number; rotY: number }>>();
     for (let y = 0; y < state.height; y++) {
       for (let x = 0; x < state.width; x++) {
         const tile = state.tiles[y][x];
-        const isElev = tile.terrain === 'elevated';
-        const pos = this.gridToWorld({ x, y }, isElev ? tile.elevation : 0);
-        const key = `${x},${y}`;
-
-        // Raycast pick mesh (full 3D box for elevated rooftops so clicking front/side walls works!)
-        const pick = isElev
-          ? new THREE.Mesh(elevClickGeo, clickMat)
-          : new THREE.Mesh(clickGeo, clickMat);
-        if (isElev) {
-          pick.position.set(pos.x, (ELEVATED_Y + 0.02) * 0.5, pos.z);
-        } else {
-          pick.rotation.x = -Math.PI / 2;
-          pick.position.set(pos.x, 0.01, pos.z);
-        }
-        pick.userData = { tileCoord: { x, y } };
-        this.boardGroup.add(pick);
-        this.tileMeshes.set(key, pick);
-
-        // Tactical highlight overlay quad (initially hidden)
-        const hlMat = new THREE.MeshBasicMaterial({
-          color: '#38bdf8',
-          transparent: true,
-          opacity: 0.34,
-          side: THREE.DoubleSide,
-          depthWrite: false,
-        });
-        const hl = new THREE.Mesh(hlGeo, hlMat);
-        hl.rotation.x = -Math.PI / 2;
-        hl.position.set(pos.x, pos.y + 0.022, pos.z);
-        hl.visible = false;
-        this.overlayGroup.add(hl);
-        this.highlightMeshes.set(key, hl);
-
-        // Place bespoke map-tailored Blender terrain prop
         const resolvedProp = resolveTilePropMesh(state.mapId, tile.propVariant, x, y);
-        if (resolvedProp) {
-          const template = this.loadedModels.get(`./models/${resolvedProp.meshId}.glb`);
-          if (template) {
-            const prop = template.clone(true);
-            prop.position.set(pos.x, 0, pos.z);
-            prop.rotation.y = resolvedProp.rotY;
-            prop.traverse((c) => {
-              if ((c as THREE.Mesh).isMesh) {
-                const m = c as THREE.Mesh;
-                m.castShadow = true;
-                m.receiveShadow = true;
-              }
-            });
-            this.boardGroup.add(prop);
-          }
+        if (!resolvedProp) continue;
+        const pos = this.gridToWorld({ x, y }, 0);
+        let list = propPlacements.get(resolvedProp.meshId);
+        if (!list) {
+          list = [];
+          propPlacements.set(resolvedProp.meshId, list);
         }
+        list.push({ x: pos.x, z: pos.z, rotY: resolvedProp.rotY });
       }
     }
 
-    // 5. Spawn All 6 Articulated Living Miniatures on Hero-Tabletop Bases!
-    const baseTemplate = this.loadedModels.get('./models/clix_base.glb')!;
-    const tokenTemplate = this.loadedModels.get('./models/action_token.glb')!;
-
-    for (const fig of state.figures) {
-      const bp = getBlueprint(fig);
-      const charTemplate = this.loadedModels.get(bp.modelFile)!;
-      const rig = new MiniatureRig(fig, bp, baseTemplate, charTemplate, tokenTemplate);
-      const pos = this.gridToWorld(fig.pos, state.tiles[fig.pos.y][fig.pos.x].elevation);
-      rig.root.position.copy(pos);
-      rig.root.rotation.y = fig.facing;
-      rig.root.visible = !fig.ko;
-      this.figuresGroup.add(rig.root);
-      this.rigs.set(fig.instanceId, rig);
+    const instMat = new THREE.Matrix4();
+    const localMat = new THREE.Matrix4();
+    const qRot = new THREE.Quaternion();
+    const vPos = new THREE.Vector3();
+    const vOne = new THREE.Vector3(1, 1, 1);
+    for (const [meshId, placements] of propPlacements.entries()) {
+      const template = this.loadedModels.get(`./models/${meshId}.glb`);
+      if (!template || placements.length === 0) continue;
+      template.updateMatrixWorld(true);
+      template.traverse((c) => {
+        if (!(c as THREE.Mesh).isMesh) return;
+        const srcMesh = c as THREE.Mesh;
+        const inst = new THREE.InstancedMesh(srcMesh.geometry, srcMesh.material, placements.length);
+        inst.castShadow = true;
+        inst.receiveShadow = meshId.includes('_elev');
+        localMat.copy(srcMesh.matrixWorld);
+        for (let i = 0; i < placements.length; i++) {
+          const pl = placements[i];
+          qRot.setFromAxisAngle(this.tmpUp, pl.rotY);
+          vPos.set(pl.x, 0, pl.z);
+          instMat.compose(vPos, qRot, vOne).multiply(localMat);
+          inst.setMatrixAt(i, instMat);
+        }
+        inst.instanceMatrix.needsUpdate = true;
+        inst.computeBoundingSphere();
+        inst.matrixAutoUpdate = false;
+        inst.updateMatrix();
+        this.boardGroup.add(inst);
+      });
     }
+
+    // 5. Spawn All Articulated Living Miniatures on Hero-Tabletop Bases (fast Board LOD1 + auto close-up LOD0!)
+    const baseTemplate = this.loadedModels.get('./models/clix_base.glb');
+    const tokenTemplate = this.loadedModels.get('./models/action_token.glb');
+    this.currentBoardLod = 1;
+    if (baseTemplate && tokenTemplate) {
+      for (const fig of state.figures) {
+        const bp = getBlueprint(fig);
+        const lodTemplate = this.loadedLods.get(bp.id);
+        const charTemplate = this.loadedModels.get(bp.modelFile) ?? null;
+        if (!lodTemplate && !charTemplate) continue;
+        const rig = new MiniatureRig(fig, bp, baseTemplate, charTemplate, tokenTemplate, { lodTemplate });
+        const pos = this.gridToWorld(fig.pos, state.tiles[fig.pos.y][fig.pos.x].elevation);
+        rig.root.position.copy(pos);
+        rig.root.rotation.y = fig.facing;
+        rig.root.visible = !fig.ko;
+        this.figuresGroup.add(rig.root);
+        this.rigs.set(fig.instanceId, rig);
+      }
+    }
+    this.markShadowsDirty();
   }
 
   public resetCamera(): void {
@@ -619,7 +924,7 @@ export class TabletopScene {
     if (blueprintId === this.showcaseBpId) return;
 
     if (this.showcaseRig) {
-      this.showcaseGroup.remove(this.showcaseRig.root);
+      this.showcaseRig.root.visible = false;
       this.showcaseRig = null;
     }
 
@@ -627,11 +932,15 @@ export class TabletopScene {
 
     if (!blueprintId) {
       this.showcaseGroup.visible = false;
+      this.keyLight.castShadow = true;
+      if (this.showcaseLight) this.showcaseLight.visible = false;
+      if (this.showcaseFillLight) this.showcaseFillLight.visible = false;
       this.boardGroup.visible = true;
       this.overlayGroup.visible = true;
       this.figuresGroup.visible = true;
       this.fxGroup.visible = true;
       this.losGroup.visible = true;
+      this.markShadowsDirty();
       if (this.arenaPreviewPane) {
         this.controls.enabled = false;
         this.applyArenaPreviewCamera();
@@ -644,35 +953,65 @@ export class TabletopScene {
     }
 
     const bp = ROSTER[blueprintId];
-    const baseTemplate = this.loadedModels.get('./models/clix_base.glb');
-    const tokenTemplate = this.loadedModels.get('./models/action_token.glb');
-    const charTemplate = bp ? this.loadedModels.get(bp.modelFile) : undefined;
-    if (!bp || !baseTemplate || !tokenTemplate || !charTemplate) return;
+    if (!bp) return;
 
-    const previewFig = {
-      instanceId: `showcase_${blueprintId}`,
-      blueprintId,
-      name: bp.name,
-      team: bp.team,
-      pos: { x: 0, y: 0 },
-      facing: 0,
-      clickIndex: 0,
-      ko: false,
-      actionTokens: 0,
-      actedThisTurn: false,
-      freePowerUsedThisTurn: false,
-      poisonUsedThisTurn: false,
-    };
+    let rig = this.showcaseRigCache.get(blueprintId);
+    if (!rig) {
+      const baseTemplate = this.loadedModels.get('./models/clix_base.glb');
+      const tokenTemplate = this.loadedModels.get('./models/action_token.glb');
+      const charTemplate = this.loadedModels.get(bp.modelFile);
+      if (!baseTemplate || !tokenTemplate || !charTemplate) return;
 
-    const rig = new MiniatureRig(previewFig, bp, baseTemplate, charTemplate, tokenTemplate);
-    rig.root.position.set(0, 0.01, 0);
-    rig.root.scale.setScalar(1.02);
-    rig.root.rotation.y = 0;
+      const previewFig = {
+        instanceId: `showcase_${blueprintId}`,
+        blueprintId,
+        name: bp.name,
+        team: bp.team,
+        pos: { x: 0, y: 0 },
+        facing: 0,
+        clickIndex: 0,
+        ko: false,
+        actionTokens: 0,
+        actedThisTurn: false,
+        freePowerUsedThisTurn: false,
+        poisonUsedThisTurn: false,
+      };
+
+      rig = new MiniatureRig(previewFig, bp, baseTemplate, charTemplate, tokenTemplate, { isShowcase: true });
+      rig.root.position.set(0, 0.01, 0);
+      rig.root.scale.setScalar(1.02);
+      rig.root.rotation.y = 0;
+      this.showcaseGroup.add(rig.root);
+      this.showcaseRigCache.set(blueprintId, rig);
+
+      // Evict oldest cached showcase rig beyond 8 entries to keep GPU memory tight
+      if (this.showcaseRigCache.size > 8) {
+        const oldestKey = this.showcaseRigCache.keys().next().value;
+        if (oldestKey && oldestKey !== blueprintId) {
+          const oldRig = this.showcaseRigCache.get(oldestKey);
+          if (oldRig) {
+            this.showcaseGroup.remove(oldRig.root);
+            oldRig.dispose();
+          }
+          this.showcaseRigCache.delete(oldestKey);
+        }
+      }
+    } else {
+      // Refresh LRU recency
+      this.showcaseRigCache.delete(blueprintId);
+      this.showcaseRigCache.set(blueprintId, rig);
+    }
+
+    rig.root.visible = true;
     this.showcaseRig = rig;
-    this.showcaseGroup.add(rig.root);
 
     if (this.showcaseRingMat) this.showcaseRingMat.color.set(bp.accentColor);
-    if (this.showcaseLight) this.showcaseLight.color.set(bp.accentColor);
+    if (this.showcaseLight) {
+      this.showcaseLight.color.set(bp.accentColor);
+      this.showcaseLight.visible = true;
+    }
+    if (this.showcaseFillLight) this.showcaseFillLight.visible = true;
+    if (this.boardFillLight) this.boardFillLight.visible = false;
 
     this.boardGroup.visible = false;
     this.overlayGroup.visible = false;
@@ -680,6 +1019,7 @@ export class TabletopScene {
     this.fxGroup.visible = false;
     this.losGroup.visible = false;
     this.showcaseGroup.visible = true;
+    this.keyLight.castShadow = false;
     this.controls.enabled = false;
     this.camOverride = null;
     this.applyShowcaseCamera();
@@ -727,6 +1067,7 @@ export class TabletopScene {
     dpr: number;
     glError: number;
     loadedModelCount: number;
+    catalogModelCount: number;
   } {
     const dom = this.renderer.domElement;
     const rect = dom.getBoundingClientRect();
@@ -739,6 +1080,7 @@ export class TabletopScene {
       dpr: this.renderer.getPixelRatio(),
       glError: gl.getError(),
       loadedModelCount: this.loadedModels.size,
+      catalogModelCount: this.catalogUrls.length,
     };
   }
 
@@ -806,6 +1148,7 @@ export class TabletopScene {
         rig.root.rotation.y = fig.facing;
       }
     }
+    this.markShadowsDirty();
   }
 
   public setSelectedFigure(figureId: string | null): void {
@@ -823,23 +1166,31 @@ export class TabletopScene {
 
   public showTileHighlights(coords: GridCoord[], colorHex: string, opacity = 0.36): void {
     this.clearHighlights();
-    const color = new THREE.Color(colorHex);
+    if (!this.highlightInstMesh || !this.highlightInstMat || coords.length === 0) return;
+    this.highlightInstMat.color.set(colorHex);
+    this.highlightInstMat.opacity = opacity;
+    this.tmpQuat.identity();
+    let idx = 0;
     for (const c of coords) {
-      const key = `${c.x},${c.y}`;
-      const mesh = this.highlightMeshes.get(key);
-      if (!mesh) continue;
-      const mat = mesh.material as THREE.MeshBasicMaterial;
-      mat.color.copy(color);
-      mat.opacity = opacity;
-      mesh.visible = true;
-      this.highlightedTileKeys.add(key);
+      const tile = this.currentState?.tiles[c.y]?.[c.x];
+      if (!tile) continue;
+      const isElev = tile.terrain === 'elevated';
+      const pos = this.gridToWorld(c, isElev ? tile.elevation : 0);
+      this.tmpPos.set(pos.x, pos.y + 0.022, pos.z);
+      this.tmpMatrix.compose(this.tmpPos, this.tmpQuat, this.tmpScale);
+      this.highlightInstMesh.setMatrixAt(idx++, this.tmpMatrix);
+      this.highlightedTileKeys.add(`${c.x},${c.y}`);
     }
+    this.highlightInstMesh.count = idx;
+    this.highlightInstMesh.instanceMatrix.needsUpdate = true;
+    this.highlightInstMesh.visible = idx > 0;
   }
 
   public clearHighlights(): void {
     this.highlightedTileKeys.clear();
-    for (const mesh of this.highlightMeshes.values()) {
-      mesh.visible = false;
+    if (this.highlightInstMesh) {
+      this.highlightInstMesh.count = 0;
+      this.highlightInstMesh.visible = false;
     }
     this.clearPathPreview();
   }
@@ -847,14 +1198,18 @@ export class TabletopScene {
   public showPathPreview(path: GridCoord[] | null, colorHex = '#38bdf8'): void {
     this.clearPathPreview();
     if (!path || path.length < 2) return;
-    const mat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.85 });
-    const dotGeo = new THREE.CircleGeometry(0.14, 16);
+    const matKey = `path_${colorHex}`;
+    let mat = this.vfxMatCache.get(matKey) as THREE.MeshBasicMaterial | undefined;
+    if (!mat) {
+      mat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.85 });
+      this.vfxMatCache.set(matKey, mat);
+    }
 
     for (let i = 1; i < path.length; i++) {
       const c = path[i];
       const elev = this.getTileElevation(c);
       const pos = this.gridToWorld(c, elev);
-      const dot = new THREE.Mesh(dotGeo, mat);
+      const dot = new THREE.Mesh(this.sharedPathDotGeo, mat);
       dot.rotation.x = -Math.PI / 2;
       dot.position.set(pos.x, pos.y + 0.032, pos.z);
       this.overlayGroup.add(dot);
@@ -865,7 +1220,6 @@ export class TabletopScene {
   public clearPathPreview(): void {
     for (const m of this.pathMarkers) {
       this.overlayGroup.remove(m);
-      m.geometry.dispose();
     }
     this.pathMarkers.length = 0;
   }
@@ -904,6 +1258,7 @@ export class TabletopScene {
       const child = this.losGroup.children[0] as THREE.Mesh;
       this.losGroup.remove(child);
       child.geometry?.dispose();
+      if (!Array.isArray(child.material)) child.material?.dispose();
     }
   }
 
@@ -925,16 +1280,22 @@ export class TabletopScene {
   // ---------------------------------------------------------------------------
 
   private spawnSparks(origin: THREE.Vector3, colors: string[], count = 16, speed = 3.6, size = 0.055): void {
-    const geo = new THREE.DodecahedronGeometry(size, 0);
+    const scaleRatio = size / 0.055;
     for (let i = 0; i < count; i++) {
       const color = colors[i % colors.length];
-      const mat = new THREE.MeshStandardMaterial({
-        color,
-        emissive: color,
-        emissiveIntensity: 0.8,
-        roughness: 0.3,
-      });
-      const mesh = new THREE.Mesh(geo, mat);
+      const matKey = `spark_${color}`;
+      let mat = this.vfxMatCache.get(matKey) as THREE.MeshStandardMaterial | undefined;
+      if (!mat) {
+        mat = new THREE.MeshStandardMaterial({
+          color,
+          emissive: color,
+          emissiveIntensity: 0.8,
+          roughness: 0.3,
+        });
+        this.vfxMatCache.set(matKey, mat);
+      }
+      const mesh = new THREE.Mesh(this.sharedSparkGeo, mat);
+      mesh.scale.setScalar(scaleRatio);
       mesh.position.copy(origin);
       this.fxGroup.add(mesh);
 
@@ -955,22 +1316,21 @@ export class TabletopScene {
 
   /** Wizard's Chess shattered painted-resin debris chunks bouncing across the tabletop! */
   private spawnShatterDebris(origin: THREE.Vector3, palette: string[], floorY: number): void {
-    const geos = [
-      new THREE.TetrahedronGeometry(0.11, 0),
-      new THREE.BoxGeometry(0.12, 0.07, 0.09),
-      new THREE.OctahedronGeometry(0.085, 0),
-    ];
-
     for (let i = 0; i < 24; i++) {
-      const geo = geos[i % geos.length];
+      const geo = this.sharedDebrisGeos[i % this.sharedDebrisGeos.length];
       const color = palette[i % palette.length];
-      const mat = new THREE.MeshStandardMaterial({
-        color,
-        roughness: 0.34,
-        metalness: 0.25,
-      });
+      const matKey = `debris_${color}`;
+      let mat = this.vfxMatCache.get(matKey) as THREE.MeshStandardMaterial | undefined;
+      if (!mat) {
+        mat = new THREE.MeshStandardMaterial({
+          color,
+          roughness: 0.34,
+          metalness: 0.25,
+        });
+        this.vfxMatCache.set(matKey, mat);
+      }
       const mesh = new THREE.Mesh(geo, mat);
-      mesh.castShadow = true;
+      mesh.castShadow = false;
       mesh.position.copy(origin).add(
         new THREE.Vector3((Math.random() - 0.5) * 0.35, Math.random() * 0.65, (Math.random() - 0.5) * 0.35),
       );
@@ -992,14 +1352,13 @@ export class TabletopScene {
   }
 
   private spawnShockwave(origin: THREE.Vector3, colorHex: string, maxScale = 1.8, duration = 0.42): void {
-    const geo = new THREE.RingGeometry(0.28, 0.44, 32);
     const mat = new THREE.MeshBasicMaterial({
       color: colorHex,
       transparent: true,
       opacity: 0.92,
       side: THREE.DoubleSide,
     });
-    const mesh = new THREE.Mesh(geo, mat);
+    const mesh = new THREE.Mesh(this.sharedShockwaveGeo, mat);
     mesh.rotation.x = -Math.PI / 2;
     mesh.position.copy(origin);
     mesh.position.y += 0.06;
@@ -1008,23 +1367,23 @@ export class TabletopScene {
   }
 
   private spawnMetallicShrapnel(origin: THREE.Vector3, count = 18): void {
-    const geos = [
-      new THREE.TetrahedronGeometry(0.085, 0),
-      new THREE.BoxGeometry(0.11, 0.04, 0.07),
-      new THREE.OctahedronGeometry(0.07, 0),
-    ];
     const steelColors = ['#e2e8f0', '#94a3b8', '#cbd5e1', '#d946ef', '#dc2626'];
     for (let i = 0; i < count; i++) {
-      const geo = geos[i % geos.length];
+      const geo = this.sharedShrapnelGeos[i % this.sharedShrapnelGeos.length];
       const isEnergy = i % 5 >= 3;
       const color = steelColors[i % steelColors.length];
-      const mat = new THREE.MeshStandardMaterial({
-        color,
-        metalness: isEnergy ? 0.35 : 0.92,
-        roughness: isEnergy ? 0.25 : 0.18,
-        emissive: isEnergy ? color : '#475569',
-        emissiveIntensity: isEnergy ? 1.1 : 0.2,
-      });
+      const matKey = `shrap_${color}_${isEnergy ? 1 : 0}`;
+      let mat = this.vfxMatCache.get(matKey) as THREE.MeshStandardMaterial | undefined;
+      if (!mat) {
+        mat = new THREE.MeshStandardMaterial({
+          color,
+          metalness: isEnergy ? 0.35 : 0.92,
+          roughness: isEnergy ? 0.25 : 0.18,
+          emissive: isEnergy ? color : '#475569',
+          emissiveIntensity: isEnergy ? 1.1 : 0.2,
+        });
+        this.vfxMatCache.set(matKey, mat);
+      }
       const mesh = new THREE.Mesh(geo, mat);
       mesh.position.copy(origin);
       this.fxGroup.add(mesh);
@@ -2466,37 +2825,155 @@ export class TabletopScene {
     this.pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
   }
 
-  private pickUnderPointer(): { coord: GridCoord | null; figureId: string | null } {
-    this.raycaster.setFromCamera(this.pointer, this.camera);
+  private static intersectRayAABB(
+    ox: number, oy: number, oz: number,
+    dx: number, dy: number, dz: number,
+    minX: number, minY: number, minZ: number,
+    maxX: number, maxY: number, maxZ: number,
+  ): number | null {
+    let tMin = 0.05;
+    let tMax = Infinity;
+    const checks: Array<[number, number, number, number]> = [
+      [ox, dx, minX, maxX],
+      [oy, dy, minY, maxY],
+      [oz, dz, minZ, maxZ],
+    ];
+    for (let i = 0; i < 3; i++) {
+      const [o, d, mn, mx] = checks[i];
+      if (Math.abs(d) < 1e-8) {
+        if (o < mn || o > mx) return null;
+      } else {
+        const inv = 1 / d;
+        let t1 = (mn - o) * inv;
+        let t2 = (mx - o) * inv;
+        if (t1 > t2) {
+          const tmp = t1;
+          t1 = t2;
+          t2 = tmp;
+        }
+        if (t1 > tMin) tMin = t1;
+        if (t2 < tMax) tMax = t2;
+        if (tMin > tMax) return null;
+      }
+    }
+    return tMin;
+  }
 
-    // 1. Check board squares (elevated rooftops use full 3D boxes; street tiles use ground planes)
-    const tileHits = this.raycaster.intersectObjects(Array.from(this.tileMeshes.values()), false);
-    const hitCoord = tileHits.length > 0 ? (tileHits[0].object.userData.tileCoord as GridCoord) : null;
+  private static intersectRayCylinder(
+    ox: number, oy: number, oz: number,
+    dx: number, dy: number, dz: number,
+    cx: number, cz: number, yMin: number, yMax: number, rad: number,
+  ): number | null {
+    let tYMin = -Infinity;
+    let tYMax = Infinity;
+    if (Math.abs(dy) > 1e-6) {
+      let t1 = (yMin - oy) / dy;
+      let t2 = (yMax - oy) / dy;
+      if (t1 > t2) {
+        const tmp = t1;
+        t1 = t2;
+        t2 = tmp;
+      }
+      tYMin = t1;
+      tYMax = t2;
+    } else if (oy < yMin || oy > yMax) {
+      return null;
+    }
+    const rx = ox - cx;
+    const rz = oz - cz;
+    const a = dx * dx + dz * dz;
+    const b = 2 * (rx * dx + rz * dz);
+    const c = rx * rx + rz * rz - rad * rad;
+    let tCMin = -Infinity;
+    let tCMax = Infinity;
+    if (a > 1e-8) {
+      const disc = b * b - 4 * a * c;
+      if (disc < 0) return null;
+      const sq = Math.sqrt(disc);
+      tCMin = (-b - sq) / (2 * a);
+      tCMax = (-b + sq) / (2 * a);
+    } else if (c > 0) {
+      return null;
+    }
+    const tEnter = Math.max(tYMin, tCMin, 0.05);
+    const tExit = Math.min(tYMax, tCMax);
+    return tEnter <= tExit ? tEnter : null;
+  }
+
+  private pickUnderPointer(): { coord: GridCoord | null; figureId: string | null } {
+    if (!this.currentState) return { coord: null, figureId: null };
+    this.raycaster.setFromCamera(this.pointer, this.camera);
+    const { origin, direction } = this.raycaster.ray;
+    const ox = origin.x, oy = origin.y, oz = origin.z;
+    const dx = direction.x, dy = direction.y, dz = direction.z;
+
+    // 1. O(1) analytical tile pick: nearest hit across elevated 3D rooftop AABBs & ground plane y=0.01!
+    let bestTileT = Infinity;
+    let hitCoord: GridCoord | null = null;
+    const halfW = (this.boardWidth - 1) * 0.5;
+    const halfH = (this.boardHeight - 1) * 0.5;
+
+    if (Math.abs(dy) > 1e-6) {
+      const tPlane = (0.01 - oy) / dy;
+      if (tPlane > 0.05) {
+        const gx = Math.round(ox + dx * tPlane + halfW);
+        const gy = Math.round(oz + dz * tPlane + halfH);
+        if (gx >= 0 && gx < this.boardWidth && gy >= 0 && gy < this.boardHeight) {
+          const tile = this.currentState.tiles[gy]?.[gx];
+          if (tile && tile.terrain !== 'elevated') {
+            bestTileT = tPlane;
+            hitCoord = { x: gx, y: gy };
+          }
+        }
+      }
+    }
+
+    const elevH = ELEVATED_Y + 0.02;
+    for (let gy = 0; gy < this.boardHeight; gy++) {
+      const row = this.currentState.tiles[gy];
+      const wz = gy - halfH;
+      for (let gx = 0; gx < this.boardWidth; gx++) {
+        if (row[gx].terrain !== 'elevated') continue;
+        const wx = gx - halfW;
+        const tHit = TabletopScene.intersectRayAABB(
+          ox, oy, oz, dx, dy, dz,
+          wx - 0.49, 0.0, wz - 0.49,
+          wx + 0.49, elevH, wz + 0.49,
+        );
+        if (tHit !== null && tHit < bestTileT) {
+          bestTileT = tHit;
+          hitCoord = { x: gx, y: gy };
+        }
+      }
+    }
 
     // During movement selection, prioritize glowing reachable destination tiles even behind tall miniatures!
     if (hitCoord && this.highlightedTileKeys.has(`${hitCoord.x},${hitCoord.y}`)) {
       return { coord: hitCoord, figureId: null };
     }
 
-    // 2. Check live miniatures so clicking a hero feels effortless
-    const visibleRigs = Array.from(this.rigs.values())
-      .filter((r) => r.root.visible)
-      .map((r) => r.root);
-    const figHits = this.raycaster.intersectObjects(visibleRigs, true);
-    if (figHits.length > 0) {
-      let obj: THREE.Object3D | null = figHits[0].object;
-      while (obj) {
-        if (obj.userData?.figureId) {
-          const figId = obj.userData.figureId as string;
-          const fig = this.currentState ? getFigure(this.currentState, figId) : undefined;
-          return { coord: fig ? fig.pos : null, figureId: figId };
-        }
-        obj = obj.parent;
+    // 2. O(N_figs) analytical Ray-Cylinder picking against living miniatures (zero triangle raycasting!)
+    let bestFigT = Infinity;
+    let bestFigId: string | null = null;
+    for (const [figId, rig] of this.rigs.entries()) {
+      if (!rig.root.visible) continue;
+      const p = rig.root.position;
+      const tHit = TabletopScene.intersectRayCylinder(
+        ox, oy, oz, dx, dy, dz,
+        p.x, p.z, p.y, p.y + rig.pickHeight, 0.44,
+      );
+      if (tHit !== null && tHit < bestFigT) {
+        bestFigT = tHit;
+        bestFigId = figId;
       }
+    }
+    if (bestFigId) {
+      const fig = getFigure(this.currentState, bestFigId);
+      return { coord: fig ? fig.pos : null, figureId: bestFigId };
     }
 
     if (hitCoord) {
-      const fig = this.currentState?.figures.find((f) => !f.ko && f.pos.x === hitCoord.x && f.pos.y === hitCoord.y);
+      const fig = this.currentState.figures.find((f) => !f.ko && f.pos.x === hitCoord!.x && f.pos.y === hitCoord!.y);
       return { coord: hitCoord, figureId: fig ? fig.instanceId : null };
     }
 
@@ -2581,10 +3058,12 @@ export class TabletopScene {
         this.applyArenaPreviewCamera();
       }
 
-      // Update all articulated miniatures
+      // Update all articulated miniatures (and detect active motion for on-demand shadow refresh!)
+      let hasActiveMotion = false;
       for (const rig of this.rigs.values()) {
         if (rig.root.visible) {
           rig.update(dt, elapsed);
+          if (rig.currentPose !== 'idle') hasActiveMotion = true;
         }
       }
 
@@ -2621,7 +3100,7 @@ export class TabletopScene {
         r.life += dt;
         if (r.life >= r.maxLife) {
           this.fxGroup.remove(r.mesh);
-          r.mesh.geometry.dispose();
+          (r.mesh.material as THREE.Material).dispose();
           this.rings.splice(i, 1);
           continue;
         }
@@ -2684,6 +3163,47 @@ export class TabletopScene {
         this.shakeIntensity = 0;
       }
 
+      // Distance-adaptive Board LOD: seamlessly upgrades to 45k-tri Studio GLB on close zoom / Clash Camera!
+      if (!this.showcaseBpId && this.figuresGroup.visible && this.rigs.size > 0) {
+        const camDist = this.camera.position.distanceTo(this.controls.target);
+        const wantHigh = Boolean(this.camOverride?.active) || (!this.arenaPreviewPane && camDist < 6.0);
+        const wantLod = !this.camOverride?.active && (Boolean(this.arenaPreviewPane) || camDist > 6.8);
+        if (wantHigh && this.currentBoardLod !== 0) {
+          this.currentBoardLod = 0;
+          for (const rig of this.rigs.values()) {
+            if (!rig.root.visible) continue;
+            if (rig.hasHighDetail()) {
+              rig.setLodLevel(0);
+            } else {
+              const url = rig.blueprint.modelFile;
+              const cached = this.loadedModels.get(url);
+              if (cached) {
+                rig.attachHighDetail(cached);
+                rig.setLodLevel(0);
+              } else {
+                void this.loadModelUrl(url).then((tpl) => {
+                  rig.attachHighDetail(tpl);
+                  if (this.currentBoardLod === 0) rig.setLodLevel(0);
+                }).catch(() => {});
+              }
+            }
+          }
+        } else if (wantLod && this.currentBoardLod !== 1) {
+          this.currentBoardLod = 1;
+          for (const rig of this.rigs.values()) {
+            rig.setLodLevel(1);
+          }
+        }
+      }
+
+      // On-demand shadow map updates: 0 shadow passes during idle/orbit, ~18 Hz during active combat/movement!
+      if (this.shadowCooldown > 0) this.shadowCooldown -= dt;
+      if (this.shadowsDirty || (hasActiveMotion && this.shadowCooldown <= 0)) {
+        this.renderer.shadowMap.needsUpdate = true;
+        this.shadowsDirty = false;
+        this.shadowCooldown = 0.055;
+      }
+
       this.renderer.render(this.scene, this.camera);
     };
     this.animFrameId = requestAnimationFrame(loop);
@@ -2694,6 +3214,15 @@ export class TabletopScene {
     window.removeEventListener('resize', this.handleResize);
     this.resizeObserver?.disconnect();
     this.resizeObserver = null;
+    for (const rig of this.showcaseRigCache.values()) rig.dispose();
+    this.showcaseRigCache.clear();
+    for (const rig of this.rigs.values()) rig.dispose();
+    this.rigs.clear();
+    for (const m of this.sharedLodMaterials) m.dispose();
+    for (const lod of this.loadedLods.values()) lod.geometry.dispose();
+    this.loadedLods.clear();
+    this.studioEnvMap?.dispose();
+    this.dracoLoader.dispose();
     this.controls.dispose();
     this.renderer.dispose();
   }

@@ -785,7 +785,10 @@ async function runDesktopSuite(browser, baseUrl) {
     );
     await waitFrames(page, 10);
     const vp = await page.evaluate(() => window.__CLIX_QA__.getViewport());
-    assert(vp.loadedModelCount === 73, `Expected 73 loaded GLB models (31 heroes + 2 tabletop + 40 bespoke map terrain props), got ${vp.loadedModelCount}`);
+    assert(
+      (vp.catalogModelCount ?? vp.loadedModelCount) === 73 && vp.loadedModelCount >= 3,
+      `Expected 73 catalog GLB models with lazy boot (>=3 loaded immediately), got catalog=${vp.catalogModelCount}, loaded=${vp.loadedModelCount}`,
+    );
     assert(vp.glError === 0, `WebGL error on desktop boot: ${vp.glError}`);
 
     // Verify Screen 1: 3D rotating showcase above cards + squad bar moved BELOW cards at the bottom!

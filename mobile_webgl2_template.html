@@ -106,7 +106,7 @@
   <!-- PRE-GAME HERO-TABLETOP STUDIO (2-Screen Flow: 1. Hand-of-Cards Hero Draft -> 2. Arena Selection!) -->
   <div id="start-modal" class="fixed inset-0 flex flex-col justify-between pointer-events-none z-50">
     <!-- Top Studio Header -->
-    <div class="pointer-events-auto shrink-0 bg-[var(--card)]/92 backdrop-blur-md border-b border-[var(--border)] px-2 py-1.5 flex items-center justify-between gap-1.5">
+    <div class="pointer-events-auto shrink-0 bg-[var(--card)]/96 border-b border-[var(--border)] px-2 py-1.5 flex items-center justify-between gap-1.5">
       <div class="flex items-center gap-1.5 min-w-0">
         <div class="flex flex-col leading-none">
           <h1 class="text-xs font-black tracking-tight whitespace-nowrap leading-none">HERO <span class="text-[var(--warning)]">TABLETOP</span></h1>
@@ -135,7 +135,7 @@
       </div>
 
       <!-- Bottom Interactive Draft Dock: Cards FIRST, Squad Bar BELOW Cards at the Bottom! -->
-      <div id="m-hero-dock" class="pointer-events-auto shrink-0 bg-[var(--card)]/96 backdrop-blur-md border-t border-[var(--border)] px-2.5 pt-2 pb-2 space-y-1.5 max-h-[66dvh] overflow-y-auto no-scrollbar">
+      <div id="m-hero-dock" class="pointer-events-auto shrink-0 bg-[var(--card)]/97 border-t border-[var(--border)] px-2.5 pt-2 pb-2 space-y-1.5 max-h-[66dvh] overflow-y-auto no-scrollbar">
         <!-- Center Spotlight Hero-Tabletop Character Card (Stats + Full Abilities & Descriptions!) -->
         <div id="m-spotlight-card" class="rounded-xl border-2 border-[var(--warning)] bg-[var(--background)] overflow-hidden shadow-xl"></div>
 
@@ -196,7 +196,7 @@
         <!-- Right: Big Picture of the Currently Selected Map -->
         <section id="m-arena-preview-col" class="flex-1 min-w-0 flex flex-col gap-1.5 min-h-0 pointer-events-none">
           <!-- Selected Arena Title & Tagline Card -->
-          <div class="pointer-events-auto shrink-0 rounded-2xl bg-[var(--card)]/88 backdrop-blur-md border border-[var(--border)] px-2.5 py-2 space-y-0.5">
+          <div class="pointer-events-auto shrink-0 rounded-2xl bg-[var(--card)]/95 border border-[var(--border)] px-2.5 py-2 space-y-0.5">
             <div class="flex items-center justify-between gap-1">
               <span id="mobile-map-meta" class="text-xs font-black text-[var(--foreground)] truncate">Downtown Manhattan</span>
               <span id="mobile-map-size-badge" class="shrink-0 px-1.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--warning)] text-xs font-extrabold">10×8</span>
@@ -211,7 +211,7 @@
           </div>
 
           <!-- Crisp Overhead Tactical Map Picture -->
-          <div class="pointer-events-auto shrink-0 rounded-2xl bg-[var(--card)]/92 backdrop-blur-md border border-[var(--border)] p-2 flex flex-col items-center gap-1">
+          <div class="pointer-events-auto shrink-0 rounded-2xl bg-[var(--card)]/96 border border-[var(--border)] p-2 flex flex-col items-center gap-1">
             <canvas id="m-arena-blueprint" width="212" height="122" class="w-full max-w-[212px] h-auto rounded-lg border border-[var(--border)]"></canvas>
             <div class="flex items-center justify-center gap-2.5 text-xs text-[var(--muted-foreground)] font-semibold">
               <span><span class="inline-block w-2 h-2 rounded-sm bg-[#f59e0b] mr-1"></span>Elev</span>
@@ -223,7 +223,7 @@
       </div>
 
       <!-- Bottom Launch Dock -->
-      <div class="pointer-events-auto shrink-0 bg-[var(--card)]/96 backdrop-blur-md border-t border-[var(--border)] px-2.5 py-2 space-y-1.5">
+      <div class="pointer-events-auto shrink-0 bg-[var(--card)]/97 border-t border-[var(--border)] px-2.5 py-2 space-y-1.5">
         <div id="m-arena-matchup" class="text-xs font-bold text-center text-[var(--foreground)] truncate"></div>
         <div class="grid grid-cols-2 gap-1.5">
           <button id="btn-play-ai" class="py-2 px-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-extrabold text-xs flex flex-col items-center leading-tight active:scale-95 transition">
@@ -240,7 +240,7 @@
   </div>
 
   <!-- IN-GAME FULL HERO-TABLETOP CHARACTER CARD MODAL (Inspect ANY Hero — Yours OR Enemy!) -->
-  <div id="m-hero-card-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-2.5 z-50">
+  <div id="m-hero-card-modal" class="hidden fixed inset-0 bg-black/82 flex items-center justify-center p-2.5 z-50">
     <div class="w-full max-w-md max-h-[90dvh] flex flex-col bg-[var(--card)] border-2 border-[var(--warning)] rounded-2xl shadow-2xl overflow-hidden">
       <div class="shrink-0 flex items-center justify-between gap-2 px-3 py-2 bg-[var(--secondary)] border-b border-[var(--border)]">
         <span class="text-xs font-black tracking-wider uppercase text-[var(--warning)]">Hero-Tabletop Character Cards</span>
@@ -252,7 +252,7 @@
   </div>
 
   <!-- VICTORY MODAL -->
-  <div id="victory-modal" class="hidden fixed inset-0 bg-black/72 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+  <div id="victory-modal" class="hidden fixed inset-0 bg-black/82 flex items-center justify-center p-4 z-50">
     <div class="w-full max-w-sm bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 shadow-2xl text-center space-y-3">
       <div class="text-xs font-extrabold tracking-widest uppercase text-[var(--muted-foreground)]">300pt Skirmish Complete</div>
       <h2 id="victory-title" class="text-2xl font-black">AVENGERS ASSEMBLE!</h2>
@@ -1943,7 +1943,8 @@
   const octx = overlayCanvas.getContext('2d');
   const calloutsLayer = document.getElementById('callouts-layer');
 
-  const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
+  const useMsaa = (window.devicePixelRatio || 1) < 1.75;
+  const gl = canvas.getContext('webgl2', { antialias: useMsaa, alpha: false, powerPreference: 'high-performance' });
   if (!gl) {
     const msg = document.createElement('div');
     msg.className = 'absolute inset-0 flex items-center justify-center p-6 text-center text-sm font-bold text-[var(--foreground)]';
@@ -2123,33 +2124,10 @@
 
   // -------------------------------------------------------------------------
   // SHADER PROGRAM 2: Hardware PBR-Style Sculpted Hero-Tabletop Miniature Shader
+  // Optimized branching: skips reflect/envRefl/softbox/Hfill/Hrim on matte resin (80%+ of pixels!)
   // Per-vertex matType: 0=satin resin, 1=metallic, 2=wet glossy, 3=emissive, 4=translucent
   // -------------------------------------------------------------------------
-  const meshProg = createProgram(
-    `#version 300 es
-    precision highp float;
-    layout(location = 0) in vec3 aPos;
-    layout(location = 1) in vec3 aNorm;
-    layout(location = 2) in vec4 aColor;
-
-    uniform mat4 uModel;
-    uniform mat4 uViewProj;
-    uniform mat3 uNormalMat;
-
-    out vec3 vWorldPos;
-    out vec3 vNormal;
-    out vec3 vColor;
-    flat out int vMatId;
-
-    void main() {
-      vec4 wp = uModel * vec4(aPos, 1.0);
-      vWorldPos = wp.xyz;
-      vNormal = normalize(uNormalMat * aNorm);
-      vColor = aColor.rgb / 255.0;
-      vMatId = int(aColor.a + 0.5);
-      gl_Position = uViewProj * wp;
-    }`,
-    `#version 300 es
+  const MESH_FS_SRC = `#version 300 es
     precision highp float;
     in vec3 vWorldPos;
     in vec3 vNormal;
@@ -2167,38 +2145,20 @@
 
     out vec4 fragColor;
 
+    const vec3 LKEY  = vec3(-0.354705, 0.827645, 0.433528);
+    const vec3 LFILL = vec3(0.688191, 0.364336, 0.627468);
+    const vec3 LRIM  = vec3(0.320989, 0.561731, -0.762349);
+    const vec3 KEY_COL  = vec3(1.0, 0.96, 0.90);
+    const vec3 FILL_COL = vec3(0.72, 0.84, 1.0);
+    const vec3 RIM_COL  = vec3(0.58, 0.80, 1.0);
+
     void main() {
       vec3 N = normalize(vNormal);
       if (!gl_FrontFacing) N = -N;
       vec3 V = normalize(uCamPos - vWorldPos);
-      vec3 R = reflect(-V, N);
-      vec3 Lkey = normalize(vec3(-0.36, 0.84, 0.44));
-      vec3 Lfill = normalize(vec3(0.68, 0.36, 0.62));
-      vec3 Lrim = normalize(vec3(0.32, 0.56, -0.76));
-      vec3 Hkey = normalize(Lkey + V);
-      vec3 Hfill = normalize(Lfill + V);
-      vec3 Hrim = normalize(Lrim + V);
 
       float ndv = max(dot(N, V), 0.0);
-      float ndlKey = max(dot(N, Lkey), 0.0);
-      float wrapKey = clamp((dot(N, Lkey) + 0.18) / 1.18, 0.0, 1.0);
-      float wrapFill = clamp((dot(N, Lfill) + 0.25) / 1.25, 0.0, 1.0);
-      float ndlRim = max(dot(N, Lrim), 0.0);
-      float ndhKey = max(dot(N, Hkey), 0.0);
-      float ndhFill = max(dot(N, Hfill), 0.0);
-      float ndhRim = max(dot(N, Hrim), 0.0);
-      float fresnel = pow(1.0 - ndv, 3.0);
-
-      // Virtual Studio RoomEnvironment Softbox Reflection along R
-      float skyT = clamp(R.y * 0.5 + 0.5, 0.0, 1.0);
-      vec3 envRefl = mix(vec3(0.14, 0.13, 0.16), vec3(0.46, 0.54, 0.68), smoothstep(0.12, 0.92, skyT));
-      float softbox = smoothstep(0.55, 0.92, max(dot(R, Lkey), 0.0)) * 0.72
-                    + smoothstep(0.62, 0.94, max(dot(R, Lfill), 0.0)) * 0.34;
-      envRefl += vec3(1.0, 0.97, 0.92) * softbox;
-
-      vec3 keyCol = vec3(1.0, 0.96, 0.90);
-      vec3 fillCol = vec3(0.72, 0.84, 1.0);
-      vec3 rimCol = vec3(0.58, 0.80, 1.0);
+      float wrapKey = clamp((dot(N, LKEY) + 0.18) * 0.847458, 0.0, 1.0);
       vec3 baseCol = vColor * uTint;
 
       // Smart Hero-Tabletop base TeamRing & FrontArrow recoloring without darkening charcoal plastic
@@ -2209,55 +2169,103 @@
       }
 
       int matId = vMatId;
-      vec3 col;
 
       if (uPass == 1 || matId == 4) {
         // 4: Translucent Hero-Tabletop Effect Stand (Jet Plume, Magneto Vortex, Web-line, Doom Magic)
         float shimmer = 0.94 + 0.06 * sin(uTime * 6.5 + vWorldPos.y * 10.0);
         float edgeGlow = pow(1.0 - ndv, 1.85);
-        col = baseCol * (0.90 + wrapKey * 0.38) * shimmer + mix(baseCol, vec3(1.0), 0.42) * edgeGlow * 0.72;
+        vec3 col = baseCol * (0.90 + wrapKey * 0.38) * shimmer + mix(baseCol, vec3(1.0), 0.42) * edgeGlow * 0.72;
         col = mix(col, vec3(1.0), uFlash * 0.85);
         float outA = clamp((0.50 + edgeGlow * 0.32) * uAlpha, 0.14, 0.90);
         fragColor = vec4(col, outA);
         return;
-      } else if (matId == 3) {
+      }
+
+      float invNdv = 1.0 - ndv;
+      float fresnel = invNdv * invNdv * invNdv;
+      vec3 col;
+
+      if (matId == 3) {
         // 3: Glowing Emissive (Eyes, Arc Reactor, Infinity Stones, Mjolnir Lightning, Mystic Energy)
         float pulse = 0.96 + 0.04 * sin(uTime * 5.2 + vWorldPos.y * 4.5);
         col = baseCol * 1.24 * pulse + mix(baseCol, vec3(1.0), 0.45) * fresnel * 0.20;
-      } else if (matId == 1) {
-        // 1: Metallic Armor (Iron Man, Thor helm/Mjolnir, Doom steel, Thanos Gauntlet, Magneto steel)
-        vec3 hemi = mix(vec3(0.18, 0.16, 0.18), vec3(0.42, 0.48, 0.58), N.y * 0.5 + 0.5) * uAmbientBoost;
-        vec3 diff = baseCol * (hemi * 0.62 + keyCol * wrapKey * 0.78 + fillCol * wrapFill * 0.24 + rimCol * ndlRim * 0.28);
-        vec3 metalTint = mix(baseCol, vec3(1.0, 0.98, 0.94), 0.34);
-        vec3 spec = metalTint * pow(ndhKey, 38.0) * 0.92 + fillCol * pow(ndhFill, 20.0) * 0.22 + rimCol * pow(ndhRim, 22.0) * 0.32;
-        vec3 ibl = envRefl * mix(baseCol * 1.15, vec3(0.88, 0.93, 1.0), fresnel * 0.55) * 0.46;
-        col = diff + spec + ibl;
-      } else if (matId == 2) {
-        // 2: Wet Glossy Symbiote & Enamel (Venom obsidian-indigo + clearcoat studio speculars)
-        vec3 hemi = mix(vec3(0.10, 0.12, 0.18), vec3(0.28, 0.36, 0.50), N.y * 0.5 + 0.5) * uAmbientBoost;
-        vec3 diff = baseCol * (hemi * 0.80 + keyCol * wrapKey * 0.86 + fillCol * wrapFill * 0.24 + rimCol * ndlRim * 0.34);
-        vec3 spec = vec3(0.92, 0.96, 1.0) * pow(ndhKey, 52.0) * 0.88 + fillCol * pow(ndhFill, 28.0) * 0.20 + rimCol * pow(ndhRim, 28.0) * 0.36;
-        vec3 wetIbl = envRefl * (0.14 + 0.38 * fresnel) * vec3(0.66, 0.82, 1.0);
-        col = diff + spec + wetIbl;
-      } else {
-        // 0: Matte-Satin Painted Collectible Resin (soft wrap-diffuse + warm/cool studio bounce, zero greasy plastic glare!)
+      } else if (matId == 0) {
+        // 0: Matte-Satin Painted Collectible Resin (fast path: zero reflect/envRefl/softbox/Hfill/Hrim!)
+        float wrapFill = clamp((dot(N, LFILL) + 0.25) * 0.8, 0.0, 1.0);
+        float ndlRim = max(dot(N, LRIM), 0.0);
+        float ndhKey = max(dot(N, normalize(LKEY + V)), 0.0);
         vec3 hemi = mix(vec3(0.24, 0.20, 0.20), vec3(0.46, 0.50, 0.58), N.y * 0.5 + 0.5) * uAmbientBoost;
-        vec3 diff = baseCol * (hemi * 0.78 + keyCol * wrapKey * 0.86 + fillCol * wrapFill * 0.24 + rimCol * ndlRim * 0.20);
+        vec3 diff = baseCol * (hemi * 0.78 + KEY_COL * wrapKey * 0.86 + FILL_COL * wrapFill * 0.24 + RIM_COL * ndlRim * 0.20);
         vec3 spec = vec3(1.0, 0.98, 0.94) * pow(ndhKey, 18.0) * 0.07;
         vec3 comicRim = vec3(0.62, 0.80, 1.0) * fresnel * 0.09;
         col = diff + spec + comicRim;
+      } else {
+        // 1: Metallic Armor & 2: Wet Glossy Symbiote (full Studio Softbox Reflection + 3-point speculars!)
+        float wrapFill = clamp((dot(N, LFILL) + 0.25) * 0.8, 0.0, 1.0);
+        float ndlRim = max(dot(N, LRIM), 0.0);
+        float ndhKey = max(dot(N, normalize(LKEY + V)), 0.0);
+        float ndhFill = max(dot(N, normalize(LFILL + V)), 0.0);
+        float ndhRim = max(dot(N, normalize(LRIM + V)), 0.0);
+        vec3 R = reflect(-V, N);
+        float skyT = clamp(R.y * 0.5 + 0.5, 0.0, 1.0);
+        vec3 envRefl = mix(vec3(0.14, 0.13, 0.16), vec3(0.46, 0.54, 0.68), smoothstep(0.12, 0.92, skyT));
+        float softbox = smoothstep(0.55, 0.92, max(dot(R, LKEY), 0.0)) * 0.72
+                      + smoothstep(0.62, 0.94, max(dot(R, LFILL), 0.0)) * 0.34;
+        envRefl += vec3(1.0, 0.97, 0.92) * softbox;
+
+        if (matId == 1) {
+          vec3 hemi = mix(vec3(0.18, 0.16, 0.18), vec3(0.42, 0.48, 0.58), N.y * 0.5 + 0.5) * uAmbientBoost;
+          vec3 diff = baseCol * (hemi * 0.62 + KEY_COL * wrapKey * 0.78 + FILL_COL * wrapFill * 0.24 + RIM_COL * ndlRim * 0.28);
+          vec3 metalTint = mix(baseCol, vec3(1.0, 0.98, 0.94), 0.34);
+          vec3 spec = metalTint * pow(ndhKey, 38.0) * 0.92 + FILL_COL * pow(ndhFill, 20.0) * 0.22 + RIM_COL * pow(ndhRim, 22.0) * 0.32;
+          vec3 ibl = envRefl * mix(baseCol * 1.15, vec3(0.88, 0.93, 1.0), fresnel * 0.55) * 0.46;
+          col = diff + spec + ibl;
+        } else {
+          vec3 hemi = mix(vec3(0.10, 0.12, 0.18), vec3(0.28, 0.36, 0.50), N.y * 0.5 + 0.5) * uAmbientBoost;
+          vec3 diff = baseCol * (hemi * 0.80 + KEY_COL * wrapKey * 0.86 + FILL_COL * wrapFill * 0.24 + RIM_COL * ndlRim * 0.34);
+          vec3 spec = vec3(0.92, 0.96, 1.0) * pow(ndhKey, 52.0) * 0.88 + FILL_COL * pow(ndhFill, 28.0) * 0.20 + RIM_COL * pow(ndhRim, 28.0) * 0.36;
+          vec3 wetIbl = envRefl * (0.14 + 0.38 * fresnel) * vec3(0.66, 0.82, 1.0);
+          col = diff + spec + wetIbl;
+        }
       }
 
       col = mix(col, vec3(1.0, 0.98, 0.95), uFlash * 0.82);
-      // Gentle filmic shoulder roll-off preserves deep comic saturation without blowing out brights
       col = col / (vec3(1.0) + max(col - vec3(0.84), vec3(0.0)) * 0.52);
       fragColor = vec4(col, uAlpha);
-    }`
+    }`;
+
+  const meshProg = createProgram(
+    `#version 300 es
+    precision highp float;
+    layout(location = 0) in vec3 aPos;
+    layout(location = 1) in vec3 aNorm;
+    layout(location = 2) in vec4 aColor;
+
+    uniform mat4 uModel;
+    uniform mat4 uViewProj;
+    uniform mat3 uNormalMat;
+    uniform float uPosScale;
+
+    out vec3 vWorldPos;
+    out vec3 vNormal;
+    out vec3 vColor;
+    flat out int vMatId;
+
+    void main() {
+      vec4 wp = uModel * vec4(aPos * uPosScale, 1.0);
+      vWorldPos = wp.xyz;
+      vNormal = normalize(uNormalMat * aNorm);
+      vColor = aColor.rgb / 255.0;
+      vMatId = int(aColor.a + 0.5);
+      gl_Position = uViewProj * wp;
+    }`,
+    MESH_FS_SRC
   );
   const meshLoc = {
     uModel: gl.getUniformLocation(meshProg, 'uModel'),
     uViewProj: gl.getUniformLocation(meshProg, 'uViewProj'),
     uNormalMat: gl.getUniformLocation(meshProg, 'uNormalMat'),
+    uPosScale: gl.getUniformLocation(meshProg, 'uPosScale'),
     uCamPos: gl.getUniformLocation(meshProg, 'uCamPos'),
     uTint: gl.getUniformLocation(meshProg, 'uTint'),
     uTeamColor: gl.getUniformLocation(meshProg, 'uTeamColor'),
@@ -2267,6 +2275,97 @@
     uTime: gl.getUniformLocation(meshProg, 'uTime'),
     uAmbientBoost: gl.getUniformLocation(meshProg, 'uAmbientBoost'),
   };
+
+  // SHADER PROGRAM 2B & 3B: Compiled lazily on first board render (keeps Showcase boot snappy!)
+  let meshInstProg = null, meshInstLoc = null;
+  let hlInstProg = null, hlInstLoc = null;
+  function ensureBoardShaders() {
+    if (meshInstProg) return;
+    meshInstProg = createProgram(
+      `#version 300 es
+      precision highp float;
+      layout(location = 0) in vec3 aPos;
+      layout(location = 1) in vec3 aNorm;
+      layout(location = 2) in vec4 aColor;
+      layout(location = 3) in vec4 aInstPosRot;
+      layout(location = 4) in vec3 aInstTint;
+
+      uniform mat4 uViewProj;
+      uniform float uPosScale;
+
+      out vec3 vWorldPos;
+      out vec3 vNormal;
+      out vec3 vColor;
+      flat out int vMatId;
+
+      void main() {
+        float c = cos(aInstPosRot.w);
+        float s = sin(aInstPosRot.w);
+        vec3 lp = aPos * uPosScale;
+        vec3 wp = vec3(
+          lp.x * c + lp.z * s + aInstPosRot.x,
+          lp.y + aInstPosRot.y,
+          -lp.x * s + lp.z * c + aInstPosRot.z
+        );
+        vWorldPos = wp;
+        vNormal = normalize(vec3(
+          aNorm.x * c + aNorm.z * s,
+          aNorm.y,
+          -aNorm.x * s + aNorm.z * c
+        ));
+        vColor = (aColor.rgb / 255.0) * aInstTint;
+        vMatId = int(aColor.a + 0.5);
+        gl_Position = uViewProj * vec4(wp, 1.0);
+      }`,
+      MESH_FS_SRC
+    );
+    meshInstLoc = {
+      uViewProj: gl.getUniformLocation(meshInstProg, 'uViewProj'),
+      uPosScale: gl.getUniformLocation(meshInstProg, 'uPosScale'),
+      uCamPos: gl.getUniformLocation(meshInstProg, 'uCamPos'),
+      uTint: gl.getUniformLocation(meshInstProg, 'uTint'),
+      uTeamColor: gl.getUniformLocation(meshInstProg, 'uTeamColor'),
+      uFlash: gl.getUniformLocation(meshInstProg, 'uFlash'),
+      uAlpha: gl.getUniformLocation(meshInstProg, 'uAlpha'),
+      uPass: gl.getUniformLocation(meshInstProg, 'uPass'),
+      uTime: gl.getUniformLocation(meshInstProg, 'uTime'),
+      uAmbientBoost: gl.getUniformLocation(meshInstProg, 'uAmbientBoost'),
+    };
+    hlInstProg = createProgram(
+      `#version 300 es
+      precision highp float;
+      layout(location = 0) in vec3 aPos;
+      layout(location = 2) in vec2 aUv;
+      layout(location = 3) in vec3 aInstPos;
+
+      uniform mat4 uViewProj;
+      out vec2 vUv;
+      void main() {
+        vUv = aUv;
+        vec3 wp = vec3(aPos.x * 0.92 + aInstPos.x, aInstPos.y, aPos.z * 0.92 + aInstPos.z);
+        gl_Position = uViewProj * vec4(wp, 1.0);
+      }`,
+      `#version 300 es
+      precision highp float;
+      in vec2 vUv;
+      uniform vec4 uColor;
+      uniform float uTime;
+      out vec4 fragColor;
+      void main() {
+        vec2 edge = min(vUv, 1.0 - vUv);
+        float e = min(edge.x, edge.y);
+        float border = 1.0 - smoothstep(0.035, 0.085, e);
+        float pulse = 0.88 + 0.12 * sin(uTime * 4.5);
+        float a = (0.28 + border * 0.56) * uColor.a * pulse;
+        fragColor = vec4(uColor.rgb * (1.0 + border * 0.35), clamp(a, 0.0, 0.92));
+      }`
+    );
+    hlInstLoc = {
+      uViewProj: gl.getUniformLocation(hlInstProg, 'uViewProj'),
+      uColor: gl.getUniformLocation(hlInstProg, 'uColor'),
+      uTime: gl.getUniformLocation(hlInstProg, 'uTime'),
+    };
+  }
 
   // -------------------------------------------------------------------------
   // SHADER PROGRAM 3: Textured Manhattan Battle Map, Walnut Tabletop, Shadows & Halos
@@ -2307,15 +2406,16 @@
 
     out vec4 fragColor;
 
+    const vec3 LKEY_TEX = vec3(-0.371784, 0.831622, 0.410919);
+
     void main() {
       if (uMode == 0) {
         // Textured Lit Surface (Manhattan Battle Mat & Walnut Tabletop)
         vec3 texCol = texture(uTex, vUv).rgb * uColor.rgb;
         vec3 N = normalize(vNormal);
-        vec3 Lkey = normalize(vec3(-0.38, 0.85, 0.42));
         vec3 V = normalize(uCamPos - vWorldPos);
-        vec3 H = normalize(Lkey + V);
-        float ndl = max(dot(N, Lkey), 0.0);
+        vec3 H = normalize(LKEY_TEX + V);
+        float ndl = max(dot(N, LKEY_TEX), 0.0);
         float spec = pow(max(dot(N, H), 0.0), 22.0) * 0.10;
         // Overhead warm tabletop lamp pool vignette
         float distSq = dot(vWorldPos.xz, vWorldPos.xz);
@@ -2369,7 +2469,7 @@
   };
 
   // -------------------------------------------------------------------------
-  // GPU Mesh Creation & Binary Baked Blender Mesh Decoder
+  // GPU Mesh Creation & Zero-Copy MTH2+GZIP Lazy Blender Mesh Loader
   // -------------------------------------------------------------------------
   function createGpuMesh(name, positions, normals, colorsRGBA, rawIndices) {
     const vCount = Math.floor(positions.length / 3);
@@ -2427,98 +2527,156 @@
     gl.bindVertexArray(null);
 
     return {
-      name, vao, vCount, iCount: sortedIndices.length, tCount: Math.floor(sortedIndices.length / 3),
+      name, vao, posBuf, normBuf, colBuf, idxBuf, interleavedVbo: null,
+      posScale: 1.0,
+      vCount, iCount: sortedIndices.length, tCount: Math.floor(sortedIndices.length / 3),
       opaqueCount: opIdx.length,
       transOffsetBytes: opIdx.length * 2,
       transCount: trIdx.length,
       minY: isFinite(minY) ? minY : 0,
       maxY: isFinite(maxY) ? maxY : 1.0,
       maxR: maxR || 0.4,
+      instVao: null, instBuf: null, instCap: 0,
     };
   }
 
-  function decodeBakedMeshes(b64) {
-    const binStr = atob(b64);
-    const bytes = new Uint8Array(binStr.length);
-    for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
-    const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let bakedRawBytes = null;
+  let bakedReady = false;
+  const meshTable = new Map();
+  const meshes = new Map();
 
-    let off = 0;
-    const meshCount = dv.getUint16(off, true); off += 2;
-    const map = new Map();
+  function uploadInterleavedMesh(entry) {
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
 
-    for (let m = 0; m < meshCount; m++) {
-      const nameLen = dv.getUint8(off); off += 1;
-      let name = '';
-      for (let i = 0; i < nameLen; i++) name += String.fromCharCode(dv.getUint8(off + i));
-      off += nameLen;
+    const vbo = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      bakedRawBytes.subarray(entry.vertByteOff, entry.vertByteOff + entry.vCount * 16),
+      gl.STATIC_DRAW
+    );
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.SHORT, false, 16, 0);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 3, gl.BYTE, true, 16, 8);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, false, 16, 12);
 
-      const vCount = dv.getUint32(off, true); off += 4;
-      const iCount = dv.getUint32(off, true); off += 4;
+    const ic = entry.opaqueCount + entry.transCount;
+    const idxBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
+    gl.bufferData(
+      gl.ELEMENT_ARRAY_BUFFER,
+      bakedRawBytes.subarray(entry.idxByteOff, entry.idxByteOff + ic * 2),
+      gl.STATIC_DRAW
+    );
+    gl.bindVertexArray(null);
 
-      const positions = new Float32Array(vCount * 3);
-      for (let i = 0; i < vCount * 3; i++) {
-        positions[i] = dv.getInt16(off, true) / 1000.0;
-        off += 2;
-      }
+    return {
+      name: entry.name, vao, interleavedVbo: vbo, idxBuf,
+      posBuf: null, normBuf: null, colBuf: null,
+      posScale: 0.001,
+      vCount: entry.vCount, iCount: ic, tCount: Math.floor(ic / 3),
+      opaqueCount: entry.opaqueCount,
+      transOffsetBytes: entry.opaqueCount * 2,
+      transCount: entry.transCount,
+      minY: entry.minY, maxY: entry.maxY, maxR: entry.maxR,
+      instVao: null, instBuf: null, instCap: 0,
+    };
+  }
 
-      // Auto-center & fit every hero/villain diorama plinth cleanly inside TeamRing (r <= 0.344)
-      // so the 360° Oreo collector base collar & combat dials are 100% unobstructed from every angle!
-      if (name.startsWith('hero_') || name.startsWith('villain_')) {
-        let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
-        for (let i = 0; i < vCount; i++) {
-          const x = positions[i * 3], y = positions[i * 3 + 1], z = positions[i * 3 + 2];
-          if (y < 0.14) {
-            if (x < minX) minX = x;
-            if (x > maxX) maxX = x;
-            if (z < minZ) minZ = z;
-            if (z > maxZ) maxZ = z;
-          }
-        }
-        if (Number.isFinite(minX)) {
-          const cx = (minX + maxX) * 0.5;
-          const cz = (minZ + maxZ) * 0.5;
-          let rLow = 0;
-          for (let i = 0; i < vCount; i++) {
-            const y = positions[i * 3 + 1];
-            if (y < 0.14) {
-              const r = Math.hypot(positions[i * 3] - cx, positions[i * 3 + 2] - cz);
-              if (r > rLow) rLow = r;
-            }
-          }
-          const fitScale = rLow > 0.344 ? (0.344 / rLow) : 1.0;
-          for (let i = 0; i < vCount; i++) {
-            positions[i * 3]     = (positions[i * 3] - cx) * fitScale;
-            positions[i * 3 + 1] = positions[i * 3 + 1] * fitScale;
-            positions[i * 3 + 2] = (positions[i * 3 + 2] - cz) * fitScale;
-          }
-        }
-      }
-
-      const normals = new Float32Array(vCount * 3);
-      for (let i = 0; i < vCount; i++) {
-        let nx = dv.getInt8(off) / 127.0;
-        let ny = dv.getInt8(off + 1) / 127.0;
-        let nz = dv.getInt8(off + 2) / 127.0;
-        off += 3;
-        const nl = Math.hypot(nx, ny, nz);
-        if (nl > 1e-4) { nx /= nl; ny /= nl; nz /= nl; } else { nx = 0; ny = 1; nz = 0; }
-        normals[i * 3] = nx; normals[i * 3 + 1] = ny; normals[i * 3 + 2] = nz;
-      }
-
-      const colors = new Uint8Array(vCount * 4);
-      colors.set(bytes.subarray(off, off + vCount * 4));
-      off += vCount * 4;
-
-      const indices = new Uint16Array(iCount);
-      for (let i = 0; i < iCount; i++) {
-        indices[i] = dv.getUint16(off, true);
-        off += 2;
-      }
-
-      map.set(name, createGpuMesh(name, positions, normals, colors, indices));
+  function ensureMeshInstVao(mesh) {
+    if (mesh.instVao) return mesh;
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    if (mesh.interleavedVbo) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, mesh.interleavedVbo);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.SHORT, false, 16, 0);
+      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.BYTE, true, 16, 8);
+      gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, false, 16, 12);
+    } else {
+      gl.bindBuffer(gl.ARRAY_BUFFER, mesh.posBuf);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, mesh.normBuf);
+      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, mesh.colBuf);
+      gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, false, 0, 0);
     }
-    return map;
+    const instBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
+    gl.enableVertexAttribArray(3);
+    gl.vertexAttribPointer(3, 4, gl.FLOAT, false, 28, 0);
+    gl.vertexAttribDivisor(3, 1);
+    gl.enableVertexAttribArray(4);
+    gl.vertexAttribPointer(4, 3, gl.FLOAT, false, 28, 16);
+    gl.vertexAttribDivisor(4, 1);
+
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.idxBuf);
+    gl.bindVertexArray(null);
+    mesh.instVao = vao;
+    mesh.instBuf = instBuf;
+    return mesh;
+  }
+
+  function hasMesh(name) {
+    return meshes.has(name) || meshTable.has(name);
+  }
+
+  function getMesh(name) {
+    let m = meshes.get(name);
+    if (m) return m;
+    const entry = meshTable.get(name);
+    if (entry && bakedRawBytes) {
+      m = uploadInterleavedMesh(entry);
+      meshes.set(name, m);
+      return m;
+    }
+    m = buildFallbackMesh(name);
+    meshes.set(name, m);
+    return m;
+  }
+
+  async function initBakedPayloadAsync(b64) {
+    if (typeof b64 !== 'string' || b64.length <= 32 || b64.startsWith('__BAKED_')) return;
+    try {
+      const binStr = atob(b64);
+      const compressed = new Uint8Array(binStr.length);
+      for (let i = 0; i < binStr.length; i++) compressed[i] = binStr.charCodeAt(i);
+
+      let rawBytes = compressed;
+      if (compressed.length >= 2 && compressed[0] === 0x1f && compressed[1] === 0x8b && typeof DecompressionStream !== 'undefined') {
+        const stream = new Response(compressed).body.pipeThrough(new DecompressionStream('gzip'));
+        rawBytes = new Uint8Array(await new Response(stream).arrayBuffer());
+      }
+
+      const dv = new DataView(rawBytes.buffer, rawBytes.byteOffset, rawBytes.byteLength);
+      const magic = dv.getUint32(0, true);
+      if (magic !== 0x3248544d) throw new Error('Unknown baked mesh magic 0x' + magic.toString(16));
+      bakedRawBytes = rawBytes;
+      const meshCount = dv.getUint16(4, true);
+      let off = 8;
+      for (let i = 0; i < meshCount; i++) {
+        const nl = dv.getUint8(off++);
+        let name = '';
+        for (let j = 0; j < nl; j++) name += String.fromCharCode(dv.getUint8(off++));
+        const vCount = dv.getUint32(off, true); off += 4;
+        const opaqueCount = dv.getUint32(off, true); off += 4;
+        const transCount = dv.getUint32(off, true); off += 4;
+        const vertByteOff = dv.getUint32(off, true); off += 4;
+        const idxByteOff = dv.getUint32(off, true); off += 4;
+        const minY = dv.getFloat32(off, true); off += 4;
+        const maxY = dv.getFloat32(off, true); off += 4;
+        const maxR = dv.getFloat32(off, true); off += 4;
+        meshTable.set(name, { name, vCount, opaqueCount, transCount, vertByteOff, idxByteOff, minY, maxY, maxR });
+      }
+      // Warm ONLY the 3 meshes visible on Screen 1 Showcase (<1ms GPU upload!)
+      getMesh('clix_base');
+      getMesh('action_token');
+      if (showcaseBpId && meshTable.has(showcaseBpId)) getMesh(showcaseBpId);
+    } catch (err) {
+      console.warn('Baked mesh decode error, falling back to placeholders:', err);
+    }
   }
 
   // -------------------------------------------------------------------------
@@ -2671,28 +2829,7 @@
     return null;
   }
 
-  // Decode baked Blender meshes OR gracefully build fallback placeholders!
-  const meshes = new Map();
-  const REQUIRED_MESHES = [
-    'hero_spiderman', 'hero_ironman', 'hero_thor',
-    'hero_captain_america', 'hero_wolverine', 'hero_hulk',
-    'villain_doom', 'villain_magneto', 'villain_venom',
-    'villain_loki', 'villain_goblin', 'villain_thanos',
-    'clix_base', 'action_token',
-    ...ALL_TERRAIN_MESHES,
-  ];
-  const hasBaked = typeof BAKED_MESHES_B64 === 'string' && BAKED_MESHES_B64.length > 32 && !BAKED_MESHES_B64.startsWith('__BAKED_');
-  if (hasBaked) {
-    try {
-      const decoded = decodeBakedMeshes(BAKED_MESHES_B64);
-      for (const [k, v] of decoded.entries()) meshes.set(k, v);
-    } catch (err) {
-      console.warn('Baked mesh decode error, falling back to placeholders:', err);
-    }
-  }
-  for (const mName of REQUIRED_MESHES) {
-    if (!meshes.has(mName)) meshes.set(mName, buildFallbackMesh(mName));
-  }
+  // Lazy GPU mesh registry — meshes upload on-demand via getMesh() after async gzip TOC parse!
 
   // Dynamic per-map tabletop frame, battle mat plane & bespoke painted WebGL2 textures (cached per map!)
   function buildBoardFrameMesh(w, h, trimColor) {
@@ -2751,17 +2888,37 @@
       gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
       gl.enableVertexAttribArray(loc);
       gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+      return b;
     };
-    bindArr(0, pos, 3); bindArr(1, norm, 3); bindArr(2, uv, 2);
+    const posBuf = bindArr(0, pos, 3);
+    const normBuf = bindArr(1, norm, 3);
+    const uvBuf = bindArr(2, uv, 2);
     const ib = gl.createBuffer();
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
     gl.bindVertexArray(null);
-    return { vao, count: 6 };
+    return { vao, count: 6, posBuf, normBuf, uvBuf, idxBuf: ib };
   }
 
   const walnutTablePlane = createTexturedPlane(46, 36);
   const unitQuad = createTexturedPlane(1, 1);
+
+  // Instanced VAO for reachable tile highlight quads (1 draw call for up to 384+ tiles!)
+  const hlInstBuf = gl.createBuffer();
+  const hlInstVao = (() => {
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, unitQuad.posBuf);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, unitQuad.uvBuf);
+    gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, hlInstBuf);
+    gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 3, gl.FLOAT, false, 12, 0);
+    gl.vertexAttribDivisor(3, 1);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, unitQuad.idxBuf);
+    gl.bindVertexArray(null);
+    return vao;
+  })();
 
   // Full 360° Oreo Collector Base Collar matching clix_base.json (47.6° wide bevel + chrome front/rear bezels)
   const curvedDialStrip = (() => {
@@ -3237,9 +3394,9 @@
     gl.drawElements(gl.TRIANGLES, curvedDialStrip.count, gl.UNSIGNED_SHORT, 0);
   }
 
-  // Procedural High-Res Canvas Textures -> WebGL2 Mipmapped + Anisotropic Textures!
+  // Procedural High-Res Canvas Textures -> WebGL2 Mipmapped + 4x Anisotropic Textures!
   const anisoExt = gl.getExtension('EXT_texture_filter_anisotropic');
-  const maxAniso = anisoExt ? Math.min(8, gl.getParameter(anisoExt.MAX_TEXTURE_MAX_ANISOTROPY_EXT)) : 1;
+  const maxAniso = anisoExt ? Math.min(4, gl.getParameter(anisoExt.MAX_TEXTURE_MAX_ANISOTROPY_EXT)) : 1;
 
   function uploadCanvasTexture(srcCanvas, repeat = false) {
     const tex = gl.createTexture();
@@ -3591,7 +3748,9 @@
   let boardFrameMesh = null;
   let battleMatPlane = null;
   let battleMapTex = null;
+  let walnutTex = null;
   function loadMapGpuAssets(mapId) {
+    if (!walnutTex) walnutTex = createWalnutTexture();
     const mapDef = MAPS[mapId] || MAPS.manhattan;
     let entry = mapGpuCache.get(mapDef.id);
     if (!entry) {
@@ -3606,8 +3765,6 @@
     battleMatPlane = entry.plane;
     battleMapTex = entry.tex;
   }
-  loadMapGpuAssets(selectedMapId);
-  const walnutTex = createWalnutTexture();
 
   // =========================================================================
   // 5. CAMERA, PROJECTION, RAY-CYLINDER PICKING & GAME STATE
@@ -3664,11 +3821,58 @@
 
   let viewW = 1, viewH = 1, tanHalfFov = 0.384;
   let lastCssW = 0, lastCssH = 0, lastDpr = 0;
+  let cachedCanvasLeft = 0, cachedCanvasTop = 0;
+  let cachedHeroShiftY = -0.47;
+  let cachedArenaShiftX = 0, cachedArenaShiftY = 0, cachedArenaShiftValid = false;
+  let startModalVisible = true;
+  let reachableVersion = 0;
+  let hlCachedKey = '';
+  let hlCachedCount = 0;
+  let terrainCachedKey = '';
+  let terrainInstBatches = [];
+  let overlayVisible = false;
+  let lastOverlaySig = '';
+
   const projMat = new Float32Array(16);
   const viewMat = new Float32Array(16);
   const viewProjMat = new Float32Array(16);
+  const scProjScratch = new Float32Array(16);
+  const scViewScratch = new Float32Array(16);
+  const scVPScratch = new Float32Array(16);
+  const charMatScratch = new Float32Array(16);
+  const teamColorScratch = [0, 0, 0, 1];
+  const transMatPool = [];
+  let transPoolIdx = 0;
   let camEye = { x: 0, y: 8, z: 10 };
   let camBasis = { xAxis: [1, 0, 0], yAxis: [0, 1, 0], zAxis: [0, 0, 1] };
+
+  function syncStageLayoutCache() {
+    const cRect = canvas.getBoundingClientRect();
+    cachedCanvasLeft = cRect.left;
+    cachedCanvasTop = cRect.top;
+    const isPortrait = viewH > viewW;
+    cachedHeroShiftY = isPortrait ? -0.47 : -0.32;
+    const mHeroStage = document.getElementById('m-3d-stage');
+    if (mHeroStage && cRect.height > 1) {
+      const sRect = mHeroStage.getBoundingClientRect();
+      if (sRect.height > 60) {
+        const cy = sRect.top - cRect.top + sRect.height * 0.48;
+        cachedHeroShiftY = -(1 - (cy / cRect.height) * 2);
+      }
+    }
+    cachedArenaShiftValid = false;
+    const arenaStage = document.getElementById('m-arena-preview-stage');
+    if (arenaStage && cRect.width > 1 && cRect.height > 1) {
+      const sRect = arenaStage.getBoundingClientRect();
+      if (sRect.width > 40 && sRect.height > 40) {
+        const cx = sRect.left - cRect.left + sRect.width * 0.5;
+        const cy = sRect.top - cRect.top + sRect.height * 0.52;
+        cachedArenaShiftX = -((cx / cRect.width) * 2 - 1);
+        cachedArenaShiftY = -(1 - (cy / cRect.height) * 2);
+        cachedArenaShiftValid = true;
+      }
+    }
+  }
 
   function updateCameraMatrices() {
     const cx = cam.tx + Math.sin(cam.yaw) * Math.cos(cam.pitch) * cam.dist;
@@ -3676,26 +3880,17 @@
     const cz = cam.tz + Math.cos(cam.yaw) * Math.cos(cam.pitch) * cam.dist;
     const sx = cam.shake > 0.002 ? (Math.random() - 0.5) * cam.shake : 0;
     const sy = cam.shake > 0.002 ? (Math.random() - 0.5) * cam.shake : 0;
-    camEye = { x: cx + sx, y: cy + sy, z: cz };
+    camEye.x = cx + sx; camEye.y = cy + sy; camEye.z = cz;
 
     const aspect = Math.max(0.25, viewW / Math.max(1, viewH));
     const fovy = (viewW < 520 ? 48 : 42) * (Math.PI / 180);
     tanHalfFov = Math.tan(fovy * 0.5);
 
     mat4Perspective(projMat, fovy, aspect, 0.12, 240.0);
-    // In Screen 2 Arena Selection, shift projection lens cleanly into the right-hand big map preview pane!
-    if (!started && mStageMode === 'arena' && !document.getElementById('start-modal').classList.contains('hidden')) {
-      const stageEl = document.getElementById('m-arena-preview-stage');
-      const cRect = canvas.getBoundingClientRect();
-      if (stageEl && cRect.width > 1 && cRect.height > 1) {
-        const sRect = stageEl.getBoundingClientRect();
-        if (sRect.width > 40 && sRect.height > 40) {
-          const cx = sRect.left - cRect.left + sRect.width * 0.5;
-          const cy = sRect.top - cRect.top + sRect.height * 0.52;
-          projMat[8] = -((cx / cRect.width) * 2 - 1);
-          projMat[9] = -(1 - (cy / cRect.height) * 2);
-        }
-      }
+    // In Screen 2 Arena Selection, shift projection lens cleanly using cached layout rect (zero per-frame reflow!)
+    if (!started && mStageMode === 'arena' && startModalVisible && cachedArenaShiftValid) {
+      projMat[8] = cachedArenaShiftX;
+      projMat[9] = cachedArenaShiftY;
     }
     camBasis = mat4LookAt(viewMat, camEye.x, camEye.y, camEye.z, cam.tx, cam.ty, cam.tz, 0, 1, 0);
     mat4Mul(viewProjMat, projMat, viewMat);
@@ -3827,7 +4022,7 @@
       if (f.ko) continue;
       const r = rigs.get(f.id);
       if (!r || !r.visible) continue;
-      const mesh = meshes.get(f.bpId);
+      const mesh = getMesh(f.bpId);
       const figH = 0.16 + (mesh ? Math.min(1.65, Math.max(0.95, mesh.maxY)) : 1.15);
       const t = intersectRayCylinder(ray, r.x, r.z, r.y, r.y + figH, 0.44);
       if (t !== null) {
@@ -3865,6 +4060,7 @@
     mat3NormalFromMat4(tmpNorm3, modelMat);
     gl.uniformMatrix4fv(meshLoc.uModel, false, modelMat);
     gl.uniformMatrix3fv(meshLoc.uNormalMat, false, tmpNorm3);
+    gl.uniform1f(meshLoc.uPosScale, mesh.posScale);
     gl.uniform3fv(meshLoc.uTint, tintRGB);
     gl.uniform4fv(meshLoc.uTeamColor, teamColorRGBA);
     gl.uniform1f(meshLoc.uFlash, flash);
@@ -3876,6 +4072,65 @@
     } else {
       gl.drawElements(gl.TRIANGLES, mesh.transCount, gl.UNSIGNED_SHORT, mesh.transOffsetBytes);
     }
+  }
+
+  function rebuildTerrainInstanceBatches() {
+    const key = `${state.mapId}|${W}x${H}|${inspectMode ? 'I' : mode}|${reachableVersion}`;
+    if (key === terrainCachedKey) return;
+    terrainCachedKey = key;
+    const grouped = new Map();
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const t = state.tiles[y][x];
+        if (!t.prop) continue;
+        const resolved = resolveTilePropMesh(state.mapId, t.prop, x, y);
+        if (!resolved) continue;
+        const propMesh = getMesh(resolved.meshId);
+        if (!propMesh) continue;
+        const p = gridToWorld({ x, y }, 0);
+        const isElev = t.prop === 'elevated';
+        const hl = isElev && !inspectMode && reachablePaths.has(`${x},${y}`);
+        const tint = hl ? (mode === 'charge_move' ? ELEV_GOLD_TINT : ELEV_CYAN_TINT) : WHITE_TINT;
+        let list = grouped.get(resolved.meshId);
+        if (!list) { list = { mesh: propMesh, data: [] }; grouped.set(resolved.meshId, list); }
+        list.data.push(p.x, 0, p.z, resolved.rotY, tint[0], tint[1], tint[2]);
+      }
+    }
+    terrainInstBatches = [];
+    for (const item of grouped.values()) {
+      const m = ensureMeshInstVao(item.mesh);
+      const count = item.data.length / 7;
+      const arr = new Float32Array(item.data);
+      gl.bindBuffer(gl.ARRAY_BUFFER, m.instBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
+      terrainInstBatches.push({ mesh: m, count });
+    }
+  }
+
+  function ensureHighlightInstanceBuffer() {
+    const key = `${state.mapId}|${W}x${H}|${reachableVersion}`;
+    if (key === hlCachedKey) return hlCachedCount;
+    hlCachedKey = key;
+    const n = reachablePaths.size;
+    hlCachedCount = n;
+    if (n === 0) return 0;
+    const arr = new Float32Array(n * 3);
+    let idx = 0;
+    for (const k of reachablePaths.keys()) {
+      const comma = k.indexOf(',');
+      const gx = Number(k.slice(0, comma));
+      const gy = Number(k.slice(comma + 1));
+      const tile = state.tiles[gy]?.[gx];
+      if (!tile) continue;
+      const p = gridToWorld({ x: gx, y: gy }, tile.elev);
+      arr[idx++] = p.x;
+      arr[idx++] = p.y + 0.018;
+      arr[idx++] = p.z;
+    }
+    hlCachedCount = idx / 3;
+    gl.bindBuffer(gl.ARRAY_BUFFER, hlInstBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, arr.subarray(0, idx), gl.STATIC_DRAW);
+    return hlCachedCount;
   }
 
   const WHITE_TINT = [1, 1, 1];
@@ -3944,9 +4199,8 @@
       }
     }
 
-    const mat = new Float32Array(16);
-    mat4TRS(mat, rig.x, rig.y + (0.156 + liftY) * rig.scale, rig.z, rotX, rotY, rotZ, sx, sy, sz);
-    return { mat, liftY };
+    mat4TRS(charMatScratch, rig.x, rig.y + (0.156 + liftY) * rig.scale, rig.z, rotX, rotY, rotZ, sx, sy, sz);
+    return { mat: charMatScratch, liftY };
   }
 
   // 2D Overlay VFX Drawing Helpers (synced via WebGL2 viewProjMat!)
@@ -4006,16 +4260,41 @@
     }
   }
 
-  function renderFrame(dt, elapsed) {
-    // Keep WebGL backing store & picking coordinates 100% locked to live layout height
-    syncCanvasSize();
+  function hideIdleOverlay() {
+    if (overlayVisible) {
+      octx.clearRect(0, 0, viewW, viewH);
+      overlayCanvas.style.visibility = 'hidden';
+      overlayVisible = false;
+      lastOverlaySig = '';
+    }
+  }
 
+  function drawBackdropEarlyZ() {
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LEQUAL);
+    gl.depthMask(false);
+    gl.disable(gl.BLEND);
+    gl.disable(gl.CULL_FACE);
+    gl.useProgram(bgProg);
+    if (isLightTheme) {
+      gl.uniform3f(bgLoc.uTopCol, 0.25, 0.29, 0.37);
+      gl.uniform3f(bgLoc.uBotCol, 0.11, 0.14, 0.20);
+    } else {
+      gl.uniform3f(bgLoc.uTopCol, 0.10, 0.14, 0.22);
+      gl.uniform3f(bgLoc.uBotCol, 0.03, 0.045, 0.085);
+    }
+    gl.bindVertexArray(emptyVao);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.depthMask(true);
+  }
+
+  function renderFrame(dt, elapsed) {
     // Gentle turntable auto-orbit when in 3D View inspector
     if (inspectMode && selectedId && !animating) {
       const r = rigs.get(selectedId);
       const fig = getFig(state, selectedId);
       if (r && fig) {
-        const mesh = meshes.get(fig.bpId);
+        const mesh = getMesh(fig.bpId);
         const hCenter = mesh ? 0.156 + mesh.maxY * 0.46 : 0.62;
         cam.targetTx = r.x;
         cam.targetTy = r.y + hCenter;
@@ -4052,40 +4331,24 @@
     }
 
     // =======================================================================
-    // WEBGL2 PASS 0: STUDIO BACKDROP GRADIENT & HARDWARE DEPTH CLEAR
+    // WEBGL2 PASS 0: HARDWARE DEPTH CLEAR (Backdrop drawn AFTER opaque meshes for Early-Z!)
     // =======================================================================
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.depthMask(true);
     gl.clearColor(0.03, 0.045, 0.085, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-    gl.disable(gl.DEPTH_TEST);
-    gl.disable(gl.BLEND);
-    gl.disable(gl.CULL_FACE);
-    gl.depthMask(false);
-    gl.useProgram(bgProg);
-    if (isLightTheme) {
-      gl.uniform3f(bgLoc.uTopCol, 0.25, 0.29, 0.37);
-      gl.uniform3f(bgLoc.uBotCol, 0.11, 0.14, 0.20);
-    } else {
-      gl.uniform3f(bgLoc.uTopCol, 0.10, 0.14, 0.22);
-      gl.uniform3f(bgLoc.uBotCol, 0.03, 0.045, 0.085);
-    }
-    gl.bindVertexArray(emptyVao);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-
     // =======================================================================
     // PRE-GAME SHOWCASE TURNTABLE MODE (Free 3D Spherical Orbit Camera + Toggleable Auto-Rotate!)
     // =======================================================================
-    if (showcaseBpId && meshes.has(showcaseBpId)) {
+    if (showcaseBpId && hasMesh(showcaseBpId)) {
       if (showcaseAutoRotate) showcaseAngle += dt * 0.65;
       const bp = ROSTER[showcaseBpId];
-      const charMesh = meshes.get(showcaseBpId);
-      const mBase = meshes.get('clix_base');
+      const charMesh = getMesh(showcaseBpId);
+      const mBase = getMesh('clix_base');
       const ambBoostS = isLightTheme ? 1.18 : 1.0;
 
-      // Full free 3D spherical orbit around the miniature's true 3D body center + vertical NDC lens shift
-      // so the hero stays pinned cleanly inside the open upper showcase window at ANY pitch angle!
+      // Full free 3D spherical orbit around the miniature's true 3D body center + cached vertical lens shift (zero per-frame reflow!)
       const aspect = Math.max(0.25, viewW / Math.max(1, viewH));
       const fovy = (40 * Math.PI) / 180;
       const isPortrait = viewH > viewW;
@@ -4095,54 +4358,46 @@
       const scEx = scDist * cp * Math.sin(showcaseAngle);
       const scEy = pivotY + scDist * Math.sin(showcasePitch);
       const scEz = scDist * cp * Math.cos(showcaseAngle);
-      const scProj = new Float32Array(16), scView = new Float32Array(16), scVP = new Float32Array(16);
-      mat4Perspective(scProj, fovy, aspect, 0.12, 60.0);
-      let scShiftY = isPortrait ? -0.47 : -0.32;
-      const mHeroStage = document.getElementById('m-3d-stage');
-      const cRect = canvas.getBoundingClientRect();
-      if (mHeroStage && cRect.height > 1) {
-        const sRect = mHeroStage.getBoundingClientRect();
-        if (sRect.height > 60) {
-          const cy = sRect.top - cRect.top + sRect.height * 0.48;
-          scShiftY = -(1 - (cy / cRect.height) * 2);
-        }
-      }
-      scProj[9] = scShiftY;
-      mat4LookAt(scView, scEx, scEy, scEz, 0, pivotY, 0, 0, 1, 0);
-      mat4Mul(scVP, scProj, scView);
+      mat4Perspective(scProjScratch, fovy, aspect, 0.12, 60.0);
+      scProjScratch[9] = cachedHeroShiftY;
+      mat4LookAt(scViewScratch, scEx, scEy, scEz, 0, pivotY, 0, 0, 1, 0);
+      mat4Mul(scVPScratch, scProjScratch, scViewScratch);
 
       gl.enable(gl.DEPTH_TEST);
       gl.depthFunc(gl.LEQUAL);
       gl.depthMask(true);
+      gl.disable(gl.BLEND);
       gl.enable(gl.CULL_FACE);
       gl.cullFace(gl.BACK);
 
       gl.useProgram(meshProg);
-      gl.uniformMatrix4fv(meshLoc.uViewProj, false, scVP);
+      gl.uniformMatrix4fv(meshLoc.uViewProj, false, scVPScratch);
       gl.uniform3f(meshLoc.uCamPos, scEx, scEy, scEz);
       gl.uniform1f(meshLoc.uTime, elapsed);
       gl.uniform1f(meshLoc.uAmbientBoost, ambBoostS);
 
       const ringRGB = hexToRGB01(bp.ring);
-      const teamColor = [ringRGB[0], ringRGB[1], ringRGB[2], 1.0];
+      teamColorScratch[0] = ringRGB[0]; teamColorScratch[1] = ringRGB[1]; teamColorScratch[2] = ringRGB[2]; teamColorScratch[3] = 1.0;
       const scScale = isPortrait ? 1.06 : 1.05;
       const bob = (bp.hover ? 0.03 + Math.sin(elapsed * 2.8) * 0.025 : 0);
 
       // Pedestal disc with hero accent rim
       mat4TRS(tmpMat4A, 0, 0, 0, 0, 0, 0, scScale * 0.92, scScale, scScale * 0.92);
-      drawMeshInstance(showcasePedestalMesh, tmpMat4A, WHITE_TINT, teamColor, 0, 0);
+      drawMeshInstance(showcasePedestalMesh, tmpMat4A, WHITE_TINT, teamColorScratch, 0, 0);
 
       // Physical Hero-Tabletop Click-Dial Base + Live Front & Rear Curved 3D Combat-Dial Windows!
       mat4TRS(tmpMat4A, 0, 0.015, 0, 0, 0, 0, scScale, scScale, scScale);
-      drawMeshInstance(mBase, tmpMat4A, WHITE_TINT, teamColor, 0, 0);
+      drawMeshInstance(mBase, tmpMat4A, WHITE_TINT, teamColorScratch, 0, 0);
 
       // Sculpted Blender Superhero Miniature standing proudly atop the base!
-      const charMat = new Float32Array(16);
-      mat4TRS(charMat, 0, (0.156 + bob) * scScale + 0.015, 0, 0, 0, 0, scScale, scScale, scScale);
-      drawMeshInstance(charMesh, charMat, WHITE_TINT, NO_TEAM, 0, 0);
+      mat4TRS(charMatScratch, 0, (0.156 + bob) * scScale + 0.015, 0, 0, 0, 0, scScale, scScale, scScale);
+      drawMeshInstance(charMesh, charMatScratch, WHITE_TINT, NO_TEAM, 0, 0);
 
       // Live Curved 3D Click #1 Stats physically inside the Showcase Base Window (front & rear!)
-      drawCurvedBaseDials(scVP, 0, 0.015, 0, 0, scScale, bp.id, 0, false);
+      drawCurvedBaseDials(scVPScratch, 0, 0.015, 0, 0, scScale, bp.id, 0, false);
+
+      // Draw studio backdrop gradient at z=0.9999 (Early-Z rejects pixels behind hero/pedestal!)
+      drawBackdropEarlyZ();
 
       // Translucent Hero-Tabletop Effect Stand (Pass 1)
       if (charMesh.transCount > 0) {
@@ -4151,7 +4406,7 @@
         gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
         gl.depthMask(false);
         gl.disable(gl.CULL_FACE);
-        drawMeshInstance(charMesh, charMat, WHITE_TINT, NO_TEAM, 0, 1, 0.96);
+        drawMeshInstance(charMesh, charMatScratch, WHITE_TINT, NO_TEAM, 0, 1, 0.96);
         gl.depthMask(true);
         gl.disable(gl.BLEND);
       }
@@ -4162,7 +4417,7 @@
       gl.depthMask(false);
       gl.disable(gl.CULL_FACE);
       gl.useProgram(texProg);
-      gl.uniformMatrix4fv(texLoc.uViewProj, false, scVP);
+      gl.uniformMatrix4fv(texLoc.uViewProj, false, scVPScratch);
       gl.uniform1f(texLoc.uTime, elapsed);
       gl.bindVertexArray(unitQuad.vao);
       gl.uniform1i(texLoc.uMode, 2);
@@ -4174,49 +4429,26 @@
       gl.depthMask(true);
       gl.disable(gl.BLEND);
 
-      octx.clearRect(0, 0, viewW, viewH);
+      hideIdleOverlay();
       return;
     }
 
+    // Ensure board shaders & textures are lazily initialized before first board render!
+    ensureBoardShaders();
+    if (!battleMapTex || !walnutTex) loadMapGpuAssets(state.mapId || selectedMapId);
+
     // =======================================================================
-    // WEBGL2 PASS 1: OPAQUE TABLETOP (WALNUT SLAB + DOWNTOWN MANHATTAN MAP)
+    // FRONT-TO-BACK EARLY-Z PASS 1: OPAQUE 3D MESHES FIRST (TERRAIN, HEROES, BASES, FRAME, DIALS)
     // =======================================================================
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
     gl.depthMask(true);
+    gl.disable(gl.BLEND);
     gl.enable(gl.CULL_FACE);
     gl.cullFace(gl.BACK);
 
     const ambBoost = isLightTheme ? 1.18 : 1.0;
 
-    gl.useProgram(texProg);
-    gl.uniformMatrix4fv(texLoc.uViewProj, false, viewProjMat);
-    gl.uniform3f(texLoc.uCamPos, camEye.x, camEye.y, camEye.z);
-    gl.uniform1f(texLoc.uTime, elapsed);
-    gl.uniform1f(texLoc.uAmbientBoost, ambBoost);
-    gl.uniform1i(texLoc.uMode, 0);
-    gl.uniform1i(texLoc.uTex, 0);
-    gl.activeTexture(gl.TEXTURE0);
-
-    // Rich Walnut Wood Table Slab
-    gl.bindTexture(gl.TEXTURE_2D, walnutTex);
-    mat4TRS(tmpMat4A, 0, -0.255, 0, 0, 0, 0, 1, 1, 1);
-    gl.uniformMatrix4fv(texLoc.uModel, false, tmpMat4A);
-    gl.uniform4f(texLoc.uColor, 1, 1, 1, 1);
-    gl.bindVertexArray(walnutTablePlane.vao);
-    gl.drawElements(gl.TRIANGLES, walnutTablePlane.count, gl.UNSIGNED_SHORT, 0);
-
-    // Downtown Manhattan Hero-Tabletop Battle Map
-    gl.bindTexture(gl.TEXTURE_2D, battleMapTex);
-    mat4TRS(tmpMat4A, 0, 0.0, 0, 0, 0, 0, 1, 1, 1);
-    gl.uniformMatrix4fv(texLoc.uModel, false, tmpMat4A);
-    gl.uniform4f(texLoc.uColor, 1, 1, 1, 1);
-    gl.bindVertexArray(battleMatPlane.vao);
-    gl.drawElements(gl.TRIANGLES, battleMatPlane.count, gl.UNSIGNED_SHORT, 0);
-
-    // =======================================================================
-    // WEBGL2 PASS 2: OPAQUE 3D MESHES (FRAME, TERRAIN, BASES, TOKENS, HEROES, DEBRIS)
-    // =======================================================================
     gl.useProgram(meshProg);
     gl.uniformMatrix4fv(meshLoc.uViewProj, false, viewProjMat);
     gl.uniform3f(meshLoc.uCamPos, camEye.x, camEye.y, camEye.z);
@@ -4228,49 +4460,59 @@
     drawMeshInstance(boardFrameMesh, tmpMat4A, WHITE_TINT, NO_TEAM, 0, 0);
 
     drawQueueTranslucent.length = 0;
+    transPoolIdx = 0;
     const queueIfTrans = (mesh, mat, tint, teamCol, flash) => {
       if (mesh.transCount > 0) {
+        let mCopy = transMatPool[transPoolIdx];
+        if (!mCopy) { mCopy = new Float32Array(16); transMatPool[transPoolIdx] = mCopy; }
+        transPoolIdx++;
+        mCopy.set(mat);
         const distSq = (mat[12] - camEye.x) ** 2 + (mat[13] - camEye.y) ** 2 + (mat[14] - camEye.z) ** 2;
-        drawQueueTranslucent.push({ mesh, mat: new Float32Array(mat), tint, teamCol, flash, distSq });
+        drawQueueTranslucent.push({ mesh, mat: mCopy, tint, teamCol, flash, distSq });
       }
     };
 
-    // 3D Sculpted Bespoke Map-Tailored Terrain Props!
-    for (let y = 0; y < H; y++) {
-      for (let x = 0; x < W; x++) {
-        const t = state.tiles[y][x];
-        if (!t.prop) continue;
-        const resolved = resolveTilePropMesh(state.mapId, t.prop, x, y);
-        if (!resolved) continue;
-        const propMesh = meshes.get(resolved.meshId);
-        if (!propMesh) continue;
-        const p = gridToWorld({ x, y }, 0);
-        const isElev = t.prop === 'elevated';
-        const hl = isElev && !inspectMode && reachablePaths.has(`${x},${y}`);
-        const tint = hl ? (mode === 'charge_move' ? ELEV_GOLD_TINT : ELEV_CYAN_TINT) : WHITE_TINT;
-        mat4TRS(tmpMat4A, p.x, 0, p.z, 0, resolved.rotY, 0, 1, 1, 1);
-        drawMeshInstance(propMesh, tmpMat4A, tint, NO_TEAM, 0, 0);
-        queueIfTrans(propMesh, tmpMat4A, tint, NO_TEAM, 0);
+    // 3D Sculpted Bespoke Map-Tailored Terrain Props via WebGL2 Hardware Instancing (4 draw calls total!)
+    rebuildTerrainInstanceBatches();
+    if (terrainInstBatches.length > 0) {
+      gl.useProgram(meshInstProg);
+      gl.uniformMatrix4fv(meshInstLoc.uViewProj, false, viewProjMat);
+      gl.uniform3f(meshInstLoc.uCamPos, camEye.x, camEye.y, camEye.z);
+      gl.uniform3fv(meshInstLoc.uTint, WHITE_TINT);
+      gl.uniform4fv(meshInstLoc.uTeamColor, NO_TEAM);
+      gl.uniform1f(meshInstLoc.uFlash, 0);
+      gl.uniform1f(meshInstLoc.uAlpha, 1.0);
+      gl.uniform1i(meshInstLoc.uPass, 0);
+      gl.uniform1f(meshInstLoc.uTime, elapsed);
+      gl.uniform1f(meshInstLoc.uAmbientBoost, ambBoost);
+      for (let bi = 0; bi < terrainInstBatches.length; bi++) {
+        const b = terrainInstBatches[bi];
+        if (b.mesh.opaqueCount <= 0) continue;
+        gl.uniform1f(meshInstLoc.uPosScale, b.mesh.posScale);
+        gl.bindVertexArray(b.mesh.instVao);
+        gl.drawElementsInstanced(gl.TRIANGLES, b.mesh.opaqueCount, gl.UNSIGNED_SHORT, 0, b.count);
       }
+      // Restore meshProg for non-instanced bases/tokens/heroes
+      gl.useProgram(meshProg);
     }
 
     // 3D Sculpted Hero-Tabletop Bases, Physical Action Tokens & Superhero Miniatures!
-    const mBase = meshes.get('clix_base');
-    const mToken = meshes.get('action_token');
+    const mBase = getMesh('clix_base');
+    const mToken = getMesh('action_token');
 
     for (const f of state.figures) {
       const r = rigs.get(f.id);
       if (!r || !r.visible) continue;
       const bp = ROSTER[f.bpId];
       const ringRGB = hexToRGB01(bp.ring);
-      const teamColor = [ringRGB[0], ringRGB[1], ringRGB[2], 1.0];
+      teamColorScratch[0] = ringRGB[0]; teamColorScratch[1] = ringRGB[1]; teamColorScratch[2] = ringRGB[2]; teamColorScratch[3] = 1.0;
       const baseRot = r.facing + r.dialTwist;
       const flash = Math.min(1, r.flash / 0.16);
 
       // 1) Physical Hero-Tabletop Base with mechanical dial-click spring twist
       mat4TRS(tmpMat4A, r.x, r.y, r.z, 0, baseRot, 0, r.scale, r.scale, r.scale);
-      drawMeshInstance(mBase, tmpMat4A, WHITE_TINT, teamColor, flash * 0.45, 0);
-      queueIfTrans(mBase, tmpMat4A, WHITE_TINT, teamColor, flash * 0.45);
+      drawMeshInstance(mBase, tmpMat4A, WHITE_TINT, teamColorScratch, flash * 0.45, 0);
+      queueIfTrans(mBase, tmpMat4A, WHITE_TINT, teamColorScratch, flash * 0.45);
 
       // 2) Physical 3D Action Token Discs resting on rear plinth of base
       if (f.tokens > 0) {
@@ -4291,13 +4533,10 @@
       }
 
       // 3) Sculpted 3D Superhero Miniature (Opaque pass now, translucent effect stand queued!)
-      const charMesh = meshes.get(f.bpId);
+      const charMesh = getMesh(f.bpId);
       const { mat } = computeFigureTransform(f, r, elapsed);
       drawMeshInstance(charMesh, mat, WHITE_TINT, NO_TEAM, flash, 0);
-      if (charMesh.transCount > 0) {
-        const distSq = (r.x - camEye.x) ** 2 + (r.y - camEye.y) ** 2 + (r.z - camEye.z) ** 2;
-        drawQueueTranslucent.push({ mesh: charMesh, mat, tint: WHITE_TINT, teamCol: NO_TEAM, flash, distSq });
-      }
+      queueIfTrans(charMesh, mat, WHITE_TINT, NO_TEAM, flash);
     }
 
     // 3D WebGL Magneto Spinning Metallic Shrapnel Debris
@@ -4334,25 +4573,67 @@
     }
 
     // =======================================================================
-    // WEBGL2 PASS 2B: FULL 360° OREO COLLECTOR BASE COLLAR (FRONT/REAR DIALS + COLLECTOR FLANKS)
+    // WEBGL2 PASS 2B: FULL 360° OREO COLLECTOR BASE COLLAR (BATCHED BIND!)
     // =======================================================================
+    gl.useProgram(texProg);
+    gl.uniformMatrix4fv(texLoc.uViewProj, false, viewProjMat);
+    gl.uniform1i(texLoc.uMode, 4);
+    gl.uniform1i(texLoc.uTex, 0);
+    gl.uniform4f(texLoc.uColor, 1, 1, 1, 1);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindVertexArray(curvedDialStrip.vao);
     for (const f of state.figures) {
       const r = rigs.get(f.id);
       if (!r || !r.visible) continue;
       const baseRot = r.facing + r.dialTwist;
       let figMods = null;
-      for (const m of state.mods) {
-        if (m.targetId !== f.id) continue;
-        if (!figMods) figMods = { speed: 0, attack: 0, defense: 0, damage: 0, outwit: '' };
-        figMods[m.stat] = (figMods[m.stat] || 0) + m.delta;
+      if (state.mods.length > 0) {
+        for (const m of state.mods) {
+          if (m.targetId !== f.id) continue;
+          if (!figMods) figMods = { speed: 0, attack: 0, defense: 0, damage: 0, outwit: '' };
+          figMods[m.stat] = (figMods[m.stat] || 0) + m.delta;
+        }
       }
-      const ow = state.outwits.find(o => o.targetId === f.id);
-      if (ow) {
-        if (!figMods) figMods = { speed: 0, attack: 0, defense: 0, damage: 0, outwit: '' };
-        figMods.outwit = ow.powerId;
+      if (state.outwits.length > 0) {
+        const ow = state.outwits.find(o => o.targetId === f.id);
+        if (ow) {
+          if (!figMods) figMods = { speed: 0, attack: 0, defense: 0, damage: 0, outwit: '' };
+          figMods.outwit = ow.powerId;
+        }
       }
-      drawCurvedBaseDials(viewProjMat, r.x, r.y, r.z, baseRot, r.scale, f.bpId, r.displayClick, r.displayKo, figMods);
+      const tex = getBaseDialTexture(f.bpId, r.displayClick, r.displayKo, figMods);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      mat4TRS(tmpMat4A, r.x, r.y, r.z, 0, baseRot, 0, r.scale, r.scale, r.scale);
+      gl.uniformMatrix4fv(texLoc.uModel, false, tmpMat4A);
+      gl.drawElements(gl.TRIANGLES, curvedDialStrip.count, gl.UNSIGNED_SHORT, 0);
     }
+
+    // =======================================================================
+    // FRONT-TO-BACK EARLY-Z PASS 2C: BATTLE MAP -> WALNUT TABLE -> STUDIO BACKDROP
+    // Early-Z rejects 100% of floor/table/sky fragments hidden behind terrain, heroes & board!
+    // =======================================================================
+    gl.uniform3f(texLoc.uCamPos, camEye.x, camEye.y, camEye.z);
+    gl.uniform1f(texLoc.uTime, elapsed);
+    gl.uniform1f(texLoc.uAmbientBoost, ambBoost);
+    gl.uniform1i(texLoc.uMode, 0);
+    gl.uniform4f(texLoc.uColor, 1, 1, 1, 1);
+
+    // Battle Map FIRST (rejects walnut wood underneath!)
+    gl.bindTexture(gl.TEXTURE_2D, battleMapTex);
+    mat4TRS(tmpMat4A, 0, 0.0, 0, 0, 0, 0, 1, 1, 1);
+    gl.uniformMatrix4fv(texLoc.uModel, false, tmpMat4A);
+    gl.bindVertexArray(battleMatPlane.vao);
+    gl.drawElements(gl.TRIANGLES, battleMatPlane.count, gl.UNSIGNED_SHORT, 0);
+
+    // Rich Walnut Wood Table Slab SECOND
+    gl.bindTexture(gl.TEXTURE_2D, walnutTex);
+    mat4TRS(tmpMat4A, 0, -0.255, 0, 0, 0, 0, 1, 1, 1);
+    gl.uniformMatrix4fv(texLoc.uModel, false, tmpMat4A);
+    gl.bindVertexArray(walnutTablePlane.vao);
+    gl.drawElements(gl.TRIANGLES, walnutTablePlane.count, gl.UNSIGNED_SHORT, 0);
+
+    // Studio Backdrop Gradient LAST at z=0.9999 (Early-Z rejects entire tabletop!)
+    drawBackdropEarlyZ();
 
     // =======================================================================
     // WEBGL2 PASS 3: SOFT FLOOR CONTACT SHADOWS, TILE HIGHLIGHTS & HALO RINGS
@@ -4379,18 +4660,19 @@
       gl.drawElements(gl.TRIANGLES, unitQuad.count, gl.UNSIGNED_SHORT, 0);
     }
 
-    // Glowing board tile highlights (reachable movement / Charge / Running Shot)
+    // Glowing board tile highlights (1 single WebGL2 hardware-instanced draw call!)
     if (!inspectMode && reachablePaths.size > 0) {
-      gl.uniform1i(texLoc.uMode, 3);
-      if (mode === 'charge_move') gl.uniform4f(texLoc.uColor, 0.96, 0.62, 0.04, 0.85);
-      else gl.uniform4f(texLoc.uColor, 0.13, 0.83, 0.93, 0.82);
-      for (const k of reachablePaths.keys()) {
-        const [gx, gy] = k.split(',').map(Number);
-        const tile = state.tiles[gy][gx];
-        const p = gridToWorld({ x: gx, y: gy }, tile.elev);
-        mat4TRS(tmpMat4A, p.x, p.y + 0.018, p.z, 0, 0, 0, 0.92, 1, 0.92);
-        gl.uniformMatrix4fv(texLoc.uModel, false, tmpMat4A);
-        gl.drawElements(gl.TRIANGLES, unitQuad.count, gl.UNSIGNED_SHORT, 0);
+      const hlCount = ensureHighlightInstanceBuffer();
+      if (hlCount > 0) {
+        gl.useProgram(hlInstProg);
+        gl.uniformMatrix4fv(hlInstLoc.uViewProj, false, viewProjMat);
+        gl.uniform1f(hlInstLoc.uTime, elapsed);
+        if (mode === 'charge_move') gl.uniform4f(hlInstLoc.uColor, 0.96, 0.62, 0.04, 0.85);
+        else gl.uniform4f(hlInstLoc.uColor, 0.13, 0.83, 0.93, 0.82);
+        gl.bindVertexArray(hlInstVao);
+        gl.drawElementsInstanced(gl.TRIANGLES, unitQuad.count, gl.UNSIGNED_SHORT, 0, hlCount);
+        gl.useProgram(texProg);
+        gl.bindVertexArray(unitQuad.vao);
       }
     }
 
@@ -4434,6 +4716,26 @@
     // WEBGL2 PASS 4: TRANSLUCENT HERO-TABLETOP EFFECT STANDS (matType == 4)
     // Iron Man Jet Plume, Magneto Vortex, Web-line, Doom Mystic Energy!
     // =======================================================================
+    const hasTransTerrain = terrainInstBatches.some(b => b.mesh.transCount > 0);
+    if (hasTransTerrain) {
+      gl.useProgram(meshInstProg);
+      gl.uniformMatrix4fv(meshInstLoc.uViewProj, false, viewProjMat);
+      gl.uniform3f(meshInstLoc.uCamPos, camEye.x, camEye.y, camEye.z);
+      gl.uniform3fv(meshInstLoc.uTint, WHITE_TINT);
+      gl.uniform4fv(meshInstLoc.uTeamColor, NO_TEAM);
+      gl.uniform1f(meshInstLoc.uFlash, 0);
+      gl.uniform1f(meshInstLoc.uAlpha, 0.96);
+      gl.uniform1i(meshInstLoc.uPass, 1);
+      gl.uniform1f(meshInstLoc.uTime, elapsed);
+      gl.uniform1f(meshInstLoc.uAmbientBoost, ambBoost);
+      for (let bi = 0; bi < terrainInstBatches.length; bi++) {
+        const b = terrainInstBatches[bi];
+        if (b.mesh.transCount <= 0) continue;
+        gl.uniform1f(meshInstLoc.uPosScale, b.mesh.posScale);
+        gl.bindVertexArray(b.mesh.instVao);
+        gl.drawElementsInstanced(gl.TRIANGLES, b.mesh.transCount, gl.UNSIGNED_SHORT, b.mesh.transOffsetBytes, b.count);
+      }
+    }
     if (drawQueueTranslucent.length > 0) {
       drawQueueTranslucent.sort((a, b) => b.distSq - a.distSq);
       gl.useProgram(meshProg);
@@ -4451,13 +4753,39 @@
 
     // =======================================================================
     // 2D OVERLAY CANVAS: STAT WINDOWS, LOS SIGHTLINE & SIGNATURE ATTACK VFX
+    // Zero-cost skip + hide when completely empty (Arena Preview, Showcase, 3D Inspect!)
     // =======================================================================
+    const hidePreGameOverlay = !started || startModalVisible;
+    const hasAimLoS = !inspectMode && selectedId && hoveredFigId && hoveredFigId !== selectedId &&
+      (mode === 'ranged_attack' || mode === 'running_shot_attack' || mode === 'perplex_target' || mode === 'outwit_target');
+    const hasOverlayWork = (!hidePreGameOverlay && !inspectMode) || hasAimLoS ||
+      beams.length > 0 || lightningBolts.length > 0 || webLines.length > 0 || slashArcs.length > 0;
+    if (!hasOverlayWork) {
+      hideIdleOverlay();
+      return;
+    }
+    // Dirty-check 2D overlay so idle Match frames skip full-screen 2D clearRect + 24x fillText completely!
+    const hasDynVfx = hasAimLoS || beams.length > 0 || lightningBolts.length > 0 || webLines.length > 0 || slashArcs.length > 0;
+    if (!hasDynVfx) {
+      let sig = `${Math.round(cam.yaw * 2000)},${Math.round(cam.pitch * 2000)},${Math.round(cam.dist * 1000)},${Math.round(cam.tx * 500)},${Math.round(cam.ty * 500)},${Math.round(cam.tz * 500)},${viewW}x${viewH}`;
+      for (const f of state.figures) {
+        const r = rigs.get(f.id);
+        if (!r || !r.visible) continue;
+        sig += `|${f.id}:${Math.round(r.x * 200)},${Math.round(r.y * 200)},${Math.round(r.z * 200)},${Math.round((r.facing + r.dialTwist) * 200)},${r.displayClick},${r.displayKo ? 1 : 0},${r.flash > 0 ? 1 : 0}`;
+      }
+      if (overlayVisible && sig === lastOverlaySig) return;
+      lastOverlaySig = sig;
+    } else {
+      lastOverlaySig = '';
+    }
+    if (!overlayVisible) {
+      overlayCanvas.style.visibility = 'visible';
+      overlayVisible = true;
+    }
     octx.clearRect(0, 0, viewW, viewH);
 
     // 1. Crisp 3D-Projected Hero-Tabletop Base Stat Windows (depth-sorted back-to-front!)
-    // Skipped in pre-game showcase and close-up 3D View so the physical curved 3D base dial shines unobstructed.
     const statWindows = [];
-    const hidePreGameOverlay = !started || !document.getElementById('start-modal').classList.contains('hidden');
     for (const f of state.figures) {
       if (hidePreGameOverlay || inspectMode) break;
       const r = rigs.get(f.id);
@@ -4829,8 +5157,8 @@
     }
     inspectMode = true;
     mode = 'idle';
-    reachablePaths.clear(); targetSet.clear();
-    const mesh = meshes.get(fig.bpId);
+    reachablePaths.clear(); targetSet.clear(); reachableVersion++;
+    const mesh = getMesh(fig.bpId);
     const hCenter = mesh ? 0.156 + mesh.maxY * 0.46 : 0.62;
     cam.targetYaw = r.facing + 0.22;
     cam.targetPitch = 0.20;
@@ -5143,6 +5471,7 @@
     mode = newMode;
     reachablePaths.clear();
     targetSet.clear();
+    reachableVersion++;
     const f = selectedId ? getFig(state, selectedId) : null;
     if (!f || f.ko) { mode = 'idle'; renderUI(); return; }
     const stats = effStats(state, f);
@@ -5153,6 +5482,7 @@
     else if (mode === 'ranged_attack' || mode === 'running_shot_attack') getRangedTargets(state, f).forEach(({ target }) => targetSet.add(target.id));
     else if (mode === 'perplex_target') getSupportTargets(state, f, perplexOpt.delta < 0).forEach(t => targetSet.add(t.id));
     else if (mode === 'outwit_target') getOutwitTargets(state, f).forEach(t => targetSet.add(t.id));
+    reachableVersion++;
     renderUI();
   }
 
@@ -5170,7 +5500,7 @@
       const fig = id ? getFig(state, id) : null;
       const r = id ? rigs.get(id) : null;
       if (fig && !fig.ko && r) {
-        const mesh = meshes.get(fig.bpId);
+        const mesh = getMesh(fig.bpId);
         const hCenter = mesh ? 0.156 + mesh.maxY * 0.46 : 0.62;
         cam.targetYaw = r.facing + 0.22;
         cam.targetPitch = 0.20;
@@ -5822,6 +6152,7 @@
 
   function updateMobileStudioStage() {
     const startVisible = !document.getElementById('start-modal').classList.contains('hidden');
+    startModalVisible = startVisible;
     document.getElementById('top-hud-bar').classList.toggle('hidden', startVisible);
     document.getElementById('bottom-deck').classList.toggle('hidden', startVisible);
     document.getElementById('m-zoom-controls').classList.toggle('hidden', startVisible);
@@ -5849,6 +6180,7 @@
       const p1 = selectedHeroes.length >= 1 ? selectedHeroes : ALL_HERO_IDS.slice(0, 3);
       const p2 = selectedVillains.length >= 1 ? selectedVillains : ALL_VILLAIN_IDS.slice(0, 3);
       state = createGameState(state.mode, selectedMapId, p1, p2, { heroPointLimit, villainPointLimit });
+      reachablePaths.clear(); reachableVersion++;
       initRigs();
       cam.targetDist = getBoardCamDist() * (viewW < 520 ? 1.88 : 1.18);
       cam.targetPitch = 0.86;
@@ -5856,6 +6188,8 @@
       document.getElementById('m-arena-stage-pill').textContent = `${showcaseAutoRotate ? '⟳' : '✋'} ${MAPS[selectedMapId].shortName} • Drag freely in 3D`;
     }
     syncCanvasSize();
+    syncStageLayoutCache();
+    requestAnimationFrame(syncStageLayoutCache);
   }
 
   function refreshMobileAiPreview() {
@@ -6149,6 +6483,7 @@
 
     renderMobileCardHand();
     renderMobileArenaMatchup();
+    requestAnimationFrame(syncStageLayoutCache);
   }
 
   function startMatch(gameMode) {
@@ -6176,6 +6511,8 @@
     state = createGameState(gameMode, selectedMapId, selectedHeroes, enemyIds, { heroPointLimit, villainPointLimit });
     if (aiNote) state.log.unshift(aiNote);
     started = true; animating = false;
+    startModalVisible = false;
+    reachablePaths.clear(); reachableVersion++;
     initRigs();
     document.getElementById('start-modal').classList.add('hidden');
     document.getElementById('victory-modal').classList.add('hidden');
@@ -6183,6 +6520,7 @@
     document.getElementById('bottom-deck').classList.remove('hidden');
     document.getElementById('m-zoom-controls').classList.remove('hidden');
     syncCanvasSize();
+    syncStageLayoutCache();
     cam.targetYaw = 0; cam.targetPitch = 0.72; cam.targetDist = getBoardCamDist();
     cam.targetTx = 0; cam.targetTy = 0.25; cam.targetTz = 0.3; cam.saved = null; cam.inspectSaved = null;
     selectUnit(state.figures[0].id);
@@ -6409,6 +6747,8 @@
     overlayCanvas.width = bw;
     overlayCanvas.height = bh;
     octx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    lastOverlaySig = '';
+    syncStageLayoutCache();
     return true;
   }
   // Seed initial varied AI rival pick & boot directly into the 3D Hero-Tabletop Card-Hand Showcase Studio!
@@ -6417,6 +6757,7 @@
     selectedVillains = initAi.ids;
     enemyStrategyLabel = `${initAi.strategyLabel} • ${initAi.totalPoints}/${villainPointLimit}pt`;
   }
+  overlayCanvas.style.visibility = 'hidden';
   syncCanvasSize();
   initRigs();
   renderMapPicker();
@@ -6424,7 +6765,8 @@
   setMobileStudioStep('hero');
   renderUI();
   const onLayoutResize = () => {
-    if (syncCanvasSize()) renderFrame(0, performance.now() * 0.001);
+    syncStageLayoutCache();
+    if (syncCanvasSize() && bakedReady) renderFrame(0, performance.now() * 0.001);
   };
   window.addEventListener('resize', onLayoutResize);
   if (window.visualViewport) window.visualViewport.addEventListener('resize', onLayoutResize);
@@ -6432,8 +6774,8 @@
     new ResizeObserver(onLayoutResize).observe(canvas.parentElement);
   }
 
-  // Read-only QA inspection hook for automated E2E & visual verification (never mutates gameplay)
-  window.__CLIX_QA__ = {
+  // Read-only QA inspection hook exposed right after async gzip TOC parse (~30ms)
+  const qaBridge = {
     getState: () => ({
       started,
       animating,
@@ -6481,7 +6823,7 @@
         dpr: Math.min(window.devicePixelRatio || 1, 2),
         glError: gl.getError(),
         renderer: String(gl.getParameter(gl.RENDERER) || ''),
-        meshCount: meshes.size,
+        meshCount: meshTable.size || meshes.size,
       };
     },
     tileToClient: (gx, gy, part = 'top') => {
@@ -6508,7 +6850,7 @@
     },
   };
 
-  // Main 60fps Hardware-Accelerated WebGL2 Loop
+  // Main 60fps Hardware-Accelerated WebGL2 Loop (starts right after fast async gzip TOC parse!)
   let lastTs = performance.now();
   function loop(now) {
     requestAnimationFrame(loop);
@@ -6517,7 +6859,14 @@
     if (!started && showcaseAutoRotate && mStageMode === 'arena') cam.targetYaw += dt * 0.28;
     renderFrame(dt, now * 0.001);
   }
-  requestAnimationFrame(loop);
+  initBakedPayloadAsync(BAKED_MESHES_B64).then(() => {
+    bakedReady = true;
+    syncStageLayoutCache();
+    window.__CLIX_QA__ = qaBridge;
+    lastTs = performance.now();
+    renderFrame(0, lastTs * 0.001);
+    requestAnimationFrame(loop);
+  });
 })();
 </script>
 </body>

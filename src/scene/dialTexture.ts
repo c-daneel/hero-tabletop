@@ -26,25 +26,18 @@ const RARITY_STYLES: Record<FigureRarity, { label: string; bg: string; fg: strin
  *  - Right Flank: Bold Character Nameplate, Point Value Medallion, Range & Golden Lightning Bolts
  *  - 180° Front-Arc alignment markers
  */
+const DIAL_CACHE_MAX = 96;
+const sharedDialTexCache = new Map<string, THREE.CanvasTexture>();
+
+function serializeDialKey(bp: CharacterBlueprint, clickIndex: number, ko: boolean, mods: BaseDialModifiers): string {
+  return `${bp.id}|${clickIndex}|${ko ? 1 : 0}|${mods.speedDelta ?? 0},${mods.attackDelta ?? 0},${mods.defenseDelta ?? 0},${mods.damageDelta ?? 0},${mods.outwittedPower ?? ''}`;
+}
+
 export class BaseDialWindow {
-  private canvas: HTMLCanvasElement;
-  private ctx: CanvasRenderingContext2D;
-  public texture: THREE.CanvasTexture;
+  public texture: THREE.CanvasTexture | null = null;
 
   constructor() {
-    this.canvas = document.createElement('canvas');
-    this.canvas.width = 4096;
-    this.canvas.height = 256;
-    const ctx = this.canvas.getContext('2d');
-    if (!ctx) throw new Error('2D canvas unavailable');
-    this.ctx = ctx;
-
-    this.texture = new THREE.CanvasTexture(this.canvas);
-    this.texture.colorSpace = THREE.SRGBColorSpace;
-    this.texture.anisotropy = 8;
-    this.texture.minFilter = THREE.LinearMipmapLinearFilter;
-    this.texture.magFilter = THREE.LinearFilter;
-    this.texture.generateMipmaps = true;
+    // Textures are lazily created and cached in sharedDialTexCache on renderClick()
   }
 
   private drawStatIcon(
@@ -597,10 +590,24 @@ export class BaseDialWindow {
     clickIndex: number,
     ko: boolean,
     mods: BaseDialModifiers = {},
-  ): void {
-    const ctx = this.ctx;
-    const W = this.canvas.width; // 4096
-    const H = this.canvas.height; // 256
+  ): THREE.CanvasTexture {
+    const key = serializeDialKey(bp, clickIndex, ko, mods);
+    const cached = sharedDialTexCache.get(key);
+    if (cached) {
+      // LRU refresh
+      sharedDialTexCache.delete(key);
+      sharedDialTexCache.set(key, cached);
+      this.texture = cached;
+      return cached;
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 2048;
+    canvas.height = 128;
+    const ctx = canvas.getContext('2d')!;
+    ctx.setTransform(0.5, 0, 0, 0.5, 0, 0);
+    const W = 4096;
+    const H = 256;
     const phiToX = (deg: number) => ((deg + 130) / 360) * W;
 
     // 1. Molded Matte-Black Oreo Collector Base Plastic Surface
@@ -869,13 +876,33 @@ export class BaseDialWindow {
       ctx.fillRect(ax - 3, 14, 6, H - 28);
     }
 
-    this.texture.needsUpdate = true;
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = true;
+    tex.needsUpdate = true;
+
+    if (sharedDialTexCache.size >= DIAL_CACHE_MAX) {
+      const oldestKey = sharedDialTexCache.keys().next().value;
+      if (oldestKey !== undefined) {
+        sharedDialTexCache.get(oldestKey)?.dispose();
+        sharedDialTexCache.delete(oldestKey);
+      }
+    }
+    sharedDialTexCache.set(key, tex);
+    this.texture = tex;
+    return tex;
   }
 
   public dispose(): void {
-    this.texture.dispose();
+    // Cached dial textures are shared across instances and managed by sharedDialTexCache LRU
   }
 }
+
+const battleMatTexCache = new Map<string, THREE.CanvasTexture>();
+let cachedWoodTex: THREE.CanvasTexture | null = null;
 
 /**
  * Generates bespoke painted Hero-Tabletop battle mat textures for all 10 custom maps:
@@ -887,6 +914,10 @@ export function createBattleMatTexture(
   height: number,
   theme: MapId = 'manhattan',
 ): THREE.CanvasTexture {
+  const cacheKey = `${width}x${height}|${theme}`;
+  const cached = battleMatTexCache.get(cacheKey);
+  if (cached) return cached;
+
   const tilePx = Math.max(84, Math.min(180, Math.round(2048 / Math.max(width, height))));
   const canvas = document.createElement('canvas');
   canvas.width = width * tilePx;
@@ -1558,11 +1589,13 @@ export function createBattleMatTexture(
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
+  battleMatTexCache.set(cacheKey, tex);
   return tex;
 }
 
 /** Procedural rich walnut tabletop wood texture surrounding the Hero-Tabletop battle mat. */
 export function createWoodTableTexture(): THREE.CanvasTexture {
+  if (cachedWoodTex) return cachedWoodTex;
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 512;
@@ -1589,5 +1622,6 @@ export function createWoodTableTexture(): THREE.CanvasTexture {
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(4, 3);
+  cachedWoodTex = tex;
   return tex;
 }

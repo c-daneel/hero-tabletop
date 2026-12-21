@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { sound } from '../audio/sound';
 import { BaseDialWindow, type BaseDialModifiers } from './dialTexture';
+import { instantiateBoardLodMesh, type BoardLodTemplate } from './lodLoader';
 import type { CharacterBlueprint, FigureState } from '../game/types';
 
 export type AnimPose =
@@ -120,8 +121,13 @@ interface PlinthFit {
   cx: number;
   cz: number;
   scale: number;
+  maxY: number;
 }
 const plinthFitCache = new Map<string, PlinthFit>();
+let sharedSelHaloGeo: THREE.RingGeometry | null = null;
+let sharedTgtHaloGeo: THREE.RingGeometry | null = null;
+const WHITE_FLASH_COLOR = new THREE.Color('#ffffff');
+
 function computePlinthFit(bpId: string, charTemplate: THREE.Object3D): PlinthFit {
   const cached = plinthFitCache.get(bpId);
   if (cached) return cached;
@@ -131,6 +137,7 @@ function computePlinthFit(bpId: string, charTemplate: THREE.Object3D): PlinthFit
   let maxX = -Infinity;
   let minZ = Infinity;
   let maxZ = -Infinity;
+  let maxY = 1.25;
   const pts: Array<[number, number]> = [];
   const v = new THREE.Vector3();
 
@@ -141,6 +148,7 @@ function computePlinthFit(bpId: string, charTemplate: THREE.Object3D): PlinthFit
     if (!pos) return;
     for (let i = 0; i < pos.count; i++) {
       v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
+      if (v.y > maxY) maxY = v.y;
       if (v.y < 0.14) {
         if (v.x < minX) minX = v.x;
         if (v.x > maxX) maxX = v.x;
@@ -166,7 +174,7 @@ function computePlinthFit(bpId: string, charTemplate: THREE.Object3D): PlinthFit
     if (rLow > maxPlinthR) scale = maxPlinthR / rLow;
   }
 
-  const fit: PlinthFit = { cx, cz, scale };
+  const fit: PlinthFit = { cx, cz, scale, maxY: Math.max(1.0, maxY * scale) };
   plinthFitCache.set(bpId, fit);
   return fit;
 }
@@ -175,6 +183,8 @@ export class MiniatureRig {
   public readonly instanceId: string;
   public readonly blueprint: CharacterBlueprint;
   public readonly isFlyer: boolean;
+  public readonly pickHeight: number;
+  private readonly isShowcase: boolean;
   private readonly isSpiderMan: boolean;
   private readonly isVenom: boolean;
   public readonly root = new THREE.Group();
@@ -188,6 +198,11 @@ export class MiniatureRig {
   private readonly targetHalo: THREE.Mesh;
   private readonly tokenMeshes: THREE.Object3D[] = [];
   private readonly tokenDropAnims: number[] = [0, 0];
+  private readonly ownedMaterials: THREE.Material[] = [];
+  private highDetailObj: THREE.Object3D | null = null;
+  private lodMesh: THREE.Mesh | null = null;
+  private activeLod: 0 | 1 = 0;
+  private flashMaterialsCloned = false;
 
   public currentPose: AnimPose = 'idle';
   public poseTime = 0;
@@ -212,11 +227,13 @@ export class MiniatureRig {
     fig: FigureState,
     blueprint: CharacterBlueprint,
     baseTemplate: THREE.Object3D,
-    charTemplate: THREE.Object3D,
+    charTemplate: THREE.Object3D | null,
     tokenTemplate: THREE.Object3D,
+    options: { isShowcase?: boolean; lodTemplate?: BoardLodTemplate } = {},
   ) {
     this.instanceId = fig.instanceId;
     this.blueprint = blueprint;
+    this.isShowcase = Boolean(options.isShowcase);
     this.isFlyer = blueprint.id === 'hero_ironman' || blueprint.id === 'villain_magneto';
     this.isSpiderMan = blueprint.id === 'hero_spiderman';
     this.isVenom = blueprint.id === 'villain_venom';
@@ -231,59 +248,134 @@ export class MiniatureRig {
       child.userData.figureId = fig.instanceId;
       if ((child as THREE.Mesh).isMesh) {
         const mesh = child as THREE.Mesh;
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
+        mesh.castShadow = !this.isShowcase;
+        mesh.receiveShadow = false;
         if (mesh.name.startsWith('TeamRing')) {
           const mat = (mesh.material as THREE.MeshStandardMaterial).clone();
           mat.color.copy(teamColor);
           mat.emissive.copy(teamColor).multiplyScalar(0.32);
-          mat.roughness = 0.22;
+          if ('roughness' in mat) mat.roughness = 0.22;
           mesh.material = mat;
+          this.ownedMaterials.push(mat);
         } else if (mesh.name.startsWith('FrontArrow')) {
           const mat = (mesh.material as THREE.MeshStandardMaterial).clone();
           mat.color.copy(secondaryColor);
           mat.emissive.copy(secondaryColor).multiplyScalar(0.35);
-          mat.roughness = 0.2;
+          if ('roughness' in mat) mat.roughness = 0.2;
           mesh.material = mat;
+          this.ownedMaterials.push(mat);
         }
       }
     });
     this.baseGroup.add(baseClone);
     this.root.add(this.baseGroup);
 
-    // 2. Mount Full 360° Oreo Collector Base Collar (Front & Rear Live Combat Dials + Nameplate + Rarity # + Faction + Range/Pts!)
+    // 2. Mount Full 360° Oreo Collector Base Collar (cached GPU texture per hero/click/mods!)
     this.dialWindow = new BaseDialWindow();
-    this.dialWindow.renderClick(blueprint, fig.clickIndex, fig.ko, this.lastMods);
+    const dialTex = this.dialWindow.renderClick(blueprint, fig.clickIndex, fig.ko, this.lastMods);
     const collarGeo = getBaseCollarGeometry();
     const collarMat = new THREE.MeshBasicMaterial({
-      map: this.dialWindow.texture,
+      map: dialTex,
       toneMapped: false,
     });
+    this.ownedMaterials.push(collarMat);
     this.dialCollarMesh = new THREE.Mesh(collarGeo, collarMat);
     this.dialCollarMesh.userData.figureId = fig.instanceId;
     this.baseGroup.add(this.dialCollarMesh);
 
-    // 3. Clone Sculpted & Articulated Blender Hero/Villain Miniature cleanly centered & fitted inside TeamRing on TopPlinth (y = 0.156)
+    // 3. Attach Sculpted Blender Hero/Villain Miniature (LOD1 fast board mesh + on-demand LOD0 full studio GLB!)
+    this.figureGroup.position.set(0, 0.156, 0);
+    if (!this.isShowcase && options.lodTemplate) {
+      this.lodMesh = instantiateBoardLodMesh(options.lodTemplate, fig.instanceId);
+      this.pickHeight = 0.16 + Math.max(1.0, options.lodTemplate.maxY);
+      this.activeLod = 1;
+      this.figureGroup.add(this.lodMesh);
+      if (charTemplate) {
+        this.attachHighDetail(charTemplate);
+      }
+    } else if (charTemplate) {
+      this.activeLod = 0;
+      const fit = computePlinthFit(blueprint.id, charTemplate);
+      this.pickHeight = 0.16 + fit.maxY;
+      this.attachHighDetail(charTemplate);
+    } else {
+      this.pickHeight = 1.35;
+    }
+    this.root.add(this.figureGroup);
+
+    // 4. Physical 3D Action Token Discs (skipped in Showcase where tokens are never shown)
+    if (!this.isShowcase) {
+      const tokenOffsets = [
+        new THREE.Vector3(-0.25, 0.158, -0.19),
+        new THREE.Vector3(0.25, 0.158, -0.19),
+      ];
+      for (let i = 0; i < 2; i++) {
+        const tok = tokenTemplate.clone(true);
+        tok.position.copy(tokenOffsets[i]);
+        tok.visible = false;
+        tok.traverse((c) => {
+          if ((c as THREE.Mesh).isMesh) {
+            const m = c as THREE.Mesh;
+            m.castShadow = false;
+            if (i === 1) {
+              const mat = (m.material as THREE.MeshStandardMaterial).clone();
+              mat.color.set('#ef4444');
+              mat.emissive.set('#ef4444');
+              mat.emissiveIntensity = 1.2;
+              m.material = mat;
+              this.ownedMaterials.push(mat);
+            }
+          }
+        });
+        this.baseGroup.add(tok);
+        this.tokenMeshes.push(tok);
+      }
+    }
+
+    // 5. Crisp Glowing Tabletop Selection & Targeting Halo Rings beneath Base (shared geometries!)
+    if (!sharedSelHaloGeo) sharedSelHaloGeo = new THREE.RingGeometry(0.474, 0.526, 48);
+    if (!sharedTgtHaloGeo) sharedTgtHaloGeo = new THREE.RingGeometry(0.478, 0.536, 48);
+    const selMat = new THREE.MeshBasicMaterial({
+      color: blueprint.team === 'heroes' ? '#38bdf8' : '#fb7185',
+      transparent: true,
+      opacity: 0.92,
+      side: THREE.DoubleSide,
+    });
+    this.ownedMaterials.push(selMat);
+    this.selectionHalo = new THREE.Mesh(sharedSelHaloGeo, selMat);
+    this.selectionHalo.rotation.x = -Math.PI / 2;
+    this.selectionHalo.position.y = 0.012;
+    this.selectionHalo.visible = false;
+    this.root.add(this.selectionHalo);
+
+    const tgtMat = new THREE.MeshBasicMaterial({
+      color: '#ef4444',
+      transparent: true,
+      opacity: 0.85,
+      side: THREE.DoubleSide,
+    });
+    this.ownedMaterials.push(tgtMat);
+    this.targetHalo = new THREE.Mesh(sharedTgtHaloGeo, tgtMat);
+    this.targetHalo.rotation.x = -Math.PI / 2;
+    this.targetHalo.position.y = 0.015;
+    this.targetHalo.visible = false;
+    this.root.add(this.targetHalo);
+
+    this.syncActionTokens(fig.actionTokens, false);
+  }
+
+  public attachHighDetail(charTemplate: THREE.Object3D): void {
+    if (this.highDetailObj) return;
     const charClone = charTemplate.clone(true);
-    const fit = computePlinthFit(blueprint.id, charTemplate);
+    const fit = computePlinthFit(this.blueprint.id, charTemplate);
     charClone.scale.setScalar(fit.scale);
     charClone.position.set(-fit.cx * fit.scale, 0, -fit.cz * fit.scale);
     charClone.traverse((child) => {
-      child.userData.figureId = fig.instanceId;
+      child.userData.figureId = this.instanceId;
       if ((child as THREE.Mesh).isMesh) {
         const mesh = child as THREE.Mesh;
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-        if (mesh.material) {
-          // Clone material so hit flash & KO fade are per-instance
-          const clonedMat = (mesh.material as THREE.MeshStandardMaterial).clone();
-          mesh.material = clonedMat;
-          this.originalEmissives.push({
-            mat: clonedMat,
-            color: clonedMat.emissive.clone(),
-            intensity: clonedMat.emissiveIntensity,
-          });
-        }
+        mesh.castShadow = !this.isShowcase;
+        mesh.receiveShadow = false;
       }
       for (const jName of JOINT_NAMES) {
         if (child.name === jName) {
@@ -295,65 +387,65 @@ export class MiniatureRig {
         }
       }
     });
-    this.figureGroup.position.set(0, 0.156, 0);
+    charClone.visible = this.activeLod === 0 || !this.lodMesh;
+    this.highDetailObj = charClone;
     this.figureGroup.add(charClone);
-    this.root.add(this.figureGroup);
-
-    // 4. Physical 3D Action Token Discs (2 slots resting cleanly on the Hero-Tabletop base plinth behind heels!)
-    const tokenOffsets = [
-      new THREE.Vector3(-0.25, 0.158, -0.19),
-      new THREE.Vector3(0.25, 0.158, -0.19),
-    ];
-    for (let i = 0; i < 2; i++) {
-      const tok = tokenTemplate.clone(true);
-      tok.position.copy(tokenOffsets[i]);
-      tok.visible = false;
-      tok.traverse((c) => {
-        if ((c as THREE.Mesh).isMesh) {
-          const m = c as THREE.Mesh;
-          m.castShadow = true;
-          const mat = (m.material as THREE.MeshStandardMaterial).clone();
-          if (i === 1) {
-            // 2nd token glows warning crimson-orange (Pushed / Max tokens!)
-            mat.color.set('#ef4444');
-            mat.emissive.set('#ef4444');
-            mat.emissiveIntensity = 1.2;
-          }
-          m.material = mat;
-        }
-      });
-      this.baseGroup.add(tok);
-      this.tokenMeshes.push(tok);
+    if (this.flashMaterialsCloned) {
+      this.cloneFlashOnSubtree(charClone);
     }
+  }
 
-    // 5. Crisp Glowing Tabletop Selection & Targeting Halo Rings beneath Base
-    const selGeo = new THREE.RingGeometry(0.474, 0.526, 48);
-    const selMat = new THREE.MeshBasicMaterial({
-      color: blueprint.team === 'heroes' ? '#38bdf8' : '#fb7185',
-      transparent: true,
-      opacity: 0.92,
-      side: THREE.DoubleSide,
+  public hasHighDetail(): boolean {
+    return this.highDetailObj !== null;
+  }
+
+  public setLodLevel(level: 0 | 1): void {
+    this.activeLod = level;
+    if (level === 0 && this.highDetailObj) {
+      this.highDetailObj.visible = true;
+      if (this.lodMesh) this.lodMesh.visible = false;
+    } else if (this.lodMesh) {
+      this.lodMesh.visible = true;
+      if (this.highDetailObj) this.highDetailObj.visible = false;
+    } else if (this.highDetailObj) {
+      this.highDetailObj.visible = true;
+    }
+  }
+
+  private cloneFlashOnSubtree(root: THREE.Object3D): void {
+    const map = new Map<THREE.Material, THREE.MeshStandardMaterial>();
+    const cloneOne = (src: THREE.Material): THREE.Material => {
+      if (!src || !('emissive' in src)) return src;
+      const std = src as THREE.MeshStandardMaterial;
+      let cloned = map.get(src);
+      if (!cloned) {
+        cloned = std.clone();
+        map.set(src, cloned);
+        this.ownedMaterials.push(cloned);
+        this.originalEmissives.push({
+          mat: cloned,
+          color: cloned.emissive.clone(),
+          intensity: cloned.emissiveIntensity,
+        });
+      }
+      return cloned;
+    };
+    root.traverse((child) => {
+      if (!(child as THREE.Mesh).isMesh) return;
+      const mesh = child as THREE.Mesh;
+      if (Array.isArray(mesh.material)) {
+        mesh.material = mesh.material.map(cloneOne);
+      } else if (mesh.material) {
+        mesh.material = cloneOne(mesh.material);
+      }
     });
-    this.selectionHalo = new THREE.Mesh(selGeo, selMat);
-    this.selectionHalo.rotation.x = -Math.PI / 2;
-    this.selectionHalo.position.y = 0.012;
-    this.selectionHalo.visible = false;
-    this.root.add(this.selectionHalo);
+  }
 
-    const tgtGeo = new THREE.RingGeometry(0.478, 0.536, 48);
-    const tgtMat = new THREE.MeshBasicMaterial({
-      color: '#ef4444',
-      transparent: true,
-      opacity: 0.85,
-      side: THREE.DoubleSide,
-    });
-    this.targetHalo = new THREE.Mesh(tgtGeo, tgtMat);
-    this.targetHalo.rotation.x = -Math.PI / 2;
-    this.targetHalo.position.y = 0.015;
-    this.targetHalo.visible = false;
-    this.root.add(this.targetHalo);
-
-    this.syncActionTokens(fig.actionTokens, false);
+  private ensureFlashMaterials(): void {
+    if (this.flashMaterialsCloned) return;
+    this.flashMaterialsCloned = true;
+    if (this.lodMesh) this.cloneFlashOnSubtree(this.lodMesh);
+    if (this.highDetailObj) this.cloneFlashOnSubtree(this.highDetailObj);
   }
 
   public setPose(pose: AnimPose): void {
@@ -367,7 +459,13 @@ export class MiniatureRig {
   public triggerDialClick(newClickIndex: number, isKo: boolean): void {
     this.currentClickDisplayed = newClickIndex;
     this.isKoVisual = isKo;
-    this.dialWindow.renderClick(this.blueprint, newClickIndex, isKo, this.lastMods);
+    const tex = this.dialWindow.renderClick(this.blueprint, newClickIndex, isKo, this.lastMods);
+    const collarMat = this.dialCollarMesh.material as THREE.MeshBasicMaterial;
+    if (collarMat.map !== tex) {
+      collarMat.map = tex;
+      collarMat.needsUpdate = true;
+    }
+    this.ensureFlashMaterials();
     this.dialSpinVel = 9.5;
     this.dialSpinOffset = -0.28; // crisp twist-snap impulse!
     this.hitFlashTimer = 0.18;
@@ -381,12 +479,17 @@ export class MiniatureRig {
       this.isKoVisual = isKo;
       this.currentModsKey = modsKey;
       this.lastMods = mods;
-      this.dialWindow.renderClick(this.blueprint, clickIndex, isKo, mods);
+      const tex = this.dialWindow.renderClick(this.blueprint, clickIndex, isKo, mods);
+      const collarMat = this.dialCollarMesh.material as THREE.MeshBasicMaterial;
+      if (collarMat.map !== tex) {
+        collarMat.map = tex;
+        collarMat.needsUpdate = true;
+      }
     }
   }
 
   public syncActionTokens(count: number, animate = true): void {
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < this.tokenMeshes.length; i++) {
       const shouldShow = i < count;
       const tok = this.tokenMeshes[i];
       if (shouldShow && !tok.visible && animate) {
@@ -483,7 +586,7 @@ export class MiniatureRig {
     }
 
     // 3. Action token drop-in bounce physics
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < this.tokenMeshes.length; i++) {
       if (this.tokenDropAnims[i] > 0) {
         this.tokenDropAnims[i] = Math.max(0, this.tokenDropAnims[i] - dt * 3.4);
         const t = this.tokenDropAnims[i];
@@ -499,7 +602,7 @@ export class MiniatureRig {
       this.hitFlashTimer = Math.max(0, this.hitFlashTimer - dt);
       const flashRatio = this.hitFlashTimer / 0.18;
       for (const item of this.originalEmissives) {
-        item.mat.emissive.copy(item.color).lerp(new THREE.Color('#ffffff'), flashRatio * 0.65);
+        item.mat.emissive.copy(item.color).lerp(WHITE_FLASH_COLOR, flashRatio * 0.65);
         item.mat.emissiveIntensity = item.intensity + flashRatio * 1.8;
       }
     }
@@ -558,6 +661,8 @@ export class MiniatureRig {
     this.figureGroup.rotation.y = THREE.MathUtils.lerp(this.figureGroup.rotation.y, targetTiltY, lerp);
     this.figureGroup.rotation.z = THREE.MathUtils.lerp(this.figureGroup.rotation.z, targetTiltZ, lerp);
     this.figureGroup.position.y = THREE.MathUtils.lerp(this.figureGroup.position.y, targetFigureY, lerp);
+
+    if (this.joints.size === 0) return;
 
     switch (this.currentPose) {
       case 'idle': {
@@ -771,6 +876,10 @@ export class MiniatureRig {
 
   public dispose(): void {
     this.dialWindow.dispose();
-    (this.dialCollarMesh.material as THREE.Material).dispose();
+    for (const m of this.ownedMaterials) {
+      m.dispose();
+    }
+    this.ownedMaterials.length = 0;
+    this.originalEmissives.length = 0;
   }
 }

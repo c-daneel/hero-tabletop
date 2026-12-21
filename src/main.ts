@@ -1434,6 +1434,8 @@ function setStudioStep(step: 'heroes' | 'arena'): void {
   updateStudio3DStage(true);
 }
 
+let studioStageReqSeq = 0;
+
 function updateStudio3DStage(resetArenaDist = false): void {
   if (!assetsLoaded) return;
   const overlayVisible = !startOverlay.classList.contains('hidden');
@@ -1446,34 +1448,41 @@ function updateStudio3DStage(resetArenaDist = false): void {
   }
 
   const autoOn = tabletop.getShowcaseState().autoRotate;
+  const reqId = ++studioStageReqSeq;
 
   if (studioStep === 'heroes') {
     tabletop.setArenaPreviewFraming(null);
     const bpId = ALL_ROSTER_IDS[focusedCardIdx];
     const bp = ROSTER[bpId];
-    tabletop.setShowcaseModel(bpId);
     studioStagePill.textContent = `${autoOn ? '⟳' : '✋'} ${bp.name} (#${bp.collectorNumber}) • Drag freely in 3D • Scroll to zoom`;
-    requestAnimationFrame(() => syncStudioViewportFraming(false));
+    void tabletop.ensureHeroLoaded(bpId).then(() => {
+      if (reqId !== studioStageReqSeq || studioStep !== 'heroes' || startOverlay.classList.contains('hidden')) return;
+      tabletop.setShowcaseModel(bpId);
+      requestAnimationFrame(() => syncStudioViewportFraming(false));
+    });
   } else {
     tabletop.setShowcaseModel(null);
-    refreshPreviewDiorama();
     const m = getMapDefinition(selectedMapId);
     arenaStagePill.textContent = `${autoOn ? '⟳' : '✋'} ${m.name} (${m.sizeLabel}) • Drag freely in 3D • Scroll to zoom`;
-    requestAnimationFrame(() => syncStudioViewportFraming(resetArenaDist));
+    void refreshPreviewDiorama(reqId, resetArenaDist);
   }
 }
 
-function refreshPreviewDiorama(): void {
+async function refreshPreviewDiorama(reqId?: number, resetArenaDist = false): Promise<void> {
   if (!assetsLoaded) return;
   const p1 = selectedHeroes.length >= 1 ? selectedHeroes : [...HERO_SQUAD_IDS];
   const p2 = selectedVillains.length >= 1 ? selectedVillains : [...VILLAIN_SQUAD_IDS];
-  state = createInitialGameState(state.mode, selectedMapId, p1, p2, {
+  const nextState = createInitialGameState(state.mode, selectedMapId, p1, p2, {
     heroPointLimit,
     villainPointLimit,
   });
+  await tabletop.ensureStateAssetsLoaded(nextState);
+  if (reqId !== undefined && reqId !== studioStageReqSeq) return;
+  if (startOverlay.classList.contains('hidden')) return;
+  state = nextState;
   tabletop.buildFromState(state);
   if (studioStep === 'arena') {
-    syncStudioViewportFraming(false);
+    syncStudioViewportFraming(resetArenaDist);
   } else {
     tabletop.resetCamera();
   }
@@ -1843,7 +1852,7 @@ function renderMapPicker(): void {
   });
 }
 
-function startNewMatch(mode: GameMode): void {
+async function startNewMatch(mode: GameMode): Promise<void> {
   if (!isSquadValid(selectedHeroes, heroPointLimit)) return;
   let enemyIds = [...selectedVillains];
   let aiDraftLog: string | null = null;
@@ -1863,14 +1872,17 @@ function startNewMatch(mode: GameMode): void {
     return;
   }
 
-  tabletop.setArenaPreviewFraming(null);
-  tabletop.setShowcaseModel(null);
-  closeHeroCardModal();
-  state = createInitialGameState(mode, selectedMapId, selectedHeroes, enemyIds, {
+  const nextState = createInitialGameState(mode, selectedMapId, selectedHeroes, enemyIds, {
     heroPointLimit,
     villainPointLimit,
   });
-  if (aiDraftLog) state.log.unshift(aiDraftLog);
+  if (aiDraftLog) nextState.log.unshift(aiDraftLog);
+  await tabletop.ensureStateAssetsLoaded(nextState);
+
+  tabletop.setArenaPreviewFraming(null);
+  tabletop.setShowcaseModel(null);
+  closeHeroCardModal();
+  state = nextState;
   matchStarted = true;
   isAnimating = false;
   autoEndingTurn = false;
@@ -2268,15 +2280,16 @@ btnPresetRandom.onclick = () => {
   enemyStrategyLabel = `${initialAi.strategyLabel} • ${initialAi.totalPoints}/${villainPointLimit}pt`;
 }
 
+// Fast boot: kick off essential Draco GLB fetch immediately in parallel with initial studio DOM render!
+const bootAssetsPromise = tabletop.loadEssentialAssets(ALL_ROSTER_IDS[focusedCardIdx]);
+
 renderMapPicker();
 renderSquadDraft();
 
-// Load all 18 Blender .glb assets and present the live rotating 3D Hero-Tabletop showcase above the Card Hand!
 (async () => {
   try {
-    await tabletop.loadAllAssets();
+    await bootAssetsPromise;
     assetsLoaded = true;
-    tabletop.buildFromState(state);
     loadingStatus.textContent = 'Alpha 0.1';
     loadingStatus.style.color = '';
     renderSquadDraft();
