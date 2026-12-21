@@ -502,9 +502,11 @@ export class TabletopScene {
     const inflight = this.pendingLoads.get(url);
     if (inflight) return inflight;
     const isTerrain = url.includes('/terrain_') || url.includes('/diorama_');
+    const hash = typeof __MODEL_HASHES__ !== 'undefined' ? __MODEL_HASHES__[url] : undefined;
+    const fetchUrl = hash ? `${url}?v=${hash}` : url;
     const p = new Promise<THREE.Object3D>((resolve, reject) => {
       this.gltfLoader.load(
-        url,
+        fetchUrl,
         (gltf) => {
           this.optimizeLoadedScene(gltf.scene, isTerrain);
           this.loadedModels.set(url, gltf.scene);
@@ -514,7 +516,7 @@ export class TabletopScene {
         undefined,
         (err) => {
           this.pendingLoads.delete(url);
-          reject(new Error(`Failed to load ${url}: ${String(err)}`));
+          reject(new Error(`Failed to load ${fetchUrl}: ${String(err)}`));
         },
       );
     });
