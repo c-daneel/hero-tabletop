@@ -4,7 +4,6 @@ import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { sound } from '../audio/sound';
 import { createBattleMatTexture, createWoodTableTexture, type BaseDialModifiers } from './dialTexture';
-import { createSharedLodMaterials, fetchBoardLod, type BoardLodTemplate } from './lodLoader';
 import { MiniatureRig } from './MiniatureRig';
 import { checkLineOfSight, faceToward, getBlueprint, getFigure } from '../game/engine';
 import { ALL_DIORAMA_MODEL_IDS, ALL_TERRAIN_PROP_IDS, getMapDefinition, resolveTilePropMesh } from '../game/map';
@@ -123,10 +122,8 @@ export class TabletopScene {
   private readonly rigs = new Map<string, MiniatureRig>();
   private readonly loadedModels = new Map<string, THREE.Object3D>();
   private readonly pendingLoads = new Map<string, Promise<THREE.Object3D>>();
-  private readonly loadedLods = new Map<string, BoardLodTemplate>();
-  private readonly pendingLods = new Map<string, Promise<BoardLodTemplate>>();
-  private readonly sharedLodMaterials: THREE.Material[];
   private currentBoardLod: 0 | 1 = 1;
+  private shadowUpdateCount = 0;
   private readonly gltfLoader: GLTFLoader;
   private readonly dracoLoader: DRACOLoader;
   private readonly catalogUrls: string[];
@@ -205,10 +202,11 @@ export class TabletopScene {
     this.renderer.toneMappingExposure = 1.18;
     container.appendChild(this.renderer.domElement);
 
-    // 1b. Shared GLTF + Draco Web-Worker Loader (2 workers keeps boot CPU snappy & RAM light!)
+    // 1b. Shared GLTF + Draco Web-Worker Loader (up to 4 parallel workers on Desktop for instant squad loading!)
     this.dracoLoader = new DRACOLoader();
     this.dracoLoader.setDecoderPath('./draco/');
-    this.dracoLoader.setWorkerLimit(2);
+    const hwCores = typeof navigator !== 'undefined' && navigator.hardwareConcurrency ? navigator.hardwareConcurrency : 4;
+    this.dracoLoader.setWorkerLimit(Math.min(4, Math.max(2, hwCores - 1)));
     this.dracoLoader.preload();
     this.gltfLoader = new GLTFLoader();
     this.gltfLoader.setDRACOLoader(this.dracoLoader);
@@ -227,7 +225,6 @@ export class TabletopScene {
     this.scene.background = new THREE.Color('#0c1018');
     this.scene.fog = new THREE.FogExp2('#0c1018', 0.015);
     this.studioEnvMap = this.createFastStudioEnvMap();
-    this.sharedLodMaterials = createSharedLodMaterials(this.studioEnvMap);
 
     // 3. Camera & Smooth Tabletop OrbitControls (extended far plane for colossal 24x16 arenas!)
     this.camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.35, 130);
@@ -549,23 +546,8 @@ export class TabletopScene {
     this.scheduleNeighborPrefetch(blueprintId);
   }
 
-  private loadLod(blueprintId: string): Promise<BoardLodTemplate> {
-    const cached = this.loadedLods.get(blueprintId);
-    if (cached) return Promise.resolve(cached);
-    const inflight = this.pendingLods.get(blueprintId);
-    if (inflight) return inflight;
-    const p = fetchBoardLod(`./models/lod/${blueprintId}.lod`, this.sharedLodMaterials)
-      .then((tpl) => {
-        this.loadedLods.set(blueprintId, tpl);
-        this.pendingLods.delete(blueprintId);
-        return tpl;
-      })
-      .catch((err) => {
-        this.pendingLods.delete(blueprintId);
-        throw err;
-      });
-    this.pendingLods.set(blueprintId, p);
-    return p;
+  private getMedModelUrl(blueprintId: string): string {
+    return `./models/med/${blueprintId}.glb`;
   }
 
   public async ensureStateAssetsLoaded(state: GameState): Promise<void> {
@@ -574,10 +556,10 @@ export class TabletopScene {
     if (mapDef.dioramaModel) {
       urls.push(`./models/${mapDef.dioramaModel}.glb`);
     }
-    const lodIds = new Set<string>();
+    const heroIds = new Set<string>();
     for (const fig of state.figures) {
       const bp = getBlueprint(fig);
-      if (bp) lodIds.add(bp.id);
+      if (bp) heroIds.add(bp.id);
     }
     for (let y = 0; y < state.height; y++) {
       for (let x = 0; x < state.width; x++) {
@@ -588,10 +570,10 @@ export class TabletopScene {
     }
     await Promise.all([
       this.ensureUrlsLoaded(urls),
-      ...Array.from(lodIds).map((id) =>
-        this.loadLod(id).catch(() => {
+      ...Array.from(heroIds).map((id) =>
+        this.loadModelUrl(this.getMedModelUrl(id)).catch(() => {
           const bp = ROSTER[id];
-          return bp ? this.loadModelUrl(bp.modelFile).then(() => undefined) : undefined;
+          return bp ? this.loadModelUrl(bp.modelFile) : undefined;
         }),
       ),
     ]);
@@ -709,7 +691,10 @@ export class TabletopScene {
           const m = c as THREE.Mesh;
           const mats = Array.isArray(m.material) ? m.material : [m.material];
           const isTrans = mats.some((mt) => mt && (mt as THREE.Material).transparent);
-          m.castShadow = !isTrans;
+          if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+          const maxY = m.geometry.boundingBox ? m.geometry.boundingBox.max.y : 1;
+          // Flat floor/chasm/lower-plinth meshes (maxY < 0.08) never cast visible shadows onto the board!
+          m.castShadow = !isTrans && maxY >= 0.08;
           m.receiveShadow = !isTrans;
           m.matrixAutoUpdate = false;
           m.updateMatrix();
@@ -858,17 +843,17 @@ export class TabletopScene {
       });
     }
 
-    // 5. Spawn All Articulated Living Miniatures on Hero-Tabletop Bases (fast Board LOD1 + auto close-up LOD0!)
+    // 5. Spawn All Articulated Living Miniatures on Hero-Tabletop Bases (UV-textured Medium-Res GLB + close-up LOD0!)
     const baseTemplate = this.loadedModels.get('./models/clix_base.glb');
     const tokenTemplate = this.loadedModels.get('./models/action_token.glb');
     this.currentBoardLod = 1;
     if (baseTemplate && tokenTemplate) {
       for (const fig of state.figures) {
         const bp = getBlueprint(fig);
-        const lodTemplate = this.loadedLods.get(bp.id);
+        const medTemplate = this.loadedModels.get(this.getMedModelUrl(bp.id)) ?? null;
         const charTemplate = this.loadedModels.get(bp.modelFile) ?? null;
-        if (!lodTemplate && !charTemplate) continue;
-        const rig = new MiniatureRig(fig, bp, baseTemplate, charTemplate, tokenTemplate, { lodTemplate });
+        if (!medTemplate && !charTemplate) continue;
+        const rig = new MiniatureRig(fig, bp, baseTemplate, charTemplate, tokenTemplate, { medTemplate });
         const pos = this.gridToWorld(fig.pos, state.tiles[fig.pos.y][fig.pos.x].elevation);
         rig.root.position.copy(pos);
         rig.root.rotation.y = fig.facing;
@@ -1222,6 +1207,28 @@ export class TabletopScene {
       pitch: this.showcasePitch,
       dist: this.showcaseDist,
       autoRotate: this.showcaseAutoRotate,
+    };
+  }
+
+  /** Read-only renderer telemetry for automated GPU/FPS benchmarks & QA verification */
+  public getRenderStats(): {
+    calls: number;
+    triangles: number;
+    programs: number;
+    geometries: number;
+    textures: number;
+    activeLod: 0 | 1;
+    shadowUpdates: number;
+  } {
+    const info = this.renderer.info;
+    return {
+      calls: info.render.calls,
+      triangles: info.render.triangles,
+      programs: info.programs ? info.programs.length : 0,
+      geometries: info.memory.geometries,
+      textures: info.memory.textures,
+      activeLod: this.currentBoardLod,
+      shadowUpdates: this.shadowUpdateCount,
     };
   }
 
@@ -3586,11 +3593,13 @@ export class TabletopScene {
         this.shakeIntensity = 0;
       }
 
-      // Distance-adaptive Board LOD: seamlessly upgrades to 45k-tri Studio GLB on close zoom / Clash Camera!
+      // Seamless distance-adaptive Desktop LOD:
+      //  - Board overview & Arena Preview: crisp UV-textured Medium-Res GLB (~20k tris, full 1024px UV texture!)
+      //  - Medium-close zoom (< 10.5) & Clash Camera: seamlessly upgrades to full 45k Studio GLB (LOD0)!
       if (!this.showcaseBpId && this.figuresGroup.visible && this.rigs.size > 0) {
         const camDist = this.camera.position.distanceTo(this.controls.target);
-        const wantHigh = Boolean(this.camOverride?.active) || (!this.arenaPreviewPane && camDist < 6.0);
-        const wantLod = !this.camOverride?.active && (Boolean(this.arenaPreviewPane) || camDist > 6.8);
+        const wantHigh = Boolean(this.camOverride?.active) || (!this.arenaPreviewPane && camDist < 10.5);
+        const wantLod = !this.camOverride?.active && (Boolean(this.arenaPreviewPane) || camDist > 12.2);
         if (wantHigh && this.currentBoardLod !== 0) {
           this.currentBoardLod = 0;
           for (const rig of this.rigs.values()) {
@@ -3625,6 +3634,7 @@ export class TabletopScene {
         this.renderer.shadowMap.needsUpdate = true;
         this.shadowsDirty = false;
         this.shadowCooldown = 0.055;
+        this.shadowUpdateCount++;
       }
 
       this.renderer.render(this.scene, this.camera);
@@ -3641,9 +3651,6 @@ export class TabletopScene {
     this.showcaseRigCache.clear();
     for (const rig of this.rigs.values()) rig.dispose();
     this.rigs.clear();
-    for (const m of this.sharedLodMaterials) m.dispose();
-    for (const lod of this.loadedLods.values()) lod.geometry.dispose();
-    this.loadedLods.clear();
     this.studioEnvMap?.dispose();
     this.dracoLoader.dispose();
     this.controls.dispose();

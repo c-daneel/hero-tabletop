@@ -20,6 +20,7 @@ import os
 import struct
 import sys
 import bpy
+import bmesh
 from mathutils import Matrix
 
 
@@ -111,9 +112,70 @@ def _make_vcol_bucket_mat(name, metallic, roughness):
     return mat
 
 
-def _patch_glb_materials(glb_path):
+def _mesh_is_closed_positive_opt(obj):
+    me = obj.data
+    if len(me.polygons) < 4:
+        return False
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=4e-4)
+    bm.faces.ensure_lookup_table()
+    bm.edges.ensure_lookup_table()
+    seen = set()
+    ok = True
+    for f0 in bm.faces:
+        if f0.index in seen:
+            continue
+        stack = [f0]
+        comp = []
+        seen.add(f0.index)
+        bnd = 0
+        while stack:
+            f = stack.pop()
+            comp.append(f)
+            for fe in f.edges:
+                if len(fe.link_faces) == 1:
+                    bnd += 1
+                for nf in fe.link_faces:
+                    if nf.index not in seen:
+                        seen.add(nf.index)
+                        stack.append(nf)
+        if len(comp) < 4:
+            continue
+        area = sum(f.calc_area() for f in comp)
+        if bnd > 4 and area > 0.015:
+            ok = False
+            break
+        if bnd == 0:
+            vol = sum(
+                f.verts[0].co.dot(f.verts[k].co.cross(f.verts[k + 1].co)) / 6.0
+                for f in comp
+                for k in range(1, len(f.verts) - 1)
+            )
+            if vol < -1e-5:
+                ok = False
+                break
+    bm.free()
+    return ok
+
+
+def _is_translucent_opt(mat):
+    if not mat or not mat.node_tree:
+        return False
+    if getattr(mat, "blend_method", "HASHED") == "BLEND":
+        return True
+    bsdf = _find_principled(mat)
+    if bsdf:
+        a = bsdf.inputs.get("Alpha")
+        if a and (a.is_linked or float(a.default_value) < 0.99):
+            return True
+    return False
+
+
+def _patch_glb_materials(glb_path, safe_cull_names=None):
     """Strip zero-clearcoat, weak sheen, default specular, and redundant clearcoat on
-    already-metallic materials so Three.js compiles fast MeshStandardMaterial/MeshPhongMaterial."""
+    already-metallic materials so Three.js compiles fast MeshStandardMaterial/MeshPhongMaterial,
+    and enable hardware FrontSide backface culling (`doubleSided: false`) on verified closed meshes."""
     with open(glb_path, "rb") as f:
         data = f.read()
 
@@ -126,6 +188,8 @@ def _patch_glb_materials(glb_path):
 
     used_exts = set()
     for mat in gltf.get("materials", []):
+        if safe_cull_names and mat.get("name") in safe_cull_names and mat.get("doubleSided", False):
+            mat["doubleSided"] = False
         pbr = mat.get("pbrMetallicRoughness", {})
         metallic = float(pbr.get("metallicFactor", 1.0))
         exts = mat.get("extensions")
@@ -294,6 +358,26 @@ def optimize_one(glb_path):
         if o.type != "MESH":
             bpy.data.objects.remove(o, do_unlink=True)
 
+    # Enable hardware FrontSide backface culling on every opaque material whose meshes are verified closed manifolds!
+    final_meshes = [o for o in bpy.data.objects if o.type == "MESH" and len(o.data.polygons) > 0]
+    mat_safe = {}
+    for o in final_meshes:
+        closed = _mesh_is_closed_positive_opt(o)
+        for m in o.data.materials:
+            if m is None:
+                continue
+            if _is_translucent_opt(m):
+                mat_safe[m] = False
+            elif m not in mat_safe:
+                mat_safe[m] = closed
+            else:
+                mat_safe[m] = mat_safe[m] and closed
+    safe_cull_names = set()
+    for m, is_safe in mat_safe.items():
+        m.use_backface_culling = bool(is_safe)
+        if is_safe:
+            safe_cull_names.add(m.name)
+
     tmp_out = glb_path[:-4] + ".opt_tmp.glb"
     bpy.ops.export_scene.gltf(
         filepath=tmp_out,
@@ -309,7 +393,7 @@ def optimize_one(glb_path):
         export_draco_texcoord_quantization=12,
         export_draco_color_quantization=10,
     )
-    new_prims, new_bytes = _patch_glb_materials(tmp_out)
+    new_prims, new_bytes = _patch_glb_materials(tmp_out, safe_cull_names=safe_cull_names)
     os.replace(tmp_out, glb_path)
     return orig_prims, new_prims, orig_bytes, new_bytes
 

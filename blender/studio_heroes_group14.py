@@ -66,6 +66,37 @@ from studio_hero_engine import (
 
 def _make_bmesh_obj(name, bm, mat, smooth=True):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    # Guarantee every closed connected component has strictly positive outward signed volume!
+    bm.faces.ensure_lookup_table()
+    seen = set()
+    to_flip = []
+    for f0 in bm.faces:
+        if f0.index in seen:
+            continue
+        stack = [f0]
+        comp = []
+        seen.add(f0.index)
+        is_closed = True
+        while stack:
+            f = stack.pop()
+            comp.append(f)
+            for fe in f.edges:
+                if len(fe.link_faces) != 2:
+                    is_closed = False
+                for nf in fe.link_faces:
+                    if nf.index not in seen:
+                        seen.add(nf.index)
+                        stack.append(nf)
+        if is_closed and len(comp) >= 4:
+            vol = sum(
+                f.verts[0].co.dot(f.verts[i].co.cross(f.verts[i + 1].co)) / 6.0
+                for f in comp
+                for i in range(1, len(f.verts) - 1)
+            )
+            if vol < 0.0:
+                to_flip.extend(comp)
+    if to_flip:
+        bmesh.ops.reverse_faces(bm, faces=to_flip)
     md = bpy.data.meshes.new(name)
     bm.to_mesh(md)
     bm.free()

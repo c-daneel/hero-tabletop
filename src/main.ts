@@ -2842,6 +2842,7 @@ window.addEventListener('keydown', (e) => {
     })),
   }),
   getViewport: () => tabletop.getQaViewport(),
+  getRenderStats: () => tabletop.getRenderStats(),
   getCamera: () => tabletop.getCameraState(),
   tileToClient: (gx: number, gy: number, part: 'top' | 'frontWall' | 'innerWall' = 'top') =>
     tabletop.projectTileToClient({ x: gx, y: gy }, part),

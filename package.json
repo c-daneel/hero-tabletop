@@ -6,8 +6,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5173",
     "build": "tsc && vite build",
-    "build:lod": "node scripts/build_desktop_lod.mjs",
-    "build:pages": "npm run build:lod && npm run build && npm run pack:mobile && node scripts/build_pages.mjs",
+    "build:pages": "npm run build && npm run pack:mobile && node scripts/build_pages.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "test": "vitest run",
     "test:e2e": "node tests/e2e/run-qa.mjs",

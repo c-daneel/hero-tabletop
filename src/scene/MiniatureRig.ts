@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { sound } from '../audio/sound';
 import { BaseDialWindow, type BaseDialModifiers } from './dialTexture';
-import { instantiateBoardLodMesh, type BoardLodTemplate } from './lodLoader';
 import type { CharacterBlueprint, FigureState } from '../game/types';
 
 export type AnimPose =
@@ -200,7 +199,7 @@ export class MiniatureRig {
   private readonly tokenDropAnims: number[] = [0, 0];
   private readonly ownedMaterials: THREE.Material[] = [];
   private highDetailObj: THREE.Object3D | null = null;
-  private lodMesh: THREE.Mesh | null = null;
+  private medDetailObj: THREE.Object3D | null = null;
   private activeLod: 0 | 1 = 0;
   private flashMaterialsCloned = false;
 
@@ -229,7 +228,7 @@ export class MiniatureRig {
     baseTemplate: THREE.Object3D,
     charTemplate: THREE.Object3D | null,
     tokenTemplate: THREE.Object3D,
-    options: { isShowcase?: boolean; lodTemplate?: BoardLodTemplate } = {},
+    options: { isShowcase?: boolean; medTemplate?: THREE.Object3D | null } = {},
   ) {
     this.instanceId = fig.instanceId;
     this.blueprint = blueprint;
@@ -248,7 +247,8 @@ export class MiniatureRig {
       child.userData.figureId = fig.instanceId;
       if ((child as THREE.Mesh).isMesh) {
         const mesh = child as THREE.Mesh;
-        mesh.castShadow = !this.isShowcase;
+        // Only the solid main base housing casts shadow (saves 3 shadow draw calls per miniature with identical shadow!)
+        mesh.castShadow = !this.isShowcase && mesh.name.startsWith('BaseHousing');
         mesh.receiveShadow = false;
         if (mesh.name.startsWith('TeamRing')) {
           const mat = (mesh.material as THREE.MeshStandardMaterial).clone();
@@ -283,13 +283,25 @@ export class MiniatureRig {
     this.dialCollarMesh.userData.figureId = fig.instanceId;
     this.baseGroup.add(this.dialCollarMesh);
 
-    // 3. Attach Sculpted Blender Hero/Villain Miniature (LOD1 fast board mesh + on-demand LOD0 full studio GLB!)
+    // 3. Attach Sculpted Blender Hero/Villain Miniature (UV-textured Medium-Res Board GLB + Close-Up LOD0 Studio GLB!)
     this.figureGroup.position.set(0, 0.156, 0);
-    if (!this.isShowcase && options.lodTemplate) {
-      this.lodMesh = instantiateBoardLodMesh(options.lodTemplate, fig.instanceId);
-      this.pickHeight = 0.16 + Math.max(1.0, options.lodTemplate.maxY);
+    if (!this.isShowcase && options.medTemplate) {
+      const fit = computePlinthFit(`${blueprint.id}_med`, options.medTemplate);
+      this.pickHeight = 0.16 + fit.maxY;
       this.activeLod = 1;
-      this.figureGroup.add(this.lodMesh);
+      const medClone = options.medTemplate.clone(true);
+      medClone.scale.setScalar(fit.scale);
+      medClone.position.set(-fit.cx * fit.scale, 0, -fit.cz * fit.scale);
+      medClone.traverse((child) => {
+        child.userData.figureId = fig.instanceId;
+        if ((child as THREE.Mesh).isMesh) {
+          const mesh = child as THREE.Mesh;
+          mesh.castShadow = true;
+          mesh.receiveShadow = false;
+        }
+      });
+      this.medDetailObj = medClone;
+      this.figureGroup.add(medClone);
       if (charTemplate) {
         this.attachHighDetail(charTemplate);
       }
@@ -374,7 +386,8 @@ export class MiniatureRig {
       child.userData.figureId = this.instanceId;
       if ((child as THREE.Mesh).isMesh) {
         const mesh = child as THREE.Mesh;
-        mesh.castShadow = !this.isShowcase;
+        // Only the solid main base housing casts shadow (saves 3 shadow draw calls per miniature with identical shadow!)
+        mesh.castShadow = !this.isShowcase && mesh.name.startsWith('BaseHousing');
         mesh.receiveShadow = false;
       }
       for (const jName of JOINT_NAMES) {
@@ -387,7 +400,7 @@ export class MiniatureRig {
         }
       }
     });
-    charClone.visible = this.activeLod === 0 || !this.lodMesh;
+    charClone.visible = this.activeLod === 0 || !this.medDetailObj;
     this.highDetailObj = charClone;
     this.figureGroup.add(charClone);
     if (this.flashMaterialsCloned) {
@@ -403,9 +416,9 @@ export class MiniatureRig {
     this.activeLod = level;
     if (level === 0 && this.highDetailObj) {
       this.highDetailObj.visible = true;
-      if (this.lodMesh) this.lodMesh.visible = false;
-    } else if (this.lodMesh) {
-      this.lodMesh.visible = true;
+      if (this.medDetailObj) this.medDetailObj.visible = false;
+    } else if (this.medDetailObj) {
+      this.medDetailObj.visible = true;
       if (this.highDetailObj) this.highDetailObj.visible = false;
     } else if (this.highDetailObj) {
       this.highDetailObj.visible = true;
@@ -444,7 +457,7 @@ export class MiniatureRig {
   private ensureFlashMaterials(): void {
     if (this.flashMaterialsCloned) return;
     this.flashMaterialsCloned = true;
-    if (this.lodMesh) this.cloneFlashOnSubtree(this.lodMesh);
+    if (this.medDetailObj) this.cloneFlashOnSubtree(this.medDetailObj);
     if (this.highDetailObj) this.cloneFlashOnSubtree(this.highDetailObj);
   }
 
@@ -581,7 +594,7 @@ export class MiniatureRig {
       this.dialSpinVel += acc * dt;
       this.dialSpinOffset += this.dialSpinVel * dt;
       this.baseGroup.rotation.y = this.dialSpinOffset;
-    } else {
+    } else if (this.baseGroup.rotation.y !== 0) {
       this.baseGroup.rotation.y = 0;
     }
 
@@ -592,7 +605,7 @@ export class MiniatureRig {
         const t = this.tokenDropAnims[i];
         const bounce = Math.abs(Math.sin(t * Math.PI * 1.5)) * t * 0.42;
         this.tokenMeshes[i].position.y = 0.158 + bounce;
-      } else {
+      } else if (this.tokenMeshes[i].position.y !== 0.158) {
         this.tokenMeshes[i].position.y = 0.158;
       }
     }

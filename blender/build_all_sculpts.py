@@ -172,7 +172,7 @@ def build_clix_base(models_dir, mobile_dir):
     objs.append(_add_loft_ring("BaseHousing", [
         (0.0, 0.460, 0.460), (0.022, 0.468, 0.468), (z0, r0, r0),
         (z1, r1, r1), (0.149, 0.355, 0.355),
-    ], m_plastic, segs=64))
+    ], m_plastic, segs=48))
     for i in range(28):
         a = 2.0 * math.pi * i / 28.0
         objs.append(add_faceted_box(
@@ -180,9 +180,9 @@ def build_clix_base(models_dir, mobile_dir):
             Vector((math.cos(a) * 0.467, math.sin(a) * 0.467, 0.013)),
             (0.022, 0.020, 0.025),
             Matrix.Rotation(a, 3, 'Z'),
-            m_plastic, bevel=0.0025,
+            m_plastic, bevel=0.0,
         ))
-    objs.append(_add_torus("TeamRing", 0.360, 0.013, m_ring, z=0.145, major_seg=56))
+    objs.append(_add_torus("TeamRing", 0.360, 0.013, m_ring, z=0.145, major_seg=44, minor_seg=10))
     objs.append(add_faceted_cylinder("TopPlinth", Vector((0, 0, 0.150)), 0.352, 0.346, 0.016, None, m_inner, segs=36, bevel=0.003))
 
     # Molded panoramic metallic bezels framing Front (phi=0) & Rear (phi=pi) recessed combat-dial windows.

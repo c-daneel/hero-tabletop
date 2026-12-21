@@ -360,19 +360,77 @@ def build_hero_captain_america(models_dir, mobile_dir, audit_dir=None):
 
     r_max = 0.305 * hs
     dome_h = 0.052 * hs
-    sh_thick = 0.015 * hs
+    sh_thick = 0.016 * hs
     rings = [0.0, r_max * 0.415, r_max * 0.610, r_max * 0.805, r_max]
     band_mats = [mat_sh_blue, mat_sh_red, mat_sh_white, mat_sh_red]
     segs = 40
 
+    def _finish_solid_shield_part(name, bm, mat):
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        vol = sum(
+            f.verts[0].co.dot(f.verts[i].co.cross(f.verts[i + 1].co)) / 6.0
+            for f in bm.faces
+            for i in range(1, len(f.verts) - 1)
+        )
+        if vol < 0.0:
+            bmesh.ops.reverse_faces(bm, faces=bm.faces)
+        md = bpy.data.meshes.new(name)
+        bm.to_mesh(md)
+        bm.free()
+        ob = bpy.data.objects.new(name, md)
+        link_obj(ob)
+        ob.data.materials.append(mat)
+        set_smooth(ob)
+        hero.attach_rigid_to_bone(ob, "farm.L")
+        return ob
+
+    # 6a. Watertight Solid Curved Brushed-Steel Backing Shell (concave inner face strictly -out_n toward forearm!)
+    #     Sits cleanly from z_b to z_b + 0.48*sh_thick and inset inside the red outer rim (r = 0.985*r_max) -> ZERO Z-fighting!
+    bm_bk = bmesh.new()
+    bk_rings = [0.0, r_max * 0.415, r_max * 0.610, r_max * 0.805, r_max * 0.982]
+    bk_f, bk_b = [], []
+    bk_cf = bm_bk.verts.new(sh_back_pos + sh_rot @ Vector((0.0, 0.0, dome_h + sh_thick * 0.48)))
+    bk_cb = bm_bk.verts.new(sh_back_pos + sh_rot @ Vector((0.0, 0.0, dome_h)))
+    for ri in range(1, 5):
+        rad = bk_rings[ri]
+        zb = dome_h * (1.0 - (rad / r_max) ** 2)
+        zf = zb + sh_thick * 0.48
+        rf_row, rb_row = [], []
+        for k in range(segs):
+            a = 2.0 * math.pi * k / segs
+            ca, sa = math.cos(a), math.sin(a)
+            rf_row.append(bm_bk.verts.new(sh_back_pos + sh_rot @ Vector((ca * rad, sa * rad, zf))))
+            rb_row.append(bm_bk.verts.new(sh_back_pos + sh_rot @ Vector((ca * rad, sa * rad, zb))))
+        bk_f.append(rf_row)
+        bk_b.append(rb_row)
+    for k in range(segs):
+        nk = (k + 1) % segs
+        bm_bk.faces.new((bk_cf, bk_f[0][k], bk_f[0][nk]))
+        bm_bk.faces.new((bk_cb, bk_b[0][nk], bk_b[0][k]))
+    for bi in range(1, 4):
+        for k in range(segs):
+            nk = (k + 1) % segs
+            bm_bk.faces.new((bk_f[bi - 1][k], bk_f[bi][k], bk_f[bi][nk], bk_f[bi - 1][nk]))
+            bm_bk.faces.new((bk_b[bi - 1][nk], bk_b[bi][nk], bk_b[bi][k], bk_b[bi - 1][k]))
+    for k in range(segs):
+        nk = (k + 1) % segs
+        bm_bk.faces.new((bk_f[3][k], bk_b[3][k], bk_b[3][nk], bk_f[3][nk]))
+    _finish_solid_shield_part("CapShieldInnerBack", bm_bk, mat_sh_back)
+
+    # 6b. 4 Closed Watertight Solid Concentric Front Enamel Bands (Blue, Red, White, Red + Outer Wrap Rim)!
+    #     Every single band has sealed front, back, inner & outer walls -> positive signed volume, single material!
     for band_i in range(4):
         r_in, r_out = rings[band_i], rings[band_i + 1]
         bm_b = bmesh.new()
         v_in_f, v_out_f, v_in_b, v_out_b = [], [], [], []
-        z_b_in = dome_h * (1.0 - (r_in / r_max) ** 2)
-        z_b_out = dome_h * (1.0 - (r_out / r_max) ** 2)
-        z_f_in = z_b_in + sh_thick
-        z_f_out = z_b_out + sh_thick
+        z_base_in = dome_h * (1.0 - (r_in / r_max) ** 2)
+        z_base_out = dome_h * (1.0 - (r_out / r_max) ** 2)
+        # Front bands occupy upper half [0.54..1.00]*sh_thick (0.06*sh_thick clear of steel backing -> zero Z-fight!);
+        # Outer red band (band_i==3) wraps cleanly around the outer perimeter lip down to z_base_out!
+        z_b_in = z_base_in + sh_thick * 0.54
+        z_b_out = z_base_out + (0.0 if band_i == 3 else sh_thick * 0.54)
+        z_f_in = z_base_in + sh_thick
+        z_f_out = z_base_out + sh_thick
         for k in range(segs):
             a = 2.0 * math.pi * k / segs
             ca, sa = math.cos(a), math.sin(a)
@@ -383,55 +441,23 @@ def build_hero_captain_america(models_dir, mobile_dir, audit_dir=None):
                 v_in_b.append(bm_b.verts.new(sh_back_pos + sh_rot @ Vector((ca * r_in, sa * r_in, z_b_in))))
         if r_in <= 1e-5:
             cf = bm_b.verts.new(sh_back_pos + sh_rot @ Vector((0.0, 0.0, dome_h + sh_thick + 0.002 * hs)))
-            cb = bm_b.verts.new(sh_back_pos + sh_rot @ Vector((0.0, 0.0, dome_h)))
+            cb = bm_b.verts.new(sh_back_pos + sh_rot @ Vector((0.0, 0.0, dome_h + sh_thick * 0.54)))
             for k in range(segs):
                 nk = (k + 1) % segs
                 bm_b.faces.new((cf, v_out_f[k], v_out_f[nk]))
                 bm_b.faces.new((cb, v_out_b[nk], v_out_b[k]))
+                bm_b.faces.new((v_out_f[k], v_out_b[k], v_out_b[nk], v_out_f[nk]))
         else:
             for k in range(segs):
                 nk = (k + 1) % segs
                 bm_b.faces.new((v_in_f[k], v_out_f[k], v_out_f[nk], v_in_f[nk]))
                 bm_b.faces.new((v_in_b[nk], v_out_b[nk], v_out_b[k], v_in_b[k]))
-        if band_i == 3:
-            for k in range(segs):
-                nk = (k + 1) % segs
+                # Seal BOTH outer AND inner walls so every band is a closed watertight solid!
                 bm_b.faces.new((v_out_f[k], v_out_b[k], v_out_b[nk], v_out_f[nk]))
-        bmesh.ops.recalc_face_normals(bm_b, faces=bm_b.faces)
-        md_b = bpy.data.meshes.new(f"CapShieldBand_{band_i}")
-        bm_b.to_mesh(md_b)
-        bm_b.free()
-        ob = bpy.data.objects.new(f"CapShieldBand_{band_i}", md_b)
-        link_obj(ob)
-        ob.data.materials.append(band_mats[band_i])
-        set_smooth(ob)
-        hero.attach_rigid_to_bone(ob, "farm.L")
+                bm_b.faces.new((v_in_b[k], v_in_f[k], v_in_f[nk], v_in_b[nk]))
+        _finish_solid_shield_part(f"CapShieldBand_{band_i}", bm_b, band_mats[band_i])
 
-    bm_bk = bmesh.new()
-    bk_r = r_max * 0.94
-    bk_ring = [
-        bm_bk.verts.new(sh_back_pos + sh_rot @ Vector((
-            math.cos(2.0 * math.pi * k / 28) * bk_r,
-            math.sin(2.0 * math.pi * k / 28) * bk_r,
-            dome_h * (1.0 - (bk_r / r_max) ** 2) - 0.0015 * hs,
-        )))
-        for k in range(28)
-    ]
-    bk_c = bm_bk.verts.new(sh_back_pos + sh_rot @ Vector((0.0, 0.0, dome_h - 0.002 * hs)))
-    for k in range(28):
-        nk = (k + 1) % 28
-        bm_bk.faces.new((bk_c, bk_ring[nk], bk_ring[k]))
-    bmesh.ops.recalc_face_normals(bm_bk, faces=bm_bk.faces)
-    md_bk = bpy.data.meshes.new("CapShieldInnerBack")
-    bm_bk.to_mesh(md_bk)
-    bm_bk.free()
-    obk = bpy.data.objects.new("CapShieldInnerBack", md_bk)
-    link_obj(obk)
-    obk.data.materials.append(mat_sh_back)
-    set_smooth(obk)
-    hero.attach_rigid_to_bone(obk, "farm.L")
-
-    # Raised Crisp 5-Point Metallic White Star centered on the Blue Dome!
+    # Raised Crisp 5-Point Metallic White Star centered on the Blue Dome (closed watertight solid)!
     bm_s = bmesh.new()
     st_pts_top = []
     st_pts_bot = []
@@ -444,19 +470,13 @@ def build_hero_captain_america(models_dir, mobile_dir, audit_dir=None):
         st_pts_bot.append(bm_s.verts.new(sh_back_pos + sh_rot @ Vector((math.cos(a) * rad, math.sin(a) * rad, z_surf - 0.002 * hs))))
         st_pts_top.append(bm_s.verts.new(sh_back_pos + sh_rot @ Vector((math.cos(a) * rad * 0.96, math.sin(a) * rad * 0.96, z_surf + 0.0045 * hs))))
     center_s = bm_s.verts.new(sh_back_pos + sh_rot @ Vector((0.0, 0.0, dome_h + sh_thick + 0.010 * hs)))
+    center_s_bot = bm_s.verts.new(sh_back_pos + sh_rot @ Vector((0.0, 0.0, dome_h + sh_thick - 0.002 * hs)))
     for k in range(10):
         nk = (k + 1) % 10
         bm_s.faces.new((center_s, st_pts_top[k], st_pts_top[nk]))
         bm_s.faces.new((st_pts_bot[k], st_pts_bot[nk], st_pts_top[nk], st_pts_top[k]))
-    bmesh.ops.recalc_face_normals(bm_s, faces=bm_s.faces)
-    md_s = bpy.data.meshes.new("CapShieldStar")
-    bm_s.to_mesh(md_s)
-    bm_s.free()
-    os_ = bpy.data.objects.new("CapShieldStar", md_s)
-    link_obj(os_)
-    os_.data.materials.append(mat_sh_white)
-    set_smooth(os_)
-    hero.attach_rigid_to_bone(os_, "farm.L")
+        bm_s.faces.new((center_s_bot, st_pts_bot[nk], st_pts_bot[k]))
+    _finish_solid_shield_part("CapShieldStar", bm_s, mat_sh_white)
 
     # TWO Sculpted Brown Leather Interior Arm Straps + Metal D-Brackets wrapping from Shield Back around Left Forearm!
     arm_r = max(0.044 * hs, ff["max_out"] * 0.88)
