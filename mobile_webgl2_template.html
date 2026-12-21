@@ -5412,86 +5412,24 @@
 
     // =======================================================================
     // 2D OVERLAY CANVAS: STAT WINDOWS, LOS SIGHTLINE & SIGNATURE ATTACK VFX
-    // Zero-cost skip + hide when completely empty (Arena Preview, Showcase, 3D Inspect!)
+    // Zero-cost skip + hide when completely empty (only active during LoS aiming or 2D beams/lightning/webs/slashes!)
     // =======================================================================
-    const hidePreGameOverlay = !started || startModalVisible;
     const hasAimLoS = !inspectMode && selectedId && hoveredFigId && hoveredFigId !== selectedId &&
       (mode === 'ranged_attack' || mode === 'running_shot_attack' || mode === 'perplex_target' || mode === 'outwit_target');
-    const hasOverlayWork = (!hidePreGameOverlay && !inspectMode) || hasAimLoS ||
+    const hasOverlayWork = hasAimLoS ||
       beams.length > 0 || lightningBolts.length > 0 || webLines.length > 0 || slashArcs.length > 0;
     if (!hasOverlayWork) {
       hideIdleOverlay();
       return;
     }
-    // Dirty-check 2D overlay so idle Match frames skip full-screen 2D clearRect + 24x fillText completely!
-    const hasDynVfx = hasAimLoS || beams.length > 0 || lightningBolts.length > 0 || webLines.length > 0 || slashArcs.length > 0;
-    if (!hasDynVfx) {
-      let sig = `${Math.round(cam.yaw * 2000)},${Math.round(cam.pitch * 2000)},${Math.round(cam.dist * 1000)},${Math.round(cam.tx * 500)},${Math.round(cam.ty * 500)},${Math.round(cam.tz * 500)},${viewW}x${viewH}`;
-      for (const f of state.figures) {
-        const r = rigs.get(f.id);
-        if (!r || !r.visible) continue;
-        sig += `|${f.id}:${Math.round(r.x * 200)},${Math.round(r.y * 200)},${Math.round(r.z * 200)},${Math.round((r.facing + r.dialTwist) * 200)},${r.displayClick},${r.displayKo ? 1 : 0},${r.flash > 0 ? 1 : 0}`;
-      }
-      if (overlayVisible && sig === lastOverlaySig) return;
-      lastOverlaySig = sig;
-    } else {
-      lastOverlaySig = '';
-    }
+    lastOverlaySig = '';
     if (!overlayVisible) {
       overlayCanvas.style.visibility = 'visible';
       overlayVisible = true;
     }
     octx.clearRect(0, 0, viewW, viewH);
 
-    // 1. Crisp 3D-Projected Hero-Tabletop Base Stat Windows (depth-sorted back-to-front!)
-    const statWindows = [];
-    for (const f of state.figures) {
-      if (hidePreGameOverlay || inspectMode) break;
-      const r = rigs.get(f.id);
-      if (!r || !r.visible) continue;
-      const baseRot = r.facing + r.dialTwist;
-      const wp = proj(r.x + Math.sin(baseRot) * 0.43 * r.scale, r.y + 0.09 * r.scale, r.z + Math.cos(baseRot) * 0.43 * r.scale);
-      if (!wp || wp.scale < 22 || wp.scale > 210) continue;
-      statWindows.push({ f, r, wp, bp: ROSTER[f.bpId] });
-    }
-    statWindows.sort((a, b) => b.wp.depth - a.wp.depth);
-
-    for (const { r, wp, bp } of statWindows) {
-      const click = bp.dial[r.displayClick];
-      const bw = Math.min(96, Math.max(48, wp.scale * 0.54));
-      const bh = Math.min(24, Math.max(14, bw * 0.27));
-      const x0 = wp.sx - bw * 0.5, y0 = wp.sy - bh * 0.5;
-      octx.save();
-      octx.fillStyle = 'rgba(9, 13, 22, 0.92)';
-      octx.strokeStyle = r.flash > 0 ? '#ffffff' : bp.ring;
-      octx.lineWidth = 1.6;
-      octx.beginPath();
-      if (octx.roundRect) octx.roundRect(x0, y0, bw, bh, 4); else octx.rect(x0, y0, bw, bh);
-      octx.fill(); octx.stroke();
-
-      if (r.displayKo || !click) {
-        octx.fillStyle = '#ef4444';
-        octx.font = `900 ${Math.round(bh * 0.68)}px system-ui, sans-serif`;
-        octx.textAlign = 'center'; octx.textBaseline = 'middle';
-        octx.fillText('K.O.', wp.sx, wp.sy + 0.5);
-      } else {
-        const cells = [[click.s, click.sp], [click.a, click.ap], [click.d, click.dp], [click.g, click.gp]];
-        const cw = (bw - 6) / 4;
-        cells.forEach(([val, pid], idx) => {
-          const pm = pid ? POWERS[pid] : null;
-          const cx = x0 + 3 + idx * cw;
-          octx.fillStyle = pm ? pm.bg : '#e2e8f0';
-          octx.fillRect(cx + 0.5, y0 + 2, cw - 1, bh - 4);
-          octx.fillStyle = pm ? pm.fg : '#0f172a';
-          octx.font = `900 ${Math.max(8, Math.round(bh * 0.62))}px system-ui, sans-serif`;
-          octx.textAlign = 'center'; octx.textBaseline = 'middle';
-          octx.fillText(String(val), cx + cw * 0.5, wp.sy + 0.5);
-        });
-      }
-      octx.restore();
-    }
-
-    // 2. Live 3D Line-of-Sight Laser Sightline when aiming
+    // 1. Live 3D Line-of-Sight Laser Sightline when aiming
     if (!inspectMode && selectedId && hoveredFigId && hoveredFigId !== selectedId &&
         (mode === 'ranged_attack' || mode === 'running_shot_attack' || mode === 'perplex_target' || mode === 'outwit_target')) {
       const a = getFig(state, selectedId), b = getFig(state, hoveredFigId);
