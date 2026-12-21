@@ -189,8 +189,8 @@
     <div id="m-screen-arena" class="hidden flex-1 min-h-0 flex flex-col justify-between pointer-events-none">
       <!-- Split Body: Vertical Map List (Left) + Big Selected Map Picture (Right) -->
       <div class="flex-1 min-h-0 flex gap-2 p-2 pointer-events-none">
-        <!-- Left: Vertical List of All 10 Maps -->
-        <aside id="m-arena-list-col" class="pointer-events-auto w-[146px] shrink-0 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-1.5 flex flex-col gap-1.5 min-h-0 shadow-xl">
+        <!-- Left: Vertical List of All 20 Maps -->
+        <aside id="m-arena-list-col" class="pointer-events-auto w-[158px] shrink-0 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-1.5 flex flex-col gap-1.5 min-h-0 shadow-xl">
           <div class="text-xs font-extrabold uppercase tracking-wider text-[var(--warning)] px-1">Arenas</div>
           <div id="mobile-map-picker" class="flex-1 min-h-0 overflow-y-auto no-scrollbar flex flex-col gap-1.5"></div>
         </aside>
@@ -200,10 +200,10 @@
           <!-- Selected Arena Title & Tagline Card -->
           <div class="pointer-events-auto shrink-0 rounded-2xl bg-[var(--card)]/95 border border-[var(--border)] px-2.5 py-2 space-y-0.5">
             <div class="flex items-center justify-between gap-1">
-              <span id="mobile-map-meta" class="text-xs font-black text-[var(--foreground)] truncate">Downtown Manhattan</span>
-              <span id="mobile-map-size-badge" class="shrink-0 px-1.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--warning)] text-xs font-extrabold">10×8</span>
+              <span id="mobile-map-meta" class="text-xs font-black text-[var(--foreground)] truncate">Alleyway Ambush</span>
+              <span id="mobile-map-size-badge" class="shrink-0 px-1.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--warning)] text-xs font-extrabold">8×6 • Small</span>
             </div>
-            <div id="mobile-map-tagline" class="text-xs text-[var(--muted-foreground)] leading-snug">Classic Midtown intersection with flanking rooftops &amp; street cover.</div>
+            <div id="mobile-map-tagline" class="text-xs text-[var(--muted-foreground)] leading-snug">Full-3D Hell’s Kitchen brick alley — warm cozy streetlights, fire-escape landings, green dumpster &amp; steam stack!</div>
             <div id="mobile-map-terrain" class="flex items-center gap-1.5 pt-0.5 text-xs font-bold text-[var(--foreground)]"></div>
           </div>
 
@@ -1247,7 +1247,7 @@
 
   const MAPS = {
     savage_land: {
-      id: 'savage_land', name: 'The Savage Land', shortName: '✦ Savage Land', sizeLabel: '14×10 • ✦ 3D',
+      id: 'savage_land', name: 'The Savage Land', shortName: 'Savage Land', sizeLabel: '14×10 • XL',
       tagline: 'Full-3D prehistoric caldera — molten lava river, twin arched stone bridges, Mayan temples & T-Rex fossil!',
       theme: 'savage_land', trimColor: '#f97316', dioramaModel: 'diorama_savage_land', width: 14, height: 10,
       elevated: [[10,1],[11,1],[10,2],[11,2],[2,7],[3,7],[2,8],[3,8]],
@@ -1258,7 +1258,7 @@
       villainSpawns: [['villain_doom',7,0],['villain_magneto',10,0],['villain_venom',3,0]],
     },
     sakaar_arena: {
-      id: 'sakaar_arena', name: 'Sakaar Grandmaster’s Arena', shortName: '✦ Sakaar Arena', sizeLabel: '14×14 • ✦ 3D',
+      id: 'sakaar_arena', name: 'Sakaar Grandmaster’s Arena', shortName: 'Sakaar Arena', sizeLabel: '14×14 • Huge',
       tagline: 'Full-3D sandstone colosseum — 2-level stepped stadium tiers, spiked chariots, bronze statues & holo-banners!',
       theme: 'sakaar_arena', trimColor: '#14b8a6', dioramaModel: 'diorama_sakaar', width: 14, height: 14,
       elevated: [[2,4],[2,5],[2,6],[2,7],[2,8],[2,9],[1,3],[1,4],[1,9],[1,10],[11,4],[11,5],[11,6],[11,7],[11,8],[11,9],[12,3],[12,4],[12,9],[12,10]],
@@ -1269,7 +1269,7 @@
       villainSpawns: [['villain_doom',7,0],['villain_magneto',9,0],['villain_venom',4,0]],
     },
     the_raft: {
-      id: 'the_raft', name: 'The Raft: Super-Prison', shortName: '✦ The Raft', sizeLabel: '14×10 • ✦ 3D',
+      id: 'the_raft', name: 'The Raft: Super-Prison', shortName: 'The Raft', sizeLabel: '14×10 • XL',
       tagline: 'Full-3D cutaway prison cellblock — central armored watchtower, crimson laser cells & overturned riot vans!',
       theme: 'the_raft', trimColor: '#ef4444', dioramaModel: 'diorama_raft', width: 14, height: 10,
       elevated: [[6,4],[7,4],[6,5],[7,5],[1,4],[1,5],[12,4],[12,5]],
@@ -1279,7 +1279,7 @@
       villainSpawns: [['villain_doom',7,0],['villain_magneto',10,0],['villain_venom',3,0]],
     },
     knowhere_docks: {
-      id: 'knowhere_docks', name: 'Knowhere: Celestial Docks', shortName: '✦ Knowhere', sizeLabel: '16×12 • ✦ 3D',
+      id: 'knowhere_docks', name: 'Knowhere: Celestial Docks', shortName: 'Knowhere', sizeLabel: '16×12 • Huge',
       tagline: 'Full-3D cosmic bone foundry — starry space void, crystal bridges, Celestial ribs & golden flank warps!',
       theme: 'knowhere_docks', trimColor: '#f59e0b', dioramaModel: 'diorama_knowhere', width: 16, height: 12,
       chasmLabel: 'Space Void', chasmIcon: '🌌', chasmColor: '#6366f1',
@@ -1292,7 +1292,7 @@
       villainSpawns: [['villain_doom',8,0],['villain_magneto',11,0],['villain_venom',4,0]],
     },
     atlantis_reef: {
-      id: 'atlantis_reef', name: 'Atlantis Royal Reef', shortName: '✦ Atlantis', sizeLabel: '14×10 • ✦ 3D',
+      id: 'atlantis_reef', name: 'Atlantis Royal Reef', shortName: 'Atlantis', sizeLabel: '14×10 • XL',
       tagline: 'Full-3D sunken marble reef — abyssal ocean trench, trident terraces, glass domes & bioluminescent kelp!',
       theme: 'atlantis_reef', trimColor: '#06b6d4', dioramaModel: 'diorama_atlantis', width: 14, height: 10,
       chasmLabel: 'Abyssal Trench', chasmIcon: '🌊', chasmColor: '#0284c7',
@@ -1304,7 +1304,7 @@
       villainSpawns: [['villain_doom',10,0],['villain_magneto',3,0],['villain_venom',9,0]],
     },
     jotunheim_spire: {
-      id: 'jotunheim_spire', name: 'Jotunheim Frozen Spire', shortName: '✦ Jotunheim', sizeLabel: '12×10 • ✦ 3D',
+      id: 'jotunheim_spire', name: 'Jotunheim Frozen Spire', shortName: 'Jotunheim', sizeLabel: '12×10 • Large',
       tagline: 'Full-3D Arctic frost sanctuary — aurora glacier crevasse, crystal ice bridges & frozen Viking longship!',
       theme: 'jotunheim_spire', trimColor: '#38bdf8', dioramaModel: 'diorama_jotunheim', width: 12, height: 10,
       chasmLabel: 'Ice Crevasse', chasmIcon: '❄️', chasmColor: '#38bdf8',
@@ -1316,7 +1316,7 @@
       villainSpawns: [['villain_doom',6,0],['villain_magneto',8,0],['villain_venom',3,0]],
     },
     madripoor_market: {
-      id: 'madripoor_market', name: 'Madripoor Neon Sky-Market', shortName: '✦ Madripoor', sizeLabel: '12×8 • ✦ 3D',
+      id: 'madripoor_market', name: 'Madripoor Neon Sky-Market', shortName: 'Madripoor', sizeLabel: '12×8 • Wide',
       tagline: 'Full-3D rain-slick noir rooftops — neon street canyon, steel skybridge, tram gantry & lantern noodle stalls!',
       theme: 'madripoor_market', trimColor: '#ec4899', dioramaModel: 'diorama_madripoor', width: 12, height: 8,
       chasmLabel: 'Street Canyon', chasmIcon: '🌆', chasmColor: '#ec4899',
@@ -1328,7 +1328,7 @@
       villainSpawns: [['villain_doom',9,0],['villain_magneto',2,0],['villain_venom',8,0]],
     },
     midtown_subway: {
-      id: 'midtown_subway', name: 'Midtown Subway & Oscorp Vault', shortName: '✦ Subway', sizeLabel: '18×8 • ✦ 3D',
+      id: 'midtown_subway', name: 'Midtown Subway & Oscorp Vault', shortName: 'Subway', sizeLabel: '18×8 • XL',
       tagline: 'Full-3D NYC express station — continuous raised platforms, sunken double tracks, twin MTA cars & breached Oscorp vault!',
       theme: 'midtown_subway', trimColor: '#22c55e', dioramaModel: 'diorama_subway', width: 18, height: 8,
       elevated: [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0],[9,0],[10,0],[11,0],[12,0],[13,0],[14,0],[15,0],[16,0],[17,0],[0,1],[1,1],[4,1],[5,1],[7,1],[8,1],[9,1],[10,1],[12,1],[13,1],[16,1],[17,1],[0,2],[1,2],[2,2],[3,2],[5,2],[6,2],[7,2],[8,2],[9,2],[10,2],[11,2],[12,2],[14,2],[15,2],[16,2],[17,2],[0,5],[1,5],[2,5],[3,5],[5,5],[6,5],[7,5],[8,5],[9,5],[10,5],[11,5],[12,5],[14,5],[15,5],[16,5],[17,5],[0,6],[1,6],[3,6],[4,6],[6,6],[7,6],[10,6],[11,6],[13,6],[14,6],[16,6],[17,6],[0,7],[1,7],[2,7],[3,7],[4,7],[5,7],[6,7],[7,7],[8,7],[9,7],[10,7],[11,7],[12,7],[13,7],[14,7],[15,7],[16,7],[17,7]],
@@ -1338,7 +1338,7 @@
       villainSpawns: [['villain_doom',9,0],['villain_magneto',12,0],['villain_venom',5,0]],
     },
     quantum_realm: {
-      id: 'quantum_realm', name: 'The Quantum Realm', shortName: '✦ Quantum', sizeLabel: '14×14 • ✦ 3D',
+      id: 'quantum_realm', name: 'The Quantum Realm', shortName: 'Quantum', sizeLabel: '14×14 • Huge',
       tagline: 'Full-3D subatomic archipelago — 4 floating crystal islands, energy light-bridges & diagonal Warp Rings!',
       theme: 'quantum_realm', trimColor: '#a855f7', dioramaModel: 'diorama_quantum', width: 14, height: 14,
       elevated: [[2,2],[3,2],[4,2],[2,3],[4,3],[2,4],[3,4],[4,4],[9,2],[10,2],[11,2],[9,3],[11,3],[9,4],[10,4],[11,4],[2,9],[3,9],[4,9],[2,10],[4,10],[2,11],[3,11],[4,11],[9,9],[10,9],[11,9],[9,10],[11,10],[9,11],[10,11],[11,11],[5,3],[6,3],[7,3],[8,3],[5,10],[6,10],[7,10],[8,10],[3,5],[3,6],[3,7],[3,8],[10,5],[10,6],[10,7],[10,8]],
@@ -1349,7 +1349,7 @@
       villainSpawns: [['villain_doom',7,0],['villain_magneto',9,0],['villain_venom',4,0]],
     },
     cairo_ziggurat: {
-      id: 'cairo_ziggurat', name: 'Cairo: Apocalypse Ziggurat', shortName: '✦ Cairo', sizeLabel: '16×14 • ✦ 3D',
+      id: 'cairo_ziggurat', name: 'Cairo: Apocalypse Ziggurat', shortName: 'Cairo', sizeLabel: '16×14 • Massive',
       tagline: 'Full-3D sunlit desert temple — climbable 2-tier Celestial pyramid, obsidian Anubis statues & gilded obelisks!',
       theme: 'cairo_ziggurat', trimColor: '#eab308', dioramaModel: 'diorama_cairo', width: 16, height: 14,
       elevated: [[6,4],[7,4],[8,4],[9,4],[5,5],[6,5],[7,5],[8,5],[9,5],[10,5],[5,6],[6,6],[9,6],[10,6],[5,7],[6,7],[9,7],[10,7],[5,8],[6,8],[7,8],[8,8],[9,8],[10,8],[6,9],[7,9],[8,9],[9,9]],
@@ -1360,7 +1360,7 @@
       villainSpawns: [['villain_doom',8,0],['villain_magneto',11,0],['villain_venom',4,0]],
     },
     alley: {
-      id: 'alley', name: 'Alleyway Ambush', shortName: '✦ Alley Ambush', sizeLabel: '8×6 • ✦ 3D',
+      id: 'alley', name: 'Alleyway Ambush', shortName: 'Alley Ambush', sizeLabel: '8×6 • Small',
       tagline: 'Full-3D Hell’s Kitchen brick alley — warm cozy streetlights, fire-escape landings, green dumpster & steam stack!',
       theme: 'alley', trimColor: '#d97706', dioramaModel: 'diorama_alley', width: 8, height: 6,
       elevated: [[0,2],[0,3],[7,2],[7,3]],
@@ -1370,7 +1370,7 @@
       villainSpawns: [['villain_doom',6,0],['villain_magneto',1,0],['villain_venom',4,0]],
     },
     manhattan: {
-      id: 'manhattan', name: 'Downtown Manhattan', shortName: '✦ Manhattan', sizeLabel: '10×8 • ✦ 3D',
+      id: 'manhattan', name: 'Downtown Manhattan', shortName: 'Manhattan', sizeLabel: '10×8 • Std',
       tagline: 'Full-3D Midtown intersection — classic NYC Yellow Checker Cab, brownstone rooftops, newsstands & subway kiosks!',
       theme: 'manhattan', trimColor: '#c29848', dioramaModel: 'diorama_manhattan', width: 10, height: 8,
       elevated: [[1,3],[1,4],[8,3],[8,4]],
@@ -1380,7 +1380,7 @@
       villainSpawns: [['villain_doom',5,0],['villain_magneto',7,0],['villain_venom',2,0]],
     },
     helicarrier: {
-      id: 'helicarrier', name: 'Helicarrier Deck', shortName: '✦ Helicarrier', sizeLabel: '12×8 • ✦ 3D',
+      id: 'helicarrier', name: 'Helicarrier Deck', shortName: 'Helicarrier', sizeLabel: '12×8 • Wide',
       tagline: 'Full-3D S.H.I.E.L.D. flight deck — 4 glowing lift turbines, parked Quinjets, twin bridges & CIWS radar turrets!',
       theme: 'helicarrier', trimColor: '#38bdf8', dioramaModel: 'diorama_helicarrier', width: 12, height: 8,
       elevated: [[0,3],[0,4],[1,3],[10,4],[11,3],[11,4]],
@@ -1390,7 +1390,7 @@
       villainSpawns: [['villain_doom',9,0],['villain_magneto',2,0],['villain_venom',6,0]],
     },
     latveria: {
-      id: 'latveria', name: 'Castle Doom', shortName: '✦ Castle Doom', sizeLabel: '12×10 • ✦ 3D',
+      id: 'latveria', name: 'Castle Doom', shortName: 'Castle Doom', sizeLabel: '12×10 • Large',
       tagline: 'Full-3D gothic Latverian courtyard — central 2×2 Arcane Dais, hooded Doom statues, emerald braziers & castle gate!',
       theme: 'latveria', trimColor: '#10b981', dioramaModel: 'diorama_latveria', width: 12, height: 10,
       elevated: [[5,4],[6,4],[5,5],[6,5],[1,4],[1,5],[10,4],[10,5]],
@@ -1400,7 +1400,7 @@
       villainSpawns: [['villain_doom',9,0],['villain_magneto',2,0],['villain_venom',6,0]],
     },
     nexus: {
-      id: 'nexus', name: 'Grand Sanctum Nexus', shortName: '✦ Sanctum XL', sizeLabel: '14×10 • ✦ 3D',
+      id: 'nexus', name: 'Grand Sanctum Nexus', shortName: 'Sanctum XL', sizeLabel: '14×10 • XL',
       tagline: 'Full-3D Sanctum Sanctorum hall — jewel-lit Seal of Vishanti rose window, sling-ring portals & grand oak balconies!',
       theme: 'nexus', trimColor: '#eab308', dioramaModel: 'diorama_nexus', width: 14, height: 10,
       elevated: [[2,3],[2,4],[2,5],[11,4],[11,5],[11,6],[6,4],[7,5]],
@@ -1410,7 +1410,7 @@
       villainSpawns: [['villain_doom',7,0],['villain_magneto',10,0],['villain_venom',3,0]],
     },
     stark_plaza: {
-      id: 'stark_plaza', name: 'Stark Tower Plaza', shortName: '✦ Stark Plaza', sizeLabel: '16×12 • ✦ 3D',
+      id: 'stark_plaza', name: 'Stark Tower Plaza', shortName: 'Stark Plaza', sizeLabel: '16×12 • Huge',
       tagline: 'Full-3D Avengers rooftop plaza — glowing Arc Reactor terrace, holographic Stark pylons, Quinjet pads & hover-SUVs!',
       theme: 'stark_plaza', trimColor: '#0ea5e9', dioramaModel: 'diorama_stark', width: 16, height: 12,
       elevated: [[7,5],[8,5],[7,6],[8,6],[1,4],[1,5],[1,6],[1,7],[2,5],[14,4],[14,5],[14,6],[14,7],[13,6]],
@@ -1420,7 +1420,7 @@
       villainSpawns: [['villain_doom',8,0],['villain_magneto',11,0],['villain_venom',4,0]],
     },
     asgard_bifrost: {
-      id: 'asgard_bifrost', name: 'Asgard Bifrost Bridge', shortName: '✦ Bifrost', sizeLabel: '18×12 • ✦ 3D',
+      id: 'asgard_bifrost', name: 'Asgard Bifrost Bridge', shortName: 'Bifrost', sizeLabel: '18×12 • Huge',
       tagline: 'Full-3D crystalline Rainbow Bridge — cosmic starfield deck, golden winged pillars, eternal braziers & Asgard gate!',
       theme: 'asgard_bifrost', trimColor: '#f59e0b', dioramaModel: 'diorama_asgard', width: 18, height: 12,
       elevated: [[2,3],[2,4],[15,3],[15,4],[2,7],[2,8],[15,7],[15,8],[6,5],[6,6],[11,5],[11,6],[0,5],[0,6],[17,5],[17,6]],
@@ -1430,7 +1430,7 @@
       villainSpawns: [['villain_doom',9,0],['villain_magneto',13,0],['villain_venom',4,0]],
     },
     wakanda_basin: {
-      id: 'wakanda_basin', name: 'Wakanda Citadel Basin', shortName: '✦ Wakanda', sizeLabel: '20×14 • ✦ 3D',
+      id: 'wakanda_basin', name: 'Wakanda Citadel Basin', shortName: 'Wakanda', sizeLabel: '20×14 • Massive',
       tagline: 'Full-3D Vibranium citadel basin — Warrior’s Mesa, glowing violet falls, Panther totems & Royal Talon hover-skiffs!',
       theme: 'wakanda_basin', trimColor: '#a855f7', dioramaModel: 'diorama_wakanda', width: 20, height: 14,
       elevated: [[9,6],[10,6],[9,7],[10,7],[8,6],[11,7],[1,4],[1,5],[1,6],[1,7],[1,8],[1,9],[2,6],[18,4],[18,5],[18,6],[18,7],[18,8],[18,9],[17,7]],
@@ -1440,7 +1440,7 @@
       villainSpawns: [['villain_doom',10,0],['villain_magneto',14,0],['villain_venom',5,0]],
     },
     danger_room: {
-      id: 'danger_room', name: 'X-Mansion Danger Grounds', shortName: '✦ Danger Rm', sizeLabel: '22×14 • ✦ 3D',
+      id: 'danger_room', name: 'X-Mansion Danger Grounds', shortName: 'Danger Rm', sizeLabel: '22×14 • Massive',
       tagline: 'Full-3D X-Mansion combat chamber — hard-light grid, Sentinel mecha busts, yellow catwalks & observation deck!',
       theme: 'danger_room', trimColor: '#f43f5e', dioramaModel: 'diorama_danger', width: 22, height: 14,
       elevated: [[10,6],[11,6],[10,7],[11,7],[4,4],[4,5],[4,6],[4,7],[4,8],[4,9],[17,4],[17,5],[17,6],[17,7],[17,8],[17,9],[1,3],[1,4],[1,9],[1,10],[20,3],[20,4],[20,9],[20,10]],
@@ -1450,7 +1450,7 @@
       villainSpawns: [['villain_doom',11,0],['villain_magneto',16,0],['villain_venom',5,0]],
     },
     titan_crater: {
-      id: 'titan_crater', name: 'Titan Wasteland', shortName: '✦ Titan Ruin', sizeLabel: '24×16 • ✦ 3D',
+      id: 'titan_crater', name: 'Titan Wasteland', shortName: 'Titan Ruin', sizeLabel: '24×16 • Colossal',
       tagline: 'Colossal 384-tile alien wasteland — ruined citadel plateau, fallen Q-ship ribs, shattered monoliths & amber dust!',
       theme: 'titan_crater', trimColor: '#ef4444', dioramaModel: 'diorama_titan', width: 24, height: 16,
       elevated: [[11,7],[12,7],[11,8],[12,8],[10,7],[13,8],[11,6],[12,9],[5,4],[5,5],[6,4],[6,5],[17,10],[17,11],[18,10],[18,11],[17,4],[17,5],[18,4],[18,5],[5,10],[5,11],[6,10],[6,11],[1,6],[1,7],[1,8],[1,9],[22,6],[22,7],[22,8],[22,9]],
@@ -1461,14 +1461,14 @@
     },
   };
   const MAP_LIST = [
-    MAPS.savage_land, MAPS.sakaar_arena, MAPS.the_raft,
-    MAPS.knowhere_docks, MAPS.atlantis_reef, MAPS.jotunheim_spire, MAPS.madripoor_market,
-    MAPS.midtown_subway, MAPS.quantum_realm, MAPS.cairo_ziggurat,
-    MAPS.alley, MAPS.manhattan, MAPS.helicarrier, MAPS.latveria, MAPS.nexus,
-    MAPS.stark_plaza, MAPS.asgard_bifrost, MAPS.wakanda_basin, MAPS.danger_room, MAPS.titan_crater,
+    MAPS.alley, MAPS.manhattan, MAPS.helicarrier, MAPS.madripoor_market,
+    MAPS.latveria, MAPS.jotunheim_spire,
+    MAPS.nexus, MAPS.savage_land, MAPS.the_raft, MAPS.atlantis_reef, MAPS.midtown_subway,
+    MAPS.stark_plaza, MAPS.knowhere_docks, MAPS.sakaar_arena, MAPS.quantum_realm, MAPS.asgard_bifrost,
+    MAPS.cairo_ziggurat, MAPS.wakanda_basin, MAPS.danger_room, MAPS.titan_crater,
   ];
-  let selectedMapId = 'manhattan';
-  let W = MAPS.manhattan.width, H = MAPS.manhattan.height;
+  let selectedMapId = 'alley';
+  let W = MAPS.alley.width, H = MAPS.alley.height;
   const ELEV_H = 0.45;
   const DIRS_8 = [[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]];
 
@@ -7287,9 +7287,9 @@
     const sizeBadge = document.getElementById('mobile-map-size-badge');
     const tag = document.getElementById('mobile-map-tagline');
     const terrainEl = document.getElementById('mobile-map-terrain');
-    const active = MAPS[selectedMapId] || MAPS.manhattan;
+    const active = MAPS[selectedMapId] || MAPS.alley;
     meta.textContent = active.name;
-    if (sizeBadge) sizeBadge.textContent = `${active.width}×${active.height}`;
+    if (sizeBadge) sizeBadge.textContent = active.sizeLabel;
     tag.textContent = active.tagline;
     if (terrainEl) {
       const tElev = active.elevated.length + (active.elevated2 ? active.elevated2.length : 0);
@@ -7311,21 +7311,27 @@
     }
     drawMobileArenaBlueprint(active.id);
     const compactMapLabel = {
-      savage_land: '✦ Savage Land', sakaar_arena: '✦ Sakaar 3D', the_raft: '✦ The Raft',
-      knowhere_docks: '✦ Knowhere', atlantis_reef: '✦ Atlantis', jotunheim_spire: '✦ Jotunheim',
-      madripoor_market: '✦ Madripoor', midtown_subway: '✦ Subway', quantum_realm: '✦ Quantum', cairo_ziggurat: '✦ Cairo',
-      alley: '✦ Alleyway', manhattan: '✦ Manhattan', helicarrier: '✦ Helicarrier', latveria: '✦ Castle Doom', nexus: '✦ Sanctum XL',
-      stark_plaza: '✦ Stark Plaza', asgard_bifrost: '✦ Bifrost', wakanda_basin: '✦ Wakanda', danger_room: '✦ Danger Rm', titan_crater: '✦ Titan Ruin',
+      alley: 'Alleyway', manhattan: 'Manhattan', helicarrier: 'Helicarrier', madripoor_market: 'Madripoor',
+      latveria: 'Castle Doom', jotunheim_spire: 'Jotunheim',
+      nexus: 'Sanctum', savage_land: 'Savage Land', the_raft: 'The Raft', atlantis_reef: 'Atlantis', midtown_subway: 'Subway',
+      stark_plaza: 'Stark Plaza', knowhere_docks: 'Knowhere', sakaar_arena: 'Sakaar', quantum_realm: 'Quantum', asgard_bifrost: 'Bifrost',
+      cairo_ziggurat: 'Cairo', wakanda_basin: 'Wakanda', danger_room: 'Danger Rm', titan_crater: 'Titan Ruin',
     };
-    picker.innerHTML = MAP_LIST.map((m) => `
-      <button data-map="${m.id}" class="w-full px-2 py-2 rounded-xl border text-left flex flex-col gap-0.5 active:scale-95 transition ${m.id === selectedMapId ? 'border-[var(--warning)] bg-[var(--secondary)] shadow' : 'border-[var(--border)] bg-[var(--background)]'}" style="border-left: 4px solid ${m.trimColor}">
+    picker.innerHTML = MAP_LIST.map((m) => {
+      const tierTag = (m.sizeLabel.split('• ')[1] || '').trim();
+      return `
+      <button data-map="${m.id}" class="w-full px-1.5 py-1.5 rounded-xl border text-left flex flex-col gap-0.5 active:scale-95 transition ${m.id === selectedMapId ? 'border-[var(--warning)] bg-[var(--secondary)] shadow' : 'border-[var(--border)] bg-[var(--background)]'}" style="border-left: 4px solid ${m.trimColor}">
         <div class="flex items-center justify-between gap-1">
-          <span class="text-xs font-extrabold text-[var(--foreground)] whitespace-nowrap">${compactMapLabel[m.id] || m.shortName}</span>
-          <span class="text-xs font-bold text-[var(--primary)] whitespace-nowrap">${m.width}×${m.height}</span>
+          <span class="text-xs font-extrabold text-[var(--foreground)] whitespace-nowrap truncate">${compactMapLabel[m.id] || m.shortName}</span>
+          <span class="text-[11px] font-bold text-[var(--primary)] whitespace-nowrap shrink-0">${m.width}×${m.height}</span>
         </div>
-        <div class="text-xs text-[var(--muted-foreground)] truncate">▲${m.elevated.length + (m.elevated2 ? m.elevated2.length : 0)} ■${m.blocking.length} ░${m.hindering.length}${m.lava?.length ? ` ${m.chasmIcon || '🌋'}${m.lava.length}` : ''}${m.teleporters?.length ? ` 🌀${m.teleporters.length * 2}` : ''}</div>
+        <div class="flex items-center justify-between gap-1 text-[10px] text-[var(--muted-foreground)]">
+          <span class="truncate">▲${m.elevated.length + (m.elevated2 ? m.elevated2.length : 0)} ■${m.blocking.length} ░${m.hindering.length}${m.lava?.length ? ` ${m.chasmIcon || '🌋'}${m.lava.length}` : ''}${m.teleporters?.length ? ` 🌀${m.teleporters.length * 2}` : ''}</span>
+          <span class="shrink-0 font-bold text-[var(--primary)]/90">${tierTag}</span>
+        </div>
       </button>
-    `).join('');
+    `;
+    }).join('');
     picker.querySelectorAll('[data-map]').forEach(btn => {
       btn.onclick = () => {
         const nextId = btn.dataset.map;

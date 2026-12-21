@@ -38,7 +38,7 @@ import {
   resolvePoison,
   resolveQuake,
 } from './game/engine';
-import { DEFAULT_MAP_ID, getMapDefinition, MAP_LIST } from './game/map';
+import { getMapDefinition, INITIAL_UI_MAP_ID, MAP_LIST } from './game/map';
 import { POWERS } from './game/powers';
 import {
   ALL_HERO_IDS,
@@ -170,7 +170,7 @@ const btnVictoryMenu = document.getElementById('btn-victory-menu') as HTMLButton
 // ---------------------------------------------------------------------------
 
 const tabletop = new TabletopScene(viewportEl);
-let selectedMapId: MapId = DEFAULT_MAP_ID;
+let selectedMapId: MapId = INITIAL_UI_MAP_ID;
 let heroPointLimit = DEFAULT_TEAM_POINTS;
 let villainPointLimit = DEFAULT_TEAM_POINTS;
 let syncTeamBudgets = true;
@@ -2320,7 +2320,7 @@ function renderMapPicker(): void {
       <button class="arena-list-item${m.id === selectedMapId ? ' selected' : ''}" data-map-id="${m.id}" style="border-left-color:${m.trimColor}">
         <div class="arena-item-top">
           <span class="arena-item-name">${m.name}</span>
-          <span class="arena-item-size"${m.dioramaModel ? ' style="color:#fde047"' : ''}>${m.sizeLabel}</span>
+          <span class="arena-item-size">${m.sizeLabel}</span>
         </div>
         <div class="arena-item-tagline">${m.tagline}</div>
         <div class="arena-item-stats">

@@ -1,12 +1,13 @@
 import type { GridCoord, MapDefinition, MapId, TeamId, TileData } from './types';
 
 export const DEFAULT_MAP_ID: MapId = 'manhattan';
+export const INITIAL_UI_MAP_ID: MapId = 'alley';
 
 export const MAPS: Record<MapId, MapDefinition> = {
   savage_land: {
     id: 'savage_land',
     name: 'The Savage Land',
-    sizeLabel: '14×10 • ✦ 3D Diorama',
+    sizeLabel: '14×10 • X-Large',
     sizeTier: 'xlarge',
     tagline: 'Full-3D prehistoric caldera — molten lava river, twin arched stone bridges, Mayan temples & T-Rex fossil!',
     theme: 'savage_land',
@@ -48,8 +49,8 @@ export const MAPS: Record<MapId, MapDefinition> = {
   sakaar_arena: {
     id: 'sakaar_arena',
     name: 'Sakaar Grandmaster’s Arena',
-    sizeLabel: '14×14 • ✦ 3D Diorama',
-    sizeTier: 'large',
+    sizeLabel: '14×14 • Huge',
+    sizeTier: 'huge',
     tagline: 'Full-3D sandstone colosseum — 2-level stepped stadium tiers, spiked chariots, bronze statues & holo-banners!',
     theme: 'sakaar_arena',
     trimColor: '#14b8a6',
@@ -90,7 +91,7 @@ export const MAPS: Record<MapId, MapDefinition> = {
   the_raft: {
     id: 'the_raft',
     name: 'The Raft: Super-Prison',
-    sizeLabel: '14×10 • ✦ 3D Diorama',
+    sizeLabel: '14×10 • X-Large',
     sizeTier: 'xlarge',
     tagline: 'Full-3D cutaway prison cellblock — central armored watchtower, crimson laser cells & overturned riot vans!',
     theme: 'the_raft',
@@ -128,7 +129,7 @@ export const MAPS: Record<MapId, MapDefinition> = {
   knowhere_docks: {
     id: 'knowhere_docks',
     name: 'Knowhere: Celestial Docks',
-    sizeLabel: '16×12 • ✦ 3D Diorama',
+    sizeLabel: '16×12 • Huge',
     sizeTier: 'huge',
     tagline: 'Full-3D cosmic bone foundry — starry space void, crystal bridges, Celestial ribs & golden flank warps!',
     theme: 'knowhere_docks',
@@ -180,7 +181,7 @@ export const MAPS: Record<MapId, MapDefinition> = {
   atlantis_reef: {
     id: 'atlantis_reef',
     name: 'Atlantis Royal Reef',
-    sizeLabel: '14×10 • ✦ 3D Diorama',
+    sizeLabel: '14×10 • X-Large',
     sizeTier: 'xlarge',
     tagline: 'Full-3D sunken marble reef — abyssal ocean trench, trident terraces, glass domes & bioluminescent kelp!',
     theme: 'atlantis_reef',
@@ -226,7 +227,7 @@ export const MAPS: Record<MapId, MapDefinition> = {
   jotunheim_spire: {
     id: 'jotunheim_spire',
     name: 'Jotunheim Frozen Spire',
-    sizeLabel: '12×10 • ✦ 3D Diorama',
+    sizeLabel: '12×10 • Large',
     sizeTier: 'large',
     tagline: 'Full-3D Arctic frost sanctuary — aurora glacier crevasse, crystal ice bridges & frozen Viking longship!',
     theme: 'jotunheim_spire',
@@ -271,7 +272,7 @@ export const MAPS: Record<MapId, MapDefinition> = {
   madripoor_market: {
     id: 'madripoor_market',
     name: 'Madripoor Neon Sky-Market',
-    sizeLabel: '12×8 • ✦ 3D Diorama',
+    sizeLabel: '12×8 • Wide',
     sizeTier: 'wide',
     tagline: 'Full-3D rain-slick noir rooftops — neon street canyon, steel skybridge, tram gantry & lantern noodle stalls!',
     theme: 'madripoor_market',
@@ -316,8 +317,8 @@ export const MAPS: Record<MapId, MapDefinition> = {
   midtown_subway: {
     id: 'midtown_subway',
     name: 'Midtown Subway & Oscorp Vault',
-    sizeLabel: '18×8 • ✦ 3D Diorama',
-    sizeTier: 'huge',
+    sizeLabel: '18×8 • X-Large',
+    sizeTier: 'xlarge',
     tagline: 'Full-3D NYC express station — continuous raised platforms, sunken double tracks, twin MTA cars & breached Oscorp vault!',
     theme: 'midtown_subway',
     trimColor: '#22c55e',
@@ -360,8 +361,8 @@ export const MAPS: Record<MapId, MapDefinition> = {
   quantum_realm: {
     id: 'quantum_realm',
     name: 'The Quantum Realm',
-    sizeLabel: '14×14 • ✦ 3D Diorama',
-    sizeTier: 'large',
+    sizeLabel: '14×14 • Huge',
+    sizeTier: 'huge',
     tagline: 'Full-3D subatomic archipelago — 4 floating crystal islands, energy light-bridges & diagonal Warp Rings!',
     theme: 'quantum_realm',
     trimColor: '#a855f7',
@@ -413,7 +414,7 @@ export const MAPS: Record<MapId, MapDefinition> = {
   cairo_ziggurat: {
     id: 'cairo_ziggurat',
     name: 'Cairo: Apocalypse Ziggurat',
-    sizeLabel: '16×14 • ✦ 3D Diorama',
+    sizeLabel: '16×14 • Massive',
     sizeTier: 'massive',
     tagline: 'Full-3D sunlit desert temple — climbable 2-tier Celestial pyramid, obsidian Anubis statues & gilded obelisks!',
     theme: 'cairo_ziggurat',
@@ -458,7 +459,7 @@ export const MAPS: Record<MapId, MapDefinition> = {
   alley: {
     id: 'alley',
     name: 'Alleyway Ambush',
-    sizeLabel: '8×6 • ✦ 3D Diorama',
+    sizeLabel: '8×6 • Small',
     sizeTier: 'small',
     tagline: 'Full-3D Hell’s Kitchen brick alley — warm cozy streetlights, fire-escape landings, green dumpster & steam stack!',
     theme: 'alley',
@@ -492,7 +493,7 @@ export const MAPS: Record<MapId, MapDefinition> = {
   manhattan: {
     id: 'manhattan',
     name: 'Downtown Manhattan',
-    sizeLabel: '10×8 • ✦ 3D Diorama',
+    sizeLabel: '10×8 • Standard',
     sizeTier: 'standard',
     tagline: 'Full-3D Midtown intersection — classic NYC Yellow Checker Cab, brownstone rooftops, newsstands & subway kiosks!',
     theme: 'manhattan',
@@ -528,7 +529,7 @@ export const MAPS: Record<MapId, MapDefinition> = {
   helicarrier: {
     id: 'helicarrier',
     name: 'Helicarrier Deck',
-    sizeLabel: '12×8 • ✦ 3D Diorama',
+    sizeLabel: '12×8 • Wide',
     sizeTier: 'wide',
     tagline: 'Full-3D S.H.I.E.L.D. flight deck — 4 glowing lift turbines, parked Quinjets, twin bridges & CIWS radar turrets!',
     theme: 'helicarrier',
@@ -564,7 +565,7 @@ export const MAPS: Record<MapId, MapDefinition> = {
   latveria: {
     id: 'latveria',
     name: 'Castle Doom',
-    sizeLabel: '12×10 • ✦ 3D Diorama',
+    sizeLabel: '12×10 • Large',
     sizeTier: 'large',
     tagline: 'Full-3D gothic Latverian courtyard — central 2×2 Arcane Dais, hooded Doom statues, emerald braziers & castle gate!',
     theme: 'latveria',
@@ -603,7 +604,7 @@ export const MAPS: Record<MapId, MapDefinition> = {
   nexus: {
     id: 'nexus',
     name: 'Grand Sanctum Nexus',
-    sizeLabel: '14×10 • ✦ 3D Diorama',
+    sizeLabel: '14×10 • X-Large',
     sizeTier: 'xlarge',
     tagline: 'Full-3D Sanctum Sanctorum hall — jewel-lit Seal of Vishanti rose window, sling-ring portals & grand oak balconies!',
     theme: 'nexus',
@@ -644,7 +645,7 @@ export const MAPS: Record<MapId, MapDefinition> = {
   stark_plaza: {
     id: 'stark_plaza',
     name: 'Stark Tower Plaza',
-    sizeLabel: '16×12 • ✦ 3D Diorama',
+    sizeLabel: '16×12 • Huge',
     sizeTier: 'huge',
     tagline: 'Full-3D Avengers rooftop plaza — glowing Arc Reactor terrace, holographic Stark pylons, Quinjet pads & hover-SUVs!',
     theme: 'stark_plaza',
@@ -682,7 +683,7 @@ export const MAPS: Record<MapId, MapDefinition> = {
   asgard_bifrost: {
     id: 'asgard_bifrost',
     name: 'Asgard Bifrost Bridge',
-    sizeLabel: '18×12 • ✦ 3D Diorama',
+    sizeLabel: '18×12 • Huge',
     sizeTier: 'huge',
     tagline: 'Full-3D crystalline Rainbow Bridge — cosmic starfield deck, golden winged pillars, eternal braziers & Asgard gate!',
     theme: 'asgard_bifrost',
@@ -722,7 +723,7 @@ export const MAPS: Record<MapId, MapDefinition> = {
   wakanda_basin: {
     id: 'wakanda_basin',
     name: 'Wakanda Citadel Basin',
-    sizeLabel: '20×14 • ✦ 3D Diorama',
+    sizeLabel: '20×14 • Massive',
     sizeTier: 'massive',
     tagline: 'Full-3D Vibranium citadel basin — Warrior’s Mesa, glowing violet falls, Panther totems & Royal Talon hover-skiffs!',
     theme: 'wakanda_basin',
@@ -763,7 +764,7 @@ export const MAPS: Record<MapId, MapDefinition> = {
   danger_room: {
     id: 'danger_room',
     name: 'X-Mansion Danger Grounds',
-    sizeLabel: '22×14 • ✦ 3D Diorama',
+    sizeLabel: '22×14 • Massive',
     sizeTier: 'massive',
     tagline: 'Full-3D X-Mansion combat chamber — hard-light grid, Sentinel mecha busts, yellow catwalks & observation deck!',
     theme: 'danger_room',
@@ -807,7 +808,7 @@ export const MAPS: Record<MapId, MapDefinition> = {
   titan_crater: {
     id: 'titan_crater',
     name: 'Titan Wasteland',
-    sizeLabel: '24×16 • ✦ 3D Diorama',
+    sizeLabel: '24×16 • Colossal',
     sizeTier: 'colossal',
     tagline: 'Colossal 384-tile alien wasteland — ruined citadel plateau, fallen Q-ship ribs, shattered monoliths & amber dust!',
     theme: 'titan_crater',
@@ -854,23 +855,23 @@ export const MAPS: Record<MapId, MapDefinition> = {
 };
 
 export const MAP_LIST: MapDefinition[] = [
-  MAPS.savage_land,
-  MAPS.sakaar_arena,
-  MAPS.the_raft,
-  MAPS.knowhere_docks,
-  MAPS.atlantis_reef,
-  MAPS.jotunheim_spire,
-  MAPS.madripoor_market,
-  MAPS.midtown_subway,
-  MAPS.quantum_realm,
-  MAPS.cairo_ziggurat,
   MAPS.alley,
   MAPS.manhattan,
   MAPS.helicarrier,
+  MAPS.madripoor_market,
   MAPS.latveria,
+  MAPS.jotunheim_spire,
   MAPS.nexus,
+  MAPS.savage_land,
+  MAPS.the_raft,
+  MAPS.atlantis_reef,
+  MAPS.midtown_subway,
   MAPS.stark_plaza,
+  MAPS.knowhere_docks,
+  MAPS.sakaar_arena,
+  MAPS.quantum_realm,
   MAPS.asgard_bifrost,
+  MAPS.cairo_ziggurat,
   MAPS.wakanda_basin,
   MAPS.danger_room,
   MAPS.titan_crater,

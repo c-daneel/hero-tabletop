@@ -38,7 +38,7 @@ import {
   resolvePoison,
   resolveQuake,
 } from '../src/game/engine';
-import { MAP_LIST } from '../src/game/map';
+import { INITIAL_UI_MAP_ID, MAP_LIST } from '../src/game/map';
 import { POWERS } from '../src/game/powers';
 import {
   ALL_HERO_IDS,
@@ -793,7 +793,7 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
     }
   });
 
-  it('maintains 1:1 desktop-to-mobile parity across all 13 custom arena boards', () => {
+  it('maintains 1:1 desktop-to-mobile parity, smallest-to-largest ordering, size-category labels, and Alleyway UI default across all 20 custom arena boards', () => {
     const match = mobileTemplateHtml.match(/const MAPS = (\{[\s\S]*?\n  \});/);
     expect(match).not.toBeNull();
     const mobileMaps = new Function(`return (${match![1]});`)() as Record<
@@ -801,6 +801,8 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
       {
         width: number;
         height: number;
+        sizeLabel: string;
+        shortName: string;
         dioramaModel?: string;
         elevated: Array<[number, number]>;
         elevated2?: Array<[number, number]>;
@@ -810,9 +812,31 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
       }
     >;
 
+    const mobileListMatch = mobileTemplateHtml.match(/const MAP_LIST = \[([\s\S]*?)\];/);
+    expect(mobileListMatch).not.toBeNull();
+    const mobileMapOrder = Array.from(mobileListMatch![1].matchAll(/MAPS\.([a-z0-9_]+)/g)).map((m) => m[1]);
+
     expect(Object.keys(mobileMaps).sort()).toEqual(MAP_LIST.map((m) => m.id).sort());
+    expect(mobileMapOrder).toEqual(MAP_LIST.map((m) => m.id));
+    expect(MAP_LIST[0].id).toBe('alley');
+    expect(MAP_LIST[MAP_LIST.length - 1].id).toBe('titan_crater');
+    expect(INITIAL_UI_MAP_ID).toBe('alley');
+    expect(mobileTemplateHtml).toContain("let selectedMapId = 'alley';");
+
+    let prevTiles = 0;
     for (const dm of MAP_LIST) {
+      const tiles = dm.width * dm.height;
+      expect(tiles, `${dm.id} ordered smallest-to-largest`).toBeGreaterThanOrEqual(prevTiles);
+      prevTiles = tiles;
+
+      expect(dm.sizeLabel, `${dm.id} desktop sizeLabel`).not.toContain('3D Diorama');
+      expect(dm.sizeLabel, `${dm.id} desktop sizeLabel`).not.toContain('✦');
+      expect(dm.sizeLabel, `${dm.id} desktop sizeLabel`).toMatch(/^\d+×\d+ • (Small|Standard|Wide|Large|X-Large|Huge|Massive|Colossal)$/);
+
       const mm = mobileMaps[dm.id];
+      expect(mm.sizeLabel, `${dm.id} mobile sizeLabel`).not.toContain('3D');
+      expect(mm.sizeLabel, `${dm.id} mobile sizeLabel`).not.toContain('✦');
+      expect(mm.shortName, `${dm.id} mobile shortName`).not.toContain('✦');
       expect(mm.width, `${dm.id} width`).toBe(dm.width);
       expect(mm.height, `${dm.id} height`).toBe(dm.height);
       expect(mm.dioramaModel, `${dm.id} dioramaModel`).toBe(dm.dioramaModel);
