@@ -19,7 +19,7 @@ import * as THREE from 'three';
  *       * Upper wooden mezzanine gallery railing, rolling wooden library ladder & floor book piles
  *       * Tall leaded-glass twilight arched library window with trailing green vines
  *       * Overhead wrought-iron ring chandelier & hanging warm Edison filament pendant bulbs
- *       * Gently flickering warm candlelight point lights + 70 drifting golden dust motes
+ *       * Gently flickering warm candlelight point lights
  */
 
 interface SharedLibraryTextures {
@@ -613,8 +613,6 @@ export class CozyLibraryScenery {
   private ownedTextures: THREE.Texture[] = [];
   private flames: FlickerFlame[] = [];
   private candleLights: Array<{ light: THREE.PointLight; baseIntensity: number; phase: number }> = [];
-  private dustPoints: THREE.Points | null = null;
-  private dustBasePos: Float32Array | null = null;
   private roomSafeMaxDist = 24.0;
 
   private builtKey = '';
@@ -653,8 +651,6 @@ export class CozyLibraryScenery {
     this.ownedTextures.length = 0;
     this.flames.length = 0;
     this.candleLights.length = 0;
-    this.dustPoints = null;
-    this.dustBasePos = null;
     this.builtKey = '';
   }
 
@@ -1503,44 +1499,9 @@ export class CozyLibraryScenery {
     addCandleLight(-px - 0.1, tableTopY + 1.8, -pz + 0.6, '#ffad4d', 14.0, 26);
     addCandleLight(px - 0.1, tableTopY + 1.7, -pz + 0.2, '#ffa442', 13.0, 26);
     addCandleLight(0, tableTopY + 6.5, -roomHalfD + 5.0, '#ffae4f', 18.0, 38);
-
-    // =========================================================================
-    // 9. DRIFTING GOLDEN LIBRARY DUST MOTES (1 Single Points Draw Call!)
-    // =========================================================================
-    const moteCount = 72;
-    const pos = new Float32Array(moteCount * 3);
-    const basePos = new Float32Array(moteCount * 3);
-    for (let i = 0; i < moteCount; i++) {
-      const mx = (rand() - 0.5) * (tableW + 10);
-      const my = tableTopY + 0.8 + rand() * 8.5;
-      const mz = (rand() - 0.5) * (tableD + 10);
-      pos[i * 3] = mx;
-      pos[i * 3 + 1] = my;
-      pos[i * 3 + 2] = mz;
-      basePos[i * 3] = mx;
-      basePos[i * 3 + 1] = my;
-      basePos[i * 3 + 2] = mz;
-    }
-    const dustGeo = this.trackGeo(new THREE.BufferGeometry());
-    dustGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    const dustMat = this.trackMat(
-      new THREE.PointsMaterial({
-        map: tex.glowSprite,
-        color: '#ffd98a',
-        size: 0.26,
-        transparent: true,
-        opacity: 0.42,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      }),
-    );
-    const dust = new THREE.Points(dustGeo, dustMat);
-    this.root.add(dust);
-    this.dustPoints = dust;
-    this.dustBasePos = basePos;
   }
 
-  /** Gentle organic candlelight flicker & lazily drifting dust motes (~0.02ms/frame). */
+  /** Gentle organic candlelight flicker (~0.01ms/frame). */
   public update(elapsedSec: number): void {
     if (!this.root.visible) return;
 
@@ -1554,22 +1515,6 @@ export class CozyLibraryScenery {
     for (const cl of this.candleLights) {
       const flick = Math.sin(elapsedSec * 5.8 + cl.phase) * 0.08 + Math.sin(elapsedSec * 11.3 + cl.phase * 1.4) * 0.04;
       cl.light.intensity = cl.baseIntensity * (1.0 + flick);
-    }
-
-    if (this.dustPoints && this.dustBasePos) {
-      const attr = this.dustPoints.geometry.getAttribute('position') as THREE.BufferAttribute;
-      const arr = attr.array as Float32Array;
-      const count = arr.length / 3;
-      for (let i = 0; i < count; i++) {
-        const bx = this.dustBasePos[i * 3];
-        const by = this.dustBasePos[i * 3 + 1];
-        const bz = this.dustBasePos[i * 3 + 2];
-        const p = i * 0.73;
-        arr[i * 3] = bx + Math.sin(elapsedSec * 0.22 + p) * 0.55;
-        arr[i * 3 + 1] = by + Math.sin(elapsedSec * 0.31 + p * 1.3) * 0.35;
-        arr[i * 3 + 2] = bz + Math.cos(elapsedSec * 0.19 + p * 0.9) * 0.55;
-      }
-      attr.needsUpdate = true;
     }
   }
 }
