@@ -506,7 +506,31 @@ def generate_savage_land_textures(out_dir=TEX_DIR, mobile_dir=MOBILE_DIR):
     save_rgb_jpg(ccol, os.path.join(out_dir, "savage_cliff_albedo.jpg"), quality=90)
     save_normal_png(height_to_normal(ch, strength=4.8, periodic=True), os.path.join(out_dir, "savage_cliff_normal.png"))
     save_gray_jpg(np.clip(0.86 + cfissure * 0.12 - strata * 0.06, 0.65, 0.98), os.path.join(out_dir, "savage_cliff_rough.jpg"), quality=88)
-    print("[TEX] Generated Savage Land PBR suite (1568x1120 + 512x512 walls/cliffs + 784x560 mobile)")
+
+    # Seamless tileable Jungle Moss / Flocked Turf / Loam & Pebble rim texture (512x512, matches inner board 1:1!)
+    tn_macro = tileable_fbm(S, S, 3, 3, octaves=4, seed=841)
+    tn_med = tileable_fbm(S, S, 10, 10, octaves=4, seed=842)
+    tn_fine = tileable_fbm(S, S, 34, 34, octaves=3, seed=843)
+    tgrit_med = tileable_fbm(S, S, 96, 96, octaves=2, seed=844)
+    tgrit_hi = np.random.default_rng(845).random((S, S), dtype=np.float32)
+
+    rturf = lerp_rgb(c_moss_deep, c_moss_mid, np.clip(tn_macro * 1.12 + (tn_med - 0.5) * 0.52, 0.0, 1.0))
+    rsun = np.clip((tn_macro * 0.65 + tn_med * 0.55 - 0.40) * 2.2, 0.0, 1.0)
+    rturf = lerp_rgb(rturf, c_moss_sun, rsun * 0.78)
+    rsoil = np.clip((0.50 - tn_macro * 0.60 - tn_med * 0.45) * 3.2, 0.0, 1.0)
+    rturf = lerp_rgb(rturf, lerp_rgb(c_soil_dark, c_soil, tn_fine), rsoil * 0.72)
+    rclover = np.clip((tn_fine * 0.60 + tgrit_med * 0.55 - 0.60) * 4.8, 0.0, 1.0)
+    rturf = lerp_rgb(rturf, c_leaf, rclover * 0.48)
+    rturf *= (0.86 + 0.24 * tgrit_med + 0.08 * (tgrit_hi - 0.5))[..., None]
+    _, rv_edge, rv_id = voronoi_periodic(S, S, 24, 24, jitter=0.9, seed=846)
+    rpeb = blur_2d(((rv_id > 0.89) & (rv_edge > 0.14)).astype(np.float32), 0.9)
+    rturf = lerp_rgb(rturf, rgb_from_hex("#9c9278"), rpeb * 0.45 * (0.45 + rsoil * 0.55))
+    rh = 0.44 + tn_med * 0.14 + tgrit_med * 0.18 + rclover * 0.09 + rpeb * 0.10 - rsoil * 0.06
+    rr = np.clip(0.86 - rclover * 0.05 + rsoil * 0.06, 0.60, 0.98)
+    save_rgb_jpg(rturf, os.path.join(out_dir, "savage_turf_albedo.jpg"), quality=90)
+    save_normal_png(height_to_normal(rh, strength=3.6, periodic=True), os.path.join(out_dir, "savage_turf_normal.png"))
+    save_gray_jpg(rr, os.path.join(out_dir, "savage_turf_rough.jpg"), quality=88)
+    print("[TEX] Generated Savage Land PBR suite (1568x1120 + 512x512 walls/cliffs/turf + 784x560 mobile)")
 
 
 # =============================================================================

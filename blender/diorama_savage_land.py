@@ -57,6 +57,7 @@ from diorama_core import (
     make_diorama_mat,
     make_textured_pbr_mat,
     render_diorama_audit_sheet,
+    srgb_to_lin_rgb,
     tile_xy,
 )
 
@@ -1414,16 +1415,74 @@ def build_savage_diorama_plinth(mats):
     objs.append(_new_obj_from_bm("Plinth_UnderTray", bm_tray, mats["basalt"]))
 
     # 9B. Upper sunlit mossy-earth rim deck surrounding 14x10 grid (open at West & East lava exits!)
+    # Subdivided into non-overlapping turf patches with dappled Col vertex colors (Mobile) + seamless PBR UV (Desktop)!
     bm_top = bmesh.new()
-    _bm_add_box(bm_top, (0.0, hh + rim * 0.5, -0.028), (ow, rim, 0.048))
-    _bm_add_box(bm_top, (0.0, -(hh + rim * 0.5), -0.028), (ow, rim, 0.048))
-    seg_y_len = (hh - 1.02)
-    seg_y_mid = 1.02 + seg_y_len * 0.5
+    col_top = bm_top.loops.layers.color.new("Col")
+    rng_rim = random.Random(9091)
+    rim_palette = ("#3b5724", "#4d6e2c", "#5e7f34", "#476529", "#52462f", "#6a8a3a")
+
+    def _add_rim_strip(x0, x1, y0, y1, nx, ny):
+        dx = (x1 - x0) / nx
+        dy = (y1 - y0) / ny
+        z_lo, z_hi = -0.052, -0.004
+
+        def _turf_lin_at(px, py):
+            # Smooth continuous organic jungle-moss/turf variation (matches inner board turf smoothly on Mobile!)
+            n1 = 0.5 + 0.5 * math.sin(px * 0.92 + py * 0.74) * math.cos(px * 0.43 - py * 0.88)
+            n2 = 0.5 + 0.5 * math.sin(px * 2.35 - py * 1.95 + 0.7) * math.cos(px * 1.65 + py * 2.15)
+            t = max(0.0, min(1.0, n1 * 0.65 + n2 * 0.35))
+            # Blend deep moss (#3a5823) -> mid moss (#4f722d) -> sunlit moss (#6b8c3a) with subtle loam warmth
+            if t < 0.5:
+                u = t * 2.0
+                r = 0.23 + (0.31 - 0.23) * u
+                g = 0.35 + (0.45 - 0.35) * u
+                b = 0.14 + (0.18 - 0.14) * u
+            else:
+                u = (t - 0.5) * 2.0
+                r = 0.31 + (0.42 - 0.31) * u
+                g = 0.45 + (0.55 - 0.45) * u
+                b = 0.18 + (0.23 - 0.18) * u
+            loam = max(0.0, (0.28 - n1) * 1.2)
+            r = r * (1.0 - loam * 0.35) + 0.32 * (loam * 0.35)
+            g = g * (1.0 - loam * 0.35) + 0.28 * (loam * 0.35)
+            b = b * (1.0 - loam * 0.35) + 0.17 * (loam * 0.35)
+            return (*srgb_to_lin_rgb(r, g, b), 1.0)
+
+        # Top subdivided grid with smooth per-vertex organic moss colors & explicit upward +Z normals!
+        grid = [[bm_top.verts.new(Vector((x0 + ix * dx, y0 + iy * dy, z_hi))) for iy in range(ny + 1)] for ix in range(nx + 1)]
+        vcol_grid = [[_turf_lin_at(x0 + ix * dx, y0 + iy * dy) for iy in range(ny + 1)] for ix in range(nx + 1)]
+        for ix in range(nx):
+            for iy in range(ny):
+                verts_q = (grid[ix][iy], grid[ix + 1][iy], grid[ix + 1][iy + 1], grid[ix][iy + 1])
+                cols_q = (vcol_grid[ix][iy], vcol_grid[ix + 1][iy], vcol_grid[ix + 1][iy + 1], vcol_grid[ix][iy + 1])
+                f = bm_top.faces.new(verts_q)
+                for l, c_v in zip(f.loops, cols_q):
+                    l[col_top] = c_v
+        # Separate hard-edged vertical perimeter skirt (outward normals, zero T-junctions or normal bleeding!)
+        c_side = (*srgb_to_lin_rgb(*hex_vary("#3c4d24", 0.0, 0.0)), 1.0)
+        skirt_defs = [
+            ((x0, y0, z_lo), (x1, y0, z_lo), (x1, y0, z_hi), (x0, y0, z_hi)),  # -Y (South)
+            ((x1, y0, z_lo), (x1, y1, z_lo), (x1, y1, z_hi), (x1, y0, z_hi)),  # +X (East)
+            ((x1, y1, z_lo), (x0, y1, z_lo), (x0, y1, z_hi), (x1, y1, z_hi)),  # +Y (North)
+            ((x0, y1, z_lo), (x0, y0, z_lo), (x0, y0, z_hi), (x0, y1, z_hi)),  # -X (West)
+            ((x0, y1, z_lo), (x1, y1, z_lo), (x1, y0, z_lo), (x0, y0, z_lo)),  # -Z (Bottom)
+        ]
+        for pts_q in skirt_defs:
+            vs_q = [bm_top.verts.new(Vector(p)) for p in pts_q]
+            fs = bm_top.faces.new(vs_q)
+            for l in fs.loops:
+                l[col_top] = c_side
+
+    _add_rim_strip(-hw - rim, hw + rim, hh, hh + rim, 28, 2)
+    _add_rim_strip(-hw - rim, hw + rim, -hh - rim, -hh, 28, 2)
     for sx in (-1.0, 1.0):
-        px = sx * (hw + rim * 0.5)
-        _bm_add_box(bm_top, (px, seg_y_mid, -0.028), (rim, seg_y_len, 0.048))
-        _bm_add_box(bm_top, (px, -seg_y_mid, -0.028), (rim, seg_y_len, 0.048))
-    objs.append(_new_obj_from_bm("Plinth_RimTop", bm_top, mats["rim_turf"]))
+        rx0 = hw if sx > 0 else -hw - rim
+        rx1 = hw + rim if sx > 0 else -hw
+        _add_rim_strip(rx0, rx1, 1.02, hh, 2, 8)
+        _add_rim_strip(rx0, rx1, -hh, -1.02, 2, 8)
+    rim_obj = _new_obj_from_bm("Plinth_RimTop", bm_top, mats["rim_turf"], recalc=False)
+    apply_box_uv(rim_obj, scale=4.5)
+    objs.append(rim_obj)
 
     # 9C. Bold Chunky 3-Tier Craggy Sedimentary Rock Cliff Cross-Section (z = -0.38 .. -0.092)!
     bm_strata_lo = bmesh.new()
@@ -1694,7 +1753,17 @@ def build_savage_land_diorama():
         "travertine":     make_diorama_mat("Mat_Travertine", "#b0a88b", roughness=0.84),
         "temple_trim":    make_diorama_mat("Mat_TempleTrim", "#64614a", roughness=0.84),
         "moss":           make_diorama_mat("Mat_JungleMoss", "#547c32", roughness=0.88),
-        "rim_turf":       make_diorama_mat("Mat_RimTurf", "#567232", roughness=0.88),
+        "rim_turf": make_textured_pbr_mat(
+            "Mat_SavageTurfPBR",
+            tx("savage_turf_albedo.jpg"),
+            normal_path=tx("savage_turf_normal.png"),
+            rough_path=tx("savage_turf_rough.jpg"),
+            metallic=0.0,
+            roughness=0.86,
+            normal_strength=1.0,
+            mobile_mat_type=0,
+            mobile_hex="#4d6e2c",
+        ),
         "earth_mound":    make_diorama_mat("Mat_EarthMound", "#7c6748", roughness=0.90),
         "fossil_bone":    make_diorama_mat("Mat_FossilBone", "#e4dac0", roughness=0.78),
         "fossil_ivory":   make_diorama_mat("Mat_FossilIvory", "#f5eed9", roughness=0.70),
