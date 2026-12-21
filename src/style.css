@@ -1361,12 +1361,6 @@ body,
   color: #fde68a;
 }
 
-.arena-list-count {
-  font-size: 11px;
-  font-weight: 700;
-  color: #94a3b8;
-}
-
 .arena-vertical-list {
   flex: 1;
   min-height: 0;
@@ -1610,17 +1604,14 @@ body,
 }
 
 .arena-back-btn {
-  padding: 8px 14px;
+  padding: 9px 16px;
   border-radius: 12px;
-  min-width: 136px;
+  min-width: 132px;
+  justify-content: center;
 }
 
 .arena-back-btn strong {
   font-size: 12.5px;
-}
-
-.arena-back-btn span {
-  font-size: 10px;
 }
 
 .arena-matchup-summary {
@@ -1832,17 +1823,14 @@ body,
 }
 
 .studio-launch-btn {
-  padding: 8px 15px;
-  min-width: 146px;
+  padding: 9px 18px;
+  min-width: 140px;
   border-radius: 12px;
+  justify-content: center;
 }
 
 .studio-launch-btn strong {
   font-size: 13px;
-}
-
-.studio-launch-btn span {
-  font-size: 10px;
 }
 
 /* FANNED HAND OF HERO-TABLETOP CHARACTER CARDS */

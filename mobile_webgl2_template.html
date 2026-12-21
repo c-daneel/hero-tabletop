@@ -125,7 +125,7 @@
           <button id="btn-m-xmen" class="px-1.5 py-0.5 rounded-full text-xs font-bold bg-[var(--secondary)] text-[#60a5fa] border border-[var(--border)] active:scale-95">X-Men</button>
           <button id="btn-m-random" class="px-1 py-0.5 rounded-full text-xs font-bold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] active:scale-95" title="Random Squads">🎲</button>
         </div>
-        <button id="btn-m-back-heroes" class="hidden px-2 py-0.5 rounded-full text-xs font-extrabold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] active:scale-95">← Heroes</button>
+        <button id="btn-m-back-heroes" class="hidden px-2 py-0.5 rounded-full text-xs font-extrabold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] active:scale-95">← Edit Squads</button>
       </div>
     </div>
 
@@ -191,7 +191,7 @@
       <div class="flex-1 min-h-0 flex gap-2 p-2 pointer-events-none">
         <!-- Left: Vertical List of All 10 Maps -->
         <aside id="m-arena-list-col" class="pointer-events-auto w-[146px] shrink-0 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-1.5 flex flex-col gap-1.5 min-h-0 shadow-xl">
-          <div class="text-xs font-extrabold uppercase tracking-wider text-[var(--warning)] px-1">Arenas (10)</div>
+          <div class="text-xs font-extrabold uppercase tracking-wider text-[var(--warning)] px-1">Arenas</div>
           <div id="mobile-map-picker" class="flex-1 min-h-0 overflow-y-auto no-scrollbar flex flex-col gap-1.5"></div>
         </aside>
 
@@ -228,13 +228,11 @@
       <div class="pointer-events-auto shrink-0 bg-[var(--card)]/97 border-t border-[var(--border)] px-2.5 py-2 space-y-1.5">
         <div id="m-arena-matchup" class="text-xs font-bold text-center text-[var(--foreground)] truncate"></div>
         <div class="grid grid-cols-2 gap-1.5">
-          <button id="btn-play-ai" class="py-2 px-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-extrabold text-xs flex flex-col items-center leading-tight active:scale-95 transition">
+          <button id="btn-play-ai" class="py-2.5 px-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-extrabold text-xs flex items-center justify-center leading-tight active:scale-95 transition">
             <span>⚔️ Battle vs AI</span>
-            <span id="m-ai-launch-sub" class="text-xs opacity-85 font-normal">AI picks rival squad</span>
           </button>
-          <button id="btn-play-2p" class="py-2 px-2.5 rounded-xl bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-extrabold text-xs flex flex-col items-center leading-tight active:scale-95 transition">
+          <button id="btn-play-2p" class="py-2.5 px-2.5 rounded-xl bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-extrabold text-xs flex items-center justify-center leading-tight active:scale-95 transition">
             <span>👥 2P Hotseat</span>
-            <span class="text-xs text-[var(--muted-foreground)] font-normal">Pass &amp; play both</span>
           </button>
         </div>
       </div>
@@ -6874,7 +6872,6 @@
     const bAi = document.getElementById('btn-m-enemy-ai');
     bAi.textContent = aiDynamicEnemy ? '🤖 AI' : '✏️ Custom';
     bAi.style.borderColor = aiDynamicEnemy ? 'var(--warning)' : 'var(--border)';
-    document.getElementById('m-ai-launch-sub').textContent = aiDynamicEnemy ? `AI drafts up to ${villainPointLimit}pt` : `Custom ${vPts}/${villainPointLimit}pt`;
 
     const slotsEl = document.getElementById('m-active-squad-slots');
     if (mEditingTeam === 'villains' && aiDynamicEnemy) {

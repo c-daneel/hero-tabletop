@@ -146,7 +146,6 @@ const studioStagePill = document.getElementById('studio-stage-pill')!;
 const cardHandFan = document.getElementById('card-hand-fan')!;
 const btnHandPrev = document.getElementById('btn-hand-prev') as HTMLButtonElement;
 const btnHandNext = document.getElementById('btn-hand-next') as HTMLButtonElement;
-const aiLaunchSub = document.getElementById('ai-launch-sub')!;
 const btnPresetClassic = document.getElementById('btn-preset-classic') as HTMLButtonElement;
 const btnPresetWave2 = document.getElementById('btn-preset-wave2') as HTMLButtonElement;
 const btnPresetXmen = document.getElementById('btn-preset-xmen') as HTMLButtonElement | null;
@@ -2091,9 +2090,6 @@ function renderSquadDraft(): void {
   trayP2.classList.toggle('over-budget', vOver);
   btnEnemyAiToggle.classList.toggle('active', aiDynamicEnemy);
   btnEnemyAiToggle.textContent = aiDynamicEnemy ? '🤖 AI Picks' : '✏️ Custom';
-  aiLaunchSub.textContent = aiDynamicEnemy
-    ? `AI drafts up to ${villainPointLimit}pt`
-    : `Fight custom ${vPts}/${villainPointLimit}pt squad`;
 
   const renderSlots = (
     container: HTMLElement,
@@ -2218,9 +2214,9 @@ function renderMapPicker(): void {
         </div>
         <div class="arena-item-tagline">${m.tagline}</div>
         <div class="arena-item-stats">
-          <span class="arena-stat-chip">▲ ${m.elevated.length} Elev</span>
-          <span class="arena-stat-chip">■ ${m.blocking.length} Block</span>
-          <span class="arena-stat-chip">░ ${m.hindering.length} Cover</span>
+          <span class="arena-stat-chip" title="${m.elevated.length} Elevated">▲ ${m.elevated.length}</span>
+          <span class="arena-stat-chip" title="${m.blocking.length} Blocking">■ ${m.blocking.length}</span>
+          <span class="arena-stat-chip" title="${m.hindering.length} Cover">░ ${m.hindering.length}</span>
         </div>
       </button>
     `,
