@@ -98,6 +98,9 @@ export class TabletopScene {
   private showcasePitch = 0.16;
   private showcaseDist = 8.4;
   private showcasePivotY = 1.05;
+  private showcasePanX = 0;
+  private showcasePanY = 0;
+  private showcasePanZ = 0;
   private showcaseAutoRotate = true;
   private showcaseCenterYRatio = 0.28;
   private arenaPreviewPane: { cx: number; cy: number; width: number; height: number } | null = null;
@@ -821,6 +824,9 @@ export class TabletopScene {
       this.showcaseYaw = 0;
       this.showcasePitch = 0.16;
       this.showcaseDist = 8.4;
+      this.showcasePanX = 0;
+      this.showcasePanY = 0;
+      this.showcasePanZ = 0;
       this.applyShowcaseCamera();
       return;
     }
@@ -852,18 +858,20 @@ export class TabletopScene {
   private applyShowcaseCamera(): void {
     const w = Math.max(1, this.container.clientWidth);
     const h = Math.max(1, this.container.clientHeight);
-    const pivotY = this.showcasePivotY;
+    const tx = this.showcasePanX;
+    const ty = this.showcasePivotY + this.showcasePanY;
+    const tz = this.showcasePanZ;
     const cp = Math.cos(this.showcasePitch);
-    const ex = this.showcaseDist * cp * Math.sin(this.showcaseYaw);
-    const ey = pivotY + this.showcaseDist * Math.sin(this.showcasePitch);
-    const ez = this.showcaseDist * cp * Math.cos(this.showcaseYaw);
+    const ex = tx + this.showcaseDist * cp * Math.sin(this.showcaseYaw);
+    const ey = ty + this.showcaseDist * Math.sin(this.showcasePitch);
+    const ez = tz + this.showcaseDist * cp * Math.cos(this.showcaseYaw);
     this.camera.aspect = w / h;
     // Shift lens vertically so the true 3D orbit pivot stays centered in the open upper showcase window!
     const yOff = Math.round(h * (0.5 - this.showcaseCenterYRatio));
     this.camera.setViewOffset(w, h, 0, yOff, w, h);
     this.camera.position.set(ex, ey, ez);
-    this.controls.target.set(0, pivotY, 0);
-    this.camera.lookAt(0, pivotY, 0);
+    this.controls.target.set(tx, ty, tz);
+    this.camera.lookAt(tx, ty, tz);
   }
 
   public setShowcaseView(yaw: number, pitch: number, dist: number, pivotY = 1.05, centerYRatio?: number): void {
@@ -871,6 +879,9 @@ export class TabletopScene {
     this.showcasePitch = pitch;
     this.showcaseDist = dist;
     this.showcasePivotY = pivotY;
+    this.showcasePanX = 0;
+    this.showcasePanY = 0;
+    this.showcasePanZ = 0;
     if (centerYRatio !== undefined) this.showcaseCenterYRatio = centerYRatio;
     if (this.showcaseBpId) this.applyShowcaseCamera();
   }
@@ -987,6 +998,9 @@ export class TabletopScene {
     }
 
     this.showcaseBpId = blueprintId;
+    this.showcasePanX = 0;
+    this.showcasePanY = 0;
+    this.showcasePanZ = 0;
 
     if (!blueprintId) {
       this.showcaseGroup.visible = false;
@@ -1089,8 +1103,39 @@ export class TabletopScene {
     if (this.showcaseBpId) this.applyShowcaseCamera();
   }
 
+  public panShowcase(dxPx: number, dyPx: number): void {
+    const h = Math.max(200, this.container.clientHeight);
+    const fovRad = (this.camera.fov * Math.PI) / 180;
+    const unitsPerPx = (2 * this.showcaseDist * Math.tan(fovRad * 0.5)) / h;
+    const cp = Math.cos(this.showcasePitch);
+    const sp = Math.sin(this.showcasePitch);
+    const sy = Math.sin(this.showcaseYaw);
+    const cy = Math.cos(this.showcaseYaw);
+    const rightX = cy;
+    const rightZ = -sy;
+    const upX = -sp * sy;
+    const upY = cp;
+    const upZ = -sp * cy;
+    this.showcasePanX = THREE.MathUtils.clamp(
+      this.showcasePanX + (-rightX * dxPx + upX * dyPx) * unitsPerPx,
+      -2.4,
+      2.4,
+    );
+    this.showcasePanY = THREE.MathUtils.clamp(
+      this.showcasePanY + upY * dyPx * unitsPerPx,
+      -1.3,
+      1.8,
+    );
+    this.showcasePanZ = THREE.MathUtils.clamp(
+      this.showcasePanZ + (-rightZ * dxPx + upZ * dyPx) * unitsPerPx,
+      -2.4,
+      2.4,
+    );
+    if (this.showcaseBpId) this.applyShowcaseCamera();
+  }
+
   public zoomShowcase(deltaDist: number): void {
-    this.showcaseDist = Math.max(3.4, Math.min(11.0, this.showcaseDist + deltaDist));
+    this.showcaseDist = Math.max(2.2, Math.min(11.0, this.showcaseDist + deltaDist));
     if (this.showcaseBpId) this.applyShowcaseCamera();
   }
 

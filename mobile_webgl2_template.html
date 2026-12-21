@@ -3059,6 +3059,7 @@
   let showcaseAngle = 0;
   let showcasePitch = 0.16;
   let showcaseZoom = 1.0;
+  let showcasePanX = 0, showcasePanY = 0, showcasePanZ = 0;
   let showcaseAutoRotate = true;
 
   // Textured Unit Quad (Y=0 plane, CCW upward normal +Y, UV 0..1)
@@ -4548,13 +4549,16 @@
       const isPortrait = viewH > viewW;
       const pivotY = 0.98;
       const scDist = (isPortrait ? 9.5 : 7.0) * showcaseZoom;
+      const tx = showcasePanX;
+      const ty = pivotY + showcasePanY;
+      const tz = showcasePanZ;
       const cp = Math.cos(showcasePitch);
-      const scEx = scDist * cp * Math.sin(showcaseAngle);
-      const scEy = pivotY + scDist * Math.sin(showcasePitch);
-      const scEz = scDist * cp * Math.cos(showcaseAngle);
+      const scEx = tx + scDist * cp * Math.sin(showcaseAngle);
+      const scEy = ty + scDist * Math.sin(showcasePitch);
+      const scEz = tz + scDist * cp * Math.cos(showcaseAngle);
       mat4Perspective(scProjScratch, fovy, aspect, 0.12, 60.0);
       scProjScratch[9] = cachedHeroShiftY;
-      mat4LookAt(scViewScratch, scEx, scEy, scEz, 0, pivotY, 0, 0, 1, 0);
+      mat4LookAt(scViewScratch, scEx, scEy, scEz, tx, ty, tz, 0, 1, 0);
       mat4Mul(scVPScratch, scProjScratch, scViewScratch);
 
       gl.enable(gl.DEPTH_TEST);
@@ -6660,6 +6664,7 @@
 
     if (mStageMode === 'hero') {
       const bpId = ALL_ROSTER_IDS[mFocusedIdx];
+      if (showcaseBpId !== bpId) { showcasePanX = 0; showcasePanY = 0; showcasePanZ = 0; }
       showcaseBpId = bpId;
       document.getElementById('m-stage-pill').textContent = `${showcaseAutoRotate ? '⟳' : '✋'} ${ROSTER[bpId].name}`;
     } else {
@@ -7112,6 +7117,7 @@
     sound.select();
     if (mStageMode === 'hero') {
       showcaseAngle = 0; showcasePitch = 0.16; showcaseZoom = 1.0;
+      showcasePanX = 0; showcasePanY = 0; showcasePanZ = 0;
     } else {
       cam.targetYaw = 0; cam.targetPitch = 0.86; cam.targetDist = getBoardCamDist() * (viewW < 520 ? 1.88 : 1.18);
       cam.targetTx = 0; cam.targetTy = 0.25; cam.targetTz = 0;
@@ -7239,6 +7245,20 @@
   }
   bindCardDeckSwipe(document.getElementById('m-card-hand'), 54);
   bindCardDeckSwipe(document.getElementById('m-spotlight-card'), 64);
+  function panShowcase(dxPx, dyPx) {
+    const h = Math.max(200, viewH);
+    const isPortrait = viewH > viewW;
+    const scDist = (isPortrait ? 9.5 : 7.0) * showcaseZoom;
+    const unitsPerPx = (2 * scDist * Math.tan((20 * Math.PI) / 180)) / h;
+    const cp = Math.cos(showcasePitch), sp = Math.sin(showcasePitch);
+    const sy = Math.sin(showcaseAngle), cy = Math.cos(showcaseAngle);
+    const rightX = cy, rightZ = -sy;
+    const upX = -sp * sy, upY = cp, upZ = -sp * cy;
+    showcasePanX = Math.max(-2.4, Math.min(2.4, showcasePanX + (-rightX * dxPx + upX * dyPx) * unitsPerPx));
+    showcasePanY = Math.max(-1.3, Math.min(1.8, showcasePanY + upY * dyPx * unitsPerPx));
+    showcasePanZ = Math.max(-2.4, Math.min(2.4, showcasePanZ + (-rightZ * dxPx + upZ * dyPx) * unitsPerPx));
+  }
+
   // Free full-3D orbit + 2-finger pan/pinch + middle/right-mouse pan on Hero Stage & Arena Preview Stage!
   function bindFree3DStage(stageEl, stageKind) {
     const ptrs = new Map();
@@ -7282,8 +7302,12 @@
           }
         }
         if (stageKind === 'hero') {
-          showcaseAngle -= dx * 0.012;
-          showcasePitch = Math.max(-0.68, Math.min(1.42, showcasePitch + dy * 0.011));
+          if (btn === 1 || btn === 2) {
+            panShowcase(dx, dy);
+          } else {
+            showcaseAngle -= dx * 0.012;
+            showcasePitch = Math.max(-0.68, Math.min(1.42, showcasePitch + dy * 0.011));
+          }
         } else if (btn === 1 || btn === 2) {
           panTabletop(dx, dy);
         } else {
@@ -7294,16 +7318,17 @@
         const [a, b] = Array.from(ptrs.values());
         const d = Math.hypot(a.x - b.x, a.y - b.y);
         const mid = { x: (a.x + b.x) * 0.5, y: (a.y + b.y) * 0.5 };
-        if (stageKind === 'arena' && showcaseAutoRotate) {
+        if (showcaseAutoRotate) {
           showcaseAutoRotate = false;
           updateMobileStudioStage();
         }
-        if (stageKind === 'arena' && pinchMid) {
-          panTabletop(mid.x - pinchMid.x, mid.y - pinchMid.y);
+        if (pinchMid) {
+          if (stageKind === 'hero') panShowcase(mid.x - pinchMid.x, mid.y - pinchMid.y);
+          else panTabletop(mid.x - pinchMid.x, mid.y - pinchMid.y);
         }
         if (pinchDist && pinchDist > 10 && d > 10) {
           const ratio = Math.max(0.75, Math.min(1.35, pinchDist / d));
-          if (stageKind === 'hero') showcaseZoom = Math.max(0.52, Math.min(1.45, showcaseZoom - (d - pinchDist) * 0.004));
+          if (stageKind === 'hero') showcaseZoom = Math.max(0.32, Math.min(1.45, showcaseZoom * ratio));
           else cam.targetDist = Math.max(4.5, Math.min(getMaxCamDist() * 1.4, cam.targetDist * ratio));
         }
         pinchDist = d;
@@ -7319,7 +7344,7 @@
     stageEl.addEventListener('pointercancel', endPtr);
     stageEl.addEventListener('wheel', (e) => {
       e.preventDefault();
-      if (stageKind === 'hero') showcaseZoom = Math.max(0.52, Math.min(1.45, showcaseZoom + e.deltaY * 0.001));
+      if (stageKind === 'hero') showcaseZoom = Math.max(0.32, Math.min(1.45, showcaseZoom + e.deltaY * 0.001));
       else cam.targetDist = Math.max(4.5, Math.min(getMaxCamDist() * 1.4, cam.targetDist + e.deltaY * 0.008));
     }, { passive: false });
   }
@@ -7462,6 +7487,7 @@
       showcaseAngle,
       showcasePitch,
       showcaseZoom,
+      showcasePan: { x: showcasePanX, y: showcasePanY, z: showcasePanZ },
       showcaseAutoRotate,
       studioStep: mStageMode,
       focusedCardId: ALL_ROSTER_IDS[mFocusedIdx],

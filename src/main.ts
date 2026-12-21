@@ -2446,12 +2446,37 @@ btnHandNext.onclick = () => {
   updateStudio3DStage();
 };
 
-// Drag freely in full 3D (yaw + pitch!) on the open Hero Showcase Stage; dragging disables auto-rotate!
-let stageDragPos: { x: number; y: number } | null = null;
+// Drag freely in full 3D on the open Hero Showcase Stage (left-drag/1-finger orbit, middle/right-drag or 2-finger pan + pinch-zoom)
+const stagePointers = new Map<number, { x: number; y: number }>();
 let stageDragStart: { x: number; y: number } | null = null;
+let stageDragButton = 0;
+let stagePinchDist: number | null = null;
+let stagePinchMid: { x: number; y: number } | null = null;
+let stageWasMultiTouch = false;
+
+studio3dStage.addEventListener('mousedown', (e) => {
+  if (e.button === 1) e.preventDefault();
+});
+studio3dStage.addEventListener('auxclick', (e) => {
+  if (e.button === 1) e.preventDefault();
+});
+studio3dStage.addEventListener('contextmenu', (e) => {
+  e.preventDefault();
+});
 studio3dStage.addEventListener('pointerdown', (e) => {
-  stageDragPos = { x: e.clientX, y: e.clientY };
-  stageDragStart = { x: e.clientX, y: e.clientY };
+  stagePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (stagePointers.size === 1) {
+    stageDragStart = { x: e.clientX, y: e.clientY };
+    stageDragButton = e.button;
+    stagePinchDist = null;
+    stagePinchMid = null;
+    stageWasMultiTouch = false;
+  } else if (stagePointers.size === 2) {
+    const [a, b] = Array.from(stagePointers.values());
+    stagePinchDist = Math.hypot(a.x - b.x, a.y - b.y);
+    stagePinchMid = { x: (a.x + b.x) * 0.5, y: (a.y + b.y) * 0.5 };
+    stageWasMultiTouch = true;
+  }
   try {
     studio3dStage.setPointerCapture(e.pointerId);
   } catch {
@@ -2459,26 +2484,59 @@ studio3dStage.addEventListener('pointerdown', (e) => {
   }
 });
 studio3dStage.addEventListener('pointermove', (e) => {
-  if (!stageDragPos || studioStep !== 'heroes') return;
-  const dx = e.clientX - stageDragPos.x;
-  const dy = e.clientY - stageDragPos.y;
-  stageDragPos = { x: e.clientX, y: e.clientY };
-  if (stageDragStart && Math.hypot(e.clientX - stageDragStart.x, e.clientY - stageDragStart.y) > 3) {
+  if (!stagePointers.has(e.pointerId) || studioStep !== 'heroes') return;
+  const prev = stagePointers.get(e.pointerId)!;
+  stagePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+  if (stagePointers.size === 2) {
+    const [a, b] = Array.from(stagePointers.values());
+    const d = Math.hypot(a.x - b.x, a.y - b.y);
+    const mid = { x: (a.x + b.x) * 0.5, y: (a.y + b.y) * 0.5 };
     if (tabletop.getShowcaseState().autoRotate) {
       tabletop.setShowcaseAutoRotate(false);
       updateStudio3DStage();
     }
+    if (stagePinchMid) {
+      tabletop.panShowcase(mid.x - stagePinchMid.x, mid.y - stagePinchMid.y);
+    }
+    if (stagePinchDist && d > 8) {
+      tabletop.zoomShowcase(-(d - stagePinchDist) * 0.018);
+    }
+    stagePinchDist = d;
+    stagePinchMid = mid;
+    return;
   }
-  tabletop.orbitShowcase(-dx * 0.011, dy * 0.011);
+
+  if (stagePointers.size === 1 && !stageWasMultiTouch) {
+    const dx = e.clientX - prev.x;
+    const dy = e.clientY - prev.y;
+    if (stageDragStart && Math.hypot(e.clientX - stageDragStart.x, e.clientY - stageDragStart.y) > 3) {
+      if (tabletop.getShowcaseState().autoRotate) {
+        tabletop.setShowcaseAutoRotate(false);
+        updateStudio3DStage();
+      }
+    }
+    if (stageDragButton === 1 || stageDragButton === 2) {
+      tabletop.panShowcase(dx, dy);
+    } else {
+      tabletop.orbitShowcase(-dx * 0.011, dy * 0.011);
+    }
+  }
 });
-studio3dStage.addEventListener('pointerup', () => {
-  stageDragPos = null;
-  stageDragStart = null;
-});
-studio3dStage.addEventListener('pointercancel', () => {
-  stageDragPos = null;
-  stageDragStart = null;
-});
+const endStagePointer = (e: PointerEvent) => {
+  stagePointers.delete(e.pointerId);
+  if (stagePointers.size < 2) {
+    stagePinchDist = null;
+    stagePinchMid = null;
+  }
+  if (stagePointers.size === 0) {
+    stageDragStart = null;
+    stageWasMultiTouch = false;
+    stageDragButton = 0;
+  }
+};
+studio3dStage.addEventListener('pointerup', endStagePointer);
+studio3dStage.addEventListener('pointercancel', endStagePointer);
 studio3dStage.addEventListener(
   'wheel',
   (e) => {
