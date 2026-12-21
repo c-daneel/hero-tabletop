@@ -4589,9 +4589,9 @@
   function buildLibraryPropsMesh(boardW, boardH, tableW, tableD, tableTopY) {
     const mb = new MeshBuilder();
     const floorY = tableTopY - 6.4;
-    const ceilY = tableTopY + Math.max(16.0, Math.max(tableW, tableD) * 0.58);
-    const roomHalfW = Math.max(22.5, tableW * 0.5 + 12.0);
-    const roomHalfD = Math.max(20.5, tableD * 0.5 + 11.0);
+    const ceilY = tableTopY + Math.max(24.0, Math.max(tableW, tableD) * 0.85);
+    const roomHalfW = Math.max(28.0, tableW * 0.5 + 16.0);
+    const roomHalfD = Math.max(26.0, tableD * 0.5 + 15.0);
     const mah = '#2c190f', oak = '#4e2e1a', brass = '#cfa145', iron = '#1e1c1c';
     const wax = '#efe2c6', flame = '#ffdf78', page = '#e7d9b9', leather = '#351c12';
     const bookCols = ['#6e201f', '#22442e', '#1f3352', '#87572a', '#442b1d', '#9c7834'];
@@ -4883,9 +4883,24 @@
   }
 
   function updateCameraMatrices() {
-    const cx = cam.tx + Math.sin(cam.yaw) * Math.cos(cam.pitch) * cam.dist;
-    const cy = cam.ty + Math.sin(cam.pitch) * cam.dist;
-    const cz = cam.tz + Math.cos(cam.yaw) * Math.cos(cam.pitch) * cam.dist;
+    let ox = Math.sin(cam.yaw) * Math.cos(cam.pitch) * cam.dist;
+    let oy = Math.sin(cam.pitch) * cam.dist;
+    let oz = Math.cos(cam.yaw) * Math.cos(cam.pitch) * cam.dist;
+    if (sceneryEnabled && !showcaseBpId && activeTableEntry) {
+      const hw = activeTableEntry.libHalfW - 1.5;
+      const hd = activeTableEntry.libHalfD - 1.5;
+      const maxY = activeTableEntry.libCeilY - 1.5;
+      let t = 1.0;
+      if (ox > 1e-4) t = Math.min(t, (hw - cam.tx) / ox);
+      else if (ox < -1e-4) t = Math.min(t, (-hw - cam.tx) / ox);
+      if (oz > 1e-4) t = Math.min(t, (hd - cam.tz) / oz);
+      else if (oz < -1e-4) t = Math.min(t, (-hd - cam.tz) / oz);
+      if (oy > 1e-4) t = Math.min(t, (maxY - cam.ty) / oy);
+      if (t < 1.0 && t > 0.12) { ox *= t; oy *= t; oz *= t; }
+    }
+    const cx = cam.tx + ox;
+    const cy = cam.ty + oy;
+    const cz = cam.tz + oz;
     const sx = cam.shake > 0.002 ? (Math.random() - 0.5) * cam.shake : 0;
     const sy = cam.shake > 0.002 ? (Math.random() - 0.5) * cam.shake : 0;
     camEye.x = cx + sx; camEye.y = cy + sy; camEye.z = cz;
@@ -4894,7 +4909,7 @@
     const fovy = (viewW < 520 ? 48 : 42) * (Math.PI / 180);
     tanHalfFov = Math.tan(fovy * 0.5);
 
-    mat4Perspective(projMat, fovy, aspect, 0.35, 165.0);
+    mat4Perspective(projMat, fovy, aspect, 0.35, 240.0);
     // In Screen 2 Arena Selection, shift projection lens cleanly using cached layout rect (zero per-frame reflow!)
     if (!started && mStageMode === 'arena' && startModalVisible && cachedArenaShiftValid) {
       projMat[8] = cachedArenaShiftX;
@@ -7298,7 +7313,7 @@
     return (viewW < 520 ? 15.6 : 12.2) * scale;
   }
   function getMaxCamDist() {
-    return Math.max(20.0, getBoardCamDist() * 1.45);
+    return Math.max(36.0, getBoardCamDist() * 2.35);
   }
 
   let mEditingTeam = 'heroes';

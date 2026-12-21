@@ -231,8 +231,8 @@ export class TabletopScene {
     this.scene.fog = new THREE.FogExp2('#0c1018', 0.015);
     this.studioEnvMap = this.createFastStudioEnvMap();
 
-    // 3. Camera & Smooth Tabletop OrbitControls (extended far plane for colossal 24x16 arenas & surrounding library!)
-    this.camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.35, 165);
+    // 3. Camera & Smooth Tabletop OrbitControls (extended far plane for colossal 24x16 arenas & spacious zoom-out!)
+    this.camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.35, 240);
     this.camera.position.set(0, 9.6, 10.0);
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
@@ -375,7 +375,7 @@ export class TabletopScene {
       this.scene.background = new THREE.Color('#110a06');
       if (this.scene.fog instanceof THREE.FogExp2) {
         this.scene.fog.color.set('#160d08');
-        this.scene.fog.density = Math.min(0.0155, 0.21 / maxDim);
+        this.scene.fog.density = Math.min(0.011, 0.145 / maxDim);
       }
       this.hemiLight.color.set('#ffdfb4');
       this.hemiLight.groundColor.set('#28160c');
@@ -386,13 +386,13 @@ export class TabletopScene {
       this.studioFillLight.intensity = 0.48;
       this.rimLight.color.set('#94b8e6');
       this.rimLight.intensity = 0.68;
-      this.controls.maxDistance = Math.min(Math.max(24.0, 20.0 * boardScale), this.libraryScenery.getRoomSafeMaxDist());
+      this.controls.maxDistance = Math.max(34.0, 28.0 * boardScale);
     } else {
       // Crisp dark studio void (Scenery OFF or Screen 1 Hero Pedestal)
       this.scene.background = new THREE.Color('#0c1018');
       if (this.scene.fog instanceof THREE.FogExp2) {
         this.scene.fog.color.set('#0c1018');
-        this.scene.fog.density = Math.min(0.015, 0.15 / maxDim);
+        this.scene.fog.density = Math.min(0.010, 0.11 / maxDim);
       }
       this.hemiLight.color.set('#d8e6ff');
       this.hemiLight.groundColor.set('#3a2c22');
@@ -403,7 +403,26 @@ export class TabletopScene {
       this.studioFillLight.intensity = 0.62;
       this.rimLight.color.set('#7dd3fc');
       this.rimLight.intensity = 0.95;
-      this.controls.maxDistance = Math.max(26.0, 22.0 * boardScale);
+      this.controls.maxDistance = Math.max(54.0, 38.0 * boardScale);
+    }
+  }
+
+  /** Smoothly keeps camera inside the cozy library walls/ceiling without breaking orbit centering. */
+  private clampCameraInsideLibrary(target: THREE.Vector3, camPos: THREE.Vector3): void {
+    if (!this.libraryScenery.root.visible) return;
+    const b = this.libraryScenery.getRoomBounds();
+    const ox = camPos.x - target.x;
+    const oy = camPos.y - target.y;
+    const oz = camPos.z - target.z;
+    let t = 1.0;
+    if (ox > 1e-4) t = Math.min(t, (b.halfW - target.x) / ox);
+    else if (ox < -1e-4) t = Math.min(t, (-b.halfW - target.x) / ox);
+    if (oz > 1e-4) t = Math.min(t, (b.halfD - target.z) / oz);
+    else if (oz < -1e-4) t = Math.min(t, (-b.halfD - target.z) / oz);
+    if (oy > 1e-4) t = Math.min(t, (b.maxY - target.y) / oy);
+    else if (oy < -1e-4) t = Math.min(t, (b.minY - target.y) / oy);
+    if (t < 1.0 && t > 0.12) {
+      camPos.set(target.x + ox * t, target.y + oy * t, target.z + oz * t);
     }
   }
 
@@ -1090,6 +1109,7 @@ export class TabletopScene {
     this.camera.setViewOffset(w, h, xOff, yOff, w, h);
     this.camera.position.set(ex, ey, ez);
     this.controls.target.set(this.arenaPreviewPanX, pivotY, this.arenaPreviewPanZ);
+    this.clampCameraInsideLibrary(this.controls.target, this.camera.position);
     this.camera.lookAt(this.arenaPreviewPanX, pivotY, this.arenaPreviewPanZ);
   }
 
@@ -1152,8 +1172,10 @@ export class TabletopScene {
   }
 
   public zoomArenaPreview(deltaDist: number): void {
-    const minD = 7.2;
-    const maxD = Math.max(28.0, this.getDefaultArenaPreviewDist() * 1.65);
+    const minD = 6.2;
+    const maxD = this.libraryScenery.root.visible
+      ? Math.max(36.0, this.getDefaultArenaPreviewDist() * 2.1)
+      : Math.max(54.0, this.getDefaultArenaPreviewDist() * 2.5);
     this.arenaPreviewDist = Math.max(minD, Math.min(maxD, this.arenaPreviewDist + deltaDist));
     if (this.arenaPreviewPane) this.applyArenaPreviewCamera();
   }
@@ -1333,7 +1355,7 @@ export class TabletopScene {
   }
 
   public zoomShowcase(deltaDist: number): void {
-    this.showcaseDist = Math.max(2.2, Math.min(11.0, this.showcaseDist + deltaDist));
+    this.showcaseDist = Math.max(2.2, Math.min(15.0, this.showcaseDist + deltaDist));
     if (this.showcaseBpId) this.applyShowcaseCamera();
   }
 
@@ -3736,6 +3758,7 @@ export class TabletopScene {
           this.camera.position.x += dx;
           this.camera.position.z += dz;
         }
+        this.clampCameraInsideLibrary(this.controls.target, this.camera.position);
       }
 
       // Micro camera shake on heavy Wizard's Chess impacts!

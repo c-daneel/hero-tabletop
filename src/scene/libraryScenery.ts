@@ -563,7 +563,8 @@ export class CozyLibraryScenery {
   private ownedTextures: THREE.Texture[] = [];
   private flames: FlickerFlame[] = [];
   private candleLights: Array<{ light: THREE.PointLight; baseIntensity: number; phase: number }> = [];
-  private roomSafeMaxDist = 24.0;
+  private roomSafeMaxDist = 34.0;
+  private roomBounds = { halfW: 28.0, halfD: 26.0, minY: 0.4, maxY: 24.0 };
 
   private builtKey = '';
 
@@ -574,6 +575,10 @@ export class CozyLibraryScenery {
 
   public getRoomSafeMaxDist(): number {
     return this.roomSafeMaxDist;
+  }
+
+  public getRoomBounds(): { halfW: number; halfD: number; minY: number; maxY: number } {
+    return this.roomBounds;
   }
 
   private trackGeo<T extends THREE.BufferGeometry>(g: T): T {
@@ -724,10 +729,16 @@ export class CozyLibraryScenery {
     );
 
     const floorY = tableTopY - 6.4;
-    const ceilY = tableTopY + Math.max(17.5, Math.max(tableW, tableD) * 0.65);
-    const roomHalfW = Math.max(22.5, tableW * 0.5 + 12.0);
-    const roomHalfD = Math.max(20.5, tableD * 0.5 + 11.0);
-    this.roomSafeMaxDist = Math.min(roomHalfW, roomHalfD) * 0.90;
+    const ceilY = tableTopY + Math.max(24.5, Math.max(tableW, tableD) * 0.85);
+    const roomHalfW = Math.max(28.0, tableW * 0.5 + 16.0);
+    const roomHalfD = Math.max(26.0, tableD * 0.5 + 15.0);
+    this.roomSafeMaxDist = Math.min(roomHalfW, roomHalfD) * 1.25;
+    this.roomBounds = {
+      halfW: roomHalfW - 1.6,
+      halfD: roomHalfD - 1.6,
+      minY: tableTopY + 0.65,
+      maxY: ceilY - 1.6,
+    };
 
     const staticMeshes: THREE.Object3D[] = [];
     const addStatic = (obj: THREE.Object3D) => {
