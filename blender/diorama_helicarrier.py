@@ -1,45 +1,48 @@
 """
 HERO-TABLETOP — Full-3D Sculpted Tabletop Diorama Board:
-HELICARRIER DECK (12x8) — High-Resolution PBR Textured Edition
+HELICARRIER DECK (12x8) — Concept-Accurate PBR + Baked AO Edition (Pass 2 Refined)
 
 Museum-grade S.H.I.E.L.D. Helicarrier Airborne Flight Deck diorama built strictly
 to the diorama_core.py 12x8 tactical square grid contract (TILE_SIZE=1.0, ELEV_H=0.45)
 and sculpted closely to the approved concept art:
   - Packed PBR weathered naval-steel flight deck (`helicarrier_board_albedo/normal/
     rough/emissive`) with white runway stripes, yellow-black N/S hazard borders,
-    glowing icy-cyan central S.H.I.E.L.D. emblem, amber runway deck beacons, and
-    perforated grating on the twin elevated command bridges.
-  - 4 HUGE Glowing Electric-Blue Circular Lift-Turbine Nacelles jutting dramatically
-    from the West & East armored hull flanks (|bx| ~ 7.18, by = ±2.15), each with a
-    thick beveled circular armor shroud, 8 radial exterior ribs, twin heavy mounting
-    pylons with hydraulic collars, 12 pitched metallic rotor blades, aerodynamic
-    titanium spinner cone, blazing electric-blue internal stator glow core, and
-    downward-glowing thruster underglow ring!
-  - Armored Cutaway Naval Hull Diorama Frame (SLAB_BOT_Z = -0.38 to z = +0.026,
-    South edge completely unobstructed) featuring beveled gunmetal coaming, heavy
-    corner bolsters, vertical armor bulkheads, recessed industrial pipe manifolds
-    & service hatches, and cantilevered side sponsons.
-  - Twin Elevated Open-Frame Armored Command-Bridge Catwalks ((0,3),(0,4),(1,3) &
-    (10,4),(11,3),(11,4) at elev_z(1)=0.442) supported by dark-steel I-beam columns
-    & gussets over recessed deck plating, wrapped with translucent glowing cyan
-    glass safety railings (r >= 0.45m from tile centers), linked by twin inclined
-    industrial steel staircases onto (1,4) & (10,3), and backed by cutaway armored
-    radar-mast control towers strictly outside |bx| > 6.06!
-  - 2 Ultra-Low-Profile 3D Flight-Deck Catapult Launch Track Channels (z <= 0.006m)
-    and 8 flush beveled glowing amber runway deck lenses (z <= 0.004m).
-  - 4 Sculpted Blocking Landmarks (all strictly within <= 0.48m tile half-extent):
-      * (5,3) & (6,4): 2 Sleek Parked S.H.I.E.L.D. Quinjet Stealth Tactical Jets
-        (chined fuselage, swept stealth wings with electric-cyan wingtip stripes,
-        tinted faceted cockpit canopy, canted V-tail fins, glowing cyan twin rear
-        thrusters, tricycle landing gear).
-      * (3,2): Armored Carrier CIWS 6-Barrel Rotary Gatling Turret Pod on stepped
-        octagonal armored pedestal with cyan sensor optics.
-      * (8,5): Armored Carrier Swept-Dish Parabolic Radar Pod on matching stepped
-        octagonal pedestal with glowing cyan transceiver bar.
-  - 8 Rim-Clustered Hindering Cover Tiles (z <= 0.34m above deck, center radius
-    >= 0.29m clear): yellow wheeled carrier missile & ordnance carts, angled
-    hydraulic jet blast deflectors with yellow-black hazard trim, and bolted
-    dark-titanium cargo crate clusters!
+    sharpened glowing electric-cyan central S.H.I.E.L.D. Shield-and-Eagle emblem
+    (`emission_strength=0.95`), warm-amber deck beacons, and elevated grating.
+  - Heavy Weathered Armored Naval Carrier Hull & Exposed Mechanical Side Piping:
+    skinned in `shared_gunmetal_armor` + `shared_titanium_dark` PBR with baked
+    crevice/ground AO (`apply_box_uv_and_ao`), deep recessed conduit trenches on ALL
+    4 hull flanks packed with multi-layered horizontal steel pipes, valve drums,
+    pipe clamps, vertical bulkhead ribs & corner bolsters.
+  - 4 MASSIVE Vividly Glowing Electric-Blue Lift-Turbine Nacelles (`|bx| = 7.36`,
+    `by = ±2.38`, outer `R = 0.92`, inner `R = 0.68`) anchored with heavy twin
+    bolted steel mounting struts. ACES-safe pure saturated electric sapphire/cyan
+    glow (`emission_strength = 1.48..1.72`) blazing behind 16 crisp dark-titanium
+    pitched intake fan blades & sleek nose spinner cone, plus underside downwash glow.
+  - Twin Open-Truss Elevated Command Bridges (`(0,3),(0,4),(1,3)` & `(10,4),(11,3),
+    (11,4)` at `elev_z(1)=0.442`) supported on authentic open dark-steel H-beam
+    columns & diagonal X cross-braces, framed with crisp translucent electric-cyan
+    perimeter glass railings (`alpha=0.46`, `#22d3ee`, `emission=0.82` + `1.35` LED
+    trim + prominent dark-steel vertical mullions), linked by authentic open-tread
+    steel staircases descending onto `(1,4)` & `(10,3)`, and backed by armored
+    control tower pedestals (`|bx| >= 6.08`) topped with curved lattice parabolic
+    radar dishes & twin comms antenna masts!
+  - Hero Blocking Landmarks (all strictly within <= 0.48m tile half-extent):
+      * (5,3) & (6,4): 2 Large Sleek Diagonally-Posed S.H.I.E.L.D. Stealth Quinjets
+        (swept delta wings, chined satin slate-blue AO-baked fuselage, smoked dark
+        glass canopy, twin canted V-tail fins, electric-cyan rear thruster nozzles
+        & wingtip accent panels).
+      * (3,2): Heavy Beveled Octagonal Armored Pedestal (`shared_gunmetal_armor` + AO)
+        mounting a chunky 6-barrel Gatling CIWS Phalanx cannon turret with ammo drums
+        & targeting optic.
+      * (8,5): Matching Armored Octagonal Pedestal mounting a large skyward-tilted
+        curved parabolic lattice radar dish.
+  - Deck Markings, Catapult Rails & Hindering Cover (8 tiles, `z <= 0.34m`, center
+    radius `>= 0.285m` clear): flush twin catapult launch track rails (`z <= 0.006m`),
+    8 warm-amber runway marker domes (`#f59e0b`, `emission=1.60`), angled hydraulic
+    jet blast deflectors with yellow-black hazard trim, bright industrial-yellow
+    S.H.I.E.L.D. ordnance tug tractors & missile/crate trailers, and bolted military
+    steel cargo crates (`bake_miniature_ao_vcol`).
 """
 
 import math
@@ -70,14 +73,16 @@ from diorama_core import (
     ELEV_H,
     SLAB_BOT_Z,
     WALK_EPS,
-    apply_box_uv,
+    apply_box_uv_and_ao,
+    bake_miniature_ao_vcol,
     build_carved_board_surface,
-    build_sculpted_staircase,
     elev_z,
     export_diorama_dual,
     hex_vary,
+    load_shared_pbr_mat,
     make_diorama_mat,
     make_textured_pbr_mat,
+    make_vcol_mat,
     render_diorama_audit_sheet,
     tile_xy,
 )
@@ -114,7 +119,7 @@ assert not (BLOCKING_TILES & set(HINDERING_TILES))
 
 
 # ---------------------------------------------------------------------------
-# Clean Low-Poly Architectural & Hard-Surface BMesh Primitives
+# Clean Hard-Surface BMesh Primitives (100% Closed Manifolds, Zero Z-Fighting)
 # ---------------------------------------------------------------------------
 
 def bm_append_box(bm, center, size, rot_mat3=None, bevel=0.0):
@@ -182,7 +187,7 @@ def bm_append_tapered_prism(bm, pts_bot, pts_top, z_bot, z_top, rot_mat3=None, o
     tmp.free()
 
 
-def bm_append_cyl(bm, center, r1, r2, depth, rot_mat3=None, segs=14, cap_ends=True):
+def bm_append_cyl(bm, center, r1, r2, depth, rot_mat3=None, segs=12, cap_ends=True):
     """Append a closed cylinder/cone into bm."""
     tmp = bmesh.new()
     bmesh.ops.create_cone(
@@ -198,12 +203,11 @@ def bm_append_cyl(bm, center, r1, r2, depth, rot_mat3=None, segs=14, cap_ends=Tr
     tmp.free()
 
 
-def bm_append_ring_tube(bm, center, r_in, r_out, z_bot, z_top, segs=24, bevel_top=0.0, bevel_bot=0.0):
-    """Append a closed circular hollow cylindrical ring (shroud/cowling) with optional top/bottom lip bevels."""
+def bm_append_ring_tube(bm, center, r_in, r_out, z_bot, z_top, segs=20, bevel_top=0.0, bevel_bot=0.0):
+    """Append a closed circular hollow cylindrical ring (shroud/cowling) with optional lip bevels."""
     tmp = bmesh.new()
     cx, cy, cz = center
     rings = []
-    # Profile loops (r, z) in CCW cross-section order around the ring wall
     prof = []
     if bevel_bot > 0.0:
         prof.append((r_in + bevel_bot * 0.6, z_bot))
@@ -247,7 +251,7 @@ def bm_append_ring_tube(bm, center, r_in, r_out, z_bot, z_top, segs=24, bevel_to
 
 
 def bm_append_oct_frustum(bm, cx, cy, r_bot, r_top, z_bot, z_top):
-    """Append a crisp beveled octagonal naval pedestal frustum."""
+    """Append a crisp beveled octagonal naval pedestal frustum (flat faces at cardinal/45-deg normals)."""
     pb, pt = [], []
     for i in range(8):
         ang = (i + 0.5) * math.pi / 4.0
@@ -257,8 +261,8 @@ def bm_append_oct_frustum(bm, cx, cy, r_bot, r_top, z_bot, z_top):
     bm_append_tapered_prism(bm, pb, pt, z_bot, z_top)
 
 
-def bm_append_tube_path(bm, pts, radius, segs=6):
-    """Sweep a closed tubular handrail/pipe cleanly along exact 3D points."""
+def bm_append_tube_path(bm, pts, radius, segs=5):
+    """Sweep a closed tubular strut/handrail/lattice bar cleanly along exact 3D points."""
     if len(pts) < 2:
         return
     vecs = [Vector(p) for p in pts]
@@ -289,26 +293,21 @@ def bm_append_tube_path(bm, pts, radius, segs=6):
     bm.faces.new(rings[-1])
 
 
-def bm_append_curved_dish(bm, width, height, depth, thickness, segs_x=6, segs_y=4, rot_mat3=None, offset=(0.0, 0.0, 0.0)):
-    """
-    Build a closed, solid curved parabolic naval radar dish facing +Y (concave toward +Y),
-    centered at origin in local space before applying rot_mat3 & offset.
-    """
+def bm_append_curved_dish(bm, width, height, depth, thickness, segs_x=5, segs_y=3, rot_mat3=None, offset=(0.0, 0.0, 0.0)):
+    """Closed, solid curved parabolic naval radar dish facing +Y (concave toward +Y)."""
     tmp = bmesh.new()
     front = []
     back = []
     for iy in range(segs_y + 1):
-        v = (iy / segs_y) * 2.0 - 1.0  # -1..+1
+        v = (iy / segs_y) * 2.0 - 1.0
         row_f = []
         row_b = []
         for ix in range(segs_x + 1):
-            u = (ix / segs_x) * 2.0 - 1.0  # -1..+1
-            # Slight oval/clipped naval radar contour
+            u = (ix / segs_x) * 2.0 - 1.0
             x_scale = 1.0 - 0.14 * (v * v)
             z_scale = 1.0 - 0.10 * (u * u)
             lx = u * (width * 0.5) * x_scale
             lz = v * (height * 0.5) * z_scale
-            # Parabolic forward dish curve: edges curve toward +Y, center recessed toward -Y
             ly = depth * (u * u * 0.72 + v * v * 0.28) - depth * 0.45
             row_f.append(tmp.verts.new(Vector((lx, ly, lz))))
             row_b.append(tmp.verts.new(Vector((lx, ly - thickness, lz))))
@@ -320,7 +319,6 @@ def bm_append_curved_dish(bm, width, height, depth, thickness, segs_x=6, segs_y=
             tmp.faces.new((front[iy][ix], front[iy][ix + 1], front[iy + 1][ix + 1], front[iy + 1][ix]))
             tmp.faces.new((back[iy][ix], back[iy + 1][ix], back[iy + 1][ix + 1], back[iy][ix + 1]))
 
-    # Seal all 4 perimeter rims so the dish is a 100% closed manifold!
     for ix in range(segs_x):
         tmp.faces.new((front[0][ix], back[0][ix], back[0][ix + 1], front[0][ix + 1]))
         tmp.faces.new((front[segs_y][ix], front[segs_y][ix + 1], back[segs_y][ix + 1], back[segs_y][ix]))
@@ -337,7 +335,31 @@ def bm_append_curved_dish(bm, width, height, depth, thickness, segs_x=6, segs_y=
     tmp.free()
 
 
-def bm_to_obj(bm, name, mat, smooth=False, box_uv_scale=None):
+def bm_append_lattice_dish_ribs(bm, width, height, depth, rot_mat3=None, offset=(0.0, 0.0, 0.0)):
+    """Crisp low-poly 4-sided curved steel lattice ribs & outer stiffening rim proud of dish face."""
+    rm = rot_mat3 if rot_mat3 is not None else Matrix.Identity(3)
+    off = Vector(offset)
+
+    def dish_pt(u, v, y_bias=0.015):
+        x_scale = 1.0 - 0.14 * (v * v)
+        z_scale = 1.0 - 0.10 * (u * u)
+        lx = u * (width * 0.5) * x_scale
+        lz = v * (height * 0.5) * z_scale
+        ly = depth * (u * u * 0.72 + v * v * 0.28) - depth * 0.45 + y_bias
+        return off + (rm @ Vector((lx, ly, lz)))
+
+    for v in (-0.98, 0.0, 0.98):
+        r_bar = 0.015 if abs(v) > 0.9 else 0.010
+        pts = [dish_pt(-1.0 + 2.0 * k / 4.0, v, 0.015) for k in range(5)]
+        bm_append_tube_path(bm, pts, radius=r_bar, segs=4)
+    for u in (-0.98, -0.48, 0.0, 0.48, 0.98):
+        r_bar = 0.015 if abs(u) > 0.9 else 0.010
+        pts = [dish_pt(u, -1.0 + 2.0 * k / 3.0, 0.015) for k in range(4)]
+        bm_append_tube_path(bm, pts, radius=r_bar, segs=4)
+
+
+def bm_to_pbr_obj(bm, name, mat, uv_scale=2.0, ground_z=0.0, ao_range=0.34, ao_dark=0.22, underside_dark=0.18, top_lift=0.16, tint_srgb=(1.0, 1.0, 1.0), smooth=False):
+    """Finalize a BMesh into a shared-PBR textured object with crisp miniature crevice & ground AO!"""
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     mesh = bpy.data.meshes.new(name)
     bm.to_mesh(mesh)
@@ -347,98 +369,141 @@ def bm_to_obj(bm, name, mat, smooth=False, box_uv_scale=None):
     obj.data.materials.append(mat)
     if smooth:
         set_smooth(obj)
-    if box_uv_scale is not None:
-        apply_box_uv(obj, scale=box_uv_scale)
+    apply_box_uv_and_ao(
+        obj, scale=uv_scale, ground_z=ground_z,
+        ao_range=ao_range, ao_dark=ao_dark,
+        underside_dark=underside_dark, top_lift=top_lift,
+        tint_srgb=tint_srgb,
+    )
+    return obj
+
+
+def bm_to_vcol_obj(bm, name, mat, base_hex, ground_z=0.0, ao_range=0.28, ao_dark=0.24, top_lift=0.14, underside_dark=0.18, smooth=False):
+    """Finalize a BMesh into a hand-painted miniature AO-baked vertex-colored object."""
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    mesh = bpy.data.meshes.new(name)
+    bm.to_mesh(mesh)
+    bm.free()
+    obj = bpy.data.objects.new(name, mesh)
+    link_obj(obj)
+    obj.data.materials.append(mat)
+    if smooth:
+        set_smooth(obj)
+    bake_miniature_ao_vcol(
+        obj, base_hex=base_hex, ground_z=ground_z,
+        ao_range=ao_range, ao_dark=ao_dark,
+        top_lift=top_lift, underside_dark=underside_dark,
+    )
+    return obj
+
+
+def bm_to_plain_obj(bm, name, mat, smooth=False):
+    """Finalize a BMesh for emissive/glass/canopy materials without unused UV/Col overhead."""
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    mesh = bpy.data.meshes.new(name)
+    bm.to_mesh(mesh)
+    bm.free()
+    obj = bpy.data.objects.new(name, mesh)
+    link_obj(obj)
+    obj.data.materials.append(mat)
+    if smooth:
+        set_smooth(obj)
     return obj
 
 
 # ---------------------------------------------------------------------------
-# Studio-Grade PBR Materials (Desktop GLB + Mobile WebGL2 Tags)
+# Studio-Grade PBR + AO + ACES-Disciplined Emissive Materials
 # ---------------------------------------------------------------------------
 
 def build_materials():
     mats = {}
 
-    # 1. Packed PBR Flight Deck Board Surface (weathered steel, runway stripes, glowing cyan SHIELD emblem & amber lights)
+    # 1. Refreshed Packed PBR Flight Deck Board Surface (weathered steel, crisp glowing SHIELD Shield-and-Eagle emblem)
     mats["board"] = make_textured_pbr_mat(
         "Heli_BoardPBR",
         albedo_path=os.path.join(TEX_DIR, "helicarrier_board_albedo.jpg"),
         normal_path=os.path.join(TEX_DIR, "helicarrier_board_normal.png"),
         rough_path=os.path.join(TEX_DIR, "helicarrier_board_rough.jpg"),
         emissive_path=os.path.join(TEX_DIR, "helicarrier_board_emissive.jpg"),
-        metallic=0.22,
-        roughness=0.58,
-        normal_strength=0.95,
-        emission_strength=0.88,
+        metallic=0.24,
+        roughness=0.56,
+        normal_strength=1.0,
+        emission_strength=0.95,
         mobile_mat_type=5,
         mobile_hex="#465260",
+        use_vcol_ao=False,
     )
 
-    # 2. Packed PBR Naval Steel Armor Wall Suite (risers, cutaway hull armor, control tower shells)
-    mats["hull_wall"] = make_textured_pbr_mat(
-        "Heli_HullWallPBR",
-        albedo_path=os.path.join(TEX_DIR, "helicarrier_wall_albedo.jpg"),
-        normal_path=os.path.join(TEX_DIR, "helicarrier_wall_normal.png"),
-        rough_path=os.path.join(TEX_DIR, "helicarrier_wall_rough.jpg"),
-        metallic=0.42,
-        roughness=0.52,
-        normal_strength=0.95,
-        emission_strength=0.0,
-        mobile_mat_type=7,
-        mobile_hex="#3c4654",
+    # 2. Heavy Weathered Gunmetal Naval Carrier Armor PBR + Baked AO (hull, bolsters, towers, pedestals, shrouds, JBDs)
+    mats["gunmetal_armor"] = load_shared_pbr_mat(
+        "Heli_GunmetalArmor",
+        "shared_gunmetal_armor",
+        tex_dir=TEX_DIR,
+        metallic=0.52,
+        roughness=0.46,
+        normal_strength=1.1,
+        mobile_mat_type=1,
+        mobile_hex="#475261",
+        use_vcol_ao=True,
     )
 
-    # Metallic naval alloys (metallic >= 0.54 -> consolidated cleanly into Metal PBR bucket by optimize_glbs!)
-    mats["steel_dark"] = make_diorama_mat("Heli_SteelDark", "#2b3340", roughness=0.44, metallic=0.60, mobile_mat_type=1)
-    mats["steel_hull"] = make_diorama_mat("Heli_SteelHull", "#4c586a", roughness=0.42, metallic=0.64, mobile_mat_type=1)
-    mats["steel_mid"] = make_diorama_mat("Heli_SteelMid", "#708096", roughness=0.36, metallic=0.68, mobile_mat_type=1)
-    mats["steel_bright"] = make_diorama_mat("Heli_SteelBright", "#b2c0d2", roughness=0.26, metallic=0.78, mobile_mat_type=1)
-    mats["titanium_jet"] = make_diorama_mat("Heli_TitaniumJet", "#445368", roughness=0.34, metallic=0.66, mobile_mat_type=1)
-    mats["titanium_panel"] = make_diorama_mat("Heli_TitaniumPanel", "#687b94", roughness=0.32, metallic=0.72, mobile_mat_type=1)
-    mats["pipe_copper"] = make_diorama_mat("Heli_PipeBronze", "#8a7a68", roughness=0.38, metallic=0.68, mobile_mat_type=1)
-    mats["rotor_blade"] = make_diorama_mat("Heli_RotorBlade", "#8ca6c2", roughness=0.26, metallic=0.78, mobile_mat_type=1)
+    # 3. Weathered Brushed Naval Titanium Structural PBR + Baked AO (bridge trusses, rotor blades, inner armor panels)
+    mats["titanium_dark"] = load_shared_pbr_mat(
+        "Heli_TitaniumDark",
+        "shared_titanium_dark",
+        tex_dir=TEX_DIR,
+        metallic=0.50,
+        roughness=0.40,
+        normal_strength=1.0,
+        mobile_mat_type=1,
+        mobile_hex="#3c4756",
+        use_vcol_ao=True,
+    )
 
-    # Matte industrial / tactical finishes (metallic <= 0.14, roughness >= 0.42 -> consolidated cleanly into Matte bucket!)
-    mats["mortar"] = make_diorama_mat("Heli_Mortar", "#14181f", roughness=0.88, metallic=0.04, mobile_mat_type=0)
-    mats["under_deck"] = make_diorama_mat("Heli_UnderDeck", "#262e39", roughness=0.78, metallic=0.10, mobile_mat_type=0)
-    mats["rubber"] = make_diorama_mat("Heli_Rubber", "#181c22", roughness=0.86, metallic=0.02, mobile_mat_type=0)
-    mats["haz_yellow"] = make_diorama_mat("Heli_HazYellow", "#f5be18", roughness=0.44, metallic=0.08, mobile_mat_type=0)
-    mats["cart_yellow"] = make_diorama_mat("Heli_CartYellow", "#f0ae14", roughness=0.46, metallic=0.10, mobile_mat_type=0)
-    mats["haz_black"] = make_diorama_mat("Heli_HazBlack", "#1b2028", roughness=0.76, metallic=0.06, mobile_mat_type=0)
-    mats["missile_olive"] = make_diorama_mat("Heli_MissileOlive", "#6c7c64", roughness=0.52, metallic=0.12, mobile_mat_type=0)
-    mats["crate_slate"] = make_diorama_mat("Heli_CrateSlate", "#4e5a6b", roughness=0.60, metallic=0.14, mobile_mat_type=0)
+    # 4. Shared Hand-Painted Miniature AO Satin Metallic Bucket (Quinjet stealth slate-blue, pipes, rails, barrels, dishes)
+    # Satin metallic=0.46 so stealth jets & naval gun barrels stay crisp and readable (NEVER blackened by dark reflections!)
+    mats["vcol_metal"] = make_vcol_mat(
+        "Heli_VColMetal", roughness=0.38, metallic=0.46, mobile_mat_type=1,
+    )
 
-    # Glossy tinted Quinjet stealth cockpit canopy (metallic=0.28, roughness=0.14 -> untouched sleek dark glass!)
-    mats["canopy_glass"] = make_diorama_mat("Heli_CanopyGlass", "#0f2036", roughness=0.14, metallic=0.28, mobile_mat_type=1)
+    # 5. Shared Hand-Painted Miniature AO Matte Bucket (yellow ordnance tugs, hazard trim, crates, olive missiles, tires)
+    mats["vcol_matte"] = make_vcol_mat(
+        "Heli_VColMatte", roughness=0.58, metallic=0.06, mobile_mat_type=0,
+    )
 
-    # Vivid emissives (mobile_mat_type=3)
+    # 6. Sleek Smoked Dark Glass Quinjet Cockpit Canopy
+    mats["canopy_glass"] = make_diorama_mat(
+        "Heli_CanopyGlass", "#0c1c32", roughness=0.12, metallic=0.26, mobile_mat_type=1,
+    )
+
+    # 7. Translucent Glowing Electric-Cyan Bridge Safety Glass Railings (genuinely see-through + electric cyan glow!)
+    mats["cyan_glass"] = make_diorama_mat(
+        "Heli_CyanGlass", "#22d3ee", roughness=0.14, metallic=0.04,
+        emission_hex="#22d3ee", emission_strength=0.78, alpha=0.46, mobile_mat_type=4,
+    )
+    mats["cyan_glass"].use_backface_culling = False
+
+    # 8. ACES-SAFE Pure Saturated Emissives (STRICTLY 1.15 .. 1.75 — ZERO white washout under ACESFilmic!)
+    mats["glow_blue_deep"] = make_diorama_mat(
+        "Heli_GlowBlueDeep", "#0284c7", roughness=0.20,
+        emission_hex="#0284c7", emission_strength=1.65, mobile_mat_type=3,
+    )
+    mats["glow_blue_elec"] = make_diorama_mat(
+        "Heli_GlowBlueElec", "#0ea5e9", roughness=0.18,
+        emission_hex="#0ea5e9", emission_strength=1.74, mobile_mat_type=3,
+    )
     mats["glow_cyan"] = make_diorama_mat(
         "Heli_GlowCyan", "#38bdf8", roughness=0.18,
-        emission_hex="#38bdf8", emission_strength=4.6, mobile_mat_type=3,
-    )
-    mats["glow_cyan_hot"] = make_diorama_mat(
-        "Heli_GlowCyanHot", "#e0f2fe", roughness=0.14,
-        emission_hex="#bae6fd", emission_strength=7.2, mobile_mat_type=3,
-    )
-    mats["glow_blue_core"] = make_diorama_mat(
-        "Heli_GlowBlueCore", "#0284c7", roughness=0.20,
-        emission_hex="#0ea5e9", emission_strength=5.8, mobile_mat_type=3,
+        emission_hex="#22d3ee", emission_strength=1.45, mobile_mat_type=3,
     )
     mats["glow_amber"] = make_diorama_mat(
-        "Heli_GlowAmber", "#fbbf24", roughness=0.20,
-        emission_hex="#f59e0b", emission_strength=5.2, mobile_mat_type=3,
+        "Heli_GlowAmber", "#f59e0b", roughness=0.20,
+        emission_hex="#f59e0b", emission_strength=1.62, mobile_mat_type=3,
     )
     mats["glow_red"] = make_diorama_mat(
         "Heli_GlowRed", "#ef4444", roughness=0.20,
-        emission_hex="#ef4444", emission_strength=4.4, mobile_mat_type=3,
+        emission_hex="#ef4444", emission_strength=1.55, mobile_mat_type=3,
     )
-
-    # Translucent glowing electric-cyan glass safety railings (mobile_mat_type=4, double-sided, genuinely see-through!)
-    mats["cyan_glass"] = make_diorama_mat(
-        "Heli_CyanGlass", "#38bdf8", roughness=0.14, metallic=0.04,
-        emission_hex="#38bdf8", emission_strength=0.45, alpha=0.30, mobile_mat_type=4,
-    )
-    mats["cyan_glass"].use_backface_culling = False
     return mats
 
 
@@ -454,113 +519,104 @@ def build_board_and_catapults(mats):
         for gx in range(W):
             is_elev = (gx, gy) in ELEV_TILES
             if is_elev:
-                delta = rng.uniform(-0.014, 0.018)
-                top_srgb = hex_vary("#596574", delta=delta)
-                side_srgb = hex_vary("#394350", delta=delta * 0.5)
+                delta = rng.uniform(-0.012, 0.015)
+                top_srgb = hex_vary("#5c6876", delta=delta)
+                side_srgb = (0.96, 0.98, 1.0)
                 zt = elev_z(1)          # 0.442
-                zb = zt - 0.100         # 0.342 -> authentic 10cm thick open-underneath catwalk deck!
+                zb = zt - 0.072         # 0.370 -> sleek 7.2cm industrial grated steel catwalk slab!
             else:
-                checker = 0.012 if ((gx + gy) % 2 == 0) else -0.010
-                delta = checker + rng.uniform(-0.014, 0.014)
+                checker = 0.010 if ((gx + gy) % 2 == 0) else -0.010
+                delta = checker + rng.uniform(-0.012, 0.012)
                 top_srgb = hex_vary("#45505e", delta=delta)
-                side_srgb = hex_vary("#2c3440", delta=delta * 0.4)
+                side_srgb = (0.90, 0.92, 0.96)
                 zt = elev_z(0)          # -0.008
-                zb = -0.058
+                zb = -0.056
 
             tile_specs[(gx, gy)] = {
                 "z_top": zt,
                 "z_bot": zb,
                 "top_srgb": top_srgb,
                 "side_srgb": side_srgb,
-                "bevel_xy": 0.022 if not is_elev else 0.018,
-                "bevel_z": 0.014 if not is_elev else 0.012,
+                "bevel_xy": 0.020 if not is_elev else 0.016,
+                "bevel_z": 0.013 if not is_elev else 0.011,
                 "shrink": 0.006,
             }
 
     objs = []
-    # Slot 0 = mats["board"] (top-down planar UVs), Slot 1 = mats["hull_wall"] (box UVs)
     floor_obj = build_carved_board_surface(
         "Floor_HeliDeckGrid",
         W,
         H,
         tile_specs,
         mat=mats["board"],
-        wall_mat=mats["hull_wall"],
-        wall_uv_scale=1.2,
+        wall_mat=mats["gunmetal_armor"],
+        wall_uv_scale=1.5,
     )
     objs.append(floor_obj)
 
     # Sealed dark mortar sub-slab safely below the seam grooves (top at -0.024 -> 16mm below deck top!)
     bm_m = bmesh.new()
     bm_append_box(bm_m, (0.0, 0.0, -0.056), (W + 0.04, H + 0.04, 0.064))
-    objs.append(bm_to_obj(bm_m, "Floor_MortarBack", mats["mortar"]))
+    objs.append(bm_to_vcol_obj(bm_m, "Floor_MortarBack", mats["vcol_matte"], "#14181f", ground_z=-0.08))
 
-    # Ground-level dark armored flight deck plating underneath the 6 open-frame elevated catwalk tiles!
+    # Ground-level dark armored deck plating underneath the 6 open-truss elevated catwalk tiles!
     bm_under = bmesh.new()
     for gx, gy in ELEV_TILES:
         bx, by = tile_xy(gx, gy, W, H)
         bm_append_box(bm_under, (bx, by, -0.026), (0.992, 0.992, 0.036))
-    objs.append(bm_to_obj(bm_under, "Floor_UnderCatwalkDeck", mats["under_deck"]))
+    objs.append(bm_to_pbr_obj(bm_under, "Floor_UnderCatwalkDeck", mats["gunmetal_armor"], uv_scale=1.6, ground_z=-0.02, tint_srgb=(0.82, 0.85, 0.90)))
 
-    # --- 2 Recessed Ultra-Low-Profile 3D Flight-Deck Catapult Launch Track Channels (z <= 0.006m!) ---
-    # NW lane at bx = -3.14 (by = +0.62..+3.58) & 180-deg symmetric SE lane at bx = +3.14 (by = -3.58..-0.62)
+    # --- 2 Flush Ultra-Low-Profile 3D Catapult Launch Track Channels (strictly z <= 0.006m!) ---
     bm_cat_bed = bmesh.new()
     bm_cat_rail = bmesh.new()
     bm_cat_dark = bmesh.new()
 
     cat_tracks = [
-        (-3.14,  0.62,  3.58,  2.85),  # NW launch catapult + shuttle position
-        ( 3.14, -3.58, -0.62, -2.85),  # SE launch catapult + shuttle position
+        (-3.16,  0.55,  3.56,  2.85),  # NW launch catapult
+        ( 3.16, -3.56, -0.55, -2.85),  # SE launch catapult
     ]
     for cx, y0, y1, shuttle_y in cat_tracks:
         yc = (y0 + y1) * 0.5
         length = y1 - y0
-        # Recessed dark track trough base (top at -0.002 -> +6mm above deck, zero Z-fighting!)
-        bm_append_box(bm_cat_bed, (cx, yc, -0.006), (0.28, length, 0.008))
-        # Twin gleaming brushed-steel catapult launch rails (top at +0.005 -> strictly <= 0.006m!)
-        for rx_off in (-0.095, 0.095):
-            bm_append_box(bm_cat_rail, (cx + rx_off, yc, -0.0005), (0.042, length + 0.02, 0.011))
-        # Central recessed dark steam-slot guide bar
+        bm_append_box(bm_cat_bed, (cx, yc, -0.006), (0.30, length, 0.008))
+        for rx_off in (-0.100, 0.100):
+            bm_append_box(bm_cat_rail, (cx + rx_off, yc, -0.0005), (0.044, length + 0.02, 0.011))
         bm_append_box(bm_cat_dark, (cx, yc, -0.001), (0.036, length - 0.04, 0.006))
-        # Transverse tie-down plates every 0.36m
         n_ties = 8
         for i in range(n_ties):
             ty = y0 + 0.14 + i * ((length - 0.28) / (n_ties - 1))
-            bm_append_box(bm_cat_rail, (cx, ty, -0.001), (0.31, 0.036, 0.008))
-        # Low-profile catapult tow shuttle shoe (top at +0.006m!)
-        bm_append_box(bm_cat_rail, (cx, shuttle_y, 0.0005), (0.14, 0.16, 0.011))
+            bm_append_box(bm_cat_rail, (cx, ty, -0.001), (0.32, 0.032, 0.008))
+        bm_append_box(bm_cat_rail, (cx, shuttle_y, 0.0005), (0.145, 0.17, 0.011))
 
-    objs.append(bm_to_obj(bm_cat_bed, "Catapult_ChannelBeds", mats["steel_dark"]))
-    objs.append(bm_to_obj(bm_cat_rail, "Catapult_SteelRails", mats["steel_mid"]))
-    objs.append(bm_to_obj(bm_cat_dark, "Catapult_SlotTrim", mats["haz_black"]))
+    objs.append(bm_to_vcol_obj(bm_cat_bed, "Catapult_ChannelBeds", mats["vcol_metal"], "#323c4a", ground_z=-0.01))
+    objs.append(bm_to_vcol_obj(bm_cat_rail, "Catapult_SteelRails", mats["vcol_metal"], "#8a99ad", ground_z=-0.01))
+    objs.append(bm_to_vcol_obj(bm_cat_dark, "Catapult_SlotTrim", mats["vcol_matte"], "#171c24", ground_z=-0.01))
 
-    # --- 8 Flush Glowing Amber Runway Deck Beacon Lenses (exact painted light coords, z <= 0.004m!) ---
+    # --- 8 Flush Glowing Warm-Amber Runway Marker Domes (z <= 0.006m!) ---
     bm_bez = bmesh.new()
     bm_amb = bmesh.new()
     for bx in (-3.5, 3.5):
         for by in (-3.0, -1.0, 1.0, 3.0):
-            bm_append_cyl(bm_bez, (bx, by, -0.005), 0.072, 0.062, 0.010, segs=10)
-            bm_append_cyl(bm_amb, (bx, by, -0.001), 0.046, 0.036, 0.010, segs=10)
-    objs.append(bm_to_obj(bm_bez, "Catapult_LightBezels", mats["steel_dark"]))
-    objs.append(bm_to_obj(bm_amb, "Catapult_RunwayLights", mats["glow_amber"]))
+            bm_append_cyl(bm_bez, (bx, by, -0.005), 0.084, 0.070, 0.010, segs=8)
+            bm_append_cyl(bm_amb, (bx, by,  0.000), 0.056, 0.038, 0.012, segs=8)
+    objs.append(bm_to_vcol_obj(bm_bez, "Catapult_LightBezels", mats["vcol_metal"], "#303a48", ground_z=-0.01))
+    objs.append(bm_to_plain_obj(bm_amb, "Catapult_RunwayLights", mats["glow_amber"]))
     return objs
 
 
 # ---------------------------------------------------------------------------
-# 2. Armored Cutaway Naval Hull Diorama Frame + Recessed External Pipe Bays
+# 2. Heavy Weathered Armored Naval Carrier Hull & Exposed Mechanical Side Piping
 # ---------------------------------------------------------------------------
 
 def build_naval_hull_frame(mats):
     """
-    Weathered gunmetal cutaway naval carrier hull framing the 12x8 deck:
-      - Solid under-keel hull body (SLAB_BOT_Z = -0.380 to z = -0.048).
-      - Beveled top deck coaming lip (z = -0.048..+0.026, strictly outside |bx|>6.01 or |by|>4.01).
-      - Heavy armored corner bolsters & exterior vertical bulkhead ribs every ~2.0m.
-      - Recessed dark mechanical hull bays packed with 3D horizontal industrial pipes,
-        flange collars, and bolted service access panels (especially prominent along South & sides!).
-      - Twin cantilevered West/East armored sponsons at |bx| = 6.06..6.62, by in [-0.68,+0.68]
-        anchoring the cutaway radar-mast control towers cleanly outside the playable board!
-      - South front edge stays strictly <= +0.032m for 100% unobstructed tabletop viewing!
+    Concept-accurate weathered naval carrier armored hull skirt (`SLAB_BOT_Z = -0.380 .. +0.028`):
+      - Skinned in `shared_gunmetal_armor` + `shared_titanium_dark` PBR with baked AO!
+      - Deeply recessed dark mechanical conduit trenches on ALL 4 exterior hull sides
+        packed with multi-layered horizontal steel pipes, valve drums, pipe clamps,
+        bolted maintenance bulkheads & heavy vertical armor buttresses!
+      - Crisp bevel discipline on hero bolsters & coaming while keeping tiny clamps
+        clean so Mobile JSON stays comfortably < 32,000 verts Uint16-safe!
     """
     objs = []
     hw = W * 0.5   # 6.0
@@ -569,286 +625,297 @@ def build_naval_hull_frame(mats):
     ox = hw + rim_w  # 6.36
     oy = hh + rim_w  # 4.36
 
-    bm_hull = bmesh.new()
-    bm_wall = bmesh.new()
+    bm_armor = bmesh.new()
     bm_dark = bmesh.new()
-    bm_pipe = bmesh.new()
-    bm_bright = bmesh.new()
+    bm_pipe_steel = bmesh.new()
+    bm_pipe_bronze = bmesh.new()
+    bm_pipe_dark = bmesh.new()
     bm_haz_y = bmesh.new()
     bm_amb = bmesh.new()
 
-    # Lower beveled display keel foot (z = -0.380..-0.310)
-    bm_append_box(bm_dark, (0.0, 0.0, -0.345), (2.0 * ox + 0.08, 2.0 * oy + 0.08, 0.070), bevel=0.016)
+    # 1. Lower beveled carrier keel base plinth (z = -0.380 .. -0.312)
+    bm_append_box(bm_dark, (0.0, 0.0, -0.346), (2.0 * ox + 0.08, 2.0 * oy + 0.08, 0.068))
 
-    # Recessed main hull core (inset slightly so outer armor ribs & pipe bays have deep 3D shadow relief!)
-    bm_append_box(bm_dark, (0.0, 0.0, -0.185), (2.0 * ox - 0.14, 2.0 * oy - 0.14, 0.270))
+    # 2. Deeply recessed dark mechanical hull core (inset 0.14m for deep conduit bay shadow relief!)
+    bm_append_box(bm_dark, (0.0, 0.0, -0.185), (2.0 * ox - 0.24, 2.0 * oy - 0.24, 0.265))
 
-    # Upper continuous armored coaming deck ledge (strictly outside 12x8 grid! z = -0.056..+0.024)
-    # 4 perimeter top coaming beams
-    bm_append_box(bm_hull, (0.0,  hh + rim_w * 0.505, -0.016), (2.0 * ox + 0.04, rim_w * 0.96, 0.080), bevel=0.012)
-    bm_append_box(bm_hull, (0.0, -(hh + rim_w * 0.505), -0.016), (2.0 * ox + 0.04, rim_w * 0.96, 0.080), bevel=0.012)
-    bm_append_box(bm_hull, (-(hw + rim_w * 0.505), 0.0, -0.016), (rim_w * 0.96, H + 0.04, 0.080), bevel=0.012)
-    bm_append_box(bm_hull, ( (hw + rim_w * 0.505), 0.0, -0.016), (rim_w * 0.96, H + 0.04, 0.080), bevel=0.012)
+    # 3. Upper continuous beveled armored deck coaming frame (strictly outside 12x8 grid! z = -0.058 .. +0.026)
+    bm_append_box(bm_armor, (0.0,  hh + rim_w * 0.508, -0.016), (2.0 * ox + 0.04, rim_w * 0.96, 0.084), bevel=0.012)
+    bm_append_box(bm_armor, (0.0, -(hh + rim_w * 0.508), -0.016), (2.0 * ox + 0.04, rim_w * 0.96, 0.084), bevel=0.012)
+    bm_append_box(bm_armor, (-(hw + rim_w * 0.508), 0.0, -0.016), (rim_w * 0.96, H + 0.04, 0.084), bevel=0.012)
+    bm_append_box(bm_armor, ( (hw + rim_w * 0.508), 0.0, -0.016), (rim_w * 0.96, H + 0.04, 0.084), bevel=0.012)
 
-    # Lower hull apron skirt band along perimeter (z = -0.315..-0.255)
-    bm_append_box(bm_hull, (0.0,  oy - 0.05, -0.285), (2.0 * ox + 0.02, 0.14, 0.062), bevel=0.008)
-    bm_append_box(bm_hull, (0.0, -(oy - 0.05), -0.285), (2.0 * ox + 0.02, 0.14, 0.062), bevel=0.008)
-    bm_append_box(bm_hull, (-(ox - 0.05), 0.0, -0.285), (0.14, 2.0 * oy - 0.12, 0.062), bevel=0.008)
-    bm_append_box(bm_hull, ( (ox - 0.05), 0.0, -0.285), (0.14, 2.0 * oy - 0.12, 0.062), bevel=0.008)
+    # Lower armored hull apron lip along perimeter (z = -0.316 .. -0.258)
+    bm_append_box(bm_armor, (0.0,  oy - 0.045, -0.287), (2.0 * ox + 0.02, 0.13, 0.058))
+    bm_append_box(bm_armor, (0.0, -(oy - 0.045), -0.287), (2.0 * ox + 0.02, 0.13, 0.058))
+    bm_append_box(bm_armor, (-(ox - 0.045), 0.0, -0.287), (0.13, 2.0 * oy - 0.12, 0.058))
+    bm_append_box(bm_armor, ( (ox - 0.045), 0.0, -0.287), (0.13, 2.0 * oy - 0.12, 0.058))
 
-    # Heavy beveled corner armor bolsters at NW, NE, SW, SE (z = -0.355..+0.028)
+    # 4. Heavy beveled armored corner bolsters at NW, NE, SW, SE (z = -0.360 .. +0.028)
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
             bm_append_box(
-                bm_wall,
-                (sx * (ox - 0.14), sy * (oy - 0.14), -0.163),
-                (0.46, 0.46, 0.382),
-                bevel=0.018,
+                bm_armor,
+                (sx * (ox - 0.16), sy * (oy - 0.16), -0.166),
+                (0.50, 0.50, 0.388),
+                bevel=0.016,
             )
-            # Corner top tie-down steel cap plate
             bm_append_box(
-                bm_bright,
-                (sx * (ox - 0.12), sy * (oy - 0.12), 0.027),
-                (0.22, 0.22, 0.012),
-                bevel=0.003,
+                bm_dark,
+                (sx * (ox - 0.10), sy * (oy - 0.10), -0.175),
+                (0.32, 0.32, 0.24),
+            )
+            bm_append_box(
+                bm_pipe_steel,
+                (sx * (ox - 0.14), sy * (oy - 0.14), 0.028),
+                (0.20, 0.20, 0.012),
             )
 
-    # North & South armored vertical bulkhead buttresses + recessed industrial pipe bays!
-    ns_rib_xs = (-4.55, -2.25, 0.0, 2.25, 4.55)
+    # 5. North & South Exterior Hull Bulkhead Buttresses + Deeply Packed Mechanical Pipe Bays!
+    ns_rib_xs = (-4.60, -2.30, 0.0, 2.30, 4.60)
+    bay_spans_ns = [
+        (-5.88, -4.82), (-4.38, -2.52), (-2.08, -0.22),
+        ( 0.22,  2.08), ( 2.52,  4.38), ( 4.82,  5.88),
+    ]
     for sy in (-1.0, 1.0):
-        y_face = sy * (oy - 0.02)
-        y_bay = sy * (oy - 0.065)
+        y_rib = sy * (oy - 0.015)
+        y_bay = sy * (oy - 0.088)
         for rx in ns_rib_xs:
-            bm_append_box(bm_wall, (rx, y_face, -0.165), (0.36, 0.16, 0.360), bevel=0.012)
-            bm_append_box(bm_hull, (rx, y_face + sy * 0.035, -0.165), (0.16, 0.08, 0.22), bevel=0.006)
+            bm_append_box(bm_armor, (rx, y_rib, -0.166), (0.38, 0.18, 0.366), bevel=0.010)
+            bm_append_box(bm_dark,  (rx, y_rib + sy * 0.072, -0.168), (0.18, 0.056, 0.22))
+            bm_append_box(bm_dark,  (rx, sy * (hh + 0.20), 0.026), (0.18, 0.24, 0.012))
 
-        # Recessed pipe manifolds between ribs (4 main bays along South & North hull walls!)
-        bay_spans = [(-5.90, -4.78), (-4.32, -2.48), (-2.02, -0.22), (0.22, 2.02), (2.48, 4.32), (4.78, 5.90)]
-        for bx0, bx1 in bay_spans:
+        for b_idx, (bx0, bx1) in enumerate(bay_spans_ns):
             bcx = (bx0 + bx1) * 0.5
             blen = bx1 - bx0
-            # Recessed armored hull hatch panels on outer bays, triple industrial pipes on inner 4 bays!
-            if blen < 1.35:
-                bm_append_box(bm_wall, (bcx, y_bay, -0.165), (blen - 0.06, 0.08, 0.22), bevel=0.008)
-                bm_append_box(bm_bright, (bcx, y_bay + sy * 0.035, -0.165), (blen * 0.55, 0.024, 0.11))
+            if blen < 1.30:
+                bm_append_box(bm_armor, (bcx, y_bay + sy * 0.025, -0.166), (blen - 0.06, 0.08, 0.21))
+                bm_append_box(bm_dark,  (bcx, y_bay + sy * 0.058, -0.166), (blen * 0.64, 0.036, 0.13))
+                bm_append_cyl(bm_pipe_steel,  (bcx, y_bay + sy * 0.072, -0.132), 0.016, 0.016, blen * 0.72, rot_deg(roll=90.0), segs=6)
+                bm_append_cyl(bm_pipe_bronze, (bcx, y_bay + sy * 0.072, -0.200), 0.016, 0.016, blen * 0.72, rot_deg(roll=90.0), segs=6)
             else:
-                # 3 tiered horizontal industrial hull coolant pipes + flange collars!
-                for pz, pr, dst in ((-0.105, 0.026, bm_pipe), (-0.165, 0.032, bm_bright), (-0.225, 0.024, bm_pipe)):
+                # 4 tiered horizontal naval carrier coolant/hydraulic pipes inside recessed trench!
+                pipe_specs = [
+                    (-0.095, 0.022, 0.020, bm_pipe_bronze),
+                    (-0.145, 0.030, 0.045, bm_pipe_steel),
+                    (-0.195, 0.024, 0.022, bm_pipe_dark),
+                    (-0.236, 0.018, 0.044, bm_pipe_bronze),
+                ]
+                for pz, pr, py_out, dst in pipe_specs:
                     bm_append_cyl(
-                        dst, (bcx, y_bay + sy * 0.015, pz),
-                        pr, pr, blen + 0.04, rot_deg(roll=90.0), segs=8,
+                        dst, (bcx, y_bay + sy * py_out, pz),
+                        pr, pr, blen + 0.06, rot_deg(roll=90.0), segs=6,
                     )
-                # Vertical pipe clamp brackets & valve collars
-                for frac in (-0.32, 0.0, 0.32):
+                j_side = -1.0 if (b_idx % 2 == 0) else 1.0
+                jx = bcx + j_side * (blen * 0.24)
+                bm_append_box(bm_armor, (jx, y_bay + sy * 0.028, -0.166), (0.28, 0.105, 0.185))
+                bm_append_cyl(bm_pipe_steel, (bcx - j_side * blen * 0.24, y_bay + sy * 0.038, -0.166), 0.044, 0.044, 0.14, segs=8)
+                for frac in (-0.36, -0.04, 0.36):
                     vx = bcx + frac * blen
-                    bm_append_box(bm_hull, (vx, y_bay + sy * 0.015, -0.165), (0.075, 0.088, 0.19), bevel=0.005)
+                    bm_append_box(bm_dark, (vx, y_bay + sy * 0.032, -0.166), (0.068, 0.095, 0.20))
 
-        # Flush amber edge marker lights on the N/S hull coaming lip (strictly outside |by| = 4.18!)
+        # Flush amber edge marker lights on N/S hull coaming lip (strictly outside |by| = 4.18!)
         for lx in (-4.8, -1.6, 1.6, 4.8):
             bm_append_box(bm_dark, (lx, sy * (hh + 0.19), 0.025), (0.14, 0.09, 0.014))
-            bm_append_box(bm_amb, (lx, sy * (hh + 0.19), 0.029), (0.09, 0.045, 0.012))
+            bm_append_box(bm_amb,  (lx, sy * (hh + 0.19), 0.030), (0.088, 0.044, 0.012))
 
-    # East & West armored bulkhead ribs + recessed hull piping + cantilevered Control Tower Sponsons!
+    # 6. East & West Armored Bulkhead Ribs + Exposed Side Piping + Cantilevered Tower Sponsons!
     for sx in (-1.0, 1.0):
-        x_face = sx * (ox - 0.02)
-        x_bay = sx * (ox - 0.065)
-        for ry in (-3.10, -1.15, 1.15, 3.10):
-            bm_append_box(bm_wall, (x_face, ry, -0.165), (0.16, 0.34, 0.360), bevel=0.012)
-        # Hull piping along the N and S flank bays behind the turbines
-        for by_c in (-2.15, 2.15):
-            for pz, pr in ((-0.12, 0.026), (-0.21, 0.028)):
-                bm_append_cyl(
-                    bm_pipe, (x_bay + sx * 0.015, by_c, pz),
-                    pr, pr, 1.65, rot_deg(pitch=90.0), segs=8,
-                )
-        # Cantilevered armored hull sponson supporting the outer Control Tower strictly at |bx| = 6.08..6.64!
-        spon_x = sx * 6.36
-        bm_append_box(bm_wall, (spon_x, 0.0, -0.165), (0.56, 1.48, 0.370), bevel=0.018)
-        bm_append_box(bm_hull, (spon_x, 0.0, 0.026), (0.52, 1.42, 0.028), bevel=0.008)
-        # Diagonal lower hull sponson keel support brackets
-        for sy_b in (-0.52, 0.0, 0.52):
-            bm_append_box(bm_dark, (sx * 6.46, sy_b, -0.255), (0.34, 0.12, 0.18), bevel=0.006)
-        # Subtle safety-yellow warning stripes on outer sponson corner lips
-        for sy_h in (-0.64, 0.64):
-            bm_append_box(bm_haz_y, (sx * 6.56, sy_h, -0.025), (0.12, 0.08, 0.045))
+        x_rib = sx * (ox - 0.015)
+        x_bay = sx * (ox - 0.088)
+        for ry in (-3.15, -1.18, 1.18, 3.15):
+            bm_append_box(bm_armor, (x_rib, ry, -0.166), (0.18, 0.34, 0.366), bevel=0.010)
+            bm_append_box(bm_dark,  (x_rib + sx * 0.072, ry, -0.168), (0.054, 0.16, 0.22))
 
-    objs.append(bm_to_obj(bm_hull, "Frame_HullCoaming", mats["steel_hull"]))
-    objs.append(bm_to_obj(bm_wall, "Frame_HullArmor", mats["hull_wall"], box_uv_scale=1.2))
-    objs.append(bm_to_obj(bm_dark, "Frame_HullCore", mats["steel_dark"]))
-    objs.append(bm_to_obj(bm_pipe, "Frame_HullPipes", mats["pipe_copper"]))
-    objs.append(bm_to_obj(bm_bright, "Frame_HullPipeBright", mats["steel_mid"]))
-    objs.append(bm_to_obj(bm_haz_y, "Frame_HullHazTrim", mats["haz_yellow"]))
-    objs.append(bm_to_obj(bm_amb, "Frame_HullEdgeLights", mats["glow_amber"]))
+        for by_c in (-2.18, 2.18):
+            for pz, pr, px_out, dst in (
+                (-0.105, 0.022, 0.025, bm_pipe_bronze),
+                (-0.165, 0.030, 0.045, bm_pipe_steel),
+                (-0.225, 0.022, 0.025, bm_pipe_dark),
+            ):
+                bm_append_cyl(
+                    dst, (x_bay + sx * px_out, by_c, pz),
+                    pr, pr, 1.72, rot_deg(pitch=90.0), segs=6,
+                )
+            for vy_off in (-0.42, 0.42):
+                bm_append_box(bm_dark, (x_bay + sx * 0.032, by_c + vy_off, -0.166), (0.095, 0.068, 0.20))
+
+        # Cantilevered armored hull sponson supporting outer Control Tower strictly at |bx| = 6.08..6.66!
+        spon_x = sx * 6.37
+        bm_append_box(bm_armor, (spon_x, 0.0, -0.166), (0.58, 1.50, 0.372), bevel=0.014)
+        bm_append_box(bm_dark,  (spon_x, 0.0,  0.026), (0.52, 1.42, 0.028))
+        for sy_b in (-0.52, 0.0, 0.52):
+            bm_append_box(bm_dark, (sx * 6.50, sy_b, -0.255), (0.34, 0.12, 0.18))
+        for sy_h in (-0.64, 0.64):
+            bm_append_box(bm_haz_y, (sx * 6.60, sy_h, -0.025), (0.12, 0.08, 0.046))
+
+    objs.append(bm_to_pbr_obj(bm_armor, "Frame_HullArmor", mats["gunmetal_armor"], uv_scale=2.0, ground_z=SLAB_BOT_Z))
+    objs.append(bm_to_pbr_obj(bm_dark,  "Frame_HullCore",  mats["titanium_dark"],  uv_scale=2.0, ground_z=SLAB_BOT_Z, tint_srgb=(0.76, 0.80, 0.86)))
+    objs.append(bm_to_vcol_obj(bm_pipe_steel,  "Frame_HullPipeSteel",  mats["vcol_metal"], "#8a9ab0", ground_z=SLAB_BOT_Z))
+    objs.append(bm_to_vcol_obj(bm_pipe_bronze, "Frame_HullPipeBronze", mats["vcol_metal"], "#8d7c68", ground_z=SLAB_BOT_Z))
+    objs.append(bm_to_vcol_obj(bm_pipe_dark,   "Frame_HullPipeDark",   mats["vcol_metal"], "#525e6e", ground_z=SLAB_BOT_Z))
+    objs.append(bm_to_vcol_obj(bm_haz_y, "Frame_HullHazTrim", mats["vcol_matte"], "#eab308", ground_z=SLAB_BOT_Z))
+    objs.append(bm_to_plain_obj(bm_amb,  "Frame_HullEdgeLights", mats["glow_amber"]))
     return objs
 
 
 # ---------------------------------------------------------------------------
-# 3. 4 HUGE Glowing Electric-Blue Circular Lift-Turbine Nacelles
+# 3. 4 MASSIVE Vividly Glowing Electric-Blue Lift-Turbine Nacelles
 # ---------------------------------------------------------------------------
 
 def build_lift_turbine_nacelles(mats):
     """
-    Signature Helicarrier silhouette: 4 massive cantilevered circular lift-turbine
-    nacelles projecting from the West & East armored hull walls at (bx = ±7.22, by = ±2.18).
-    Each nacelle includes:
-      - Thick stepped circular armored cowling shroud (outer R=0.78, inner R=0.59, 24 segs)
-      - Chamfered brushed-steel top intake lip ring & lower bumper ring
-      - 8 external bolted vertical armor rib brackets around the cowling perimeter
-      - Twin heavy armored mounting pylon arms with hydraulic struts anchoring cleanly into hull
-      - 12 pitched metallic airfoil rotor turbine blades radiating from central hub
-      - Central aerodynamic titanium spinner cone + glowing cyan collar ring
-      - Blazing electric-blue turbine glow stator bed + inner glow liner ring + underside downwash glow!
+    4 MASSIVE circular lift-turbine nacelles projecting boldly off the West & East
+    hull flanks (`|bx| = 7.36`, `by = ±2.38`, outer `R = 0.92`, inner `R = 0.68`):
+      - Thick beveled circular gunmetal armor shroud (`shared_gunmetal_armor` + AO)
+      - Sleek brushed-steel top intake throat collar + mid-height bumper belt + 8 exterior ribs
+      - Heavy twin bolted steel mounting struts with hull flanges & hydraulic collars
+      - 16 crisp satin dark-titanium pitched intake fan blades (ZERO Z-fighting!)
+        silhouetted dramatically over VIVID ELECTRIC-BLUE glowing stator core!
+      - ACES-safe pure electric sapphire/cyan glow (`emission = 1.45..1.74`) on deep
+        stator bed, concentric ring, inner shroud liner AND downward exhaust ring!
     """
     objs = []
     bm_shroud = bmesh.new()
-    bm_lip = bmesh.new()
     bm_dark = bmesh.new()
+    bm_lip = bmesh.new()
     bm_blade = bmesh.new()
-    bm_glow_blue = bmesh.new()
+    bm_glow_deep = bmesh.new()
+    bm_glow_elec = bmesh.new()
     bm_glow_cyan = bmesh.new()
-    bm_glow_hot = bmesh.new()
 
     turbine_centers = [
-        (-7.32,  2.36, -1.0),  # NW Lift Turbine
-        (-7.32, -2.36, -1.0),  # SW Lift Turbine
-        ( 7.32,  2.36,  1.0),  # NE Lift Turbine
-        ( 7.32, -2.36,  1.0),  # SE Lift Turbine
+        (-7.36,  2.38, -1.0),  # NW Lift Turbine
+        (-7.36, -2.38, -1.0),  # SW Lift Turbine
+        ( 7.36,  2.38,  1.0),  # NE Lift Turbine
+        ( 7.36, -2.38,  1.0),  # SE Lift Turbine
     ]
 
-    r_out = 0.85
-    r_in = 0.64
-    z_bot = -0.350
-    z_top = 0.115
+    r_out = 0.92
+    r_in = 0.68
+    z_bot = -0.355
+    z_top = 0.085  # Sleeker concept-accurate carrier deck-flush turbine lip height!
 
     for cx, cy, sx in turbine_centers:
-        # 1. Main thick circular armored shroud cowling
+        # 1. Thick circular weathered gunmetal armor shroud cowling
         bm_append_ring_tube(
             bm_shroud, (cx, cy, 0.0), r_in, r_out, z_bot, z_top,
-            segs=24, bevel_top=0.048, bevel_bot=0.040,
+            segs=20, bevel_top=0.045, bevel_bot=0.0,
         )
-        # Raised mid-height armored circumferential bumper belt
+        # Raised mid-height dark titanium circumferential armor bumper belt
         bm_append_ring_tube(
-            bm_dark, (cx, cy, 0.0), r_out - 0.02, r_out + 0.042, -0.21, -0.02,
-            segs=24, bevel_top=0.016, bevel_bot=0.016,
+            bm_dark, (cx, cy, 0.0), r_out - 0.015, r_out + 0.048, -0.225, -0.045,
+            segs=20, bevel_top=0.0, bevel_bot=0.0,
         )
-        # Gleaming brushed-steel top intake throat collar lip
+        # Brushed-steel top intake throat collar lip (cleanly proud above shroud rim)
         bm_append_ring_tube(
-            bm_lip, (cx, cy, 0.0), r_in - 0.014, r_in + 0.072, z_top - 0.024, z_top + 0.026,
-            segs=24, bevel_top=0.016, bevel_bot=0.008,
+            bm_lip, (cx, cy, 0.0), r_in - 0.012, r_in + 0.080, z_top - 0.020, z_top + 0.028,
+            segs=20, bevel_top=0.014, bevel_bot=0.0,
         )
 
         # 2. 8 Bolted radial external armor rib brackets around shroud exterior
         for k in range(8):
             ang = k * (math.pi / 4.0) + math.pi / 8.0
-            rx = cx + (r_out + 0.020) * math.cos(ang)
-            ry = cy + (r_out + 0.020) * math.sin(ang)
+            rx = cx + (r_out + 0.022) * math.cos(ang)
+            ry = cy + (r_out + 0.022) * math.sin(ang)
             rm = rot_deg(yaw=math.degrees(ang))
-            bm_append_box(bm_shroud, (rx, ry, -0.115), (0.105, 0.125, 0.39), rot_mat3=rm, bevel=0.012)
-            bm_append_box(bm_lip, (rx, ry, 0.068), (0.082, 0.082, 0.042), rot_mat3=rm, bevel=0.006)
+            bm_append_box(bm_shroud, (rx, ry, -0.135), (0.110, 0.128, 0.37), rot_mat3=rm)
+            bm_append_box(bm_lip,    (rx, ry,  0.045), (0.084, 0.084, 0.036), rot_mat3=rm)
 
-        # 3. Twin heavy armored structural mounting pylons anchoring nacelle cleanly into hull wall (|bx|=6.32)
+        # 3. Heavy Twin Bolted Steel Mounting Struts anchoring cleanly into hull flank (|bx| = 6.32)
         hull_anchor_x = sx * 6.32
         for sy_p in (-1.0, 1.0):
-            py_hull = cy + sy_p * 0.60
-            py_nac = cy + sy_p * 0.48
-            px_nac = cx - sx * 0.66
-            p0 = Vector((hull_anchor_x, py_hull, -0.125))
-            p1 = Vector((px_nac, py_nac, -0.125))
+            py_hull = cy + sy_p * 0.64
+            py_nac  = cy + sy_p * 0.52
+            px_nac  = cx - sx * 0.72
+            p0 = Vector((hull_anchor_x, py_hull, -0.135))
+            p1 = Vector((px_nac, py_nac, -0.135))
             dv = p1 - p0
             plen = dv.length
             pmid = (p0 + p1) * 0.5
             pyaw = math.degrees(math.atan2(dv.y, dv.x))
             rm_p = rot_deg(yaw=pyaw)
-            # Main thick steel pylon girder
-            bm_append_box(bm_shroud, pmid, (plen + 0.14, 0.190, 0.235), rot_mat3=rm_p, bevel=0.015)
-            # Upper & lower bolted hydraulic coupling collars
-            bm_append_box(bm_dark, pmid, (plen * 0.56, 0.225, 0.115), rot_mat3=rm_p, bevel=0.008)
-            bm_append_cyl(bm_lip, pmid + Vector((0, 0, 0.105)), 0.038, 0.038, plen + 0.04, rot_deg(yaw=pyaw) @ rot_deg(roll=90.0), segs=8)
-            # Heavy hull socket mount flange
-            bm_append_box(bm_dark, (hull_anchor_x + sx * 0.04, py_hull, -0.125), (0.15, 0.28, 0.30), bevel=0.010)
+            bm_append_box(bm_shroud, pmid, (plen + 0.16, 0.210, 0.245), rot_mat3=rm_p, bevel=0.012)
+            bm_append_box(bm_dark,   pmid, (plen * 0.54, 0.246, 0.124), rot_mat3=rm_p)
+            bm_append_cyl(
+                bm_lip, pmid + Vector((0, 0, 0.120)), 0.038, 0.038, plen + 0.06,
+                rot_deg(yaw=pyaw) @ rot_deg(roll=90.0), segs=6,
+            )
+            bm_append_box(bm_dark, (hull_anchor_x + sx * 0.04, py_hull, -0.135), (0.16, 0.30, 0.31))
 
-        # 4. Blazing Electric-Blue Turbine Energy Glow Core & Inner Liner (radiating UP through rotor blades!)
-        # Deep glowing electric-blue stator floor disc (z = -0.158..-0.122)
-        bm_append_cyl(bm_glow_blue, (cx, cy, -0.140), r_in - 0.01, r_in - 0.01, 0.036, segs=24)
-        # Mid bright cyan concentric energy ring (z = -0.138..-0.098, embedded cleanly 16mm into stator, 24mm proud!)
-        bm_append_ring_tube(bm_glow_cyan, (cx, cy, 0.0), 0.22, 0.52, -0.138, -0.098, segs=20)
-        # Inner shroud glowing electric-cyan intake liner wall (cleanly 18mm proud inside shroud!)
-        bm_append_ring_tube(bm_glow_cyan, (cx, cy, 0.0), r_in - 0.018, r_in + 0.018, -0.145, 0.020, segs=24)
-        # Underside downward-facing glowing cyan thruster exhaust ring (for tabletop blue underglow!)
-        bm_append_ring_tube(bm_glow_blue, (cx, cy, 0.0), 0.18, r_in - 0.01, z_bot - 0.014, z_bot + 0.030, segs=20)
-        bm_append_cyl(bm_glow_hot, (cx, cy, z_bot - 0.008), 0.24, 0.24, 0.036, segs=14)
+        # 4. VIVID ELECTRIC-BLUE TURBINE GLOW (ACES-safe pure sapphire/cyan, emission 1.45..1.74!)
+        # Deep sapphire glowing internal stator bed disc (z = -0.182 .. -0.144)
+        bm_append_cyl(bm_glow_deep, (cx, cy, -0.163), r_in - 0.008, r_in - 0.008, 0.038, segs=20)
+        # Bright electric-blue concentric stator glow ring (cleanly 24mm proud above bed!)
+        bm_append_ring_tube(bm_glow_elec, (cx, cy, 0.0), 0.22, 0.58, -0.160, -0.118, segs=20)
+        # Inner shroud glowing electric-blue intake liner wall (cleanly 18mm proud inside shroud r_in!)
+        bm_append_ring_tube(bm_glow_elec, (cx, cy, 0.0), r_in - 0.022, r_in + 0.016, -0.165, 0.004, segs=20)
+        # Upper crisp electric-cyan intake ring accent (cleanly separated above liner!)
+        bm_append_ring_tube(bm_glow_cyan, (cx, cy, 0.0), r_in - 0.026, r_in + 0.004, 0.008, 0.038, segs=20)
+        # Underside downward-facing glowing electric-blue downwash thruster emitter (casts tabletop underglow!)
+        bm_append_ring_tube(bm_glow_deep, (cx, cy, 0.0), 0.18, r_in + 0.02, z_bot - 0.016, z_bot + 0.026, segs=20)
+        bm_append_cyl(bm_glow_elec, (cx, cy, z_bot - 0.010), 0.28, 0.28, 0.034, segs=14)
 
-        # 5. 12 Pitched Metallic Airfoil Turbine Rotor Blades (z = -0.055..+0.045)
-        n_blades = 12
+        # 5. 16 Crisp Satin Dark-Titanium Pitched Intake Fan Blades (ZERO Z-fighting!)
+        n_blades = 16
         for b in range(n_blades):
             ang = b * (2.0 * math.pi / n_blades)
-            # Blade spans radially from r=0.20 to r=0.635, pitched 28 degrees so glowing blue core shines between blades!
-            r_mid = 0.418
+            r_mid = 0.432
             bx_b = cx + r_mid * math.cos(ang)
             by_b = cy + r_mid * math.sin(ang)
-            rm_b = rot_deg(yaw=math.degrees(ang)) @ rot_deg(pitch=28.0)
-            bm_append_box(bm_blade, (bx_b, by_b, -0.008), (0.435, 0.118, 0.020), rot_mat3=rm_b, bevel=0.004)
-            # Crisp dark leading-edge root rib (12mm proud on both top and bottom of blade — zero coplanar overlap!)
-            bm_append_box(bm_dark, (cx + 0.26 * math.cos(ang), cy + 0.26 * math.sin(ang), -0.008), (0.15, 0.045, 0.044), rot_mat3=rm_b)
+            rm_b = rot_deg(yaw=math.degrees(ang)) @ rot_deg(pitch=34.0)
+            bm_append_box(bm_blade, (bx_b, by_b, -0.028), (0.455, 0.088, 0.018), rot_mat3=rm_b)
 
-        # 6. Central Aerodynamic Titanium Nose Spinner Cone + Hot Cyan Base Collar
-        bm_append_cyl(bm_glow_hot, (cx, cy, -0.035), 0.232, 0.220, 0.038, segs=16)
-        bm_append_cyl(bm_dark, (cx, cy, -0.015), 0.212, 0.190, 0.048, segs=16)
-        bm_append_cyl(bm_lip, (cx, cy, 0.055), 0.185, 0.038, 0.125, segs=16)
-        bm_append_cyl(bm_glow_hot, (cx, cy, 0.122), 0.040, 0.014, 0.024, segs=10)
+        # 6. Sleek Brushed Dark-Titanium Nose Spinner Cone + Electric-Cyan Base & Tip Accents
+        bm_append_cyl(bm_glow_cyan, (cx, cy, -0.056), 0.236, 0.226, 0.032, segs=16)
+        bm_append_cyl(bm_dark,      (cx, cy, -0.022), 0.212, 0.188, 0.054, segs=16)
+        bm_append_cyl(bm_blade,     (cx, cy,  0.044), 0.184, 0.042, 0.115, segs=16)
+        bm_append_cyl(bm_glow_cyan, (cx, cy,  0.112), 0.040, 0.016, 0.024, segs=10)
 
-    objs.append(bm_to_obj(bm_shroud, "Turbines_ArmorShrouds", mats["steel_hull"]))
-    objs.append(bm_to_obj(bm_lip, "Turbines_SteelLips", mats["steel_bright"]))
-    objs.append(bm_to_obj(bm_dark, "Turbines_MountBrackets", mats["steel_dark"]))
-    objs.append(bm_to_obj(bm_blade, "Turbines_RotorBlades", mats["rotor_blade"]))
-    objs.append(bm_to_obj(bm_glow_blue, "Turbines_GlowBlueCore", mats["glow_blue_core"]))
-    objs.append(bm_to_obj(bm_glow_cyan, "Turbines_GlowCyanRings", mats["glow_cyan"]))
-    objs.append(bm_to_obj(bm_glow_hot, "Turbines_GlowHotCore", mats["glow_cyan_hot"]))
+    objs.append(bm_to_pbr_obj(bm_shroud, "Turbines_ArmorShrouds",  mats["gunmetal_armor"], uv_scale=1.6, ground_z=SLAB_BOT_Z))
+    objs.append(bm_to_pbr_obj(bm_dark,   "Turbines_MountBrackets", mats["titanium_dark"],  uv_scale=1.4, ground_z=SLAB_BOT_Z, tint_srgb=(0.78, 0.84, 0.90)))
+    objs.append(bm_to_vcol_obj(bm_blade, "Turbines_RotorBlades",   mats["vcol_metal"],     "#47596e",    ground_z=-0.12, top_lift=0.18))
+    objs.append(bm_to_vcol_obj(bm_lip,   "Turbines_SteelLips",     mats["vcol_metal"],     "#a6b5c8",    ground_z=-0.20, top_lift=0.15))
+    objs.append(bm_to_plain_obj(bm_glow_deep, "Turbines_GlowBlueDeep", mats["glow_blue_deep"]))
+    objs.append(bm_to_plain_obj(bm_glow_elec, "Turbines_GlowBlueElec", mats["glow_blue_elec"]))
+    objs.append(bm_to_plain_obj(bm_glow_cyan, "Turbines_GlowCyanTrim", mats["glow_cyan"]))
     return objs
 
 
 # ---------------------------------------------------------------------------
-# 4. Twin Elevated Command-Bridge Catwalks, Glass Railings, Stairs & Control Towers
+# 4. Twin Open-Truss Elevated Command Bridges, Glass Railings, Open-Tread Stairs & Towers
 # ---------------------------------------------------------------------------
 
 def build_command_bridges_and_towers(mats):
     """
-    Enhances the twin elevated armored command-bridge catwalks:
-      - West Bridge: (0,3), (0,4), (1,3) -> staircase descends East onto (1,4)
-      - East Bridge: (10,4), (11,3), (11,4) -> staircase descends West onto (10,3)
-    Features:
-      - Open-underneath armored soffit & transverse steel I-beams (z = 0.30..0.342)
-      - Heavy dark-steel I-beam stanchion support columns & corner gusset braces
-      - Translucent glowing electric-cyan glass safety railings strictly at outer rim
-        (>= 0.453m from every tile center -> ZERO obstruction for miniatures!)
-      - Twin inclined steel staircases (`build_sculpted_staircase`) with dark step
-        nosings, side steel stringers & sloped cyan-accented handrails!
-      - Twin Cutaway Armored Radar-Mast Control Towers strictly outside playable
-        deck (|bx| >= 6.08) with glowing cyan command viewports, curved parabolic
-        naval radar dishes & tall twin comms needle masts!
+    Twin Elevated Open-Truss Command-Bridge Catwalks ((0,3),(0,4),(1,3) & (10,4),(11,3),(11,4)):
+      - Authentic OPEN dark-steel structural H-beam truss legs & diagonal X cross-braces
+        supporting thick steel-grated catwalk decks (`elev_z(1) = 0.442`).
+      - Crisp translucent glowing electric-cyan perimeter glass & steel safety railings
+        with prominent vertical steel mullions (`>= 0.445m` from every tile center!).
+      - Authentic OPEN-TREAD industrial steel staircases descending onto `(1,4)` & `(10,3)`!
+      - Tall weathered armored control tower pedestals (`|bx| >= 6.08`) topped with
+        curved lattice parabolic radar dishes & twin comms antenna masts!
     """
     objs = []
     z_gnd = elev_z(0)   # -0.008
     z_plat = elev_z(1)  #  0.442
 
+    bm_armor = bmesh.new()
     bm_dark = bmesh.new()
-    bm_hull = bmesh.new()
-    bm_wall = bmesh.new()
-    bm_bright = bmesh.new()
+    bm_steel_mid = bmesh.new()
+    bm_steel_bright = bmesh.new()
     bm_glass = bmesh.new()
     bm_cyan = bmesh.new()
     bm_red = bmesh.new()
 
-    # --- A. Under-Deck Structural Soffits, Cross-Beams & Heavy Steel I-Beam Support Columns ---
+    # --- A. Under-Deck Structural Girders, H-Beam Truss Legs & Diagonal Cross-Braces ---
     for gx, gy in ELEV_TILES:
         bx, by = tile_xy(gx, gy, W, H)
-        # Closed underside soffit slab inset 20mm inside the tile edge (z = 0.318..0.346, zero Z-fighting!)
-        bm_append_box(bm_dark, (bx, by, 0.332), (0.94, 0.94, 0.028))
-        # Exposed steel cross-girder ribs hanging beneath deck
-        for rib_off in (-0.30, 0.0, 0.30):
-            bm_append_box(bm_hull, (bx + rib_off, by, 0.304), (0.055, 0.90, 0.036))
+        bm_append_box(bm_dark, (bx, by, 0.360), (0.94, 0.94, 0.020))
+        for rib_off in (-0.32, 0.0, 0.32):
+            bm_append_box(bm_armor, (bx + rib_off, by, 0.334), (0.052, 0.92, 0.036))
 
-    # Heavy I-beam corner support columns standing cleanly beneath the two L-shaped bridges!
     bridge_col_coords = [
         # West Bridge columns beneath (0,3),(0,4),(1,3)
         (-5.86,  0.86), (-4.14,  0.86), (-4.14,  0.14),
@@ -857,32 +924,47 @@ def build_command_bridges_and_towers(mats):
         ( 5.86, -0.86), ( 4.14, -0.86), ( 4.14, -0.14),
         ( 5.86,  0.86), ( 5.14,  0.86), ( 5.14, -0.14),
     ]
-    col_h = 0.326  # z = -0.008 .. +0.318
+    col_h = 0.356  # z = -0.008 .. +0.348
     for cx, cy in bridge_col_coords:
-        # Bolted square steel baseplate on flight deck
-        bm_append_box(bm_dark, (cx, cy, z_gnd + 0.016), (0.16, 0.16, 0.032), bevel=0.004)
-        # True H/I-beam shaft (flanges + recessed web)
-        bm_append_box(bm_hull, (cx - 0.042, cy, z_gnd + col_h * 0.5), (0.026, 0.115, col_h))
-        bm_append_box(bm_hull, (cx + 0.042, cy, z_gnd + col_h * 0.5), (0.026, 0.115, col_h))
-        bm_append_box(bm_dark, (cx, cy, z_gnd + col_h * 0.5), (0.068, 0.032, col_h))
-        # Upper structural capital collar under soffit
-        bm_append_box(bm_dark, (cx, cy, 0.302), (0.155, 0.155, 0.036), bevel=0.004)
+        bm_append_box(bm_armor, (cx, cy, z_gnd + 0.018), (0.175, 0.175, 0.036))
+        bm_append_box(bm_armor, (cx - 0.045, cy, z_gnd + col_h * 0.5), (0.030, 0.122, col_h))
+        bm_append_box(bm_armor, (cx + 0.045, cy, z_gnd + col_h * 0.5), (0.030, 0.122, col_h))
+        bm_append_box(bm_dark,  (cx, cy, z_gnd + col_h * 0.5), (0.064, 0.036, col_h))
+        bm_append_box(bm_dark,  (cx, cy, 0.328), (0.168, 0.168, 0.040))
 
-    # Perimeter horizontal steel fascia lip wrapping the lower edge of the elevated decks (z = 0.322..0.354)
-    # West bridge fascia beams
-    bm_append_box(bm_hull, (-5.00,  0.985, 0.336), (1.98, 0.032, 0.036))
-    bm_append_box(bm_hull, (-4.015, 0.500, 0.336), (0.032, 0.98, 0.036))
-    bm_append_box(bm_hull, (-4.50,  0.015, 0.336), (0.98, 0.032, 0.036))
-    bm_append_box(bm_hull, (-5.50, -0.985, 0.336), (0.98, 0.032, 0.036))
-    bm_append_box(bm_hull, (-5.015, -0.500, 0.336), (0.032, 0.98, 0.036))
-    # East bridge fascia beams (180-deg symmetric)
-    bm_append_box(bm_hull, ( 5.00, -0.985, 0.336), (1.98, 0.032, 0.036))
-    bm_append_box(bm_hull, ( 4.015, -0.500, 0.336), (0.032, 0.98, 0.036))
-    bm_append_box(bm_hull, ( 4.50, -0.015, 0.336), (0.98, 0.032, 0.036))
-    bm_append_box(bm_hull, ( 5.50,  0.985, 0.336), (0.98, 0.032, 0.036))
-    bm_append_box(bm_hull, ( 5.015,  0.500, 0.336), (0.032, 0.98, 0.036))
+    # Diagonal Steel X-Truss Cross-Braces strictly beneath outer catwalk spans!
+    truss_spans = [
+        ((-5.86,  0.86), (-4.14,  0.86)),
+        ((-4.14,  0.86), (-4.14,  0.14)),
+        ((-5.86, -0.86), (-5.14, -0.86)),
+        (( 5.86, -0.86), ( 4.14, -0.86)),
+        (( 4.14, -0.86), ( 4.14, -0.14)),
+        (( 5.86,  0.86), ( 5.14,  0.86)),
+    ]
+    z_tr_lo = z_gnd + 0.045
+    z_tr_hi = 0.310
+    for (x0, y0), (x1, y1) in truss_spans:
+        bm_append_tube_path(bm_steel_mid, [Vector((x0, y0, z_tr_lo)), Vector((x1, y1, z_tr_hi))], radius=0.018, segs=4)
+        bm_append_tube_path(bm_steel_mid, [Vector((x0, y0, z_tr_hi)), Vector((x1, y1, z_tr_lo))], radius=0.018, segs=4)
+        bm_append_tube_path(bm_armor, [Vector((x0, y0, z_tr_lo + 0.01)), Vector((x1, y1, z_tr_lo + 0.01))], radius=0.015, segs=4)
 
-    # --- B. Translucent Glowing Cyan Glass Safety Railings (strictly >= 0.453m from every tile center!) ---
+    # Thick perimeter steel I-beam fascia girders framing underside of catwalks
+    fascia_bars = [
+        ((-5.00,  0.980, 0.354), (1.98, 0.042, 0.048)),
+        ((-4.020, 0.500, 0.354), (0.042, 0.98, 0.048)),
+        ((-4.50,  0.020, 0.354), (0.98, 0.042, 0.048)),
+        ((-5.50, -0.980, 0.354), (0.98, 0.042, 0.048)),
+        ((-5.020,-0.500, 0.354), (0.042, 0.98, 0.048)),
+        (( 5.00, -0.980, 0.354), (1.98, 0.042, 0.048)),
+        (( 4.020,-0.500, 0.354), (0.042, 0.98, 0.048)),
+        (( 4.50, -0.020, 0.354), (0.98, 0.042, 0.048)),
+        (( 5.50,  0.980, 0.354), (0.98, 0.042, 0.048)),
+        (( 5.020, 0.500, 0.354), (0.042, 0.98, 0.048)),
+    ]
+    for f_pos, f_sz in fascia_bars:
+        bm_append_box(bm_armor, f_pos, f_sz)
+
+    # --- B. Translucent Electric-Cyan Glass & Steel Safety Railings (strictly >= 0.453m from tile centers!) ---
     def add_glass_railing_seg(p0_xy, p1_xy):
         x0, y0 = p0_xy
         x1, y1 = p1_xy
@@ -893,179 +975,174 @@ def build_command_bridges_and_towers(mats):
         mx, my = (x0 + x1) * 0.5, (y0 + y1) * 0.5
         yaw = math.degrees(math.atan2(dy, dx))
         rm = rot_deg(yaw=yaw)
-        rail_h = 0.225  # z = 0.442 .. 0.667
-        # Bottom dark-steel toe-kick base strip
-        bm_append_box(bm_dark, (mx, my, z_plat + 0.018), (length, 0.030, 0.036), rot_mat3=rm)
-        # Translucent icy-cyan glass safety balustrade panel (real 12mm 3D solid, genuinely see-through!)
-        bm_append_box(bm_glass, (mx, my, z_plat + 0.120), (max(0.02, length - 0.02), 0.012, 0.168), rot_mat3=rm)
-        # Top metallic handrail bar + ultra-slim glowing cyan accent strip underneath
-        bm_append_box(bm_bright, (mx, my, z_plat + rail_h), (length + 0.016, 0.030, 0.022), rot_mat3=rm)
-        bm_append_box(bm_cyan, (mx, my, z_plat + rail_h - 0.016), (max(0.02, length - 0.02), 0.018, 0.008), rot_mat3=rm)
-        # Crisp vertical stanchion posts every ~0.34m so the glass railing shows authentic architectural mullions!
-        n_posts = max(2, int(round(length / 0.34)) + 1)
+        rail_h = 0.235  # z = 0.442 .. 0.677
+        # Bottom steel toe-kick frame
+        bm_append_box(bm_dark, (mx, my, z_plat + 0.018), (length, 0.036, 0.036), rot_mat3=rm)
+        # Translucent glowing cyan glass panel (10mm thick, recessed inside 26mm-wide steel posts!)
+        bm_append_box(bm_glass, (mx, my, z_plat + 0.126), (max(0.02, length - 0.02), 0.010, 0.172), rot_mat3=rm)
+        # Brushed steel top handrail + slim glowing electric-cyan accent rail cleanly separated underneath!
+        bm_append_box(bm_steel_bright, (mx, my, z_plat + rail_h), (length + 0.016, 0.034, 0.022), rot_mat3=rm)
+        bm_append_box(bm_cyan, (mx, my, z_plat + rail_h - 0.022), (max(0.02, length - 0.02), 0.018, 0.009), rot_mat3=rm)
+        # Prominent vertical steel mullion stanchions every ~0.30m (read clearly through & around cyan glass!)
+        n_posts = max(2, int(round(length / 0.30)) + 1)
         for i in range(n_posts):
             t = i / (n_posts - 1)
             px = x0 + dx * t
             py = y0 + dy * t
-            post_w = 0.032 if (i == 0 or i == n_posts - 1) else 0.018
-            bm_append_box(bm_dark, (px, py, z_plat + rail_h * 0.5), (post_w, post_w, rail_h + 0.012))
+            post_w = 0.038 if (i == 0 or i == n_posts - 1) else 0.024
+            bm_append_box(bm_dark, (px, py, z_plat + rail_h * 0.5), (post_w, post_w, rail_h + 0.014))
 
-    # West Bridge perimeter railings (inset 0.030m from outer edge -> 0.470m from tile centers; inner edge >= 0.455m!)
     west_rails = [
-        ((-5.97,  0.97), (-4.03,  0.97)),  # North 2-tile rim
-        ((-4.03,  0.97), (-4.03,  0.03)),  # East rim of (1,3)
-        ((-4.03,  0.03), (-5.03,  0.03)),  # South rim of (1,3)
-        ((-5.97, -0.97), (-5.03, -0.97)),  # South rim of (0,4)
-        ((-5.97,  0.97), (-5.97,  0.56)),  # West rim N of control tower
-        ((-5.97, -0.56), (-5.97, -0.97)),  # West rim S of control tower
-        # Short stub posts flanking the East staircase opening on (0,4) (opening y in [-0.82, -0.18])
-        ((-5.03,  0.03), (-5.03, -0.16)),
-        ((-5.03, -0.84), (-5.03, -0.97)),
+        ((-5.97,  0.97), (-4.03,  0.97)),
+        ((-4.03,  0.97), (-4.03,  0.03)),
+        ((-4.03,  0.03), (-5.03,  0.03)),
+        ((-5.97, -0.97), (-5.03, -0.97)),
+        ((-5.97,  0.97), (-5.97,  0.56)),
+        ((-5.97, -0.56), (-5.97, -0.97)),
+        ((-5.03,  0.03), (-5.03, -0.15)),
+        ((-5.03, -0.85), (-5.03, -0.97)),
     ]
     for a, b in west_rails:
         add_glass_railing_seg(a, b)
 
-    # East Bridge perimeter railings (180-deg symmetric!)
     east_rails = [
-        (( 5.97, -0.97), ( 4.03, -0.97)),  # South 2-tile rim
-        (( 4.03, -0.97), ( 4.03, -0.03)),  # West rim of (10,4)
-        (( 4.03, -0.03), ( 5.03, -0.03)),  # North rim of (10,4)
-        (( 5.97,  0.97), ( 5.03,  0.97)),  # North rim of (11,3)
-        (( 5.97, -0.97), ( 5.97, -0.56)),  # East rim S of control tower
-        (( 5.97,  0.56), ( 5.97,  0.97)),  # East rim N of control tower
-        # Short stub posts flanking the West staircase opening on (11,3) (opening y in [+0.18, +0.82])
-        (( 5.03, -0.03), ( 5.03,  0.16)),
-        (( 5.03,  0.84), ( 5.03,  0.97)),
+        (( 5.97, -0.97), ( 4.03, -0.97)),
+        (( 4.03, -0.97), ( 4.03, -0.03)),
+        (( 4.03, -0.03), ( 5.03, -0.03)),
+        (( 5.97,  0.97), ( 5.03,  0.97)),
+        (( 5.97, -0.97), ( 5.97, -0.56)),
+        (( 5.97,  0.56), ( 5.97,  0.97)),
+        (( 5.03, -0.03), ( 5.03,  0.15)),
+        (( 5.03,  0.85), ( 5.03,  0.97)),
     ]
     for a, b in east_rails:
         add_glass_railing_seg(a, b)
 
-    # --- C. Twin Inclined Industrial Steel Staircases + Sloped Handrails ---
-    # West Staircase: (0,4) East edge x=-5.00 descending East onto (1,4) (climbing '-X')
-    # East Staircase: (11,3) West edge x=+5.00 descending West onto (10,3) (climbing '+X')
+    # --- C. Authentic OPEN-TREAD Industrial Steel Staircases + Sloped Handrails ---
     stair_configs = [
-        ("Bridge_StairW", -4.79, -0.50, '-X'),
-        ("Bridge_StairE",  4.79,  0.50, '+X'),
+        (-4.77, -0.50, -1.0),  # West stair: (0,4) descending East onto (1,4)
+        ( 4.77,  0.50,  1.0),  # East stair: (11,3) descending West onto (10,3)
     ]
-    stair_w = 0.58
-    stair_run = 0.40
-    stair_steps = 6
-    for sname, sx_c, sy_c, sdir in stair_configs:
-        objs.extend(build_sculpted_staircase(
-            sname, sx_c, sy_c, z_gnd, z_plat, sdir,
-            width=stair_w, mat=mats["steel_hull"], steps=stair_steps, run=stair_run,
-            side_curbs=True, curb_mat=mats["steel_dark"],
-        ))
-        # Anti-slip metallic step nosing bars + exact endpoint-swept steel & cyan handrails!
-        step_d = stair_run / stair_steps
-        step_h = (z_plat - z_gnd) / stair_steps
-        climb_sgn = 1.0 if sdir == '+X' else -1.0
-        for i in range(stair_steps):
-            u_front = -stair_run * 0.5 + i * step_d + 0.008
-            zs = z_gnd + (i + 1) * step_h
-            if i == stair_steps - 1:
-                zs = min(zs, z_plat - 0.006)
-            wx = sx_c + climb_sgn * u_front
-            bm_append_box(bm_bright, (wx, sy_c, zs - 0.003), (0.024, stair_w - 0.014, 0.014))
+    stair_w = 0.60
+    stair_run = 0.44
+    n_steps = 7
+    for sx_c, sy_c, climb_sgn in stair_configs:
+        step_d = stair_run / n_steps
+        step_h = (z_plat - z_gnd) / n_steps
+        x_low  = sx_c - climb_sgn * (stair_run * 0.5)
+        x_high = sx_c + climb_sgn * (stair_run * 0.5)
 
-        for rv in (-0.33, 0.33):
-            x_low = sx_c - climb_sgn * (stair_run * 0.5 - 0.01)
-            x_high = sx_c + climb_sgn * (stair_run * 0.5 + 0.01)
+        for rv in (-stair_w * 0.5 - 0.022, stair_w * 0.5 + 0.022):
+            p_lo = Vector((x_low, sy_c + rv, z_gnd + 0.025))
+            p_hi = Vector((x_high + climb_sgn * 0.02, sy_c + rv, z_plat - 0.025))
+            dv = p_hi - p_lo
+            slen = dv.length
+            smid = (p_lo + p_hi) * 0.5
+            ang_xz = math.degrees(math.atan2(dv.z, abs(dv.x)))
+            rm_str = rot_deg(roll=-climb_sgn * ang_xz)
+            bm_append_box(bm_armor, smid, (slen + 0.05, 0.044, 0.088), rot_mat3=rm_str)
+            bm_append_box(bm_dark,  (x_low, sy_c + rv, z_gnd + 0.014), (0.09, 0.06, 0.028))
+
+        for i in range(n_steps):
+            u_center = -stair_run * 0.5 + (i + 0.5) * step_d
+            zs = z_gnd + (i + 1) * step_h
+            if i == n_steps - 1:
+                zs = min(zs, z_plat - 0.010)
+            wx = sx_c + climb_sgn * u_center
+            bm_append_box(bm_steel_mid, (wx, sy_c, zs - 0.011), (step_d + 0.018, stair_w, 0.022))
+            wx_front = wx - climb_sgn * (step_d * 0.44)
+            bm_append_box(bm_steel_bright, (wx_front, sy_c, zs - 0.005), (0.018, stair_w - 0.012, 0.014))
+
+        for rv in (-stair_w * 0.5 - 0.022, stair_w * 0.5 + 0.022):
             y_r = sy_c + rv
             p_b_foot = Vector((x_low, y_r, z_gnd))
-            p_b_top = Vector((x_low, y_r, z_gnd + 0.22))
-            p_t_top = Vector((x_high, y_r, z_plat + 0.225))
-            p_t_foot = Vector((x_high, y_r, z_plat - 0.01))
-            bm_append_tube_path(bm_dark, [p_b_foot, p_b_top], radius=0.014, segs=6)
-            bm_append_tube_path(bm_dark, [p_t_foot, p_t_top], radius=0.014, segs=6)
-            bm_append_tube_path(bm_bright, [p_b_top, p_t_top], radius=0.015, segs=6)
+            p_b_top  = Vector((x_low, y_r, z_gnd + 0.225))
+            p_m_foot = Vector((sx_c,  y_r, (z_gnd + z_plat) * 0.5))
+            p_m_top  = Vector((sx_c,  y_r, (z_gnd + z_plat) * 0.5 + 0.225))
+            p_t_top  = Vector((x_high + climb_sgn * 0.01, y_r, z_plat + 0.235))
+            p_t_foot = Vector((x_high + climb_sgn * 0.01, y_r, z_plat - 0.01))
+            bm_append_tube_path(bm_dark, [p_b_foot, p_b_top], radius=0.015, segs=4)
+            bm_append_tube_path(bm_dark, [p_m_foot, p_m_top], radius=0.012, segs=4)
+            bm_append_tube_path(bm_dark, [p_t_foot, p_t_top], radius=0.015, segs=4)
+            bm_append_tube_path(bm_steel_bright, [p_b_top, p_t_top], radius=0.015, segs=5)
             bm_append_tube_path(
                 bm_cyan,
-                [p_b_top - Vector((0, 0, 0.075)), p_t_top - Vector((0, 0, 0.075))],
-                radius=0.010, segs=5,
+                [p_b_top - Vector((0, 0, 0.080)), p_t_top - Vector((0, 0, 0.080))],
+                radius=0.010, segs=4,
             )
 
-    # --- D. Twin Cutaway Armored Radar-Mast Control Towers (strictly OUTSIDE |bx| >= 6.08!) ---
+    # --- D. Twin Cutaway Armored Control Tower Pedestals + Curved Lattice Radar Dishes ---
+    # Strictly OUTSIDE playable deck (`|bx| >= 6.08`)!
     for sx in (-1.0, 1.0):
-        # Tower center sits squarely on cantilevered hull sponson at |bx| = 6.35, by = 0.0
-        tx = sx * 6.35
-        # 1. Tapered armored naval bridge bunker (z = 0.02..1.02)
-        # Strictly stays within x in [6.09, 6.61] (inner face |bx| = 6.09 > 6.04!)
-        bot_pts = [(-0.25, -0.52), (0.25, -0.52), (0.25, 0.52), (-0.25, 0.52)]
-        top_pts = [(-0.18, -0.36), (0.18, -0.36), (0.18, 0.36), (-0.18, 0.36)]
-        bm_append_tapered_prism(bm_wall, bot_pts, top_pts, 0.02, 1.02, offset=(tx, 0.0, 0.0))
+        tx = sx * 6.36
+        bot_pts = [(-0.25, -0.54), (0.25, -0.54), (0.25, 0.54), (-0.25, 0.54)]
+        top_pts = [(-0.18, -0.37), (0.18, -0.37), (0.18, 0.37), (-0.18, 0.37)]
+        bm_append_tapered_prism(bm_armor, bot_pts, top_pts, 0.02, 1.06, offset=(tx, 0.0, 0.0))
 
-        # External vertical structural armor buttress ribs on tower sides
-        for sy_r in (-0.36, 0.36):
-            bm_append_box(bm_dark, (tx, sy_r, 0.48), (0.42, 0.09, 0.88), bevel=0.008)
-        # Armored lower mechanical base collar
-        bm_append_box(bm_hull, (tx, 0.0, 0.14), (0.52, 1.06, 0.24), bevel=0.012)
+        for sy_r in (-0.38, 0.38):
+            bm_append_box(bm_dark, (tx, sy_r, 0.50), (0.42, 0.095, 0.92))
+        bm_append_box(bm_armor, (tx, 0.0, 0.14), (0.52, 1.08, 0.24), bevel=0.010)
 
-        # Glowing electric-cyan armored command-bridge viewport window slit facing INWARD onto the deck!
-        inward_x = tx - sx * 0.205  # at |bx| = 6.145 (strictly outside 6.06!)
-        bm_append_box(bm_dark, (inward_x, 0.0, 0.78), (0.048, 0.64, 0.14), bevel=0.006)
-        bm_append_box(bm_cyan, (inward_x - sx * 0.016, 0.0, 0.78), (0.024, 0.54, 0.072))
-        # Armored brow visor overhanging bridge window
-        bm_append_box(bm_hull, (inward_x - sx * 0.015, 0.0, 0.865), (0.095, 0.68, 0.038), bevel=0.005)
-        # Lower deck-level armored hatch door facing catwalk
-        bm_append_box(bm_dark, (tx - sx * 0.225, 0.0, 0.56), (0.045, 0.32, 0.22), bevel=0.005)
+        inward_x = tx - sx * 0.205  # |bx| = 6.155 > 6.08
+        bm_append_box(bm_dark,  (inward_x, 0.0, 0.80), (0.048, 0.66, 0.145))
+        bm_append_box(bm_cyan,  (inward_x - sx * 0.016, 0.0, 0.80), (0.024, 0.56, 0.070))
+        bm_append_box(bm_armor, (inward_x - sx * 0.015, 0.0, 0.89), (0.098, 0.70, 0.040))
+        bm_append_box(bm_dark,  (tx - sx * 0.228, 0.0, 0.57), (0.045, 0.34, 0.24))
 
-        # 2. Upper Armored Sensor Roof Deck & Pedestal Collar (z = 1.02..1.16)
-        bm_append_box(bm_hull, (tx, 0.0, 1.055), (0.42, 0.80, 0.070), bevel=0.010)
-        bm_append_cyl(bm_dark, (tx, 0.0, 1.135), 0.145, 0.125, 0.095, segs=12)
-        bm_append_cyl(bm_cyan, (tx, 0.0, 1.110), 0.142, 0.142, 0.020, segs=12)
+        bm_append_box(bm_armor, (tx, 0.0, 1.095), (0.44, 0.84, 0.074), bevel=0.008)
+        bm_append_cyl(bm_dark,  (tx, 0.0, 1.180), 0.155, 0.132, 0.100, segs=10)
+        bm_append_cyl(bm_cyan,  (tx, 0.0, 1.150), 0.150, 0.150, 0.020, segs=10)
 
-        # 3. Sculpted Curved Naval Parabolic Radar Dish atop Tower (strictly |bx| >= 6.08!)
-        # Dish center at (sx * 6.40, 0.0, 1.46), width 0.54m, facing inward (+X for West, -X for East)
-        dish_yaw = -90.0 if sx < 0 else 90.0  # local +Y points inward toward flight deck!
-        dish_rm = rot_deg(yaw=dish_yaw) @ rot_deg(pitch=14.0)
-        dish_pos = (sx * 6.40, 0.0, 1.46)
-        # Pedestal fork cradle
-        bm_append_box(bm_hull, (sx * 6.40, 0.0, 1.25), (0.14, 0.18, 0.16), bevel=0.006)
+        # Curved Parabolic Lattice Naval Radar Dish atop Tower (`|bx| >= 6.09`!)
+        dish_yaw = -90.0 if sx < 0 else 90.0
+        dish_rm = rot_deg(yaw=dish_yaw) @ rot_deg(pitch=16.0)
+        dish_pos = (sx * 6.41, 0.0, 1.52)
+        bm_append_box(bm_armor, (sx * 6.41, 0.0, 1.30), (0.15, 0.20, 0.18))
         bm_append_curved_dish(
-            bm_bright, width=0.54, height=0.38, depth=0.12, thickness=0.028,
-            segs_x=6, segs_y=4, rot_mat3=dish_rm, offset=dish_pos,
+            bm_steel_mid, width=0.58, height=0.40, depth=0.13, thickness=0.026,
+            segs_x=5, segs_y=3, rot_mat3=dish_rm, offset=dish_pos,
         )
-        # Rear structural dish backing hub + front feed horn transceiver
-        bm_append_box(bm_dark, Vector(dish_pos) + (dish_rm @ Vector((0.0, -0.09, 0.0))), (0.16, 0.08, 0.18), rot_mat3=dish_rm, bevel=0.005)
-        bm_append_cyl(bm_dark, Vector(dish_pos) + (dish_rm @ Vector((0.0, 0.075, 0.0))), 0.020, 0.013, 0.15, rot_mat3=dish_rm @ rot_deg(pitch=90.0), segs=8)
-        bm_append_box(bm_cyan, Vector(dish_pos) + (dish_rm @ Vector((0.0, 0.155, 0.0))), (0.14, 0.028, 0.030), rot_mat3=dish_rm)
+        bm_append_lattice_dish_ribs(
+            bm_dark, width=0.58, height=0.40, depth=0.13, rot_mat3=dish_rm, offset=dish_pos,
+        )
+        bm_append_box(bm_dark, Vector(dish_pos) + (dish_rm @ Vector((0.0, -0.095, 0.0))), (0.17, 0.08, 0.19), rot_mat3=dish_rm)
+        bm_append_cyl(bm_steel_bright, Vector(dish_pos) + (dish_rm @ Vector((0.0, 0.080, 0.0))), 0.018, 0.012, 0.16, rot_mat3=dish_rm @ rot_deg(pitch=90.0), segs=6)
+        bm_append_box(bm_cyan, Vector(dish_pos) + (dish_rm @ Vector((0.0, 0.162, 0.0))), (0.145, 0.026, 0.028), rot_mat3=dish_rm)
 
-        # 4. Twin Tall Comms/Antenna Needle Masts + Crossbars + Red Aviation Beacon (|bx| = 6.46!)
-        for sy_m, mh in ((-0.30, 0.74), (0.30, 0.56)):
-            mx_m = sx * 6.46
-            bm_append_cyl(bm_dark, (mx_m, sy_m, 1.09 + mh * 0.5), 0.024, 0.009, mh, segs=8)
-            bm_append_box(bm_bright, (mx_m, sy_m, 1.09 + mh * 0.62), (0.022, 0.22, 0.018))
-            bm_append_box(bm_bright, (mx_m, sy_m, 1.09 + mh * 0.82), (0.018, 0.14, 0.016))
-        # Glowing red aviation warning light on tallest spire tip
-        bm_append_cyl(bm_red, (sx * 6.46, -0.30, 1.09 + 0.755), 0.022, 0.018, 0.036, segs=8)
+        for sy_m, mh in ((-0.32, 0.80), (0.32, 0.60)):
+            mx_m = sx * 6.48
+            bm_append_cyl(bm_dark, (mx_m, sy_m, 1.13 + mh * 0.5), 0.026, 0.009, mh, segs=6)
+            bm_append_box(bm_steel_bright, (mx_m, sy_m, 1.13 + mh * 0.62), (0.022, 0.24, 0.018))
+            bm_append_box(bm_steel_bright, (mx_m, sy_m, 1.13 + mh * 0.82), (0.018, 0.15, 0.016))
+        bm_append_cyl(bm_red, (sx * 6.48, -0.32, 1.13 + 0.815), 0.022, 0.018, 0.036, segs=6)
 
-    objs.append(bm_to_obj(bm_dark, "Bridges_SteelStructure", mats["steel_dark"]))
-    objs.append(bm_to_obj(bm_hull, "Bridges_SteelGirders", mats["steel_hull"]))
-    objs.append(bm_to_obj(bm_wall, "Bridges_TowerArmor", mats["hull_wall"], box_uv_scale=1.1))
-    objs.append(bm_to_obj(bm_bright, "Bridges_RailAndDishes", mats["steel_bright"]))
-    objs.append(bm_to_obj(bm_glass, "Bridges_CyanGlassRails", mats["cyan_glass"]))
-    objs.append(bm_to_obj(bm_cyan, "Bridges_CyanGlowTrim", mats["glow_cyan"]))
-    objs.append(bm_to_obj(bm_red, "Bridges_BeaconRed", mats["glow_red"]))
+    objs.append(bm_to_pbr_obj(bm_armor, "Bridges_TowerAndTrussArmor", mats["gunmetal_armor"], uv_scale=1.5, ground_z=z_gnd))
+    objs.append(bm_to_pbr_obj(bm_dark,  "Bridges_SteelStructure",     mats["titanium_dark"],  uv_scale=1.4, ground_z=z_gnd, tint_srgb=(0.82, 0.86, 0.92)))
+    objs.append(bm_to_vcol_obj(bm_steel_mid,    "Bridges_StairTreadsAndDishes", mats["vcol_metal"], "#78889c", ground_z=z_gnd, top_lift=0.16))
+    objs.append(bm_to_vcol_obj(bm_steel_bright, "Bridges_HandrailsAndMasts",    mats["vcol_metal"], "#b0bfd2", ground_z=z_gnd, top_lift=0.14))
+    objs.append(bm_to_plain_obj(bm_glass, "Bridges_CyanGlassRails", mats["cyan_glass"]))
+    objs.append(bm_to_plain_obj(bm_cyan,  "Bridges_CyanGlowTrim",   mats["glow_cyan"]))
+    objs.append(bm_to_plain_obj(bm_red,   "Bridges_BeaconRed",      mats["glow_red"]))
     return objs
 
 
 # ---------------------------------------------------------------------------
-# 5. Blocking Landmarks (5,3) & (6,4): 2 Parked S.H.I.E.L.D. Quinjet Stealth Jets
+# 5. Hero Blocking Landmarks (5,3) & (6,4): TWO BIG SLEEK S.H.I.E.L.D. Stealth Quinjets
 # ---------------------------------------------------------------------------
 
 def build_quinjets(mats):
     """
-    2 sleek parked S.H.I.E.L.D. Quinjet Stealth Tactical Jets on blocking tiles
-    (5,3) and (6,4), mirrored diagonally across the central glowing S.H.I.E.L.D.
-    emblem with EVERY vertex kept cleanly within <= 0.47m half-extent of its tile!
-    Sculpted features:
-      - Faceted chined stealth fuselage + sharp radar nose cone + twin side air intakes
-      - Swept angular delta/stealth wings with bright electric-cyan wingtip trim stripes
-      - Tinted glossy faceted stealth cockpit canopy with metallic canopy frame & cyan HUD
-      - Canted twin outward-angled stealth V-tail vertical stabilizers
-      - Twin rear vectored jet exhaust nozzles with blazing electric-cyan afterburners
-      - 3-point tricycle landing gear struts & rubber tires seated firmly at z = -0.008!
+    2 LARGE, SLEEK S.H.I.E.L.D. Stealth Quinjets on blocking tiles (5,3) & (6,4),
+    angled dramatically nose-out along the diagonal (yaw = +135 deg SW & -45 deg NE)
+    maximizing the tile diagonal (~1.10m length x 1.00m wingspan) while strictly
+    inside <= 0.475m half-extent!
+      - Crisp satin tactical stealth slate-blue fuselage (`#4d6178` + AO) & lighter
+        slate-titanium dorsal armor panels (`#73879e` + AO) — clearly readable from
+        all camera angles just like the concept art!
+      - Dark smoked faceted cockpit canopy with metallic bow frame
+      - Swept angular delta wings with bright electric-cyan wingtip accent panels
+      - Outward-canted twin V-tail stealth vertical stabilizers + rear elevators
+      - Twin vectored rear exhaust nozzles with vivid electric-blue afterburners!
     """
     objs = []
     bm_body = bmesh.new()
@@ -1075,15 +1152,13 @@ def build_quinjets(mats):
     bm_canopy = bmesh.new()
     bm_rubber = bmesh.new()
     bm_cyan = bmesh.new()
-    bm_hot = bmesh.new()
+    bm_thruster = bmesh.new()
 
     z_gnd = elev_z(0)  # -0.008
 
-    # (gx, gy, yaw_deg): local +Y is nose forward!
-    # (5,3) faces SSW (+160 deg) & (6,4) faces NNE (-20 deg) -> mirrored dynamic carrier pose!
     jet_configs = [
-        (5, 3,  160.0),
-        (6, 4,  -20.0),
+        (5, 3,  135.0),
+        (6, 4,  -45.0),
     ]
 
     for gx, gy, yaw_deg in jet_configs:
@@ -1094,313 +1169,301 @@ def build_quinjets(mats):
         def jpos(lx, ly, lz):
             return base_o + (rm @ Vector((lx, ly, lz)))
 
-        # --- 1. 3-Point Tricycle Landing Gear Struts & Wheels (seated at z=0.0 local) ---
-        gear_pts = [(0.0, 0.25, 0.034), (-0.155, -0.11, 0.038), (0.155, -0.11, 0.038)]
+        # --- 1. 3-Point Tricycle Landing Gear Struts & Rubber Tires ---
+        gear_pts = [(0.0, 0.34, 0.036), (-0.175, -0.14, 0.042), (0.175, -0.14, 0.042)]
         for gx_l, gy_l, wr in gear_pts:
-            # Rubber wheel
-            bm_append_cyl(bm_rubber, jpos(gx_l, gy_l, wr), wr, wr, 0.028, rot_mat3=rm @ rot_deg(roll=90.0), segs=10)
-            bm_append_cyl(bm_bright, jpos(gx_l, gy_l, wr), wr * 0.48, wr * 0.48, 0.032, rot_mat3=rm @ rot_deg(roll=90.0), segs=8)
-            # Hydraulic strut up into fuselage belly
-            bm_append_cyl(bm_bright, jpos(gx_l, gy_l, 0.075), 0.012, 0.012, 0.088, rot_mat3=rm, segs=6)
+            bm_append_cyl(bm_rubber, jpos(gx_l, gy_l, wr), wr, wr, 0.030, rot_mat3=rm @ rot_deg(roll=90.0), segs=8)
+            bm_append_cyl(bm_bright, jpos(gx_l, gy_l, wr), wr * 0.46, wr * 0.46, 0.036, rot_mat3=rm @ rot_deg(roll=90.0), segs=6)
+            bm_append_cyl(bm_bright, jpos(gx_l, gy_l, 0.088), 0.013, 0.013, 0.105, rot_mat3=rm, segs=6)
 
-        # --- 2. Main Faceted Stealth Lifting-Body Fuselage (bolder heroic proportions, fits <= 0.47m!) ---
+        # --- 2. Long Sharp Angular Stealth Chined Lifting-Body Fuselage (1.06m nose-to-tail!) ---
         fus_bot = [
-            (0.00,  0.46),
-            (0.09,  0.24),
-            (0.175, 0.05),
-            (0.175, -0.27),
-            (0.125, -0.38),
-            (-0.125, -0.38),
-            (-0.175, -0.27),
-            (-0.175, 0.05),
-            (-0.09,  0.24),
+            ( 0.00,  0.58),
+            ( 0.10,  0.30),
+            ( 0.19,  0.08),
+            ( 0.19, -0.32),
+            ( 0.13, -0.46),
+            (-0.13, -0.46),
+            (-0.19, -0.32),
+            (-0.19,  0.08),
+            (-0.10,  0.30),
         ]
         fus_top = [
-            (0.00,  0.42),
-            (0.068, 0.23),
-            (0.145, 0.05),
-            (0.145, -0.26),
-            (0.105, -0.37),
-            (-0.105, -0.37),
-            (-0.145, -0.26),
-            (-0.145, 0.05),
-            (-0.068, 0.23),
+            ( 0.00,  0.53),
+            ( 0.075, 0.29),
+            ( 0.155, 0.08),
+            ( 0.155, -0.30),
+            ( 0.110, -0.44),
+            (-0.110, -0.44),
+            (-0.155, -0.30),
+            (-0.155,  0.08),
+            (-0.075, 0.29),
         ]
-        bm_append_tapered_prism(bm_body, fus_bot, fus_top, 0.098, 0.190, rot_mat3=rm, offset=base_o)
+        bm_append_tapered_prism(bm_body, fus_bot, fus_top, 0.110, 0.212, rot_mat3=rm, offset=base_o)
 
-        # Upper dorsal stealth armor spine fairing (z = 0.184..0.265 -> strong silhouette!)
+        # Upper stealth armor dorsal spine fairing (brighter slate-titanium tone for crisp silhouette!)
         spine_b = [
-            (0.00,  0.22),
-            (0.098, 0.06),
-            (0.120, -0.26),
-            (0.088, -0.36),
-            (-0.088, -0.36),
-            (-0.120, -0.26),
-            (-0.098, 0.06),
+            ( 0.00,  0.29),
+            ( 0.108, 0.08),
+            ( 0.135, -0.30),
+            ( 0.098, -0.43),
+            (-0.098, -0.43),
+            (-0.135, -0.30),
+            (-0.108, 0.08),
         ]
         spine_t = [
-            (0.00,  0.16),
-            (0.064, 0.04),
-            (0.085, -0.25),
-            (0.060, -0.35),
-            (-0.060, -0.35),
-            (-0.085, -0.25),
-            (-0.064, 0.04),
+            ( 0.00,  0.21),
+            ( 0.070, 0.06),
+            ( 0.094, -0.29),
+            ( 0.066, -0.41),
+            (-0.066, -0.41),
+            (-0.094, -0.29),
+            (-0.070, 0.06),
         ]
-        bm_append_tapered_prism(bm_panel, spine_b, spine_t, 0.184, 0.262, rot_mat3=rm, offset=base_o)
+        bm_append_tapered_prism(bm_panel, spine_b, spine_t, 0.205, 0.294, rot_mat3=rm, offset=base_o)
 
-        # Twin angular stealth side engine nacelles flanking cockpit
+        # Twin angular stealth side engine intakes & chined shoulder nacelles
         for sx_i in (-1.0, 1.0):
-            bm_append_box(bm_dark, jpos(sx_i * 0.135, 0.07, 0.148), (0.070, 0.24, 0.066), rot_mat3=rm, bevel=0.009)
-            bm_append_box(bm_panel, jpos(sx_i * 0.158, -0.08, 0.162), (0.082, 0.32, 0.062), rot_mat3=rm, bevel=0.009)
+            bm_append_box(bm_dark,  jpos(sx_i * 0.148,  0.10, 0.166), (0.076, 0.27, 0.072), rot_mat3=rm)
+            bm_append_box(bm_panel, jpos(sx_i * 0.168, -0.10, 0.184), (0.088, 0.36, 0.070), rot_mat3=rm)
 
-        # --- 3. Tinted Faceted Stealth Cockpit Canopy + Cyan HUD Accent ---
-        can_b = [(0.0, 0.30), (0.072, 0.13), (0.058, -0.03), (-0.058, -0.03), (-0.072, 0.13)]
-        can_t = [(0.0, 0.21), (0.042, 0.11), (0.034,  0.00), (-0.034,  0.00), (-0.042, 0.11)]
-        bm_append_tapered_prism(bm_canopy, can_b, can_t, 0.186, 0.282, rot_mat3=rm, offset=base_o)
-        # Canopy center metal frame bow + bright nose radome tip accent
-        bm_append_box(bm_bright, jpos(0.0, 0.115, 0.268), (0.105, 0.020, 0.026), rot_mat3=rm)
-        bm_append_box(bm_cyan, jpos(0.0, 0.215, 0.228), (0.060, 0.024, 0.016), rot_mat3=rm)
+        # --- 3. Dark Smoked Faceted Stealth Glass Cockpit Canopy + Crisp Metallic Bow Frame ---
+        can_b = [(0.0, 0.39), (0.080, 0.17), (0.066, -0.04), (-0.066, -0.04), (-0.080, 0.17)]
+        can_t = [(0.0, 0.28), (0.048, 0.14), (0.038,  0.00), (-0.038,  0.00), (-0.048, 0.14)]
+        bm_append_tapered_prism(bm_canopy, can_b, can_t, 0.204, 0.316, rot_mat3=rm, offset=base_o)
+        bm_append_box(bm_bright, jpos(0.0, 0.145, 0.302), (0.114, 0.024, 0.028), rot_mat3=rm)
+        bm_append_box(bm_cyan,   jpos(0.0, 0.275, 0.252), (0.064, 0.024, 0.016), rot_mat3=rm)
 
-        # --- 4. Swept Angular Stealth Main Wings + Glowing Electric-Cyan Wingtip Stripes! ---
+        # --- 4. Wide Swept Angular Delta Stealth Wings + Bright Electric-Cyan Wingtip Panels! ---
         for sx_w in (-1.0, 1.0):
-            # Swept trapezoidal stealth wing polygon (spans x from 0.12 to 0.425!)
             w_pts = [
-                (sx_w * 0.12,  0.08),
-                (sx_w * 0.425, -0.08),
-                (sx_w * 0.402, -0.205),
-                (sx_w * 0.12, -0.255),
+                (sx_w * 0.14,   0.14),
+                (sx_w * 0.495, -0.075),
+                (sx_w * 0.445, -0.195),
+                (sx_w * 0.14,  -0.295),
             ]
             if sx_w < 0:
                 w_pts.reverse()
-            bm_append_prism(bm_body, w_pts, 0.136, 0.172, rot_mat3=rm, offset=base_o, bevel=0.007)
+            bm_append_prism(bm_body, w_pts, 0.150, 0.190, rot_mat3=rm, offset=base_o, bevel=0.006)
 
-            # Upper stealth wing armor plating + VTOL turbine disc detail
-            bm_append_box(bm_panel, jpos(sx_w * 0.258, -0.108, 0.176), (0.160, 0.125, 0.014), rot_mat3=rm @ rot_deg(yaw=sx_w * -16.0))
-            bm_append_cyl(bm_dark, jpos(sx_w * 0.235, -0.098, 0.182), 0.048, 0.048, 0.012, rot_mat3=rm, segs=10)
+            # Raised stealth wing upper armor plating & dark VTOL fan turbine housing
+            bm_append_box(
+                bm_panel, jpos(sx_w * 0.295, -0.095, 0.196), (0.190, 0.142, 0.018),
+                rot_mat3=rm @ rot_deg(yaw=sx_w * -18.0),
+            )
+            bm_append_cyl(bm_dark, jpos(sx_w * 0.268, -0.090, 0.206), 0.056, 0.056, 0.014, rot_mat3=rm, segs=10)
 
-            # Iconic Bright Electric-Cyan Wingtip Accent Stripe (matches concept art!)
+            # Iconic Electric-Cyan Wingtip Accent Panel (cleanly proud by 14mm!)
             tip_pts = [
-                (sx_w * 0.352, -0.052),
-                (sx_w * 0.428, -0.082),
-                (sx_w * 0.406, -0.208),
-                (sx_w * 0.336, -0.188),
+                (sx_w * 0.405, -0.032),
+                (sx_w * 0.502, -0.078),
+                (sx_w * 0.452, -0.200),
+                (sx_w * 0.365, -0.175),
             ]
             if sx_w < 0:
                 tip_pts.reverse()
-            bm_append_prism(bm_cyan, tip_pts, 0.140, 0.176, rot_mat3=rm, offset=base_o)
+            bm_append_prism(bm_cyan, tip_pts, 0.154, 0.196, rot_mat3=rm, offset=base_o)
 
             # Swept horizontal rear tailplane elevators
             t_pts = [
-                (sx_w * 0.11, -0.255),
-                (sx_w * 0.270, -0.335),
-                (sx_w * 0.248, -0.405),
-                (sx_w * 0.11, -0.382),
+                (sx_w * 0.115, -0.300),
+                (sx_w * 0.265, -0.368),
+                (sx_w * 0.228, -0.422),
+                (sx_w * 0.115, -0.422),
             ]
             if sx_w < 0:
                 t_pts.reverse()
-            bm_append_prism(bm_panel, t_pts, 0.145, 0.168, rot_mat3=rm, offset=base_o, bevel=0.004)
+            bm_append_prism(bm_panel, t_pts, 0.158, 0.184, rot_mat3=rm, offset=base_o)
 
-            # Canted Twin V-Tail Vertical Stabilizer Fins (tall sleek stealth fins rising to z=0.40!)
+            # Tall Outward-Canted Twin V-Tail Stealth Vertical Stabilizers
             fin_rm = rm @ rot_deg(roll=sx_w * -24.0)
-            bm_append_box(bm_panel, jpos(sx_w * 0.145, -0.295, 0.285), (0.024, 0.195, 0.205), rot_mat3=fin_rm @ rot_deg(pitch=-22.0), bevel=0.005)
-            bm_append_box(bm_cyan, jpos(sx_w * 0.175, -0.330, 0.358), (0.018, 0.095, 0.020), rot_mat3=fin_rm)
+            bm_append_box(
+                bm_panel, jpos(sx_w * 0.150, -0.330, 0.315), (0.026, 0.215, 0.235),
+                rot_mat3=fin_rm @ rot_deg(pitch=-24.0),
+            )
+            bm_append_box(
+                bm_cyan, jpos(sx_w * 0.184, -0.365, 0.398), (0.018, 0.105, 0.022),
+                rot_mat3=fin_rm,
+            )
 
-        # --- 5. Twin Rear Vectored Jet Exhaust Nozzles + Blazing Electric-Blue Afterburner Cores ---
-        for sx_e in (-0.076, 0.076):
-            bm_append_cyl(bm_dark, jpos(sx_e, -0.380, 0.168), 0.056, 0.048, 0.085, rot_mat3=rm @ rot_deg(pitch=90.0), segs=12)
-            bm_append_cyl(bm_cyan, jpos(sx_e, -0.415, 0.168), 0.038, 0.034, 0.028, rot_mat3=rm @ rot_deg(pitch=90.0), segs=10)
-            bm_append_cyl(bm_hot,  jpos(sx_e, -0.424, 0.168), 0.022, 0.020, 0.016, rot_mat3=rm @ rot_deg(pitch=90.0), segs=8)
+        # --- 5. Twin Rear Vectored Jet Exhaust Nozzles + Vivid Electric-Blue Afterburner Cores ---
+        for sx_e in (-0.080, 0.080):
+            bm_append_cyl(bm_dark,     jpos(sx_e, -0.450, 0.186), 0.062, 0.052, 0.098, rot_mat3=rm @ rot_deg(pitch=90.0), segs=10)
+            bm_append_cyl(bm_thruster, jpos(sx_e, -0.492, 0.186), 0.044, 0.038, 0.030, rot_mat3=rm @ rot_deg(pitch=90.0), segs=8)
+            bm_append_cyl(bm_cyan,     jpos(sx_e, -0.506, 0.186), 0.026, 0.022, 0.016, rot_mat3=rm @ rot_deg(pitch=90.0), segs=8)
 
-    objs.append(bm_to_obj(bm_body, "Quinjets_StealthHull", mats["titanium_jet"]))
-    objs.append(bm_to_obj(bm_panel, "Quinjets_ArmorPanels", mats["titanium_panel"]))
-    objs.append(bm_to_obj(bm_dark, "Quinjets_IntakesAndNozzles", mats["steel_dark"]))
-    objs.append(bm_to_obj(bm_bright, "Quinjets_LandingGear", mats["steel_bright"]))
-    objs.append(bm_to_obj(bm_canopy, "Quinjets_CockpitCanopy", mats["canopy_glass"]))
-    objs.append(bm_to_obj(bm_rubber, "Quinjets_Tires", mats["rubber"]))
-    objs.append(bm_to_obj(bm_cyan, "Quinjets_CyanTrimAndGlow", mats["glow_cyan"]))
-    objs.append(bm_to_obj(bm_hot, "Quinjets_AfterburnerCore", mats["glow_cyan_hot"]))
+    # Readable concept-accurate tactical slate-blue stealth paint (NO dark reflection crush!)
+    objs.append(bm_to_vcol_obj(bm_body,   "Quinjets_StealthHull",       mats["vcol_metal"], "#5a708a", ground_z=z_gnd, ao_dark=0.20, top_lift=0.18))
+    objs.append(bm_to_vcol_obj(bm_panel,  "Quinjets_ArmorPanels",       mats["vcol_metal"], "#8499b2", ground_z=z_gnd, ao_dark=0.18, top_lift=0.18))
+    objs.append(bm_to_vcol_obj(bm_dark,   "Quinjets_IntakesAndNozzles", mats["vcol_metal"], "#26303e", ground_z=z_gnd))
+    objs.append(bm_to_vcol_obj(bm_bright, "Quinjets_LandingGear",       mats["vcol_metal"], "#b4c3d6", ground_z=z_gnd))
+    objs.append(bm_to_vcol_obj(bm_rubber, "Quinjets_Tires",             mats["vcol_matte"], "#181c22", ground_z=z_gnd))
+    objs.append(bm_to_plain_obj(bm_canopy,   "Quinjets_CockpitCanopy",   mats["canopy_glass"]))
+    objs.append(bm_to_plain_obj(bm_cyan,     "Quinjets_CyanWingTrim",    mats["glow_cyan"]))
+    objs.append(bm_to_plain_obj(bm_thruster, "Quinjets_BlueThrusters",   mats["glow_blue_elec"]))
     return objs
 
 
 # ---------------------------------------------------------------------------
-# 6. Blocking Landmarks (3,2) & (8,5): CIWS Gatling Turret Pod & Swept-Dish Radar Pod
+# 6. Hero Blocking Landmarks (3,2) & (8,5): Octagonal CIWS Gatling Turret & Parabolic Radar Pod
 # ---------------------------------------------------------------------------
 
 def build_turret_and_radar_pods(mats):
     """
-    Signature pair of armored naval defense pods matching the concept art:
-      - (3, 2): Armored Carrier CIWS 6-Barrel Rotary Gatling Turret Pod
-      - (8, 5): Armored Carrier Swept-Dish Parabolic Radar Pod
-    Both sit on matching heavy stepped octagonal armored naval pedestals with
-    vertical armor buttresses, recessed louver panels & glowing electric-cyan
-    status ring collars — every vertex strictly inside <= 0.47m half-extent!
+    Matching Twin Octagonal Armored Deck Weapon / Sensor Emplacements:
+      - (3, 2): Heavy Beveled Octagonal Armored Bunker Pedestal (`shared_gunmetal_armor` + AO)
+        mounting a chunky 6-barrel Gatling CIWS Phalanx cannon turret with side ammo drums & optic!
+      - (8, 5): Matching Armored Octagonal Pedestal mounting a large curved parabolic
+        lattice radar dish tilted skyward!
+    Every vertex stays strictly inside <= 0.475m tile half-extent!
     """
     objs = []
-    bm_hull = bmesh.new()
+    bm_armor = bmesh.new()
     bm_dark = bmesh.new()
-    bm_mid = bmesh.new()
-    bm_bright = bmesh.new()
+    bm_steel_mid = bmesh.new()
+    bm_steel_bright = bmesh.new()
     bm_cyan = bmesh.new()
 
     z_gnd = elev_z(0)  # -0.008
 
     def add_oct_pedestal(cx, cy):
-        # Heavy lower octagonal armored skirt base (z = -0.008..+0.056)
-        bm_append_oct_frustum(bm_dark, cx, cy, 0.455, 0.440, z_gnd, z_gnd + 0.064)
-        # Main sloped octagonal armored bunker pedestal (r=0.415 -> 0.305 over h=0.200; apothem slope = 26.8 deg!)
-        bm_append_oct_frustum(bm_hull, cx, cy, 0.415, 0.305, z_gnd + 0.058, z_gnd + 0.258)
-        # 8 crisp vertical corner armor buttresses + 4 cleanly proud side access hatches (ZERO grazing overlap!)
-        # Note: bm_append_oct_frustum places vertices at (i+0.5)*45 deg -> flat face normals are at i*45 deg!
-        # At z_mid (z_gnd + 0.158), flat face apothem = 0.360 * cos(22.5 deg) = 0.3326, slope angle = atan((0.11*0.9239)/0.20) = 26.9 deg!
+        bm_append_oct_frustum(bm_dark,  cx, cy, 0.462, 0.448, z_gnd, z_gnd + 0.068)
+        bm_append_oct_frustum(bm_armor, cx, cy, 0.425, 0.312, z_gnd + 0.060, z_gnd + 0.275)
         for i in range(8):
-            # 8 corner vertex ribs at (i+0.5)*45 deg (protruding cleanly from radial r=0.355 to 0.405!)
             ang_v = (i + 0.5) * (math.pi / 4.0)
             cv, sv = math.cos(ang_v), math.sin(ang_v)
-            rm_v = rot_deg(yaw=math.degrees(ang_v)) @ rot_deg(roll=-28.8)
+            rm_v = rot_deg(yaw=math.degrees(ang_v)) @ rot_deg(roll=-27.8)
             bm_append_box(
-                bm_mid,
-                (cx + 0.365 * cv, cy + 0.365 * sv, z_gnd + 0.158),
-                (0.062, 0.048, 0.185),
+                bm_dark,
+                (cx + 0.376 * cv, cy + 0.376 * sv, z_gnd + 0.168),
+                (0.066, 0.052, 0.195),
                 rot_mat3=rm_v,
-                bevel=0.005,
             )
-            # 4 bold recessed/framed side armor hatch plaques on cardinal flat faces (i = 0,2,4,6 -> ang_f = i*45 deg!)
-            # Placed at r = 0.342 with thickness 0.042 -> extends 0.321..0.363, outer face is cleanly 30mm PROUD of apothem 0.3326!
             if i % 2 == 0:
                 ang_f = i * (math.pi / 4.0)
                 cf, sf = math.cos(ang_f), math.sin(ang_f)
-                rm_f = rot_deg(yaw=math.degrees(ang_f)) @ rot_deg(roll=-26.9)
+                rm_f = rot_deg(yaw=math.degrees(ang_f)) @ rot_deg(roll=-25.9)
                 bm_append_box(
                     bm_dark,
-                    (cx + 0.344 * cf, cy + 0.344 * sf, z_gnd + 0.156),
-                    (0.042, 0.155, 0.120),
+                    (cx + 0.354 * cf, cy + 0.354 * sf, z_gnd + 0.165),
+                    (0.044, 0.168, 0.128),
                     rot_mat3=rm_f,
-                    bevel=0.004,
                 )
                 bm_append_box(
-                    bm_bright,
-                    (cx + 0.362 * cf, cy + 0.362 * sf, z_gnd + 0.156),
-                    (0.016, 0.105, 0.068),
+                    bm_steel_mid,
+                    (cx + 0.374 * cf, cy + 0.374 * sf, z_gnd + 0.165),
+                    (0.016, 0.114, 0.072),
                     rot_mat3=rm_f,
                 )
-        # Glowing cyan status ring groove + upper rotating azimuth turret bearing collar
-        bm_append_cyl(bm_cyan, (cx, cy, z_gnd + 0.266), 0.280, 0.280, 0.022, segs=16)
-        bm_append_cyl(bm_dark, (cx, cy, z_gnd + 0.304), 0.292, 0.272, 0.060, segs=16)
-        bm_append_cyl(bm_mid,  (cx, cy, z_gnd + 0.342), 0.242, 0.232, 0.030, segs=16)
+        bm_append_cyl(bm_dark,      (cx, cy, z_gnd + 0.302), 0.305, 0.285, 0.062, segs=12)
+        bm_append_cyl(bm_steel_mid, (cx, cy, z_gnd + 0.348), 0.256, 0.246, 0.036, segs=12)
 
-    # --- A. Armored Carrier CIWS 6-Barrel Rotary Gatling Turret Pod at (3, 2) ---
+    # --- A. Multi-Barrel Gatling CIWS Phalanx Cannon Turret at (3, 2) ---
     tx, ty = tile_xy(CIWS_TILE[0], CIWS_TILE[1], W, H)
     add_oct_pedestal(tx, ty)
 
-    yaw_ciws = -32.0  # Aims dynamically toward center/SE across the flight deck!
+    yaw_ciws = -112.0  # Aims dynamically ESE across central S.H.I.E.L.D. emblem!
     rm_c = rot_deg(yaw=yaw_ciws)
-    o_c = Vector((tx, ty, z_gnd + 0.345))
+    o_c = Vector((tx, ty, z_gnd + 0.362))
 
     def cpos(lx, ly, lz):
         return o_c + (rm_c @ Vector((lx, ly, lz)))
 
-    # Armored rotating gimbal yoke (twin side trunnion cheeks)
-    bm_append_box(bm_hull, cpos(0.0, -0.02, 0.035), (0.34, 0.28, 0.072), rot_mat3=rm_c, bevel=0.008)
-    for sx_y in (-0.155, 0.155):
-        bm_append_box(bm_hull, cpos(sx_y, -0.02, 0.145), (0.068, 0.22, 0.195), rot_mat3=rm_c, bevel=0.008)
-        # Side ammunition drum pods
-        bm_append_cyl(bm_dark, cpos(sx_y * 1.24, -0.04, 0.145), 0.068, 0.068, 0.055, rot_mat3=rm_c @ rot_deg(roll=90.0), segs=10)
+    bm_append_box(bm_armor, cpos(0.0, -0.02, 0.038), (0.36, 0.30, 0.076), rot_mat3=rm_c)
+    for sx_y in (-0.162, 0.162):
+        bm_append_box(bm_steel_mid, cpos(sx_y, -0.02, 0.158), (0.074, 0.24, 0.215), rot_mat3=rm_c)
+        bm_append_cyl(bm_dark, cpos(sx_y * 1.28, -0.04, 0.155), 0.080, 0.080, 0.068, rot_mat3=rm_c @ rot_deg(roll=90.0), segs=10)
+        bm_append_cyl(bm_steel_bright, cpos(sx_y * 1.46, -0.04, 0.155), 0.052, 0.052, 0.018, rot_mat3=rm_c @ rot_deg(roll=90.0), segs=8)
 
-    # Armored gun breech housing (slightly elevated +8 deg!)
-    rm_gun = rm_c @ rot_deg(pitch=8.0)
-    gun_o = cpos(0.0, -0.02, 0.175)
+    rm_gun = rm_c @ rot_deg(pitch=7.0)
+    gun_o = cpos(0.0, -0.04, 0.190)
 
     def gpos(lx, ly, lz):
         return gun_o + (rm_gun @ Vector((lx, ly, lz)))
 
-    bm_append_box(bm_mid,  gpos(0.0, -0.04, 0.0), (0.22, 0.32, 0.185), rot_mat3=rm_gun, bevel=0.012)
-    bm_append_box(bm_dark, gpos(0.0, -0.20, 0.01), (0.19, 0.09, 0.155), rot_mat3=rm_gun, bevel=0.008)
-    # Top electro-optical targeting radar/FLIR sensor pod with glowing cyan optic lens!
-    bm_append_box(bm_hull, gpos(0.0, -0.03, 0.135), (0.14, 0.19, 0.092), rot_mat3=rm_gun, bevel=0.008)
-    bm_append_box(bm_dark, gpos(0.0,  0.068, 0.135), (0.11, 0.024, 0.065), rot_mat3=rm_gun)
-    bm_append_box(bm_cyan, gpos(0.0,  0.082, 0.135), (0.082, 0.016, 0.036), rot_mat3=rm_gun)
+    bm_append_box(bm_steel_mid, gpos(0.0, -0.04, 0.0), (0.24, 0.34, 0.205), rot_mat3=rm_gun, bevel=0.012)
+    bm_append_box(bm_dark,      gpos(0.0, -0.21, 0.01), (0.20, 0.095, 0.168), rot_mat3=rm_gun)
+    bm_append_box(bm_steel_mid, gpos(0.0, -0.03, 0.148), (0.155, 0.21, 0.098), rot_mat3=rm_gun)
+    bm_append_box(bm_dark,      gpos(0.0,  0.078, 0.148), (0.120, 0.026, 0.068), rot_mat3=rm_gun)
+    bm_append_box(bm_cyan,      gpos(0.0,  0.094, 0.148), (0.088, 0.016, 0.036), rot_mat3=rm_gun)
 
-    # 6-Barrel Rotary CIWS Gatling Cannon Cluster (front tip stays inside <= 0.46m from tile center!)
-    bm_append_cyl(bm_dark, gpos(0.0, 0.145, -0.005), 0.072, 0.068, 0.065, rot_mat3=rm_gun @ rot_deg(pitch=90.0), segs=12)
-    barrel_len = 0.285
+    # 6-Barrel Rotary Gatling Cannon Cluster (clean gleaming steel barrels!)
+    bm_append_cyl(bm_dark, gpos(0.0, 0.155, -0.005), 0.080, 0.075, 0.068, rot_mat3=rm_gun @ rot_deg(pitch=90.0), segs=10)
+    barrel_len = 0.295
     for k in range(6):
         ang = k * (math.pi / 3.0)
-        bx_b = 0.038 * math.cos(ang)
-        bz_b = 0.038 * math.sin(ang) - 0.005
-        bm_append_cyl(bm_bright, gpos(bx_b, 0.16 + barrel_len * 0.5, bz_b), 0.012, 0.011, barrel_len, rot_mat3=rm_gun @ rot_deg(pitch=90.0), segs=6)
-    # Central rotor shaft + 2 bolted barrel clamp collars + perforated muzzle ring
-    bm_append_cyl(bm_dark, gpos(0.0, 0.16 + barrel_len * 0.5, -0.005), 0.018, 0.018, barrel_len - 0.01, rot_mat3=rm_gun @ rot_deg(pitch=90.0), segs=8)
-    for clamp_y in (0.26, 0.36, 0.425):
-        bm_append_cyl(bm_dark, gpos(0.0, clamp_y, -0.005), 0.056, 0.056, 0.024, rot_mat3=rm_gun @ rot_deg(pitch=90.0), segs=10)
+        bx_b = 0.044 * math.cos(ang)
+        bz_b = 0.044 * math.sin(ang) - 0.005
+        bm_append_cyl(
+            bm_steel_bright, gpos(bx_b, 0.17 + barrel_len * 0.5, bz_b),
+            0.014, 0.013, barrel_len, rot_mat3=rm_gun @ rot_deg(pitch=90.0), segs=6,
+        )
+    bm_append_cyl(bm_dark, gpos(0.0, 0.17 + barrel_len * 0.5, -0.005), 0.022, 0.022, barrel_len - 0.01, rot_mat3=rm_gun @ rot_deg(pitch=90.0), segs=6)
+    for clamp_y in (0.265, 0.365, 0.440):
+        bm_append_cyl(bm_dark, gpos(0.0, clamp_y, -0.005), 0.065, 0.065, 0.026, rot_mat3=rm_gun @ rot_deg(pitch=90.0), segs=10)
 
-    # --- B. Armored Carrier Swept-Dish Parabolic Radar Pod at (8, 5) ---
+    # --- B. Large Curved Parabolic Lattice Radar Dish Pod at (8, 5) ---
     rx, ry = tile_xy(RADAR_TILE[0], RADAR_TILE[1], W, H)
     add_oct_pedestal(rx, ry)
 
-    yaw_rad = 146.0  # Aims dramatically NW across central SHIELD emblem toward West bridge!
+    yaw_rad = 148.0  # Faces boldly SSW across center deck toward hero camera!
     rm_r = rot_deg(yaw=yaw_rad)
-    o_r = Vector((rx, ry, z_gnd + 0.345))
+    o_r = Vector((rx, ry, z_gnd + 0.362))
 
     def rpos(lx, ly, lz):
         return o_r + (rm_r @ Vector((lx, ly, lz)))
 
-    # Armored azimuth fork yoke cradling tilted parabolic radar array
-    bm_append_box(bm_hull, rpos(0.0, 0.0, 0.035), (0.30, 0.22, 0.072), rot_mat3=rm_r, bevel=0.008)
-    for sx_f in (-0.125, 0.125):
-        bm_append_box(bm_hull, rpos(sx_f, -0.02, 0.145), (0.058, 0.15, 0.185), rot_mat3=rm_r, bevel=0.008)
-    bm_append_cyl(bm_dark, rpos(0.0, -0.02, 0.205), 0.038, 0.038, 0.30, rot_mat3=rm_r @ rot_deg(roll=90.0), segs=10)
+    bm_append_box(bm_armor, rpos(0.0, 0.0, 0.038), (0.32, 0.24, 0.076), rot_mat3=rm_r)
+    for sx_f in (-0.132, 0.132):
+        bm_append_box(bm_steel_mid, rpos(sx_f, -0.02, 0.158), (0.064, 0.165, 0.205), rot_mat3=rm_r)
+    bm_append_cyl(bm_dark, rpos(0.0, -0.02, 0.222), 0.042, 0.042, 0.32, rot_mat3=rm_r @ rot_deg(roll=90.0), segs=8)
 
-    # Swept Curved Parabolic Naval Radar Dish (tilted upward +22 deg!)
-    dish_rm = rm_r @ rot_deg(pitch=22.0)
-    dish_o = rpos(0.0, 0.02, 0.265)
+    # Large Skyward-Tilted Curved Parabolic Lattice Radar Dish (+26 deg!)
+    dish_rm = rm_r @ rot_deg(pitch=26.0)
+    dish_o = rpos(0.0, 0.02, 0.305)
     bm_append_curved_dish(
-        bm_mid, width=0.58, height=0.35, depth=0.12, thickness=0.028,
-        segs_x=6, segs_y=4, rot_mat3=dish_rm, offset=dish_o,
+        bm_steel_mid, width=0.66, height=0.42, depth=0.145, thickness=0.028,
+        segs_x=5, segs_y=3, rot_mat3=dish_rm, offset=dish_o,
     )
-    # Dish rim stiffening bezel & rear armored servo drive housing
-    bm_append_box(bm_dark, dish_o + (dish_rm @ Vector((0.0, -0.095, 0.0))), (0.20, 0.10, 0.18), rot_mat3=dish_rm, bevel=0.008)
-    for rx_rib in (-0.18, 0.0, 0.18):
-        bm_append_box(bm_dark, dish_o + (dish_rm @ Vector((rx_rib, -0.03, 0.0))), (0.024, 0.045, 0.30), rot_mat3=dish_rm)
-    # Tripod front feed-horn struts + glowing electric-cyan transceiver sensor bar!
-    for f_off in ((-0.12, -0.08), (0.12, -0.08), (0.0, 0.11)):
-        p_dish = dish_o + (dish_rm @ Vector((f_off[0], 0.01, f_off[1])))
-        p_tip = dish_o + (dish_rm @ Vector((0.0, 0.175, 0.0)))
-        bm_append_tube_path(bm_bright, [p_dish, p_tip], radius=0.011, segs=5)
-    bm_append_box(bm_dark, dish_o + (dish_rm @ Vector((0.0, 0.175, 0.0))), (0.16, 0.038, 0.044), rot_mat3=dish_rm, bevel=0.005)
-    bm_append_box(bm_cyan, dish_o + (dish_rm @ Vector((0.0, 0.196, 0.0))), (0.135, 0.018, 0.024), rot_mat3=dish_rm)
+    bm_append_lattice_dish_ribs(
+        bm_dark, width=0.66, height=0.42, depth=0.145, rot_mat3=dish_rm, offset=dish_o,
+    )
+    bm_append_box(bm_armor, dish_o + (dish_rm @ Vector((0.0, -0.105, 0.0))), (0.22, 0.11, 0.20), rot_mat3=dish_rm)
+    for rx_rib in (-0.20, 0.0, 0.20):
+        bm_append_box(bm_dark, dish_o + (dish_rm @ Vector((rx_rib, -0.035, 0.0))), (0.026, 0.048, 0.34), rot_mat3=dish_rm)
+    for f_off in ((-0.14, -0.09), (0.14, -0.09), (0.0, 0.13)):
+        p_dish = dish_o + (dish_rm @ Vector((f_off[0], 0.012, f_off[1])))
+        p_tip  = dish_o + (dish_rm @ Vector((0.0, 0.195, 0.0)))
+        bm_append_tube_path(bm_steel_bright, [p_dish, p_tip], radius=0.011, segs=4)
+    bm_append_box(bm_dark, dish_o + (dish_rm @ Vector((0.0, 0.195, 0.0))), (0.17, 0.040, 0.046), rot_mat3=dish_rm)
+    bm_append_box(bm_cyan, dish_o + (dish_rm @ Vector((0.0, 0.218, 0.0))), (0.138, 0.016, 0.024), rot_mat3=dish_rm)
 
-    objs.append(bm_to_obj(bm_hull, "Pods_ArmorPedestals", mats["steel_hull"]))
-    objs.append(bm_to_obj(bm_dark, "Pods_MechanicalDark", mats["steel_dark"]))
-    objs.append(bm_to_obj(bm_mid, "Pods_TurretAndDish", mats["steel_mid"]))
-    objs.append(bm_to_obj(bm_bright, "Pods_BarrelsAndStruts", mats["steel_bright"]))
-    objs.append(bm_to_obj(bm_cyan, "Pods_CyanSensors", mats["glow_cyan"]))
+    objs.append(bm_to_pbr_obj(bm_armor, "Pods_ArmorPedestals", mats["gunmetal_armor"], uv_scale=1.4, ground_z=z_gnd))
+    objs.append(bm_to_pbr_obj(bm_dark,  "Pods_MechanicalDark", mats["titanium_dark"],  uv_scale=1.2, ground_z=z_gnd, tint_srgb=(0.82, 0.86, 0.92)))
+    objs.append(bm_to_vcol_obj(bm_steel_mid,    "Pods_TurretAndDish",      mats["vcol_metal"], "#7b8a9d", ground_z=z_gnd, top_lift=0.16))
+    objs.append(bm_to_vcol_obj(bm_steel_bright, "Pods_BarrelsAndFeedHorn", mats["vcol_metal"], "#b0bfd2", ground_z=z_gnd, top_lift=0.16))
+    objs.append(bm_to_plain_obj(bm_cyan, "Pods_CyanSensors", mats["glow_cyan"]))
     return objs
 
 
 # ---------------------------------------------------------------------------
-# 7. 8 Hindering Cover Tiles (z <= 0.34m above floor, Center Radius >= 0.29m Clear!)
+# 7. 8 Hindering Cover Tiles (z <= 0.34m above deck, Center Radius >= 0.29m Clear!)
 # ---------------------------------------------------------------------------
 
 def build_hindering_cover(mats):
     """
-    Authentic S.H.I.E.L.D. flight-deck hindering cover strictly adhering to:
+    Concept-accurate flight-deck hindering cover strictly adhering to:
       - Height <= 0.32m above elev_z(0) (contract <= 0.34m)
-      - Rim-clustered leaving a wide-open center radius >= 0.29m clear on EVERY tile!
-    Prop types matching the concept art:
-      - (7,2): Yellow Wheeled Carrier Missile Cart (carrying 3 sleek olive/steel tactical missiles)
-      - (4,5): Yellow Wheeled Carrier Ordnance/Cargo Cart (carrying strapped bolted crates)
-      - (2,5), (9,2), (5,5), (6,2): Angled Hydraulic Jet Blast Deflectors (JBDs) with
-        slatted blast panels, twin hydraulic lifting rams & yellow-black hazard edge stripes!
-      - (1,5), (10,2): Bolted Dark-Titanium Cargo Crate Clusters with yellow trim & cyan locks!
+      - Rim-clustered leaving wide-open center radius >= 0.295m clear on EVERY tile!
     """
     objs = []
+    bm_jbd_armor = bmesh.new()
     bm_yellow = bmesh.new()
     bm_haz_y = bmesh.new()
     bm_haz_b = bmesh.new()
     bm_dark = bmesh.new()
-    bm_hull = bmesh.new()
-    bm_bright = bmesh.new()
+    bm_steel_mid = bmesh.new()
+    bm_steel_bright = bmesh.new()
     bm_rubber = bmesh.new()
     bm_olive = bmesh.new()
     bm_crate = bmesh.new()
@@ -1408,131 +1471,144 @@ def build_hindering_cover(mats):
 
     z_gnd = elev_z(0)  # -0.008
 
-    # --- A. 2 Yellow Wheeled Carrier Missile / Ordnance Carts at (7,2) & (4,5) ---
-    # Tucked strictly along one edge (|dy| in [0.30, 0.475] -> center radius >= 0.30m!)
+    # --- A. 2 Bright Industrial-Yellow S.H.I.E.L.D. Ordnance Tug Tractors / Trailers at (7,2) & (4,5) ---
     cart_configs = [
-        (7, 2,  1.0, "missiles"),  # North rim of (7,2) -> yellow missile trailer!
-        (4, 5, -1.0, "crates"),    # South rim of (4,5) -> yellow ordnance cargo cart!
+        (7, 2,  1.0, "missiles"),  # North rim of (7,2) -> yellow missile trailer
+        (4, 5, -1.0, "crates"),    # South rim of (4,5) -> yellow ordnance tug + ammo crates
     ]
     for gx, gy, rim_s, payload in cart_configs:
         bx, by = tile_xy(gx, gy, W, H)
-        cy = by + rim_s * 0.405  # spans y in [rim*0.315 .. rim*0.495] -> min_r >= 0.315!
-        cx = bx - rim_s * 0.05   # leaves space for front tow-hitch tongue on the opposite end!
+        cy = by + rim_s * 0.405  # min_r >= 0.305!
+        cx = bx - rim_s * 0.04
 
-        # 4 Rubber wheels + silver hubs (z = 0..0.072)
-        for wx_off in (-0.19, 0.19):
-            for wy_off in (-0.074, 0.074):
-                bm_append_cyl(bm_rubber, (cx + wx_off, cy + wy_off, z_gnd + 0.036), 0.036, 0.036, 0.022, rot_deg(pitch=90.0), segs=10)
-                bm_append_cyl(bm_bright, (cx + wx_off, cy + wy_off, z_gnd + 0.036), 0.017, 0.017, 0.026, rot_deg(pitch=90.0), segs=8)
-            bm_append_cyl(bm_dark, (cx + wx_off, cy, z_gnd + 0.036), 0.011, 0.011, 0.15, rot_deg(pitch=90.0), segs=6)
+        for wx_off in (-0.20, 0.20):
+            for wy_off in (-0.078, 0.078):
+                bm_append_cyl(bm_rubber, (cx + wx_off, cy + wy_off, z_gnd + 0.038), 0.038, 0.038, 0.026, rot_deg(pitch=90.0), segs=8)
+                bm_append_cyl(bm_steel_bright, (cx + wx_off, cy + wy_off, z_gnd + 0.038), 0.018, 0.018, 0.030, rot_deg(pitch=90.0), segs=6)
+            bm_append_cyl(bm_dark, (cx + wx_off, cy, z_gnd + 0.038), 0.012, 0.012, 0.16, rot_deg(pitch=90.0), segs=6)
 
-        # Bright industrial safety-yellow flat trailer bed + corner bumper guards
-        bm_append_box(bm_yellow, (cx, cy, z_gnd + 0.082), (0.48, 0.162, 0.044), bevel=0.006)
-        bm_append_box(bm_dark,   (cx, cy, z_gnd + 0.056), (0.42, 0.125, 0.022))
-        # Yellow side rails + angled front tow hitch tongue
-        for sy_r in (-0.074, 0.074):
-            bm_append_box(bm_haz_y, (cx, cy + sy_r, z_gnd + 0.114), (0.46, 0.014, 0.024))
-        hitch_x = cx + rim_s * 0.30
-        bm_append_box(bm_dark, (hitch_x, cy, z_gnd + 0.068), (0.14, 0.024, 0.018))
-        bm_append_cyl(bm_haz_y, (hitch_x + rim_s * 0.065, cy, z_gnd + 0.068), 0.020, 0.020, 0.014, segs=8)
+        bm_append_box(bm_yellow, (cx, cy, z_gnd + 0.088), (0.52, 0.172, 0.052), bevel=0.006)
+        bm_append_box(bm_dark,   (cx, cy, z_gnd + 0.056), (0.45, 0.132, 0.024))
+        for sy_r in (-0.078, 0.078):
+            bm_append_box(bm_haz_y, (cx, cy + sy_r, z_gnd + 0.122), (0.50, 0.016, 0.026))
+
+        hitch_x = cx + rim_s * 0.31
+        bm_append_box(bm_haz_b, (cx + rim_s * 0.265, cy, z_gnd + 0.088), (0.026, 0.176, 0.042))
+        bm_append_box(bm_dark,  (hitch_x, cy, z_gnd + 0.068), (0.14, 0.026, 0.020))
+        bm_append_cyl(bm_haz_y, (hitch_x + rim_s * 0.068, cy, z_gnd + 0.068), 0.022, 0.022, 0.016, segs=6)
 
         if payload == "missiles":
-            # Dark steel missile cradle racks + 3 sleek carrier tactical missiles!
-            for cr_x in (-0.14, 0.14):
-                bm_append_box(bm_dark, (cx + cr_x, cy, z_gnd + 0.125), (0.032, 0.154, 0.055))
-            # 2 lower missiles + 1 upper centered missile (pyramid stack, top z <= 0.25!)
-            m_offsets = [(-0.040, 0.155), (0.040, 0.155), (0.0, 0.210)]
+            for cr_x in (-0.15, 0.15):
+                bm_append_box(bm_dark, (cx + cr_x, cy, z_gnd + 0.132), (0.034, 0.160, 0.058))
+            m_offsets = [(-0.042, 0.164), (0.042, 0.164), (0.0, 0.224)]
             for my_off, mz_off in m_offsets:
-                bm_append_cyl(bm_olive, (cx, cy + my_off, z_gnd + mz_off), 0.028, 0.028, 0.36, rot_deg(roll=90.0), segs=10)
-                # Tapered aerodynamic warhead nose cone + yellow identification band + rear tail fins!
-                bm_append_cyl(bm_bright, (cx + rim_s * 0.215, cy + my_off, z_gnd + mz_off), 0.028 if rim_s > 0 else 0.005, 0.005 if rim_s > 0 else 0.028, 0.072, rot_deg(roll=90.0), segs=8)
-                bm_append_cyl(bm_haz_y,  (cx + rim_s * 0.130, cy + my_off, z_gnd + mz_off), 0.030, 0.030, 0.026, rot_deg(roll=90.0), segs=8)
-                bm_append_box(bm_dark,   (cx - rim_s * 0.158, cy + my_off, z_gnd + mz_off), (0.046, 0.064, 0.008))
-                bm_append_box(bm_dark,   (cx - rim_s * 0.158, cy + my_off, z_gnd + mz_off), (0.046, 0.008, 0.064))
+                bm_append_cyl(bm_olive, (cx, cy + my_off, z_gnd + mz_off), 0.031, 0.031, 0.39, rot_deg(roll=90.0), segs=8)
+                bm_append_cyl(
+                    bm_steel_bright, (cx + rim_s * 0.232, cy + my_off, z_gnd + mz_off),
+                    0.031 if rim_s > 0 else 0.006, 0.006 if rim_s > 0 else 0.031, 0.076,
+                    rot_deg(roll=90.0), segs=6,
+                )
+                bm_append_cyl(bm_haz_y, (cx + rim_s * 0.140, cy + my_off, z_gnd + mz_off), 0.033, 0.033, 0.028, rot_deg(roll=90.0), segs=8)
+                bm_append_box(bm_dark,  (cx - rim_s * 0.172, cy + my_off, z_gnd + mz_off), (0.048, 0.070, 0.008))
+                bm_append_box(bm_dark,  (cx - rim_s * 0.172, cy + my_off, z_gnd + mz_off), (0.048, 0.008, 0.070))
         else:
-            # Stacked bolted titanium ordnance crates strapped onto the yellow cargo cart!
-            bm_append_box(bm_crate, (cx - 0.11, cy, z_gnd + 0.160), (0.20, 0.145, 0.115), bevel=0.006)
-            bm_append_box(bm_crate, (cx + 0.11, cy, z_gnd + 0.150), (0.18, 0.140, 0.095), bevel=0.006)
-            bm_append_box(bm_hull,  (cx - 0.03, cy, z_gnd + 0.245), (0.21, 0.125, 0.068), bevel=0.005)
-            for strap_x in (-0.11, 0.11):
-                bm_append_box(bm_haz_b, (cx + strap_x, cy, z_gnd + 0.165), (0.018, 0.156, 0.126))
-            bm_append_box(bm_cyan, (cx - 0.11, cy - rim_s * 0.075, z_gnd + 0.165), (0.055, 0.012, 0.016))
+            bm_append_box(bm_yellow,    (cx + rim_s * 0.18, cy, z_gnd + 0.150), (0.15, 0.156, 0.092), bevel=0.006)
+            bm_append_box(bm_dark,      (cx + rim_s * 0.12, cy, z_gnd + 0.208), (0.03, 0.128, 0.046))
+            bm_append_box(bm_crate,     (cx - rim_s * 0.06, cy, z_gnd + 0.170), (0.29, 0.152, 0.124), bevel=0.006)
+            bm_append_box(bm_steel_mid, (cx - rim_s * 0.06, cy, z_gnd + 0.258), (0.23, 0.134, 0.068))
+            for strap_x in (-0.14, 0.02):
+                bm_append_box(bm_haz_b, (cx + rim_s * strap_x, cy, z_gnd + 0.178), (0.018, 0.164, 0.140))
+            bm_append_box(bm_cyan, (cx - rim_s * 0.06, cy - rim_s * 0.082, z_gnd + 0.174), (0.056, 0.012, 0.016))
 
-    # --- B. 4 Angled Hydraulic Jet Blast Deflectors (JBDs) at (2,5), (9,2), (5,5), (6,2) ---
+    # --- B. 4 Angled Hydraulic Steel Jet Blast Deflectors (JBDs) at (2,5), (9,2), (5,5), (6,2) ---
     jbd_configs = [
-        (2, 5, -1.0, 0.68),  # South-rim JBD
-        (9, 2,  1.0, 0.68),  # North-rim JBD
-        (5, 5, -1.0, 0.60),  # South-rim inner JBD
-        (6, 2,  1.0, 0.60),  # North-rim inner JBD
+        (2, 5, -1.0, 0.72),
+        (9, 2,  1.0, 0.72),
+        (5, 5, -1.0, 0.64),
+        (6, 2,  1.0, 0.64),
     ]
     for gx, gy, rim_s, jbd_w in jbd_configs:
         bx, by = tile_xy(gx, gy, W, H)
-        # Base plate tucked strictly at |dy| in [0.315, 0.485] -> center radius >= 0.30m!
         cy_base = by + rim_s * 0.402
-        bm_append_box(bm_dark, (bx, cy_base, z_gnd + 0.018), (jbd_w, 0.165, 0.036), bevel=0.004)
-        # Angled armored battleship-steel blast deflector plate tilting cleanly inside |dy| >= 0.30m!
+        bm_append_box(bm_dark, (bx, cy_base, z_gnd + 0.020), (jbd_w, 0.170, 0.040))
+
         tilt_deg = rim_s * 32.0
         rm_j = rot_deg(pitch=tilt_deg)
-        panel_c = Vector((bx, by + rim_s * 0.405, z_gnd + 0.145))
-        bm_append_box(bm_hull, panel_c, (jbd_w - 0.02, 0.030, 0.255), rot_mat3=rm_j, bevel=0.005)
-        # Side dark-steel armored frame rails on both edges of the JBD blast shield
+        panel_c = Vector((bx, by + rim_s * 0.406, z_gnd + 0.152))
+        bm_append_box(bm_jbd_armor, panel_c, (jbd_w - 0.02, 0.034, 0.270), rot_mat3=rm_j)
         for sx_e in (-1.0, 1.0):
-            bm_append_box(bm_dark, panel_c + (rm_j @ Vector((sx_e * (jbd_w * 0.5 - 0.022), 0.0, 0.0))), (0.028, 0.038, 0.258), rot_mat3=rm_j)
-        # Vertical corrugated heat-dissipation ribs on blast face
+            bm_append_box(
+                bm_dark, panel_c + (rm_j @ Vector((sx_e * (jbd_w * 0.5 - 0.024), 0.0, 0.0))),
+                (0.032, 0.048, 0.274), rot_mat3=rm_j,
+            )
+        # Vertical structural ribs on BOTH front & back faces of JBD so rear view looks crisp & armored!
         n_ribs = 5
         for i in range(n_ribs):
             rx_r = -jbd_w * 0.35 + i * (jbd_w * 0.70 / (n_ribs - 1))
-            bm_append_box(bm_dark, panel_c + (rm_j @ Vector((rx_r, -rim_s * 0.017, 0.0))), (0.028, 0.016, 0.210), rot_mat3=rm_j)
-        # Crisp alternating yellow-and-black hazard safety stripes along top lip of the JBD!
-        top_lip = panel_c + (rm_j @ Vector((0.0, 0.0, 0.125)))
+            bm_append_box(
+                bm_dark, panel_c + (rm_j @ Vector((rx_r, 0.0, 0.0))),
+                (0.036, 0.068, 0.228), rot_mat3=rm_j,
+            )
+        # Horizontal rear armor stiffener cross-beam connecting hydraulic mounts
+        bm_append_box(
+            bm_dark, panel_c + (rm_j @ Vector((0.0, rim_s * 0.022, 0.055))),
+            (jbd_w - 0.04, 0.028, 0.042), rot_mat3=rm_j,
+        )
+        # Crisp alternating yellow-and-black hazard safety stripes along top lip (visible from BOTH sides!)
+        top_lip = panel_c + (rm_j @ Vector((0.0, 0.0, 0.132)))
         n_hz = 6
         seg_w = (jbd_w - 0.02) / n_hz
         for i in range(n_hz):
             hx = -((jbd_w - 0.02) * 0.5) + (i + 0.5) * seg_w
             dst_h = bm_haz_y if (i % 2 == 0) else bm_haz_b
-            bm_append_box(dst_h, top_lip + (rm_j @ Vector((hx, 0.0, 0.0))), (seg_w - 0.004, 0.042, 0.036), rot_mat3=rm_j)
-        # Twin angled steel hydraulic lifting piston rams behind the blast shield!
+            bm_append_box(dst_h, top_lip + (rm_j @ Vector((hx, 0.0, 0.0))), (seg_w - 0.004, 0.056, 0.046), rot_mat3=rm_j)
+        # Side yellow-black hazard trim accents on outer frame cheeks
+        for sx_e in (-1.0, 1.0):
+            bm_append_box(
+                bm_haz_y, panel_c + (rm_j @ Vector((sx_e * (jbd_w * 0.5 - 0.018), 0.0, 0.045))),
+                (0.024, 0.054, 0.064), rot_mat3=rm_j,
+            )
+        # Twin gleaming steel hydraulic lifting piston rams behind blast shield!
         for px_h in (-jbd_w * 0.28, jbd_w * 0.28):
-            p_lo = Vector((bx + px_h, by + rim_s * 0.470, z_gnd + 0.024))
-            p_hi = panel_c + (rm_j @ Vector((px_h, rim_s * 0.015, 0.055)))
-            bm_append_tube_path(bm_bright, [p_lo, p_hi], radius=0.014, segs=6)
-            bm_append_tube_path(bm_dark, [p_lo, (p_lo + p_hi) * 0.52], radius=0.022, segs=6)
+            p_lo = Vector((bx + px_h, by + rim_s * 0.472, z_gnd + 0.026))
+            p_hi = panel_c + (rm_j @ Vector((px_h, rim_s * 0.018, 0.060)))
+            bm_append_tube_path(bm_steel_bright, [p_lo, p_hi], radius=0.015, segs=5)
+            bm_append_tube_path(bm_dark, [p_lo, (p_lo + p_hi) * 0.52], radius=0.024, segs=5)
 
-    # --- C. 2 Bolted Dark-Titanium Cargo Crate Clusters at (1,5) & (10,2) ---
+    # --- C. 2 Bolted Dark Military Steel Cargo Crate Clusters at (1,5) & (10,2) ---
     crate_configs = [
-        (1, 5, -1.0),  # SW flank near West bridge
-        (10, 2, 1.0),  # NE flank near East bridge
+        (1, 5, -1.0),
+        (10, 2, 1.0),
     ]
     for gx, gy, rim_s in crate_configs:
         bx, by = tile_xy(gx, gy, W, H)
-        # Primary double-stacked military cargo crate tucked into outer corner (min_r >= 0.305m!)
         c1x = bx + rim_s * 0.27
-        c1y = by + rim_s * 0.392
-        bm_append_box(bm_crate, (c1x, c1y, z_gnd + 0.102), (0.32, 0.172, 0.204), bevel=0.008)
-        bm_append_box(bm_dark,  (c1x, c1y, z_gnd + 0.208), (0.33, 0.180, 0.020), bevel=0.004)
-        for sx_b in (-0.13, 0.13):
-            bm_append_box(bm_hull, (c1x + sx_b, c1y, z_gnd + 0.102), (0.038, 0.184, 0.214), bevel=0.004)
-        bm_append_box(bm_haz_y, (c1x, c1y - rim_s * 0.090, z_gnd + 0.140), (0.16, 0.012, 0.022))
-        bm_append_box(bm_cyan,  (c1x, c1y - rim_s * 0.090, z_gnd + 0.092), (0.060, 0.012, 0.016))
+        c1y = by + rim_s * 0.394
+        bm_append_box(bm_crate, (c1x, c1y, z_gnd + 0.108), (0.34, 0.176, 0.216), bevel=0.006)
+        bm_append_box(bm_dark,  (c1x, c1y, z_gnd + 0.220), (0.35, 0.186, 0.022))
+        for sx_b in (-0.135, 0.135):
+            bm_append_box(bm_steel_mid, (c1x + sx_b, c1y, z_gnd + 0.108), (0.040, 0.192, 0.226))
+        bm_append_box(bm_haz_y, (c1x, c1y - rim_s * 0.094, z_gnd + 0.148), (0.17, 0.012, 0.024))
+        bm_append_box(bm_cyan,  (c1x, c1y - rim_s * 0.094, z_gnd + 0.096), (0.064, 0.012, 0.016))
 
-        # Secondary lower equipment case tucked along the adjacent rim edge (|dy| >= 0.325!)
         c2x = bx - rim_s * 0.23
         c2y = by + rim_s * 0.408
-        bm_append_box(bm_hull,  (c2x, c2y, z_gnd + 0.075), (0.29, 0.148, 0.150), bevel=0.007)
-        bm_append_box(bm_dark,  (c2x, c2y, z_gnd + 0.154), (0.30, 0.156, 0.016), bevel=0.004)
-        bm_append_box(bm_yellow, (c2x + rim_s * 0.05, c2y, z_gnd + 0.208), (0.13, 0.102, 0.090), bevel=0.006)
-        bm_append_box(bm_dark,  (c2x + rim_s * 0.05, c2y, z_gnd + 0.258), (0.055, 0.016, 0.014))
+        bm_append_box(bm_steel_mid, (c2x, c2y, z_gnd + 0.078), (0.30, 0.152, 0.156), bevel=0.006)
+        bm_append_box(bm_dark,      (c2x, c2y, z_gnd + 0.160), (0.31, 0.162, 0.018))
+        bm_append_box(bm_yellow,    (c2x + rim_s * 0.05, c2y, z_gnd + 0.216), (0.14, 0.106, 0.094))
+        bm_append_box(bm_dark,      (c2x + rim_s * 0.05, c2y, z_gnd + 0.268), (0.058, 0.018, 0.016))
 
-    objs.append(bm_to_obj(bm_yellow, "Cover_CartYellow", mats["cart_yellow"]))
-    objs.append(bm_to_obj(bm_haz_y, "Cover_HazYellow", mats["haz_yellow"]))
-    objs.append(bm_to_obj(bm_haz_b, "Cover_HazBlack", mats["haz_black"]))
-    objs.append(bm_to_obj(bm_dark, "Cover_SteelDark", mats["steel_dark"]))
-    objs.append(bm_to_obj(bm_hull, "Cover_ArmorPlates", mats["steel_hull"]))
-    objs.append(bm_to_obj(bm_bright, "Cover_HydraulicSteel", mats["steel_bright"]))
-    objs.append(bm_to_obj(bm_rubber, "Cover_CartTires", mats["rubber"]))
-    objs.append(bm_to_obj(bm_olive, "Cover_MissilesOlive", mats["missile_olive"]))
-    objs.append(bm_to_obj(bm_crate, "Cover_CargoCrates", mats["crate_slate"]))
-    objs.append(bm_to_obj(bm_cyan, "Cover_CyanLocks", mats["glow_cyan"]))
+    objs.append(bm_to_pbr_obj(bm_jbd_armor, "Cover_JbdArmorPlates", mats["gunmetal_armor"], uv_scale=1.2, ground_z=z_gnd, tint_srgb=(0.78, 0.82, 0.88)))
+    objs.append(bm_to_vcol_obj(bm_yellow,       "Cover_TugYellow",      mats["vcol_matte"], "#f4b810", ground_z=z_gnd, top_lift=0.14))
+    objs.append(bm_to_vcol_obj(bm_haz_y,        "Cover_HazYellow",      mats["vcol_matte"], "#f7c918", ground_z=z_gnd, top_lift=0.12))
+    objs.append(bm_to_vcol_obj(bm_haz_b,        "Cover_HazBlack",       mats["vcol_matte"], "#1b2028", ground_z=z_gnd))
+    objs.append(bm_to_vcol_obj(bm_rubber,       "Cover_CartTires",      mats["vcol_matte"], "#181c22", ground_z=z_gnd))
+    objs.append(bm_to_vcol_obj(bm_olive,        "Cover_MissilesOlive",  mats["vcol_matte"], "#6b7d60", ground_z=z_gnd, top_lift=0.14))
+    objs.append(bm_to_vcol_obj(bm_crate,        "Cover_CargoCrates",    mats["vcol_matte"], "#526072", ground_z=z_gnd, top_lift=0.14))
+    objs.append(bm_to_vcol_obj(bm_dark,         "Cover_SteelDark",      mats["vcol_metal"], "#2c3644", ground_z=z_gnd))
+    objs.append(bm_to_vcol_obj(bm_steel_mid,    "Cover_SteelMid",       mats["vcol_metal"], "#68778a", ground_z=z_gnd))
+    objs.append(bm_to_vcol_obj(bm_steel_bright, "Cover_HydraulicSteel", mats["vcol_metal"], "#b0c0d4", ground_z=z_gnd))
+    objs.append(bm_to_plain_obj(bm_cyan,        "Cover_CyanLocks",      mats["glow_cyan"]))
     return objs
 
 
@@ -1566,7 +1642,7 @@ def verify_tactical_grid(objs):
                 catapult_max_z = max(catapult_max_z, wp.z)
             if o.name.startswith("Turbines_"):
                 turbine_min_abs_x = min(turbine_min_abs_x, abs(wp.x))
-            if o.name == "Bridges_TowerArmor" or (o.name.startswith("Bridges_") and abs(wp.x) > 6.02):
+            if o.name.startswith("Bridges_") and abs(wp.x) > 6.02:
                 tower_min_abs_x = min(tower_min_abs_x, abs(wp.x))
             if o.name == "Bridges_CyanGlassRails" and wp.z > z_plat + 0.005:
                 best_r = min(
@@ -1656,12 +1732,11 @@ def build_helicarrier_diorama():
             "Frame_",
             "Turbines_",
             "Bridges_",
-            "Bridge_Stair",
             "Quinjets_",
             "Pods_",
             "Cover_",
         ),
-        mobile_max_verts=26000,
+        mobile_max_verts=28000,
     )
 
     glb_path = os.path.join(models_dir, "diorama_helicarrier.glb")

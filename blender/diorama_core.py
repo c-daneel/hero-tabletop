@@ -138,11 +138,14 @@ def make_textured_pbr_mat(
     emission_strength=0.0,
     mobile_mat_type=5,
     mobile_hex="#9a9588",
+    use_vcol_ao=False,
 ):
     """
     Create a true PBR image-textured material (packed Albedo + Normal + Roughness + Emissive)
     that exports natively into glTF/GLB AND tags `mobile_mat_type` (5=board floor, 6=lava, 7=walls)
     for Mobile WebGL2 texture/triplanar rendering!
+    When `use_vcol_ao=True`, multiplies `Base Color` by CORNER vertex color `Col` so baked
+    ground-contact AO, crevice grime, and weathered shading render natively in Three.js!
     """
     mat = bpy.data.materials.new(name=name)
     mat.use_nodes = True
@@ -169,7 +172,18 @@ def make_textured_pbr_mat(
 
     tex_alb = nt.nodes.new("ShaderNodeTexImage")
     tex_alb.image = _load_img(albedo_path, "sRGB")
-    nt.links.new(tex_alb.outputs["Color"], bsdf.inputs["Base Color"])
+    if use_vcol_ao:
+        vcol = nt.nodes.new("ShaderNodeVertexColor")
+        vcol.layer_name = "Col"
+        mix_ao = nt.nodes.new("ShaderNodeMix")
+        mix_ao.data_type = 'RGBA'
+        mix_ao.blend_type = 'MULTIPLY'
+        mix_ao.inputs["Factor"].default_value = 1.0
+        nt.links.new(tex_alb.outputs["Color"], mix_ao.inputs["A"])
+        nt.links.new(vcol.outputs["Color"], mix_ao.inputs["B"])
+        nt.links.new(mix_ao.outputs["Result"], bsdf.inputs["Base Color"])
+    else:
+        nt.links.new(tex_alb.outputs["Color"], bsdf.inputs["Base Color"])
 
     if normal_path and os.path.exists(normal_path):
         tex_nrm = nt.nodes.new("ShaderNodeTexImage")
@@ -193,6 +207,8 @@ def make_textured_pbr_mat(
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
     mat["mobile_mat_type"] = int(mobile_mat_type)
     mat["mobile_hex"] = mobile_hex
+    if use_vcol_ao:
+        mat["is_ao_textured"] = True
     return mat
 
 
@@ -245,6 +261,150 @@ def apply_box_uv(obj, scale=1.6, uv_name="UVMap"):
     bm.free()
     me.update()
     return obj
+
+
+def load_shared_pbr_mat(
+    name,
+    suite_prefix,
+    tex_dir=None,
+    metallic=0.0,
+    roughness=0.78,
+    normal_strength=0.95,
+    mobile_mat_type=7,
+    mobile_hex="#686460",
+    use_vcol_ao=True,
+):
+    """Load one of the shared 512px weathered PBR suites from `diorama_tex/{suite_prefix}_*` with AO vertex-color multiply."""
+    tdir = tex_dir or os.path.join(os.path.dirname(os.path.abspath(__file__)), "diorama_tex")
+    alb = os.path.join(tdir, f"{suite_prefix}_albedo.jpg")
+    nrm = os.path.join(tdir, f"{suite_prefix}_normal.png")
+    rgh = os.path.join(tdir, f"{suite_prefix}_rough.jpg")
+    return make_textured_pbr_mat(
+        name,
+        alb,
+        nrm if os.path.exists(nrm) else None,
+        rgh if os.path.exists(rgh) else None,
+        metallic=metallic,
+        roughness=roughness,
+        normal_strength=normal_strength,
+        mobile_mat_type=mobile_mat_type,
+        mobile_hex=mobile_hex,
+        use_vcol_ao=use_vcol_ao,
+    )
+
+
+def apply_box_uv_and_ao(
+    obj,
+    scale=1.6,
+    ground_z=0.0,
+    ao_range=0.38,
+    ao_dark=0.34,
+    underside_dark=0.28,
+    top_lift=0.07,
+    tint_srgb=(1.0, 1.0, 1.0),
+    uv_name="UVMap",
+):
+    """
+    Assign crisp world-space triplanar box UVs AND bake photoreal miniature Ambient Occlusion +
+    ground-contact dirt/grime + subtle spatial weathering into CORNER attribute `Col`!
+    Multiplies cleanly with `Base Color` texture in Three.js/glTF 2.0 (zero runtime FPS cost!).
+    """
+    if obj is None or obj.type != "MESH":
+        return obj
+    me = obj.data
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.verts.ensure_lookup_table()
+    bm.faces.ensure_lookup_table()
+    uv_layer = bm.loops.layers.uv.get(uv_name) or bm.loops.layers.uv.new(uv_name)
+    col_layer = bm.loops.layers.color.get("Col") or bm.loops.layers.color.new("Col")
+    mw = obj.matrix_world
+    rot3 = mw.to_3x3()
+    inv_s = 1.0 / max(0.05, float(scale))
+
+    # Pre-compute concave edge darkening per vertex (crevice AO!)
+    vert_crevice = {}
+    for v in bm.verts:
+        conc = 0.0
+        cnt = 0
+        for e in v.link_edges:
+            if len(e.link_faces) == 2:
+                f0, f1 = e.link_faces[0], e.link_faces[1]
+                # Measure if edge is concave (crevice) vs convex (exposed highlight)
+                dot_n = f0.normal.dot(f1.normal)
+                mid_diff = (f1.calc_center_median() - f0.calc_center_median())
+                if mid_diff.dot(f0.normal) > 1e-4:
+                    conc += max(0.0, 1.0 - dot_n) * 0.55
+                else:
+                    conc -= max(0.0, 1.0 - dot_n) * 0.08
+                cnt += 1
+        vert_crevice[v.index] = max(-0.08, min(0.35, conc / max(1, cnt)))
+
+    tr, tg, tb = tint_srgb
+    for f in bm.faces:
+        wn = (rot3 @ f.normal).normalized()
+        ax, ay, az = abs(wn.x), abs(wn.y), abs(wn.z)
+        # Directional shading factor (underside darker, sunlit top edges crisp)
+        dir_mul = 1.0
+        if wn.z < -0.15:
+            dir_mul -= underside_dark * min(1.0, -wn.z)
+        elif wn.z > 0.55:
+            dir_mul += top_lift * ((wn.z - 0.55) / 0.45)
+
+        for loop in f.loops:
+            v = loop.vert
+            wp = mw @ v.co
+            if az >= ax and az >= ay:
+                loop[uv_layer].uv = (wp.x * inv_s, wp.y * inv_s)
+            elif ay >= ax:
+                loop[uv_layer].uv = (wp.x * inv_s, wp.z * inv_s)
+            else:
+                loop[uv_layer].uv = (wp.y * inv_s, wp.z * inv_s)
+
+            # Ground-contact AO darkening (realistic grime near base / floor seam)
+            h_above = wp.z - ground_z
+            g_ao = 0.0
+            if -0.05 <= h_above < ao_range:
+                t = max(0.0, min(1.0, h_above / max(0.04, ao_range)))
+                g_ao = ao_dark * (1.0 - t) * (1.0 - t)
+
+            # Crevice AO + gentle organic macro variation
+            crev = vert_crevice.get(v.index, 0.0)
+            macro = 0.045 * math.sin(wp.x * 1.9 + wp.y * 1.3) * math.cos(wp.z * 2.7 - wp.x * 0.9)
+            mul = max(0.38, min(1.12, dir_mul - g_ao - crev + macro))
+            sr = max(0.0, min(1.0, tr * mul))
+            sg = max(0.0, min(1.0, tg * mul))
+            sb = max(0.0, min(1.0, tb * mul))
+            loop[col_layer] = (*srgb_to_lin_rgb(sr, sg, sb), 1.0)
+
+    bm.to_mesh(me)
+    bm.free()
+    me.update()
+    return obj
+
+
+def bake_miniature_ao_vcol(
+    obj,
+    base_hex,
+    ground_z=0.0,
+    ao_range=0.32,
+    ao_dark=0.32,
+    top_lift=0.10,
+    underside_dark=0.26,
+):
+    """Bake hand-painted miniature crevice AO, ground grime & edge highlight into CORNER `Col` for solid-vcol props."""
+    if obj is None or obj.type != "MESH":
+        return obj
+    return apply_box_uv_and_ao(
+        obj,
+        scale=1.6,
+        ground_z=ground_z,
+        ao_range=ao_range,
+        ao_dark=ao_dark,
+        underside_dark=underside_dark,
+        top_lift=top_lift,
+        tint_srgb=hex_to_srgb(base_hex),
+    )
 
 
 def _bm_add_vcol_quad(bm, col_layer, p0, p1, p2, p3, lin_rgba):
@@ -627,7 +787,8 @@ def export_diorama_dual(diorama_id, objs, models_dir, mobile_dir, mobile_keep_ex
             m = mats_list[midx] if (0 <= midx < len(mats_list)) else (mats_list[0] if mats_list else None)
             mt = int(m.get("mobile_mat_type", 0)) if m else 0
             fh = str(m.get("mobile_hex", "#cccccc")) if m else "#cccccc"
-            return mt, hex_to_srgb(fh)
+            is_ao = bool(m.get("is_ao_textured", False)) if m else False
+            return mt, hex_to_srgb(fh), is_ao
 
         col_attr = dup.data.color_attributes.get("Col")
         mw = dup.matrix_world
@@ -639,14 +800,21 @@ def export_diorama_dual(diorama_id, objs, models_dir, mobile_dir, mobile_keep_ex
             for poly in dup.data.polygons:
                 if len(poly.vertices) != 3:
                     continue
-                p_mat_type, _ = _mat_info(poly.material_index)
+                p_mat_type, (fbr, fbg, fbb), p_is_ao = _mat_info(poly.material_index)
                 tri_i = []
                 for li in poly.loop_indices:
                     vi = dup.data.loops[li].vertex_index
                     rgba = col_attr.data[li].color
-                    cr = max(0, min(255, int(round(_lin_to_srgb(rgba[0]) * 255))))
-                    cg = max(0, min(255, int(round(_lin_to_srgb(rgba[1]) * 255))))
-                    cb = max(0, min(255, int(round(_lin_to_srgb(rgba[2]) * 255))))
+                    sr = _lin_to_srgb(rgba[0])
+                    sg = _lin_to_srgb(rgba[1])
+                    sb = _lin_to_srgb(rgba[2])
+                    if p_is_ao:
+                        sr *= fbr
+                        sg *= fbg
+                        sb *= fbb
+                    cr = max(0, min(255, int(round(sr * 255))))
+                    cg = max(0, min(255, int(round(sg * 255))))
+                    cb = max(0, min(255, int(round(sb * 255))))
                     key = (vi, cr >> 2, cg >> 2, cb >> 2, p_mat_type)
                     out_vi = vert_map.get(key)
                     if out_vi is None:
@@ -672,7 +840,7 @@ def export_diorama_dual(diorama_id, objs, models_dir, mobile_dir, mobile_keep_ex
             for poly in dup.data.polygons:
                 if len(poly.vertices) != 3:
                     continue
-                p_mat_type, (fbr, fbg, fbb) = _mat_info(poly.material_index)
+                p_mat_type, (fbr, fbg, fbb), _ = _mat_info(poly.material_index)
                 cr_fb = max(0, min(255, int(round(fbr * 255))))
                 cg_fb = max(0, min(255, int(round(fbg * 255))))
                 cb_fb = max(0, min(255, int(round(fbb * 255))))
@@ -700,7 +868,7 @@ def export_diorama_dual(diorama_id, objs, models_dir, mobile_dir, mobile_keep_ex
                     tri_i.append(out_vi)
                 indices.extend(tri_i)
         else:
-            mat_type, (fb_r, fb_g, fb_b) = _mat_info(0)
+            mat_type, (fb_r, fb_g, fb_b), _ = _mat_info(0)
             base_idx = len(positions) // 3
             cr_fb = max(0, min(255, int(round(fb_r * 255))))
             cg_fb = max(0, min(255, int(round(fb_g * 255))))
@@ -773,8 +941,9 @@ def render_diorama_audit_sheet(glb_path, out_png_path, W, H, sample_markers=None
     scene.render.engine = 'BLENDER_EEVEE'
     if hasattr(scene, 'eevee') and hasattr(scene.eevee, 'taa_render_samples'):
         scene.eevee.taa_render_samples = 24
-    scene.view_settings.view_transform = 'Standard'
+    scene.view_settings.view_transform = 'AgX' if 'AgX' in [i.identifier for i in scene.view_settings.bl_rna.properties['view_transform'].enum_items] else 'Filmic'
     scene.view_settings.look = 'None'
+    scene.view_settings.exposure = 0.15
 
     # Dark walnut studio backdrop & tabletop surface at z = -0.40
     world = bpy.data.worlds.new("DioramaAuditWorld")

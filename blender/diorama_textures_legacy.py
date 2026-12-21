@@ -88,79 +88,84 @@ def generate_alley_textures(out_dir=TEX_DIR, mobile_dir=MOBILE_DIR):
     n_fine = tileable_fbm(img_h, img_w, 64, 80, octaves=3, seed=2103)
     grit = np.random.default_rng(2104).random((img_h, img_w), dtype=np.float32)
 
-    # Rich running-bond Hell's Kitchen wet plum-charcoal brick cobblestones!
-    bh, mort, bhash = ashlar_flagstones(img_h, img_w, H * 6, W * 4, warp_amt=0.025, mortar_w=0.055, seed=2105)
-    c_dk = rgb_from_hex("#2d242d")
-    c_mid = rgb_from_hex("#453640")
-    c_warm = rgb_from_hex("#593f3b")
+    # Rich moody Hell's Kitchen wet dark charcoal-plum brick cobblestones (matching cozy concept art!)
+    bh, mort, bhash = ashlar_flagstones(img_h, img_w, H * 6, W * 4, warp_amt=0.025, mortar_w=0.058, seed=2105)
+    c_dk = rgb_from_hex("#1e1820")
+    c_mid = rgb_from_hex("#342830")
+    c_warm = rgb_from_hex("#4b332e")
     albedo = lerp_rgb(c_dk, c_mid, np.clip(bhash * 0.65 + n_macro * 0.35, 0.0, 1.0))
     albedo = lerp_rgb(albedo, c_warm, np.clip((bhash - 0.55) * 1.9, 0.0, 0.55))
-    albedo *= (0.88 + 0.18 * n_fine + 0.07 * (grit - 0.5))[..., None]
-    albedo = lerp_rgb(albedo, rgb_from_hex("#161219"), mort * 0.82)
-    height = 0.42 + bh * 0.38 + (n_fine - 0.5) * 0.08
-    rough = 0.72 + mort * 0.16 - bhash * 0.08
+    albedo *= (0.86 + 0.20 * n_fine + 0.07 * (grit - 0.5))[..., None]
+    albedo = lerp_rgb(albedo, rgb_from_hex("#110d13"), mort * 0.88)
+    height = 0.42 + bh * 0.40 + (n_fine - 0.5) * 0.08
+    rough = 0.68 + mort * 0.18 - bhash * 0.08
 
-    # Concrete curb sidewalks along x=0 (West) and x=7 (East) — matching cozy alley concept!
+    # Weathered dark-grey concrete curb sidewalks along x=0 (West) and x=7 (East)
     sw_tiles = {(0, y) for y in range(H)} | {(7, y) for y in range(H)}
     sw_m = make_tile_mask(W, H, PPT, sw_tiles, blur_px=1.5)
-    sh_s, sm_s, s_id = ashlar_flagstones(img_h, img_w, H * 2, W, warp_amt=0.015, mortar_w=0.03, seed=2106)
-    sw_col = lerp_rgb(rgb_from_hex("#6a6468"), rgb_from_hex("#877f7d"), np.clip(s_id * 0.5 + n_med * 0.5, 0.0, 1.0))
-    sw_col = lerp_rgb(sw_col, rgb_from_hex("#2d292d"), sm_s * 0.68)
+    sh_s, sm_s, s_id = ashlar_flagstones(img_h, img_w, H * 2, W, warp_amt=0.015, mortar_w=0.032, seed=2106)
+    sw_col = lerp_rgb(rgb_from_hex("#534f52"), rgb_from_hex("#6e6868"), np.clip(s_id * 0.5 + n_med * 0.5, 0.0, 1.0))
+    sw_col = lerp_rgb(sw_col, rgb_from_hex("#232023"), sm_s * 0.74)
     albedo = lerp_rgb(albedo, sw_col, sw_m)
     height = height * (1.0 - sw_m) + (0.56 + sh_s * 0.22) * sw_m
-    rough = rough * (1.0 - sw_m) + (0.68 + sm_s * 0.14) * sw_m
+    rough = rough * (1.0 - sw_m) + (0.72 + sm_s * 0.14) * sw_m
 
-    # Warm brick-topped fire-escape elevated loading docks at (0,2..3) & (7,2..3)
+    # Warm dark weathered red-brick fire-escape elevated landings at (0,2..3) & (7,2..3)
     elev_m = make_tile_mask(W, H, PPT, {(0, 2), (0, 3), (7, 2), (7, 3)}, blur_px=1.5)
-    eb_h, eb_m, eb_id = ashlar_flagstones(img_h, img_w, H * 7, W * 5, warp_amt=0.02, mortar_w=0.06, seed=2107)
-    dock_col = lerp_rgb(rgb_from_hex("#7c3a2d"), rgb_from_hex("#a8523d"), np.clip(eb_id * 0.65 + n_med * 0.35, 0.0, 1.0))
-    dock_col = lerp_rgb(dock_col, rgb_from_hex("#3a221d"), eb_m * 0.78)
+    eb_h, eb_m, eb_id = ashlar_flagstones(img_h, img_w, H * 7, W * 5, warp_amt=0.02, mortar_w=0.062, seed=2107)
+    dock_col = lerp_rgb(rgb_from_hex("#5e2a21"), rgb_from_hex("#873d2e"), np.clip(eb_id * 0.65 + n_med * 0.35, 0.0, 1.0))
+    dock_col = lerp_rgb(dock_col, rgb_from_hex("#2a1714"), eb_m * 0.84)
     albedo = lerp_rgb(albedo, dock_col, elev_m)
     height = height * (1.0 - elev_m) + (0.50 + eb_h * 0.32) * elev_m
 
-    # Yellow dashed loading-zone edge stripes along x=1.08 & x=6.92
-    dash_y = ((gy_f * 2.2) % 1.0 < 0.58).astype(np.float32)
-    y_bar_l = np.clip((0.055 - np.abs(gx_f - 1.08)) / 0.015, 0.0, 1.0) * dash_y
-    y_bar_r = np.clip((0.055 - np.abs(gx_f - 6.92)) / 0.015, 0.0, 1.0) * dash_y
+    # Subtle weathered yellow dashed curb stripes along x=1.08 & x=6.92
+    dash_y = ((gy_f * 2.4) % 1.0 < 0.58).astype(np.float32)
+    y_bar_l = np.clip((0.048 - np.abs(gx_f - 1.08)) / 0.014, 0.0, 1.0) * dash_y
+    y_bar_r = np.clip((0.048 - np.abs(gx_f - 6.92)) / 0.014, 0.0, 1.0) * dash_y
     y_bar = np.clip(y_bar_l + y_bar_r, 0.0, 1.0) * (1.0 - sw_m)
-    albedo = lerp_rgb(albedo, rgb_from_hex("#e0a626"), y_bar * 0.72)
+    albedo = lerp_rgb(albedo, rgb_from_hex("#c99220"), y_bar * 0.68)
 
-    # Glossy rain puddles reflecting cozy amber streetlights & soft magenta bodega neon!
-    puddle = np.clip((n_macro * 0.72 + n_med * 0.28 - 0.58) / 0.14, 0.0, 1.0) * (1.0 - sw_m)
-    # Explicit cozy signature puddle near West lamps (1.85, 2.55) and East neon (6.1, 2.2)
-    add_radial_stamp(puddle, gx_f, gy_f, 1.85, 2.60, 0.55, 0.42, 0.95)
-    add_radial_stamp(puddle, gx_f, gy_f, 5.95, 2.15, 0.60, 0.50, 0.85)
+    # Glossy rain puddles reflecting cozy amber streetlamp & soft magenta bodega neon!
+    puddle = np.clip((n_macro * 0.72 + n_med * 0.28 - 0.59) / 0.12, 0.0, 1.0) * (1.0 - sw_m)
+    # Iconic bright golden-amber puddle on West side (1.85, 2.75) + wet reflection near East deli (6.15, 2.05)
+    west_pud = np.zeros_like(puddle)
+    add_radial_stamp(west_pud, gx_f, gy_f, 1.85, 2.75, 0.42, 0.32, 1.0)
+    add_radial_stamp(puddle, gx_f, gy_f, 1.85, 2.75, 0.44, 0.34, 0.98)
+    add_radial_stamp(puddle, gx_f, gy_f, 6.05, 2.05, 0.58, 0.46, 0.85)
     puddle = np.clip(puddle, 0.0, 1.0) * (1.0 - sw_m)
-    albedo = lerp_rgb(albedo, rgb_from_hex("#1e1a26"), puddle * 0.35)
-    rough = rough * (1.0 - puddle * 0.80) + 0.12 * (puddle * 0.80)
-    height = height * (1.0 - puddle * 0.75) + 0.36 * (puddle * 0.75)
+    albedo = lerp_rgb(albedo, rgb_from_hex("#15121c"), puddle * 0.42)
+    rough = rough * (1.0 - puddle * 0.86) + 0.08 * (puddle * 0.86)
+    height = height * (1.0 - puddle * 0.78) + 0.36 * (puddle * 0.78)
 
-    # Cast-iron manhole covers at (2.8, 3.0) and (5.3, 3.0)
+    # Cast-iron manhole covers at (2.65, 3.0) and (5.35, 3.0)
     for mx, my in ((2.65, 3.0), (5.35, 3.0)):
         dm = np.sqrt((gx_f - mx) ** 2 + (gy_f - my) ** 2)
         mc = np.clip((0.26 - dm) / 0.02, 0.0, 1.0)
         m_ring = np.exp(-((dm - 0.23) ** 2) / 0.0005)
-        albedo = lerp_rgb(albedo, rgb_from_hex("#494f59"), mc * 0.82)
-        albedo = lerp_rgb(albedo, rgb_from_hex("#767e8c"), m_ring * 0.65)
+        albedo = lerp_rgb(albedo, rgb_from_hex("#3a3e46"), mc * 0.86)
+        albedo = lerp_rgb(albedo, rgb_from_hex("#646a76"), m_ring * 0.65)
         height = height * (1.0 - mc) + (0.48 + m_ring * 0.08) * mc
-        rough = rough * (1.0 - mc) + 0.42 * mc
+        rough = rough * (1.0 - mc) + 0.40 * mc
 
-    # Warm golden-amber streetlamp light pools on West flank + chimney center lantern + cozy pink bodega glow on East!
+    # Warm golden-amber streetlamp light pools (tight & moody — NOT washing out the whole alley!)
     emissive = np.zeros((img_h, img_w, 3), dtype=np.float32)
-    # West streetlamps at (0.7, 1.5) and (0.7, 4.4) + center chimney lantern (4.5, 3.5)
-    for lx, ly, rad, strength in ((0.85, 1.7, 1.65, 0.52), (0.85, 4.2, 1.50, 0.44), (4.50, 3.50, 1.15, 0.34)):
+    c_amb = rgb_from_hex("#f59e0b")
+    c_gold = rgb_from_hex("#fcd34d")
+    for lx, ly, rad, strength in ((0.85, 1.75, 1.15, 0.42), (0.85, 4.15, 1.10, 0.34), (4.50, 3.45, 0.90, 0.28)):
         d2 = (gx_f - lx) ** 2 + (gy_f - ly) ** 2
         g = np.exp(-d2 / (rad * rad))
-        c_amb = rgb_from_hex("#fbbf24")
-        albedo = np.clip(albedo + c_amb[None, None, :] * (g * (strength + puddle * 0.36))[..., None], 0.0, 1.0)
-        emissive = np.clip(emissive + c_amb[None, None, :] * (g * (strength * 0.48 + puddle * 0.42))[..., None], 0.0, 1.0)
+        albedo = np.clip(albedo + c_amb[None, None, :] * (g * (strength * 0.72 + puddle * 0.45))[..., None], 0.0, 1.0)
+        emissive = np.clip(emissive + c_amb[None, None, :] * (g * (strength * 0.40 + puddle * 0.52))[..., None], 0.0, 1.0)
+    # Signature warm glowing amber puddle mirror on West cobblestones!
+    albedo = lerp_rgb(albedo, c_gold, np.clip(west_pud * 0.78, 0.0, 0.78))
+    emissive = np.clip(emissive + c_amb[None, None, :] * (west_pud * 0.58)[..., None], 0.0, 1.0)
 
-    # Cozy East bodega/pizza pink-magenta neon reflection spill!
-    d2_e = ((gx_f - 7.15) / 1.55) ** 2 + ((gy_f - 1.55) / 1.45) ** 2
+    # Cozy East bodega/deli pink-magenta neon reflection spill!
+    d2_e = ((gx_f - 7.10) / 1.40) ** 2 + ((gy_f - 1.65) / 1.35) ** 2
     g_e = np.exp(-d2_e)
-    c_pink = rgb_from_hex("#f472b6")
-    albedo = np.clip(albedo + c_pink[None, None, :] * (g_e * (0.46 + puddle * 0.38))[..., None], 0.0, 1.0)
-    emissive = np.clip(emissive + c_pink[None, None, :] * (g_e * (0.36 + puddle * 0.42))[..., None], 0.0, 1.0)
+    c_pink = rgb_from_hex("#ec4899")
+    albedo = np.clip(albedo + c_pink[None, None, :] * (g_e * (0.40 + puddle * 0.46))[..., None], 0.0, 1.0)
+    emissive = np.clip(emissive + c_pink[None, None, :] * (g_e * (0.34 + puddle * 0.48))[..., None], 0.0, 1.0)
 
     # Crisp tactical square grid seams
     seam = _grid_seam(fx, fy, 0.011, 0.020)
@@ -201,28 +206,27 @@ def generate_manhattan_textures(out_dir=TEX_DIR, mobile_dir=MOBILE_DIR):
     n_fine = tileable_fbm(img_h, img_w, 84, 100, octaves=3, seed=2203)
     grit = np.random.default_rng(2204).random((img_h, img_w), dtype=np.float32)
 
-    # Classic weathered Midtown asphalt roadway!
-    albedo = lerp_rgb(rgb_from_hex("#3b3f47"), rgb_from_hex("#50555e"), np.clip(n_macro * 0.55 + n_med * 0.45, 0.0, 1.0))
-    albedo *= (0.90 + 0.14 * n_fine + 0.08 * (grit - 0.5))[..., None]
+    # Classic weathered dark-charcoal Midtown NYC asphalt roadway!
+    albedo = lerp_rgb(rgb_from_hex("#2a2e35"), rgb_from_hex("#3e434c"), np.clip(n_macro * 0.55 + n_med * 0.45, 0.0, 1.0))
+    albedo *= (0.88 + 0.16 * n_fine + 0.08 * (grit - 0.5))[..., None]
     height = 0.44 + (n_fine - 0.5) * 0.10 + (grit - 0.5) * 0.05
     rough = 0.80 + (n_med - 0.5) * 0.12
 
-    # 4 Corner Midtown Granite Sidewalks (outside central crossroad x=3..7, y=2..6)
+    # 4 Corner Midtown Weathered Concrete Sidewalks (warm stone patina — NOT sterile chalk white!)
     sw_mask = (((gx_f < 3.0) | (gx_f > 7.0)) & ((gy_f < 2.0) | (gy_f > 6.0))).astype(np.float32)
-    # Also side sidewalks along x=0..2 (y=2..6) & x=8..10 (y=2..6) for brownstone rooftops & newsstands
     elev_mask = make_tile_mask(W, H, PPT, {(1, 3), (1, 4), (8, 3), (8, 4)}, blur_px=1.0)
     side_walk = ((gx_f < 2.15) | (gx_f > 7.85)).astype(np.float32)
     sw_all = np.clip(sw_mask + side_walk, 0.0, 1.0)
-    sh, sm, sid = ashlar_flagstones(img_h, img_w, H * 2, W * 2, warp_amt=0.01, mortar_w=0.032, seed=2205)
-    sw_col = lerp_rgb(rgb_from_hex("#a8a196"), rgb_from_hex("#c7bfb2"), np.clip(sid * 0.45 + n_macro * 0.55, 0.0, 1.0))
-    sw_col *= (0.92 + 0.12 * n_fine)[..., None]
-    sw_col = lerp_rgb(sw_col, rgb_from_hex("#5c564e"), sm * 0.72)
+    sh, sm, sid = ashlar_flagstones(img_h, img_w, H * 2, W * 2, warp_amt=0.012, mortar_w=0.036, seed=2205)
+    sw_col = lerp_rgb(rgb_from_hex("#7b756b"), rgb_from_hex("#9b9487"), np.clip(sid * 0.45 + n_macro * 0.55, 0.0, 1.0))
+    sw_col *= (0.88 + 0.18 * n_fine)[..., None]
+    sw_col = lerp_rgb(sw_col, rgb_from_hex("#454038"), sm * 0.78)
     albedo = lerp_rgb(albedo, sw_col, sw_all * (1.0 - elev_mask))
     height = height * (1.0 - sw_all) + (0.58 + sh * 0.18) * sw_all
-    rough = rough * (1.0 - sw_all) + (0.76 + sm * 0.12) * sw_all
+    rough = rough * (1.0 - sw_all) + (0.78 + sm * 0.12) * sw_all
 
-    # Tar-and-gravel Midtown brownstone rooftops on elevated tiles (1,3..4) & (8,3..4)
-    roof_col = lerp_rgb(rgb_from_hex("#6a584c"), rgb_from_hex("#877365"), np.clip(n_med * 0.6 + n_fine * 0.4, 0.0, 1.0))
+    # Weathered tar-and-gravel Midtown brownstone rooftops on elevated tiles (1,3..4) & (8,3..4)
+    roof_col = lerp_rgb(rgb_from_hex("#4e423b"), rgb_from_hex("#695a50"), np.clip(n_med * 0.6 + n_fine * 0.4, 0.0, 1.0))
     albedo = lerp_rgb(albedo, roof_col, elev_mask)
 
     # Crisp NYC Double-Yellow Centerlines (vertical x=5.0 outside intersection & horizontal y=4.0 outside intersection)
@@ -282,46 +286,56 @@ def generate_helicarrier_textures(out_dir=TEX_DIR, mobile_dir=MOBILE_DIR):
     brush = directional_brushed_noise(img_h, img_w, horiz=True, seed=2303)
     grit = np.random.default_rng(2304).random((img_h, img_w), dtype=np.float32)
 
-    # Dark weathered naval-steel flight deck plating
-    albedo = lerp_rgb(rgb_from_hex("#353e4a"), rgb_from_hex("#4e5968"), np.clip(n_macro * 0.5 + brush * 0.5, 0.0, 1.0))
-    albedo *= (0.90 + 0.14 * n_med + 0.06 * (grit - 0.5))[..., None]
-    height = 0.48 + (brush - 0.5) * 0.12
-    rough = 0.56 + (n_med - 0.5) * 0.16
+    # Dark gritty weathered battleship-steel flight deck plating (matching concept art contrast!)
+    albedo = lerp_rgb(rgb_from_hex("#232932"), rgb_from_hex("#38414e"), np.clip(n_macro * 0.48 + brush * 0.52, 0.0, 1.0))
+    albedo *= (0.88 + 0.18 * n_med + 0.07 * (grit - 0.5))[..., None]
+    # Subtle warm rust/soot grime near panel edges
+    grime = np.clip((0.42 - n_macro) * 2.2, 0.0, 0.30)
+    albedo = lerp_rgb(albedo, rgb_from_hex("#332c28"), grime)
+    height = 0.48 + (brush - 0.5) * 0.14
+    rough = 0.54 + (n_med - 0.5) * 0.18
 
-    # White & electric-cyan flight runway lanes running North-South (x=2.2..9.8)
-    edge_l = np.clip((0.06 - np.abs(gx_f - 2.25)) / 0.015, 0.0, 1.0)
-    edge_r = np.clip((0.06 - np.abs(gx_f - 9.75)) / 0.015, 0.0, 1.0)
+    # Bold weathered white carrier runway lanes + subtle angled deck hash marks
+    edge_l = np.clip((0.07 - np.abs(gx_f - 2.35)) / 0.015, 0.0, 1.0)
+    edge_r = np.clip((0.07 - np.abs(gx_f - 9.65)) / 0.015, 0.0, 1.0)
+    edge_l2 = np.clip((0.04 - np.abs(gx_f - 2.62)) / 0.012, 0.0, 1.0)
+    edge_r2 = np.clip((0.04 - np.abs(gx_f - 9.38)) / 0.012, 0.0, 1.0)
     dash_c = ((gy_f * 1.5) % 1.0 < 0.55).astype(np.float32)
     lane_l = np.clip((0.045 - np.abs(gx_f - 4.0)) / 0.014, 0.0, 1.0) * dash_c
     lane_r = np.clip((0.045 - np.abs(gx_f - 8.0)) / 0.014, 0.0, 1.0) * dash_c
-    albedo = lerp_rgb(albedo, rgb_from_hex("#d8e6f2"), np.clip(edge_l + edge_r + lane_l + lane_r, 0.0, 1.0) * 0.78)
+    albedo = lerp_rgb(albedo, rgb_from_hex("#cfdce8"), np.clip(edge_l + edge_r + edge_l2 + edge_r2 + lane_l + lane_r, 0.0, 1.0) * (0.72 + 0.16 * n_med))
 
-    # Yellow-and-black diagonal hazard safety borders along N/S flight-deck lips (y < 0.35 or y > 7.65)
-    hz_zone = ((gy_f < 0.30) | (gy_f > H - 0.30)).astype(np.float32)
-    diag = (((gx_f + gy_f) * 2.8) % 1.0 < 0.50).astype(np.float32)
-    albedo = lerp_rgb(albedo, lerp_rgb(rgb_from_hex("#1e232a"), rgb_from_hex("#eab308"), diag), hz_zone * 0.85)
+    # Yellow-and-black diagonal hazard safety borders along N/S flight-deck lips (y < 0.28 or y > 7.72)
+    hz_zone = ((gy_f < 0.28) | (gy_f > H - 0.28)).astype(np.float32)
+    diag = (((gx_f + gy_f) * 3.0) % 1.0 < 0.50).astype(np.float32)
+    albedo = lerp_rgb(albedo, lerp_rgb(rgb_from_hex("#15191f"), rgb_from_hex("#dca414"), diag), hz_zone * 0.90)
 
-    # Perforated steel grating on elevated command bridges (0,3..4),(1,3),(10,4),(11,3..4)
+    # Perforated dark steel grating on elevated command bridges (0,3..4),(1,3),(10,4),(11,3..4)
     elev_m = make_tile_mask(W, H, PPT, {(0, 3), (0, 4), (1, 3), (10, 4), (11, 3), (11, 4)}, blur_px=1.5)
     gu, gv = (gx_f * 8.0) % 1.0, (gy_f * 8.0) % 1.0
-    hole = ((gu > 0.22) & (gu < 0.78) & (gv > 0.22) & (gv < 0.78)).astype(np.float32)
-    g_col = lerp_rgb(rgb_from_hex("#647080"), rgb_from_hex("#222831"), hole * 0.76)
-    albedo = lerp_rgb(albedo, g_col, elev_m * 0.90)
+    hole = ((gu > 0.24) & (gu < 0.76) & (gv > 0.24) & (gv < 0.76)).astype(np.float32)
+    g_col = lerp_rgb(rgb_from_hex("#4b5665"), rgb_from_hex("#161b22"), hole * 0.80)
+    albedo = lerp_rgb(albedo, g_col, elev_m * 0.92)
     height = height * (1.0 - elev_m) + (0.60 - hole * 0.30) * elev_m
 
-    # Glowing Cyan S.H.I.E.L.D. Emblem inlaid at center deck (6.0, 4.0)
+    # Iconic Glowing Cyan S.H.I.E.L.D. Shield-Crest & Eagle Wings inlaid at center deck (6.0, 4.0)!
     emissive = np.zeros((img_h, img_w, 3), dtype=np.float32)
     dx, dy = gx_f - 6.0, gy_f - 4.0
-    d = np.sqrt(dx * dx + dy * dy)
-    ang = np.arctan2(dy, dx)
-    r_out = np.exp(-((d - 1.15) ** 2) / 0.004)
-    r_in = np.exp(-((d - 0.88) ** 2) / 0.003)
-    # Stylized eagle wing chevrons inside emblem
-    wings = ((np.abs(dy) < 0.55) & (d < 0.85) & (np.abs(np.sin(ang * 4.0)) > 0.35)).astype(np.float32) * np.clip((0.85 - d) / 0.25, 0.0, 1.0)
-    emb = np.clip(r_out + r_in * 0.9 + wings * 0.45, 0.0, 1.0)
-    c_cyan = rgb_from_hex("#38bdf8")
-    albedo = lerp_rgb(albedo, rgb_from_hex("#bae6fd"), emb * 0.85)
-    emissive = np.clip(emissive + c_cyan[None, None, :] * (emb * 0.92)[..., None], 0.0, 1.0)
+    # Shield outline SDF: wide top shoulders (dy < 0) tapering to bottom V-point (dy > 0)
+    sh_w = np.where(dy < 0.0, 0.95 - 0.08 * np.abs(dy), np.maximum(0.02, 0.95 - 0.86 * dy))
+    in_shield = ((np.abs(dx) < sh_w) & (dy > -0.78) & (dy < 1.05)).astype(np.float32)
+    in_inner = ((np.abs(dx) < sh_w - 0.12) & (dy > -0.66) & (dy < 0.88)).astype(np.float32)
+    sh_border = np.clip(in_shield - in_inner, 0.0, 1.0)
+    # Stylized eagle wing chevrons & central body inside shield!
+    eagle_body = ((np.abs(dx) < 0.16) & (dy > -0.45) & (dy < 0.62)).astype(np.float32)
+    eagle_w1 = ((np.abs(dx) < 0.78) & (np.abs(dy + 0.28 - np.abs(dx) * 0.22) < 0.095)).astype(np.float32) * in_inner
+    eagle_w2 = ((np.abs(dx) < 0.64) & (np.abs(dy + 0.04 - np.abs(dx) * 0.26) < 0.085)).astype(np.float32) * in_inner
+    eagle_w3 = ((np.abs(dx) < 0.48) & (np.abs(dy - 0.18 - np.abs(dx) * 0.28) < 0.075)).astype(np.float32) * in_inner
+    emb = np.clip(sh_border + (eagle_body + eagle_w1 + eagle_w2 + eagle_w3) * 0.92, 0.0, 1.0)
+    c_cyan = rgb_from_hex("#22d3ee")
+    albedo = lerp_rgb(albedo, rgb_from_hex("#172d3d"), in_shield * 0.65)
+    albedo = lerp_rgb(albedo, rgb_from_hex("#cffafe"), emb * 0.92)
+    emissive = np.clip(emissive + c_cyan[None, None, :] * (emb * 0.95 + in_shield * 0.18)[..., None], 0.0, 1.0)
 
     # Warm amber runway deck lights along x=2.5 and x=9.5
     for ly in (1.0, 3.0, 5.0, 7.0):
@@ -364,15 +378,15 @@ def generate_latveria_textures(out_dir=TEX_DIR, mobile_dir=MOBILE_DIR):
     n_fine = tileable_fbm(img_h, img_w, 72, 86, octaves=3, seed=2403)
     grit = np.random.default_rng(2404).random((img_h, img_w), dtype=np.float32)
 
-    # Weathered gothic dark-slate castle flagstones with subtle moss-green crevices
-    bh, mort, bhash = ashlar_flagstones(img_h, img_w, H * 2, W * 2, warp_amt=0.04, mortar_w=0.048, seed=2405)
-    albedo = lerp_rgb(rgb_from_hex("#313842"), rgb_from_hex("#4f5864"), np.clip(bhash * 0.58 + n_macro * 0.42, 0.0, 1.0))
-    moss = np.clip((n_med * 0.7 + mort * 0.6 - 0.62) * 2.2, 0.0, 0.42)
-    albedo = lerp_rgb(albedo, rgb_from_hex("#2d4739"), moss)
-    albedo *= (0.88 + 0.18 * n_fine + 0.07 * (grit - 0.5))[..., None]
-    albedo = lerp_rgb(albedo, rgb_from_hex("#14191e"), mort * 0.80)
-    height = 0.40 + bh * 0.42 + (n_fine - 0.5) * 0.10
-    rough = 0.78 + mort * 0.14 - bhash * 0.08
+    # Deep weathered gothic dark-slate castle flagstones with dark moss-green crevices!
+    bh, mort, bhash = ashlar_flagstones(img_h, img_w, H * 2, W * 2, warp_amt=0.04, mortar_w=0.052, seed=2405)
+    albedo = lerp_rgb(rgb_from_hex("#222830"), rgb_from_hex("#3c444f"), np.clip(bhash * 0.58 + n_macro * 0.42, 0.0, 1.0))
+    moss = np.clip((n_med * 0.7 + mort * 0.65 - 0.60) * 2.2, 0.0, 0.46)
+    albedo = lerp_rgb(albedo, rgb_from_hex("#1e392b"), moss)
+    albedo *= (0.86 + 0.20 * n_fine + 0.07 * (grit - 0.5))[..., None]
+    albedo = lerp_rgb(albedo, rgb_from_hex("#0d1116"), mort * 0.88)
+    height = 0.40 + bh * 0.44 + (n_fine - 0.5) * 0.10
+    rough = 0.80 + mort * 0.14 - bhash * 0.08
 
     # Iconic Glowing Emerald & Antique-Gold 8-Pointed Latverian Arcane Seal centered at (6.0, 5.0)!
     emissive = np.zeros((img_h, img_w, 3), dtype=np.float32)
@@ -436,21 +450,21 @@ def generate_nexus_textures(out_dir=TEX_DIR, mobile_dir=MOBILE_DIR):
     n_med = tileable_fbm(img_h, img_w, 22, 28, octaves=4, seed=2502)
     grain = directional_brushed_noise(img_h, img_w, horiz=True, seed=2503)
 
-    # Rich warm candlelit mahogany parquet wood base
-    planks = ((gy_f * 4.0) % 1.0 < 0.05).astype(np.float32)
-    albedo = lerp_rgb(rgb_from_hex("#4c2e1d"), rgb_from_hex("#73482d"), np.clip(grain * 0.65 + n_macro * 0.35, 0.0, 1.0))
-    albedo = lerp_rgb(albedo, rgb_from_hex("#2b190f"), planks * 0.65)
+    # Rich warm candlelit mahogany herringbone parquet wood base
+    planks = ((gy_f * 4.0) % 1.0 < 0.055).astype(np.float32)
+    albedo = lerp_rgb(rgb_from_hex("#3a2012"), rgb_from_hex("#5f3720"), np.clip(grain * 0.65 + n_macro * 0.35, 0.0, 1.0))
+    albedo = lerp_rgb(albedo, rgb_from_hex("#1e1008"), planks * 0.72)
     height = 0.48 - planks * 0.10 + (grain - 0.5) * 0.08
-    rough = 0.48 + (n_med - 0.5) * 0.14
+    rough = 0.46 + (n_med - 0.5) * 0.14
 
-    # Alternating Cream & Veined Obsidian Checkerboard Marble border around outer 2-tile walkway!
+    # Alternating Aged-Cream & Veined Obsidian Checkerboard Marble border around outer walkway!
     border_m = ((gx_f < 3.0) | (gx_f > W - 3.0) | (gy_f < 2.0) | (gy_f > H - 2.0)).astype(np.float32)
     elev_flank = make_tile_mask(W, H, PPT, {(2, 3), (2, 4), (2, 5), (11, 4), (11, 5), (11, 6)}, blur_px=1.0)
     elev_mid = make_tile_mask(W, H, PPT, {(6, 4), (7, 5)}, blur_px=1.0)
     checker = ((np.floor(gx_f).astype(np.int32) + np.floor(gy_f).astype(np.int32)) % 2).astype(np.float32)
     vein = np.clip(1.0 - np.abs(n_med - 0.5) * 14.0, 0.0, 1.0)
-    cream = lerp_rgb(rgb_from_hex("#dfd6c2"), rgb_from_hex("#b5a78f"), vein * 0.55)
-    obsid = lerp_rgb(rgb_from_hex("#1e222b"), rgb_from_hex("#5a606e"), vein * 0.40)
+    cream = lerp_rgb(rgb_from_hex("#c7baa3"), rgb_from_hex("#998b74"), vein * 0.58)
+    obsid = lerp_rgb(rgb_from_hex("#171a22"), rgb_from_hex("#4d5361"), vein * 0.42)
     marble = lerp_rgb(obsid, cream, checker)
     albedo = lerp_rgb(albedo, marble, border_m * (1.0 - elev_flank))
     albedo = lerp_rgb(albedo, cream, elev_mid * 0.92)
@@ -517,57 +531,57 @@ def generate_stark_textures(out_dir=TEX_DIR, mobile_dir=MOBILE_DIR):
     n_med = tileable_fbm(img_h, img_w, 28, 36, octaves=4, seed=2602)
     grit = np.random.default_rng(2603).random((img_h, img_w), dtype=np.float32)
 
-    # Sleek sunlit architectural white-granite & pale-slate corporate pavers
-    albedo = lerp_rgb(rgb_from_hex("#bcc4ce"), rgb_from_hex("#d8dfe6"), np.clip(n_macro * 0.6 + n_med * 0.4, 0.0, 1.0))
-    albedo *= (0.94 + 0.08 * (grit - 0.5))[..., None]
-    height = 0.52 + (n_med - 0.5) * 0.06
-    rough = 0.42 + (n_med - 0.5) * 0.12
+    # Architectural medium silver-grey granite pavers (crisp contrast against vivid cyan LED lines — NEVER washed white!)
+    albedo = lerp_rgb(rgb_from_hex("#7f8892"), rgb_from_hex("#9ca5b0"), np.clip(n_macro * 0.58 + n_med * 0.42, 0.0, 1.0))
+    albedo *= (0.91 + 0.12 * (grit - 0.5))[..., None]
+    height = 0.52 + (n_med - 0.5) * 0.07
+    rough = 0.46 + (n_med - 0.5) * 0.12
 
-    # Dark brushed-titanium helipad decks on elevated flanks (1,4..7)+(2,5) & (14,4..7)+(13,6)
+    # Dark charcoal-titanium elevated helipad decks on flanks (1,4..7)+(2,5) & (14,4..7)+(13,6)
     pad_w = make_tile_mask(W, H, PPT, {(1, 4), (1, 5), (1, 6), (1, 7), (2, 5)}, blur_px=1.0)
     pad_e = make_tile_mask(W, H, PPT, {(14, 4), (14, 5), (14, 6), (14, 7), (13, 6)}, blur_px=1.0)
     pads = np.clip(pad_w + pad_e, 0.0, 1.0)
-    albedo = lerp_rgb(albedo, rgb_from_hex("#46505e"), pads * 0.90)
-    rough = rough * (1.0 - pads) + 0.48 * pads
+    albedo = lerp_rgb(albedo, rgb_from_hex("#2a313c"), pads * 0.94)
+    rough = rough * (1.0 - pads) + 0.44 * pads
 
-    # Glowing Cyan Fiber-Optic Plaza Grid Lines + Central 2x2 Arc Reactor Terrace Mandala!
+    # Glowing Electric-Cyan Fiber-Optic Plaza Grid Lines + Central 2x2 Arc Reactor Terrace Mandala!
     emissive = np.zeros((img_h, img_w, 3), dtype=np.float32)
-    c_cyan = rgb_from_hex("#38bdf8")
-    c_ice = rgb_from_hex("#e0f2fe")
+    c_cyan = rgb_from_hex("#06b6d4")
+    c_ice = rgb_from_hex("#cffafe")
 
-    # Crisp dark paver seams + glowing cyan fiber-optic lines along every 2nd tile line!
-    seam = _grid_seam(fx, fy, 0.010, 0.018)
-    albedo = lerp_rgb(albedo, rgb_from_hex("#5a6573"), seam * 0.55)
+    # Crisp dark paver seams + vivid glowing electric-cyan fiber-optic lines along every 2nd tile line!
+    seam = _grid_seam(fx, fy, 0.011, 0.018)
+    albedo = lerp_rgb(albedo, rgb_from_hex("#3f4854"), seam * 0.65)
     height -= seam * 0.16
 
     fx2 = (gx_f * 0.5) % 1.0
     fy2 = (gy_f * 0.5) % 1.0
-    cyber_line = np.clip(_grid_seam(fx2, fy2, 0.004, 0.012), 0.0, 1.0) * (1.0 - pads)
-    albedo = lerp_rgb(albedo, c_ice, cyber_line * 0.72)
-    emissive = np.clip(emissive + c_cyan[None, None, :] * (cyber_line * 0.65)[..., None], 0.0, 1.0)
+    cyber_line = np.clip(_grid_seam(fx2, fy2, 0.008, 0.016), 0.0, 1.0) * (1.0 - pads)
+    albedo = lerp_rgb(albedo, c_ice, cyber_line * 0.85)
+    emissive = np.clip(emissive + c_cyan[None, None, :] * (cyber_line * 0.95)[..., None], 0.0, 1.0)
 
     # Central glowing Arc Reactor Mandala centered at (8.0, 6.0) on central 2x2 elevated terrace!
     dx, dy = gx_f - 8.0, gy_f - 6.0
     d = np.sqrt(dx * dx + dy * dy)
     ang = np.arctan2(dy, dx)
     arc_core = np.clip((0.46 - d) / 0.06, 0.0, 1.0)
-    arc_ring = np.exp(-((d - 0.80) ** 2) / 0.004)
-    arc_seg = ((d > 0.52) & (d < 0.76) & (np.abs(np.sin(ang * 5.0)) > 0.25)).astype(np.float32)
-    arc_glow = np.clip(arc_core + arc_ring + arc_seg * 0.85, 0.0, 1.0)
-    albedo = lerp_rgb(albedo, rgb_from_hex("#283444"), np.clip((0.92 - d) / 0.04, 0.0, 1.0) * 0.75)
-    albedo = lerp_rgb(albedo, c_ice, arc_glow * 0.95)
+    arc_ring = np.exp(-((d - 0.82) ** 2) / 0.004)
+    arc_seg = ((d > 0.52) & (d < 0.78) & (np.abs(np.sin(ang * 5.0)) > 0.25)).astype(np.float32)
+    arc_glow = np.clip(arc_core + arc_ring + arc_seg * 0.88, 0.0, 1.0)
+    albedo = lerp_rgb(albedo, rgb_from_hex("#1e2836"), np.clip((0.95 - d) / 0.04, 0.0, 1.0) * 0.88)
+    albedo = lerp_rgb(albedo, c_ice, arc_glow * 0.96)
     emissive = np.clip(emissive + c_cyan[None, None, :] * (arc_glow * 1.15)[..., None], 0.0, 1.0)
 
     # Crisp Helipad "H" & Glowing Landing Circles on West (1.5, 5.5) and East (14.5, 6.0)
     for hx, hy in ((1.5, 5.5), (14.5, 6.0)):
         dh = np.sqrt((gx_f - hx) ** 2 + (gy_f - hy) ** 2)
-        hring = np.exp(-((dh - 0.62) ** 2) / 0.0025) * pads
-        h_l = _draw_segment_mask(gx_f, gy_f, hx - 0.22, hy - 0.28, hx - 0.22, hy + 0.28, 0.055) * pads
-        h_r = _draw_segment_mask(gx_f, gy_f, hx + 0.22, hy - 0.28, hx + 0.22, hy + 0.28, 0.055) * pads
-        h_m = _draw_segment_mask(gx_f, gy_f, hx - 0.22, hy, hx + 0.22, hy, 0.055) * pads
+        hring = np.exp(-((dh - 0.64) ** 2) / 0.003) * pads
+        h_l = _draw_segment_mask(gx_f, gy_f, hx - 0.22, hy - 0.28, hx - 0.22, hy + 0.28, 0.060) * pads
+        h_r = _draw_segment_mask(gx_f, gy_f, hx + 0.22, hy - 0.28, hx + 0.22, hy + 0.28, 0.060) * pads
+        h_m = _draw_segment_mask(gx_f, gy_f, hx - 0.22, hy, hx + 0.22, hy, 0.060) * pads
         hm = np.clip(hring + h_l + h_r + h_m, 0.0, 1.0)
-        albedo = lerp_rgb(albedo, c_ice, hm * 0.92)
-        emissive = np.clip(emissive + c_cyan[None, None, :] * (hm * 0.85)[..., None], 0.0, 1.0)
+        albedo = lerp_rgb(albedo, c_ice, hm * 0.95)
+        emissive = np.clip(emissive + c_cyan[None, None, :] * (hm * 0.92)[..., None], 0.0, 1.0)
 
     save_rgb_jpg(albedo, os.path.join(out_dir, "stark_board_albedo.jpg"), 91)
     save_normal_png(height_to_normal(height, 2.6), os.path.join(out_dir, "stark_board_normal.png"))
@@ -596,51 +610,49 @@ def generate_asgard_textures(out_dir=TEX_DIR, mobile_dir=MOBILE_DIR):
     n_med = tileable_fbm(img_h, img_w, 18, 28, octaves=4, seed=2702)
     _, cv_e, cv_id = voronoi_periodic(img_h, img_w, 24, 36, jitter=0.80, seed=2703)
 
-    # Luminous prismatic iridescent Rainbow Bridge bands running East-West!
-    # Smoothly blends soft pastel-gemstone prism bands (Amber -> Gold -> Turquoise -> Sapphire -> Violet -> Rose)
-    v_band = (gy_f / H) * 1.15 + (n_macro - 0.5) * 0.28 + (n_med - 0.5) * 0.08
-    r_ch = 0.58 + 0.34 * np.cos(2.0 * math.pi * (v_band + 0.00))
-    g_ch = 0.58 + 0.34 * np.cos(2.0 * math.pi * (v_band + 0.33))
-    b_ch = 0.62 + 0.34 * np.cos(2.0 * math.pi * (v_band + 0.67))
+    # Rich saturated luminous Rainbow Crystal Bridge bands flowing dramatically along X/Y!
+    v_band = (gy_f / H) * 1.35 + (gx_f / W) * 0.35 + (n_macro - 0.5) * 0.34 + (n_med - 0.5) * 0.10
+    r_ch = np.clip(0.50 + 0.46 * np.cos(2.0 * math.pi * (v_band + 0.00)), 0.08, 0.98)
+    g_ch = np.clip(0.50 + 0.46 * np.cos(2.0 * math.pi * (v_band + 0.33)), 0.08, 0.98)
+    b_ch = np.clip(0.54 + 0.44 * np.cos(2.0 * math.pi * (v_band + 0.67)), 0.10, 0.98)
     rainbow = np.stack([r_ch, g_ch, b_ch], axis=-1).astype(np.float32)
 
-    # Blend iridescent rainbow over pale pearlescent crystalline marble facets!
-    pearl = lerp_rgb(rgb_from_hex("#e4e2ec"), rgb_from_hex("#f7f4ec"), cv_id)
-    albedo = lerp_rgb(pearl, rainbow, np.clip(0.56 + 0.24 * n_med, 0.0, 0.82))
-    # Subtle crystalline facet sparkle lines
-    facet = np.clip((0.06 - cv_e) / 0.06, 0.0, 1.0)
-    albedo = lerp_rgb(albedo, rgb_from_hex("#fffbeb"), facet * 0.30)
+    # Rich faceted crystalline glass depth (NOT washed-out chalk white!)
+    pearl = lerp_rgb(rgb_from_hex("#8a8aa8"), rgb_from_hex("#c8c0d4"), cv_id)
+    albedo = lerp_rgb(pearl, rainbow, np.clip(0.76 + 0.20 * n_med, 0.0, 0.94))
+    facet = np.clip((0.055 - cv_e) / 0.055, 0.0, 1.0)
+    albedo = lerp_rgb(albedo, rgb_from_hex("#fff4cf"), facet * 0.32)
 
-    height = 0.50 + cv_id * 0.14 - facet * 0.08
-    rough = 0.26 + (n_med - 0.5) * 0.12
+    height = 0.50 + cv_id * 0.16 - facet * 0.08
+    rough = 0.22 + (n_med - 0.5) * 0.10
 
-    # Elevated gilded white-marble gate bastions & overpass platforms
+    # Elevated veined warm cream-marble gate bastions & overpass platforms
     elev_set = {
         (2, 3), (2, 4), (15, 3), (15, 4), (2, 7), (2, 8), (15, 7), (15, 8),
         (6, 5), (6, 6), (11, 5), (11, 6), (0, 5), (0, 6), (17, 5), (17, 6),
     }
     elev_m = make_tile_mask(W, H, PPT, elev_set, blur_px=1.0)
-    marble_elev = lerp_rgb(rgb_from_hex("#e7dfd1"), rgb_from_hex("#f5efe2"), n_med)
-    albedo = lerp_rgb(albedo, marble_elev, elev_m * 0.88)
+    marble_elev = lerp_rgb(rgb_from_hex("#bfb29b"), rgb_from_hex("#dcd1bc"), n_med)
+    albedo = lerp_rgb(albedo, marble_elev, elev_m * 0.92)
 
-    # Ornate inlaid Asgardian Gold Nordic Square-Grid Lines!
-    seam = _grid_seam(fx, fy, 0.014, 0.022)
-    albedo = lerp_rgb(albedo, rgb_from_hex("#d4a030"), seam * 0.85)
+    # Ornate inlaid Antique-Gold Nordic Square-Grid Lines!
+    seam = _grid_seam(fx, fy, 0.015, 0.022)
+    albedo = lerp_rgb(albedo, rgb_from_hex("#b58220"), seam * 0.88)
     height -= seam * 0.16
 
-    # Soft prismatic emissive luminescence across the Rainbow Bridge floor
-    emissive = rainbow * ((1.0 - elev_m) * 0.24)[..., None]
+    # Rich saturated prismatic crystal luminescence across the Rainbow Bridge floor
+    emissive = rainbow * ((1.0 - elev_m) * 0.34)[..., None]
 
     save_rgb_jpg(albedo, os.path.join(out_dir, "asgard_board_albedo.jpg"), 91)
-    save_normal_png(height_to_normal(height, 2.5), os.path.join(out_dir, "asgard_board_normal.png"))
+    save_normal_png(height_to_normal(height, 2.6), os.path.join(out_dir, "asgard_board_normal.png"))
     save_gray_jpg(rough, os.path.join(out_dir, "asgard_board_rough.jpg"), 88)
     save_rgb_jpg(emissive, os.path.join(out_dir, "asgard_board_emissive.jpg"), 88)
-    _save_mob(albedo, emissive, os.path.join(mobile_dir, "diorama_asgard_mob.jpg"), W, H, gain=0.65)
+    _save_mob(albedo, emissive, os.path.join(mobile_dir, "diorama_asgard_mob.jpg"), W, H, gain=0.72)
 
-    # 512px Starry Cosmic Nebula Resin Texture (`asgard_space_*`) for the outer Bifrost void ledges!
-    sp = _starfield_nebula(512, 512, seed=2750, col_bg="#070718", col_neb1="#2e1966", col_neb2="#174475", col_neb3="#6b256f")
-    save_rgb_jpg(sp, os.path.join(out_dir, "asgard_space_albedo.jpg"), 90)
-    save_rgb_jpg(np.clip(sp * 0.72, 0.0, 1.0), os.path.join(out_dir, "asgard_space_emissive.jpg"), 88)
+    # 512px Deep Glossy Cosmic Nebula Resin Texture (`asgard_space_*`) for the outer Bifrost void ledges!
+    sp = _starfield_nebula(512, 512, seed=2750, col_bg="#050412", col_neb1="#281462", col_neb2="#103d78", col_neb3="#6b1d68")
+    save_rgb_jpg(sp, os.path.join(out_dir, "asgard_space_albedo.jpg"), 91)
+    save_rgb_jpg(np.clip(sp * 0.85, 0.0, 1.0), os.path.join(out_dir, "asgard_space_emissive.jpg"), 89)
 
     # 512px Seamless Gilded Asgardian Marble Wall Suite (`asgard_wall_*`)
     ws = 512
@@ -664,20 +676,20 @@ def generate_wakanda_textures(out_dir=TEX_DIR, mobile_dir=MOBILE_DIR):
     n_fine = tileable_fbm(img_h, img_w, 80, 110, octaves=3, seed=2803)
     grit = np.random.default_rng(2804).random((img_h, img_w), dtype=np.float32)
 
-    # Sunlit warm ochre-sandstone Wakandan citadel paving
-    bh, mort, bhash = ashlar_flagstones(img_h, img_w, H * 2, W * 2, warp_amt=0.025, mortar_w=0.04, seed=2805)
-    albedo = lerp_rgb(rgb_from_hex("#c99b68"), rgb_from_hex("#e4be8e"), np.clip(bhash * 0.55 + n_macro * 0.45, 0.0, 1.0))
-    albedo *= (0.90 + 0.14 * n_fine + 0.07 * (grit - 0.5))[..., None]
-    albedo = lerp_rgb(albedo, rgb_from_hex("#6d4e31"), mort * 0.72)
-    height = 0.44 + bh * 0.34 + (n_fine - 0.5) * 0.08
-    rough = 0.76 + mort * 0.14 - bhash * 0.06
+    # Rich sunlit warm golden-ochre African sandstone Wakandan citadel paving (matching concept art!)
+    bh, mort, bhash = ashlar_flagstones(img_h, img_w, H * 2, W * 2, warp_amt=0.028, mortar_w=0.044, seed=2805)
+    albedo = lerp_rgb(rgb_from_hex("#9b7146"), rgb_from_hex("#bf9260"), np.clip(bhash * 0.55 + n_macro * 0.45, 0.0, 1.0))
+    albedo *= (0.88 + 0.18 * n_fine + 0.08 * (grit - 0.5))[..., None]
+    albedo = lerp_rgb(albedo, rgb_from_hex("#4d341f"), mort * 0.80)
+    height = 0.44 + bh * 0.36 + (n_fine - 0.5) * 0.08
+    rough = 0.78 + mort * 0.14 - bhash * 0.06
 
-    # Dark basalt royal cross-avenues leading to the central Warrior's Mesa (x=9..11 and y=6..8)
+    # Dark charcoal-obsidian royal cross-avenues leading to the central Warrior's Mesa (x=9..11 and y=6..8)
     ave_ns = ((gx_f > 9.05) & (gx_f < 10.95) & (gy_f > 0.8) & (gy_f < H - 0.8)).astype(np.float32)
     ave_ew = ((gy_f > 6.05) & (gy_f < 7.95) & (gx_f > 2.0) & (gx_f < W - 2.0)).astype(np.float32)
     ave = np.clip(ave_ns + ave_ew, 0.0, 1.0)
-    basalt = lerp_rgb(rgb_from_hex("#363744"), rgb_from_hex("#4d4e5e"), n_med)
-    albedo = lerp_rgb(albedo, basalt, ave * 0.86)
+    basalt = lerp_rgb(rgb_from_hex("#262730"), rgb_from_hex("#3a3c48"), n_med)
+    albedo = lerp_rgb(albedo, basalt, ave * 0.90)
 
     # Geometric gold border trim & glowing violet Vibranium conduits down the royal avenues!
     emissive = np.zeros((img_h, img_w, 3), dtype=np.float32)
@@ -729,11 +741,13 @@ def generate_danger_textures(out_dir=TEX_DIR, mobile_dir=MOBILE_DIR):
     brush = directional_brushed_noise(img_h, img_w, horiz=True, seed=2902)
     grit = np.random.default_rng(2903).random((img_h, img_w), dtype=np.float32)
 
-    # Brushed titanium-steel modular Danger Room simulator floor
-    albedo = lerp_rgb(rgb_from_hex("#6a7380"), rgb_from_hex("#8b95a3"), np.clip(brush * 0.55 + n_macro * 0.45, 0.0, 1.0))
-    albedo *= (0.93 + 0.08 * (grit - 0.5))[..., None]
-    height = 0.52 + (brush - 0.5) * 0.08
-    rough = 0.44 + (n_macro - 0.5) * 0.14
+    # Gritty weathered dark industrial gunmetal Danger Room simulator floor (NOT pale sterile silver!)
+    albedo = lerp_rgb(rgb_from_hex("#3d444e"), rgb_from_hex("#57606e"), np.clip(brush * 0.50 + n_macro * 0.50, 0.0, 1.0))
+    grime = np.clip((0.44 - n_macro) * 2.1, 0.0, 0.32)
+    albedo = lerp_rgb(albedo, rgb_from_hex("#2d2a28"), grime)
+    albedo *= (0.90 + 0.12 * (grit - 0.5))[..., None]
+    height = 0.52 + (brush - 0.5) * 0.10
+    rough = 0.48 + (n_macro - 0.5) * 0.16 + grime * 0.20
 
     # Iconic Black-and-Yellow Diagonal Hazard Stripes around central platform (10..11, 6..7) & Sentinel pits!
     diag = (((gx_f + gy_f) * 3.0) % 1.0 < 0.50).astype(np.float32)
@@ -802,14 +816,14 @@ def generate_titan_textures(out_dir=TEX_DIR, mobile_dir=MOBILE_DIR):
     _, ve, vid = voronoi_periodic(img_h, img_w, 20, 30, jitter=0.85, seed=3004)
     grit = np.random.default_rng(3005).random((img_h, img_w), dtype=np.float32)
 
-    # Dusty burnt-sienna terracotta alien wasteland sand & cracked alien stone
-    albedo = lerp_rgb(rgb_from_hex("#9c4c2a"), rgb_from_hex("#cc6f3f"), np.clip(n_macro * 0.55 + n_med * 0.45, 0.0, 1.0))
-    albedo *= (0.90 + 0.16 * n_fine + 0.08 * (grit - 0.5))[..., None]
-    height = 0.42 + (n_med - 0.5) * 0.22 + (n_fine - 0.5) * 0.08
-    rough = 0.86 + (n_med - 0.5) * 0.10
+    # Deep moody burnt-terracotta / rusty-red Martian alien desert sand (matching Titan concept art!)
+    albedo = lerp_rgb(rgb_from_hex("#73351d"), rgb_from_hex("#a6532e"), np.clip(n_macro * 0.55 + n_med * 0.45, 0.0, 1.0))
+    albedo *= (0.88 + 0.18 * n_fine + 0.09 * (grit - 0.5))[..., None]
+    height = 0.42 + (n_med - 0.5) * 0.24 + (n_fine - 0.5) * 0.08
+    rough = 0.88 + (n_med - 0.5) * 0.08
 
-    # Cracked dark alien temple stone avenue & ancient circular plaza engravings down center (x=9.5..14.5)
-    plaza_m = np.clip((3.2 - np.abs(gx_f - 12.0)) / 1.4, 0.0, 1.0)
+    # Cracked dark charcoal-brown alien temple stone avenue & ancient circular plaza engravings!
+    plaza_m = np.clip((3.4 - np.abs(gx_f - 12.0)) / 1.4, 0.0, 1.0)
     elev_set = {
         (11, 7), (12, 7), (11, 8), (12, 8), (10, 7), (13, 8), (11, 6), (12, 9),
         (5, 4), (5, 5), (6, 4), (6, 5), (17, 10), (17, 11), (18, 10), (18, 11),
@@ -817,12 +831,12 @@ def generate_titan_textures(out_dir=TEX_DIR, mobile_dir=MOBILE_DIR):
         (1, 6), (1, 7), (1, 8), (1, 9), (22, 6), (22, 7), (22, 8), (22, 9),
     }
     elev_m = make_tile_mask(W, H, PPT, elev_set, blur_px=1.0)
-    stone_m = np.clip(plaza_m * 0.72 + elev_m * 0.92, 0.0, 1.0)
-    bh, mort, bhash = ashlar_flagstones(img_h, img_w, H * 2, W * 2, warp_amt=0.045, mortar_w=0.048, seed=3006)
-    stone_col = lerp_rgb(rgb_from_hex("#544542"), rgb_from_hex("#7a6258"), np.clip(bhash * 0.55 + n_macro * 0.45, 0.0, 1.0))
-    stone_col = lerp_rgb(stone_col, rgb_from_hex("#241b1a"), mort * 0.78)
+    stone_m = np.clip(plaza_m * 0.78 + elev_m * 0.94, 0.0, 1.0)
+    bh, mort, bhash = ashlar_flagstones(img_h, img_w, H * 2, W * 2, warp_amt=0.048, mortar_w=0.052, seed=3006)
+    stone_col = lerp_rgb(rgb_from_hex("#382f2c"), rgb_from_hex("#584942"), np.clip(bhash * 0.55 + n_macro * 0.45, 0.0, 1.0))
+    stone_col = lerp_rgb(stone_col, rgb_from_hex("#191312"), mort * 0.84)
     albedo = lerp_rgb(albedo, stone_col, stone_m)
-    height = height * (1.0 - stone_m) + (0.48 + bh * 0.34) * stone_m
+    height = height * (1.0 - stone_m) + (0.48 + bh * 0.36) * stone_m
 
     # Ancient circular geometric engravings on north/south temple approaches
     for cx, cy in ((12.0, 3.0), (12.0, 13.0)):

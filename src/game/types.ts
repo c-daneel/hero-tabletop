@@ -246,7 +246,7 @@ export interface MapDefinition {
   /** Optional Level-2 elevated summit tiles (elevation = 2, y = 0.90) */
   elevated2?: Array<[number, number]>;
   blocking: Array<[number, number, 'van' | 'pillar']>;
-  hindering: Array<[number, number]>;
+  hindering: Array<[number, number, number?]>;
   /** Optional recessed molten lava / void / abyss / crevasse / canyon chasm tiles (impassable to walkers; Flyers/Leap/Phasing cross over!) */
   lava?: Array<[number, number]>;
   /** Optional custom chasm display label, icon & blueprint tint (defaults to 'Lava Chasm', '🌋', '#f97316') */

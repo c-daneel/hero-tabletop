@@ -489,66 +489,60 @@ def generate_subway_textures(out_dir=TEX_DIR, mobile_dir=MOBILE_DIR):
     W, H, PPT = 18, 8, 96
     img_h, img_w, gx_f, gy_f, fx, fy = tile_grid_coords(W, H, PPT)
 
-    platforms = {
-        (x, y) for x in [2, 3, 4, 13, 14, 15] for y in [1, 2, 5, 6]
-    }
+    # Continuous full-length North (y=0..2) and South (y=5..7) NYC Subway Boarding Platforms!
+    platforms = {(x, y) for x in range(W) for y in (0, 1, 2, 5, 6, 7)}
     tracks = {(x, y) for x in range(W) for y in (3, 4)}
-    vats = {(7, 1), (10, 1)}
 
     n_macro = tileable_fbm(img_h, img_w, 6, 12, octaves=4, seed=1501)
     n_med = tileable_fbm(img_h, img_w, 20, 44, octaves=4, seed=1502)
     n_fine = tileable_fbm(img_h, img_w, 64, 144, octaves=3, seed=1503)
     grit = np.random.default_rng(1504).random((img_h, img_w), dtype=np.float32)
 
-    # Gritty weathered NYC cream-taupe concrete station tiles
-    bh, mort, bhash = ashlar_flagstones(img_h, img_w, H * 2, W * 2, warp_amt=0.032, mortar_w=0.04, seed=1505)
-    c_tile_dk = rgb_from_hex("#877f6d")
-    c_tile_mid = rgb_from_hex("#aba28e")
-    c_tile_lt = rgb_from_hex("#c7beaa")
+    # Gritty weathered stained NYC cream-taupe concrete station flagstones
+    bh, mort, bhash = ashlar_flagstones(img_h, img_w, H * 2, W * 2, warp_amt=0.032, mortar_w=0.042, seed=1505)
+    c_tile_dk = rgb_from_hex("#706959")
+    c_tile_mid = rgb_from_hex("#958d7a")
+    c_tile_lt = rgb_from_hex("#b2aa96")
     albedo = lerp_rgb(c_tile_dk, c_tile_mid, np.clip(bhash * 0.55 + n_macro * 0.45, 0.0, 1.0))
     albedo = lerp_rgb(albedo, c_tile_lt, np.clip((bhash - 0.52) * 1.8, 0.0, 0.65))
-    albedo *= (0.86 + 0.20 * n_fine + 0.08 * (grit - 0.5))[..., None]
-    albedo = lerp_rgb(albedo, rgb_from_hex("#3f3a31"), mort * 0.75)
-    # Grimy concrete wear & dirt patches
-    grime = np.clip((0.40 - n_med) * 2.5, 0.0, 1.0)
-    albedo = lerp_rgb(albedo, rgb_from_hex("#4d483e"), grime * 0.42)
+    albedo *= (0.85 + 0.22 * n_fine + 0.08 * (grit - 0.5))[..., None]
+    albedo = lerp_rgb(albedo, rgb_from_hex("#312d25"), mort * 0.80)
+    # Grimy concrete wear & dirt patches along station platforms
+    grime = np.clip((0.42 - n_med) * 2.5, 0.0, 1.0)
+    albedo = lerp_rgb(albedo, rgb_from_hex("#3f3a31"), grime * 0.46)
     height = 0.40 + bh * 0.42 + (n_fine - 0.5) * 0.08
-    rough = 0.78 + mort * 0.14 - bhash * 0.06
+    rough = 0.80 + mort * 0.14 - bhash * 0.06
 
-    # Iconic bumpy YELLOW NYC tactile platform safety edges facing the tracks (y=2.82..3.00 and y=5.00..5.18)!
+    # Continuous full-length bumpy YELLOW NYC tactile platform safety edges along ALL 18 tiles!
     plat_m = make_tile_mask(W, H, PPT, platforms, blur_px=1.0)
-    tact_edge = plat_m * (((gy_f > 2.80) & (gy_f < 2.98)) | ((gy_f > 5.02) & (gy_f < 5.20))).astype(np.float32)
+    tact_edge = plat_m * (((gy_f > 2.78) & (gy_f < 2.98)) | ((gy_f > 5.02) & (gy_f < 5.22))).astype(np.float32)
     bump_dots = (((gx_f * 16.0) % 1.0 - 0.5) ** 2 + ((gy_f * 16.0) % 1.0 - 0.5) ** 2 < 0.08).astype(np.float32)
-    albedo = lerp_rgb(albedo, rgb_from_hex("#eab308"), tact_edge * (0.72 + 0.22 * bump_dots))
+    albedo = lerp_rgb(albedo, rgb_from_hex("#d9a212"), tact_edge * (0.76 + 0.20 * bump_dots))
     height += tact_edge * bump_dots * 0.14
 
     # Central Sunken Double-Track Railway Ballast, Timber Crossties & Brushed Steel Rails (y in 3..5)!
     trk_m = make_tile_mask(W, H, PPT, tracks, blur_px=1.0)
-    ballast = lerp_rgb(rgb_from_hex("#2a292b"), rgb_from_hex("#575452"), np.clip(n_fine * 0.65 + grit * 0.45, 0.0, 1.0))
-    # Timber sleepers every 0.35 tiles along X
-    tie = ((((gx_f * 3.0) % 1.0) < 0.42) & (((gy_f > 3.12) & (gy_f < 3.88)) | ((gy_f > 4.12) & (gy_f < 4.88)))).astype(np.float32)
-    tie_col = lerp_rgb(rgb_from_hex("#382b22"), rgb_from_hex("#524032"), n_fine)
+    ballast = lerp_rgb(rgb_from_hex("#222123"), rgb_from_hex("#494644"), np.clip(n_fine * 0.65 + grit * 0.45, 0.0, 1.0))
+    tie = ((((gx_f * 3.2) % 1.0) < 0.44) & (((gy_f > 3.12) & (gy_f < 3.88)) | ((gy_f > 4.12) & (gy_f < 4.88)))).astype(np.float32)
+    tie_col = lerp_rgb(rgb_from_hex("#32251c"), rgb_from_hex("#4b392b"), n_fine)
     trk_col = lerp_rgb(ballast, tie_col, tie * 0.90)
-    # 4 Gleaming twin brushed-steel train rails (2 per track!)
     rail = (
-        (np.abs(gy_f - 3.28) < 0.042) | (np.abs(gy_f - 3.72) < 0.042)
-        | (np.abs(gy_f - 4.28) < 0.042) | (np.abs(gy_f - 4.72) < 0.042)
+        (np.abs(gy_f - 3.26) < 0.044) | (np.abs(gy_f - 3.74) < 0.044)
+        | (np.abs(gy_f - 4.26) < 0.044) | (np.abs(gy_f - 4.74) < 0.044)
     ).astype(np.float32)
-    trk_col = lerp_rgb(trk_col, rgb_from_hex("#b8c2cc"), rail * 0.92)
+    trk_col = lerp_rgb(trk_col, rgb_from_hex("#adb8c4"), rail * 0.92)
     albedo = lerp_rgb(albedo, trk_col, trk_m)
-    height = height * (1.0 - trk_m) + (0.28 + grit * 0.14 + tie * 0.18 + rail * 0.32) * trk_m
+    height = height * (1.0 - trk_m) + (0.26 + grit * 0.14 + tie * 0.18 + rail * 0.32) * trk_m
     rough = rough * (1.0 - trk_m) + (0.90 - rail * 0.62) * trk_m
 
-    # Breached Oscorp Bio-Lab Toxic Emerald Serum Spill & Radiant Green Lighting (x=6..11, y=0..2)!
+    # Breached Oscorp Bio-Lab Toxic Emerald Serum Spill radiating out from the North Vault Breach (x=5..12, y=0..2)!
     emissive = np.zeros((img_h, img_w, 3), dtype=np.float32)
-    oscorp_glow = np.exp(-(((gx_f - 9.0) / 3.2) ** 2)) * np.exp(-(((gy_f - 0.6) / 1.8) ** 2))
-    for vx, vy in vats:
-        d = np.sqrt((gx_f - (vx + 0.5)) ** 2 + (gy_f - (vy + 0.5)) ** 2)
-        oscorp_glow += 0.65 * np.exp(-(d ** 2) / 0.55)
+    oscorp_glow = np.exp(-(((gx_f - 8.5) / 3.4) ** 2)) * np.exp(-(((gy_f - 0.35) / 1.55) ** 2))
     oscorp_glow = np.clip(oscorp_glow, 0.0, 1.0)
-    c_oscorp = rgb_from_hex("#22c55e")
-    albedo = np.clip(albedo + c_oscorp[None, None, :] * (oscorp_glow * 0.45)[..., None], 0.0, 1.0)
-    emissive = np.clip(emissive + c_oscorp[None, None, :] * (oscorp_glow * 0.42)[..., None], 0.0, 1.0)
+    c_oscorp = rgb_from_hex("#16a34a")
+    c_bright = rgb_from_hex("#4ade80")
+    albedo = np.clip(albedo + c_bright[None, None, :] * (oscorp_glow * 0.38)[..., None], 0.0, 1.0)
+    emissive = np.clip(emissive + c_oscorp[None, None, :] * (oscorp_glow * 0.45)[..., None], 0.0, 1.0)
 
     # Crisp tactical grid seams
     edge_t = np.minimum(np.minimum(fx, 1.0 - fx), np.minimum(fy, 1.0 - fy))

@@ -318,27 +318,32 @@ export const MAPS: Record<MapId, MapDefinition> = {
     name: 'Midtown Subway & Oscorp Vault',
     sizeLabel: '18×8 • ✦ 3D Diorama',
     sizeTier: 'huge',
-    tagline: 'Full-3D NYC express tunnel — twin staggered subway cars, raised platforms & breached emerald Oscorp lab!',
+    tagline: 'Full-3D NYC express station — continuous raised platforms, sunken double tracks, twin MTA cars & breached Oscorp vault!',
     theme: 'midtown_subway',
     trimColor: '#22c55e',
     dioramaModel: 'diorama_subway',
     width: 18,
     height: 8,
     elevated: [
-      [2, 1], [3, 1], [4, 1], [2, 2], [3, 2], [4, 2],
-      [13, 1], [14, 1], [15, 1], [13, 2], [14, 2], [15, 2],
-      [2, 5], [3, 5], [4, 5], [2, 6], [3, 6], [4, 6],
-      [13, 5], [14, 5], [15, 5], [13, 6], [14, 6], [15, 6],
+      // Continuous full-length North Platform (y=0,1,2) minus blocking columns (4,2),(13,2) & hindering cover
+      [0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [7, 0], [8, 0], [9, 0], [10, 0], [11, 0], [12, 0], [13, 0], [14, 0], [15, 0], [16, 0], [17, 0],
+      [0, 1], [1, 1], [4, 1], [5, 1], [7, 1], [8, 1], [9, 1], [10, 1], [12, 1], [13, 1], [16, 1], [17, 1],
+      [0, 2], [1, 2], [2, 2], [3, 2], [5, 2], [6, 2], [7, 2], [8, 2], [9, 2], [10, 2], [11, 2], [12, 2], [14, 2], [15, 2], [16, 2], [17, 2],
+      // Continuous full-length South Platform (y=5,6,7) minus blocking columns (4,5),(13,5) & hindering cover
+      [0, 5], [1, 5], [2, 5], [3, 5], [5, 5], [6, 5], [7, 5], [8, 5], [9, 5], [10, 5], [11, 5], [12, 5], [14, 5], [15, 5], [16, 5], [17, 5],
+      [0, 6], [1, 6], [3, 6], [4, 6], [6, 6], [7, 6], [10, 6], [11, 6], [13, 6], [14, 6], [16, 6], [17, 6],
+      [0, 7], [1, 7], [2, 7], [3, 7], [4, 7], [5, 7], [6, 7], [7, 7], [8, 7], [9, 7], [10, 7], [11, 7], [12, 7], [13, 7], [14, 7], [15, 7], [16, 7], [17, 7],
     ],
     blocking: [
       [5, 3, 'van'], [6, 3, 'van'], [7, 3, 'van'], [8, 3, 'van'],
       [9, 4, 'van'], [10, 4, 'van'], [11, 4, 'van'], [12, 4, 'van'],
-      [7, 1, 'pillar'], [10, 1, 'pillar'],
+      [4, 2, 'pillar'], [13, 2, 'pillar'], [4, 5, 'pillar'], [13, 5, 'pillar'],
     ],
     hindering: [
-      [3, 3], [14, 4], [6, 2], [11, 2],
-      [6, 5], [11, 5], [1, 4], [16, 3],
-      [8, 6], [9, 6], [4, 0], [13, 0],
+      [2, 1, 1], [3, 1, 1], [14, 1, 1], [15, 1, 1],
+      [6, 1, 1], [11, 1, 1],
+      [2, 6, 1], [5, 6, 1], [8, 6, 1], [9, 6, 1], [12, 6, 1], [15, 6, 1],
+      [2, 3], [15, 4],
     ],
     heroSpawns: [
       { x: 8, y: 7 },
@@ -1051,8 +1056,8 @@ export function createArenaTiles(mapId: MapId = DEFAULT_MAP_ID): TileData[][] {
   for (const [x, y, prop] of map.blocking) {
     setTile(x, y, 'blocking', 1, prop);
   }
-  for (const [x, y] of map.hindering) {
-    setTile(x, y, 'hindering', 0, 'rubble');
+  for (const [x, y, elev] of map.hindering) {
+    setTile(x, y, 'hindering', elev ?? 0, 'rubble');
   }
   for (const [x, y] of map.lava ?? []) {
     setTile(x, y, 'lava', 0, 'lava');
@@ -1086,10 +1091,10 @@ export function getTeamSpawnPositions(
     result.push({ x, y });
   };
 
-  // 1. Curated primary spawns first
+  // 1. Curated primary spawns first (allow elevated platforms like Midtown Subway!)
   const curated = team === 'heroes' ? map.heroSpawns : map.villainSpawns;
   for (const c of curated) {
-    tryPush(c.x, c.y, false);
+    tryPush(c.x, c.y, true);
   }
 
   // 2. Expand symmetrically outward from center across back rows (y = height-1, height-2, ... for heroes; 0, 1, ... for villains)

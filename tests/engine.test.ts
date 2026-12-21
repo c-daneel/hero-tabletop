@@ -359,7 +359,7 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
         const k = `${f.pos.x},${f.pos.y}`;
         expect(seen.has(k)).toBe(false);
         seen.add(k);
-        expect(st.tiles[f.pos.y][f.pos.x].terrain).toBe('clear');
+        expect(['clear', 'elevated']).toContain(st.tiles[f.pos.y][f.pos.x].terrain);
         expect(getReachableTiles(st, f).paths.size).toBeGreaterThan(3);
       }
 

@@ -199,7 +199,7 @@ export class TabletopScene {
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.shadowMap.autoUpdate = false;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.18;
+    this.renderer.toneMappingExposure = 1.08;
     container.appendChild(this.renderer.domElement);
 
     // 1b. Shared GLTF + Draco Web-Worker Loader (up to 4 parallel workers on Desktop for instant squad loading!)
@@ -308,35 +308,35 @@ export class TabletopScene {
   }
 
   private setupLighting(): void {
-    // Soft ambient game-room bounce (balanced to match RoomEnvironment matte diffuse without PMREM overhead on matte pixels!)
-    const hemi = new THREE.HemisphereLight('#e2eeff', '#4b3b30', 1.32);
+    // Balanced warm/cool game-room ambient so shadowed crevices & weathered diorama stone stay rich and grounded
+    const hemi = new THREE.HemisphereLight('#d8e6ff', '#3a2c22', 0.92);
     this.scene.add(hemi);
 
-    // Warm overhead tabletop gaming lamp casting crisp miniature shadows
-    const key = new THREE.DirectionalLight('#fff5e4', 2.35);
+    // Warm overhead tabletop gaming lamp casting razor-crisp 2048x2048 miniature shadows (on-demand only = 0ms steady cost!)
+    const key = new THREE.DirectionalLight('#fff3df', 2.55);
     this.keyLight = key;
     key.position.set(-4.5, 12.5, 5.5);
     key.castShadow = true;
-    key.shadow.mapSize.width = 1024;
-    key.shadow.mapSize.height = 1024;
+    key.shadow.mapSize.width = 2048;
+    key.shadow.mapSize.height = 2048;
     key.shadow.camera.near = 2;
-    key.shadow.camera.far = 36;
-    const d = 11.5;
+    key.shadow.camera.far = 38;
+    const d = 12.5;
     key.shadow.camera.left = -d;
     key.shadow.camera.right = d;
     key.shadow.camera.top = d;
     key.shadow.camera.bottom = -d;
-    key.shadow.bias = -0.0005;
-    key.shadow.normalBias = 0.02;
+    key.shadow.bias = -0.0004;
+    key.shadow.normalBias = 0.018;
     this.scene.add(key);
 
-    // Soft opposite-side studio fill to sculpt facial planes & abdominal musculature cleanly
-    const studioFill = new THREE.DirectionalLight('#c7dcff', 0.92);
+    // Subtle opposite-side studio fill to sculpt facial planes without washing out diorama shadow contrast
+    const studioFill = new THREE.DirectionalLight('#c7dcff', 0.62);
     studioFill.position.set(6.0, 4.2, 7.0);
     this.scene.add(studioFill);
 
-    // Cool comic-book rim backlight to pop painted miniature silhouettes!
-    const rim = new THREE.DirectionalLight('#7dd3fc', 1.25);
+    // Cool comic-book rim backlight to pop painted miniature silhouettes
+    const rim = new THREE.DirectionalLight('#7dd3fc', 0.95);
     rim.position.set(6.5, 7.5, -8.5);
     this.scene.add(rim);
 
@@ -440,7 +440,7 @@ export class TabletopScene {
 
       if (isMetallic || hasCoat || hasPbrMaps) {
         std.envMap = envMap;
-        std.envMapIntensity = isTerrain && !isMetallic ? 0.55 : 0.85;
+        std.envMapIntensity = isTerrain && !isMetallic ? 0.38 : 0.85;
         converted.set(m, std);
         return std;
       }

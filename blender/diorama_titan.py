@@ -1,51 +1,44 @@
 """
 HERO-TABLETOP — Full-3D Sculpted Tabletop Diorama Board:
-TITAN WASTELAND (24x16 Colossal) — High-Resolution PBR Textured Edition (v2 Sculpted)
+TITAN WASTELAND (24x16 Colossal) — AAA Concept-Exact PBR+AO Edition (v3 Overhaul)
 
-Museum-grade sculpted alien ruin diorama built strictly to the diorama_core.py
+Museum-grade sculpted alien wasteland diorama built strictly to the diorama_core.py
 24x16 tactical square grid contract (TILE_SIZE=1.0, ELEV_H=0.45, WALK_EPS=0.008,
-SLAB_BOT_Z=-0.380) and sculpted closely to the approved Titan Wasteland concept art:
+SLAB_BOT_Z=-0.380) and faithfully matching the approved Titan Wasteland concept art:
 
-  - Carved 24x16 Martian/Titan floor surface (`titan_board_albedo/normal/rough/emissive`,
-    mobile_mat_type=5, emission_strength=0.72; `titan_wall_albedo/normal/rough`,
-    mobile_mat_type=7 on cliff/ruin risers) featuring burnt-sienna volcanic dust,
-    weathered central stone promenade with North & South circular alien medallions
-    and glowing magma-amber fissure veins, 4 impact craters, Grand Central Shattered
-    Citadel Plateau (8 tiles), 4 Symmetric Quadrant Bunker Plateaus (4 tiles each),
-    and Twin Flank Canyon Cliff Overlooks (4 tiles each).
-  - Thick Fractured Burnt-Sienna Volcanic Rim & Jagged Layered Canyon Crags over a
-    crisp Matte-Black Collector Diorama Plinth Skirt (`SLAB_BOT_Z = -0.38`), keeping
-    the South central sightline low (`z <= 0.135m`) while framing North, West, East,
-    and outer corners with bold rust-orange volcanic strata & boulder outcrops.
-  - 7 Monumental Ruined Multi-Arch Alien Stone Aqueduct Segments standing cleanly
-    along the outer North (NW, NE), West (2 segments), East (1 grand 3-arch +
-    south ruin pier), and far SW/SE South-corner ruined stubs (`|bx| > 12.10` or
-    `|by| > 8.10`, leaving South center `|bx| <= 7.35` 100% open & low!).
-  - 4 Signature Gravity-Defying Tilted Black-Obsidian Shards hovering atop Crystal-
-    Clear Translucent Acrylic Tabletop Flight Stands (`mobile_mat_type=4`, circular
-    discs + slender vertical pegs) perched boldly in the 4 outer corners (NW, NE,
-    SW, SE strictly outside the playable grid!).
-  - 19 Sculpted Ancient Stone Staircases linking the Central Citadel, all 4
-    Quadrant Bunkers, and both Flank Cliff Overlooks smoothly onto verified clear
-    ground tiles, plus weathered stone bastion pilasters, crumbled bunker corner
-    rubble, organic Martian canyon cliff buttresses, and 4 iconic broken fluted
-    temple column stubs strictly on the outer corners of the Central Citadel
-    (`r >= 0.44m` clear!).
-  - 18 Blocking Landmarks (strictly `<= 0.488m` half-extent per assigned tile):
-      * 3 Massive Broken Half-Buried Circular Alien Q-Ship Hull Rings soaring to
-        ~1.04m at (11,3),(12,12),(20,5)
-      * 3 Dramatic Steeply-Tilted Ribbed Gunmetal Alien Starship Engine Nacelles
-        rising ~0.92m out of blast craters at (3,5),(3,10),(20,10)
-      * 12 Towering Gravity-Shattered Black-Obsidian Monolith Spires (1.15m..1.46m)
-        with razor-thin glowing ember-crimson rift fissures at (8,3),(15,3),(8,12),
-        (15,12),(9,6),(14,9),(9,9),(14,6),(7,7),(16,8),(2,2),(21,13)
-  - 28 Rim-Clustered Hindering Cover Tiles (`z <= 0.34m`, tile center `r >= 0.28m`
-    clear): chunky toppled fluted ancient temple column drums, twisted dark-gunmetal
-    alien hull debris plates, and jagged rust-orange volcanic boulders!
+  1. Rich Weathered Textured PBR + Baked Ground/Crevice AO on EVERY architectural &
+     terrain surface (ZERO flat plastic blocks!):
+       - `Titan_RuinStone` (`shared_titan_ruin`, roughness=0.86, normal=1.25, AO):
+         Central Shattered Citadel, 4 Quadrant Ruined Bunkers, all carved stone
+         staircases, 4 chunky broken fluted temple columns, 7 monumental 3-arch
+         perimeter aqueduct colonnades, crumbled rubble & toppled column drums.
+       - `Titan_MarsRock` (`shared_titan_rock`, roughness=0.88, normal=1.25, AO):
+         East & West sculpted Martian canyon cliff terraces, fractured canyon rim
+         strata, dramatic tilted sandstone boulders, impact craters & rock cover.
+       - `Titan_AlienArmor` (`shared_gunmetal_armor`, metallic=0.68, roughness=0.46,
+         normal=1.15, AO): 4 massive broken Q-ship circular hull ring arches,
+         4 crashed angled alien starship engines/thrusters & twisted hull debris.
+       - `Titan_ObsidianVCol` (`make_vcol_mat` + `bake_miniature_ao_vcol`): 10 tall
+         carved volcanic-obsidian alien obelisks with thin glowing magma-orange
+         cracks (`#f97316`, emission=1.50) + 4 iconic floating gravity-defying
+         obsidian monoliths hovering on clear translucent acrylic stands!
+  2. Board Floor (`titan_board_*`, emission_strength=0.92): Deep burnt-terracotta
+     desert tiles, dark charcoal fractured stone promenade with North & South
+     circular alien medallions & glowing fiery magma-orange volcanic fissures.
+  3. Matte-Black Museum Collector Base Plinth (`SLAB_BOT_Z=-0.38` to `-0.026`)
+     cleanly framing the overhanging jagged burnt-terracotta canyon rim crust,
+     keeping South center (`|bx| <= 7.35`) strictly low (`z <= 0.135m`).
+  4. 18 Blocking Landmarks (all strictly `<= 0.488m` tile half-extent):
+       - 4 MASSIVE Broken Ring-Shaped Alien Q-Ship Arches (`(11,3),(12,12),(20,5),(3,10)`)
+       - 4 Crashed Angled Dark-Steel Alien Ship Engines (`(3,5),(20,10),(2,2),(21,13)`)
+       - 10 Tall Carved Obsidian Alien Obelisks w/ Magma-Orange Cracks (`(8,3),(15,3),
+         (8,12),(15,12),(9,6),(14,9),(9,9),(14,6),(7,7),(16,8)`)
+  5. 28 Rim-Clustered Hindering Cover Tiles (`z <= 0.34m`, center `r >= 0.285m` clear):
+     fallen fluted stone column drums, shattered alien hull plates & Martian boulders!
 
 Outputs:
   - D:\\heroclix\\public\\models\\diorama_titan.glb  (Draco-optimized)
-  - D:\\heroclix\\blender\\mobile_meshes\\diorama_titan.json  (<= 28,000 verts, Uint16-safe!)
+  - D:\\heroclix\\blender\\mobile_meshes\\diorama_titan.json  (< 32,000 verts, Uint16-safe!)
   - D:\\heroclix\\qa-artifacts\\diorama_audit\\titan_audit.png
 """
 
@@ -75,13 +68,17 @@ from diorama_core import (
     ELEV_H,
     SLAB_BOT_Z,
     WALK_EPS,
+    apply_box_uv_and_ao,
+    bake_miniature_ao_vcol,
     build_carved_board_surface,
     build_sculpted_staircase,
     elev_z,
     export_diorama_dual,
     hex_vary,
+    load_shared_pbr_mat,
     make_diorama_mat,
     make_textured_pbr_mat,
+    make_vcol_mat,
     render_diorama_audit_sheet,
     tile_xy,
 )
@@ -112,15 +109,17 @@ FLANK_CLIFF_TILES = WEST_CLIFF_TILES | EAST_CLIFF_TILES
 
 ELEV_TILES = CITADEL_TILES | BUNKER_TILES | FLANK_CLIFF_TILES
 
-# 6 Massive Crashed Alien Q-Ship Rings & Engine Nacelles (`van` slots)
-QSHIP_RING_TILES = [(11, 3), (12, 12), (20, 5)]
-NACELLE_TILES = [(3, 5), (3, 10), (20, 10)]
+# 4 Massive Broken Ring-Shaped Alien Q-Ship Arches (exact concept-art placement & symmetry!)
+QSHIP_RING_TILES = [(11, 3), (12, 12), (20, 5), (3, 10)]
 
-# 12 Towering Gravity-Shattered Black-Obsidian Monolith Spires (`pillar` slots)
+# 4 Crashed Angled Dark-Steel Alien Ship Engines / Thruster Wreckage
+NACELLE_TILES = [(3, 5), (20, 10), (2, 2), (21, 13)]
+
+# 10 Tall Carved Obsidian Alien Obelisks with Glowing Magma-Orange Cracks
 MONOLITH_TILES = [
     (8, 3), (15, 3), (8, 12), (15, 12),
     (9, 6), (14, 9), (9, 9), (14, 6),
-    (7, 7), (16, 8), (2, 2), (21, 13),
+    (7, 7), (16, 8),
 ]
 BLOCKING_TILES = set(QSHIP_RING_TILES) | set(NACELLE_TILES) | set(MONOLITH_TILES)
 
@@ -143,7 +142,7 @@ assert not (BLOCKING_TILES & set(HINDERING_TILES))
 
 
 # ---------------------------------------------------------------------------
-# Ultra-Lean BMesh Sculpting Primitives (Uint16-Safe & Positive Outward Normals)
+# Sculpted BMesh Primitives (Lean, Crisp, Outward-Normal Verified)
 # ---------------------------------------------------------------------------
 
 def bm_append_box(bm, center, size, rot_mat3=None, bevel=0.0):
@@ -165,7 +164,8 @@ def bm_append_box(bm, center, size, rot_mat3=None, bevel=0.0):
     tmp.free()
 
 
-def bm_append_trap_box(bm, center, size, top_scale_x=0.78, top_scale_y=0.78, rot_mat3=None, top_shift=(0.0, 0.0)):
+def bm_append_trap_box(bm, center, size, top_scale_x=0.78, top_scale_y=0.78,
+                       rot_mat3=None, top_shift=(0.0, 0.0)):
     """Append a tapered trapezoidal block (crisp architectural plinths, ruins, crags)."""
     sx, sy, sz = size
     hx, hy, hz = sx * 0.5, sy * 0.5, sz * 0.5
@@ -209,8 +209,10 @@ def bm_append_cyl(bm, center, r1, r2, depth, rot_mat3=None, segs=8, cap_ends=Tru
     tmp.free()
 
 
-def bm_append_fluted_column(bm, center, r_base, r_top, depth, rot_mat3=None, flutes=8, flute_depth=0.14):
-    """Append a crisp fluted ancient stone column drum or shaft (lean 16-pt star ring)."""
+def bm_append_fluted_column(bm, center, r_base, r_top, depth, rot_mat3=None,
+                            flutes=8, flute_depth=0.16, jagged_top=0.0, seed=1):
+    """Append a chunky deeply-fluted ancient temple stone column shaft or broken drum."""
+    rng = random.Random(seed)
     n_pts = flutes * 2
     rm = rot_mat3 if rot_mat3 is not None else Matrix.Identity(3)
     c = Vector(center)
@@ -218,12 +220,17 @@ def bm_append_fluted_column(bm, center, r_base, r_top, depth, rot_mat3=None, flu
     tmp = bmesh.new()
     bot = []
     top = []
+    # Optional diagonal shattered stone fracture angle across top face
+    fract_ang = rng.uniform(0.0, 2.0 * math.pi)
     for k in range(n_pts):
         a = 2.0 * math.pi * k / n_pts
         f_mul = 1.0 if (k % 2 == 0) else (1.0 - flute_depth)
         ca, sa = math.cos(a), math.sin(a)
+        dz_top = 0.0
+        if jagged_top > 0.0:
+            dz_top = jagged_top * (0.65 * math.cos(a - fract_ang) + 0.35 * rng.uniform(-1.0, 1.0))
         bot.append(tmp.verts.new(c + (rm @ Vector((ca * r_base * f_mul, sa * r_base * f_mul, -hz)))))
-        top.append(tmp.verts.new(c + (rm @ Vector((ca * r_top * f_mul, sa * r_top * f_mul, +hz)))))
+        top.append(tmp.verts.new(c + (rm @ Vector((ca * r_top * f_mul, sa * r_top * f_mul, +hz + dz_top)))))
     tmp.faces.new(list(reversed(bot)))
     tmp.faces.new(top)
     for k in range(n_pts):
@@ -236,8 +243,14 @@ def bm_append_fluted_column(bm, center, r_base, r_top, depth, rot_mat3=None, flu
     tmp.free()
 
 
-def bm_append_faceted_rock(bm, center, radii, seed=1, rot_mat3=None, z_floor=None, z_cap=None, sub=1):
-    """Append an angular chiseled low-poly Martian/Titan boulder (12 verts at sub=1!)."""
+def bm_append_faceted_rock(bm, center, radii, seed=1, rot_mat3=None,
+                           z_floor=None, z_cap=None, sub=1,
+                           clamp_tile=None, min_tile_r=None):
+    """
+    Append an angular chiseled low-poly Martian boulder (12 verts at sub=1).
+    Optional `clamp_tile=(tx, ty, max_half)` & `min_tile_r` strictly guarantee
+    zero tile overflow and exact center clearance on hindering/blocking tiles!
+    """
     rng = random.Random(seed)
     tmp = bmesh.new()
     bmesh.ops.create_icosphere(tmp, subdivisions=sub, radius=1.0)
@@ -245,13 +258,24 @@ def bm_append_faceted_rock(bm, center, radii, seed=1, rot_mat3=None, z_floor=Non
     rm = rot_mat3 if rot_mat3 is not None else Matrix.Identity(3)
     c = Vector(center)
     for v in tmp.verts:
-        k = 0.75 + 0.46 * rng.random()
+        k = 0.76 + 0.44 * rng.random()
         p = Vector((v.co.x * rx * k, v.co.y * ry * k, v.co.z * rz * k))
         p = rm @ p + c
         if z_floor is not None and p.z < z_floor:
             p.z = z_floor
         if z_cap is not None and p.z > z_cap:
             p.z = z_cap
+        if clamp_tile is not None:
+            tx, ty, mh = clamp_tile
+            p.x = max(tx - mh, min(tx + mh, p.x))
+            p.y = max(ty - mh, min(ty + mh, p.y))
+            if min_tile_r is not None:
+                dx, dy = p.x - tx, p.y - ty
+                r = math.hypot(dx, dy)
+                if 1e-4 < r < min_tile_r:
+                    sc = min_tile_r / r
+                    p.x = max(tx - mh, min(tx + mh, tx + dx * sc))
+                    p.y = max(ty - mh, min(ty + mh, ty + dy * sc))
         v.co = p
     bmesh.ops.recalc_face_normals(tmp, faces=tmp.faces)
     vmap = [bm.verts.new(v.co) for v in tmp.verts]
@@ -261,10 +285,10 @@ def bm_append_faceted_rock(bm, center, radii, seed=1, rot_mat3=None, z_floor=Non
 
 
 def bm_append_faceted_shard(bm, base_center, radii_xy, height, rot_mat3=None, sides=6,
-                            tip_ratio=0.28, seed=1, skew=(0.0, 0.0), bottom_taper=0.0):
+                            tip_ratio=0.30, seed=1, skew=(0.0, 0.0), bottom_taper=0.0):
     """
-    Append a dramatic angular obsidian spire or floating gravity-defying volcanic shard.
-    If bottom_taper > 0, tapers underside to a faceted point (for floating corner shards!).
+    Append a dramatic angular chiseled volcanic black-obsidian diamond monolith shard.
+    When `bottom_taper > 0`, tapers bottom into a sharp chiseled crystal point!
     """
     rng = random.Random(seed)
     rx, ry = radii_xy
@@ -278,33 +302,33 @@ def bm_append_faceted_shard(bm, base_center, radii_xy, height, rot_mat3=None, si
 
     z_sh = height * (1.0 - tip_ratio)
     z_lo = height * bottom_taper if bottom_taper > 0.0 else 0.0
-    z_mid = z_lo + (z_sh - z_lo) * 0.48
+    z_mid = z_lo + (z_sh - z_lo) * 0.46
 
-    angles = [2.0 * math.pi * i / sides + rng.uniform(-0.14, 0.14) for i in range(sides)]
-    rad_j = [0.80 + 0.36 * rng.random() for _ in range(sides)]
+    angles = [2.0 * math.pi * i / sides + rng.uniform(-0.12, 0.12) for i in range(sides)]
+    rad_j = [0.84 + 0.30 * rng.random() for _ in range(sides)]
 
     r_lo = [tmp.verts.new(_xform(Vector((
-        math.cos(angles[i]) * rx * rad_j[i] * (0.72 if bottom_taper > 0 else 1.0),
-        math.sin(angles[i]) * ry * rad_j[i] * (0.72 if bottom_taper > 0 else 1.0),
+        math.cos(angles[i]) * rx * rad_j[i] * (0.76 if bottom_taper > 0 else 1.0),
+        math.sin(angles[i]) * ry * rad_j[i] * (0.76 if bottom_taper > 0 else 1.0),
         z_lo,
     )))) for i in range(sides)]
 
     r_mid = [tmp.verts.new(_xform(Vector((
-        math.cos(angles[i]) * rx * rad_j[i] * (1.12 if bottom_taper > 0 else 0.88) + sx * 0.45,
-        math.sin(angles[i]) * ry * rad_j[i] * (1.12 if bottom_taper > 0 else 0.88) + sy * 0.45,
+        math.cos(angles[i]) * rx * rad_j[i] * (1.16 if bottom_taper > 0 else 0.88) + sx * 0.42,
+        math.sin(angles[i]) * ry * rad_j[i] * (1.16 if bottom_taper > 0 else 0.88) + sy * 0.42,
         z_mid + rng.uniform(-0.04, 0.04) * height,
     )))) for i in range(sides)]
 
     r_sh = [tmp.verts.new(_xform(Vector((
-        math.cos(angles[i]) * rx * rad_j[i] * 0.68 + sx * 0.85,
-        math.sin(angles[i]) * ry * rad_j[i] * 0.68 + sy * 0.85,
-        z_sh + rng.uniform(-0.05, 0.05) * height,
+        math.cos(angles[i]) * rx * rad_j[i] * 0.72 + sx * 0.82,
+        math.sin(angles[i]) * ry * rad_j[i] * 0.72 + sy * 0.82,
+        z_sh + rng.uniform(-0.04, 0.04) * height,
     )))) for i in range(sides)]
 
     tip_v = tmp.verts.new(_xform(Vector((sx, sy, height))))
 
     if bottom_taper > 0.0:
-        bot_tip = tmp.verts.new(_xform(Vector((-sx * 0.35, -sy * 0.35, 0.0))))
+        bot_tip = tmp.verts.new(_xform(Vector((-sx * 0.25, -sy * 0.25, 0.0))))
         for i in range(sides):
             ni = (i + 1) % sides
             tmp.faces.new((bot_tip, r_lo[ni], r_lo[i]))
@@ -325,18 +349,18 @@ def bm_append_faceted_shard(bm, base_center, radii_xy, height, rot_mat3=None, si
 
 
 def bm_append_ring_arc_shell(bm, center, r_in, r_out, half_depth, start_deg, end_deg,
-                             segs=9, rot_mat3=None, bevel_outer=0.018, z_stretch=1.0):
+                             segs=9, rot_mat3=None, bevel_outer=0.022, z_stretch=1.0):
     """
-    Sweep a crisp chamfered rectangular-section circular/oval alien Q-Ship hull arc
-    in the local XZ plane (extruded along local Y in [-half_depth..+half_depth]).
+    Sweep a crisp chamfered armored alien Q-Ship circular hull arc in local XZ plane
+    (extruded along local Y in [-half_depth..+half_depth]).
     """
     rm = rot_mat3 if rot_mat3 is not None else Matrix.Identity(3)
     c = Vector(center)
     hd = half_depth
-    bo = min(bevel_outer, half_depth * 0.45, (r_out - r_in) * 0.35)
+    bo = min(bevel_outer, half_depth * 0.42, (r_out - r_in) * 0.34)
     prof = [
-        (r_in, -hd * 0.84),
-        (r_in, +hd * 0.84),
+        (r_in, -hd * 0.82),
+        (r_in, +hd * 0.82),
         (r_out - bo, +hd),
         (r_out, +hd - bo),
         (r_out, -(hd - bo)),
@@ -370,8 +394,65 @@ def bm_append_ring_arc_shell(bm, center, r_in, r_out, half_depth, start_deg, end
     tmp.free()
 
 
+def bm_to_pbr_obj(name, bm, mat, uv_scale=2.2, ground_z=0.0,
+                  tint_srgb=(1.0, 1.0, 1.0), ao_range=0.38, ao_dark=0.34,
+                  underside_dark=0.28, top_lift=0.08, smooth=False):
+    """Finalize BMesh into an object with triplanar box UVs + baked ground/crevice AO!"""
+    if len(bm.faces) == 0:
+        bm.free()
+        return None
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    mesh = bpy.data.meshes.new(name)
+    bm.to_mesh(mesh)
+    bm.free()
+    obj = bpy.data.objects.new(name, mesh)
+    link_obj(obj)
+    obj.data.materials.append(mat)
+    if smooth:
+        set_smooth(obj)
+    apply_box_uv_and_ao(
+        obj,
+        scale=uv_scale,
+        ground_z=ground_z,
+        ao_range=ao_range,
+        ao_dark=ao_dark,
+        underside_dark=underside_dark,
+        top_lift=top_lift,
+        tint_srgb=tint_srgb,
+    )
+    return obj
+
+
+def bm_to_vcol_obj(name, bm, mat, base_hex, ground_z=0.0,
+                   ao_range=0.36, ao_dark=0.34, top_lift=0.18,
+                   underside_dark=0.30, smooth=False):
+    """Finalize BMesh into a miniature hand-painted AO vertex-colored object!"""
+    if len(bm.faces) == 0:
+        bm.free()
+        return None
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    mesh = bpy.data.meshes.new(name)
+    bm.to_mesh(mesh)
+    bm.free()
+    obj = bpy.data.objects.new(name, mesh)
+    link_obj(obj)
+    obj.data.materials.append(mat)
+    if smooth:
+        set_smooth(obj)
+    bake_miniature_ao_vcol(
+        obj,
+        base_hex=base_hex,
+        ground_z=ground_z,
+        ao_range=ao_range,
+        ao_dark=ao_dark,
+        top_lift=top_lift,
+        underside_dark=underside_dark,
+    )
+    return obj
+
+
 def bm_to_obj(name, bm, mat, smooth=False):
-    """Finalize a BMesh into a linked Blender Mesh Object."""
+    """Finalize a BMesh into a linked Blender Mesh Object (for emissives & clear acrylic)."""
     if len(bm.faces) == 0:
         bm.free()
         return None
@@ -388,12 +469,13 @@ def bm_to_obj(name, bm, mat, smooth=False):
 
 
 # ---------------------------------------------------------------------------
-# Full High-Resolution PBR Material Suite (Desktop PBR + Mobile WebGL2 Tags)
+# Full High-Resolution Shared PBR + Baked AO Material Suite
 # ---------------------------------------------------------------------------
 
 def build_materials():
     p = lambda fn: os.path.join(TEX_DIR, fn)
 
+    # Board Surface PBR (deep burnt-terracotta + charcoal fractured stone + fiery magma fissures!)
     mat_board = make_textured_pbr_mat(
         "TitanBoardPBR",
         albedo_path=p("titan_board_albedo.jpg"),
@@ -402,108 +484,139 @@ def build_materials():
         emissive_path=p("titan_board_emissive.jpg"),
         metallic=0.0,
         roughness=0.86,
-        normal_strength=1.0,
-        emission_strength=0.72,
+        normal_strength=1.10,
+        emission_strength=0.92,
         mobile_mat_type=5,
-        mobile_hex="#b85b2f",
+        mobile_hex="#8f4526",
     )
 
-    mat_wall = make_textured_pbr_mat(
-        "TitanWallPBR",
-        albedo_path=p("titan_wall_albedo.jpg"),
-        normal_path=p("titan_wall_normal.png"),
-        rough_path=p("titan_wall_rough.jpg"),
+    # Vertical board riser wall PBR (un-multiplied because build_carved_board_surface sets tile Col!)
+    mat_board_wall = load_shared_pbr_mat(
+        "TitanBoardRiserRock",
+        "shared_titan_rock",
+        tex_dir=TEX_DIR,
         metallic=0.0,
         roughness=0.88,
-        normal_strength=1.05,
+        normal_strength=1.20,
         mobile_mat_type=7,
-        mobile_hex="#9c4824",
+        mobile_hex="#7b3a22",
+        use_vcol_ao=False,
+    )
+
+    # 1. Weathered Ancient Alien Ruin Stone (Citadel, Bunkers, Stairs, Columns, Aqueducts, Cover)
+    mat_ruin_stone = load_shared_pbr_mat(
+        "Titan_RuinStone",
+        "shared_titan_ruin",
+        tex_dir=TEX_DIR,
+        metallic=0.0,
+        roughness=0.86,
+        normal_strength=1.25,
+        mobile_mat_type=7,
+        mobile_hex="#4a3e38",
+        use_vcol_ao=True,
+    )
+
+    # 2. Sculpted Martian Canyon Rock & Volcanic Boulders (Rim, Flank Cliffs, Craters, Boulders)
+    mat_mars_rock = load_shared_pbr_mat(
+        "Titan_MarsRock",
+        "shared_titan_rock",
+        tex_dir=TEX_DIR,
+        metallic=0.0,
+        roughness=0.88,
+        normal_strength=1.25,
+        mobile_mat_type=7,
+        mobile_hex="#7b3a22",
+        use_vcol_ao=True,
+    )
+
+    # 3. Weathered Dark Gunmetal Alien Hull Armor (Q-Ship Ring Arches, Crashed Ship Engines, Debris)
+    mat_alien_armor = load_shared_pbr_mat(
+        "Titan_AlienArmor",
+        "shared_gunmetal_armor",
+        tex_dir=TEX_DIR,
+        metallic=0.68,
+        roughness=0.46,
+        normal_strength=1.15,
+        mobile_mat_type=1,
+        mobile_hex="#333944",
+        use_vcol_ao=True,
+    )
+
+    # 4. Hand-Painted Miniature AO Vertex-Colored Materials (Collector Plinth & Chiseled Obsidian)
+    mat_plinth_black = make_vcol_mat(
+        "Titan_PlinthBlackVCol", roughness=0.72, metallic=0.08, mobile_mat_type=0,
+    )
+    mat_obsidian = make_vcol_mat(
+        "Titan_ObsidianVCol", roughness=0.28, metallic=0.22, mobile_mat_type=0,
+    )
+
+    # 5. ACES-Safe Saturated Magma-Orange Energy Glow (rich deep molten ember, ZERO white blowout!)
+    mat_magma_crack = make_diorama_mat(
+        "Titan_MagmaOrange", "#ea580c", roughness=0.28, metallic=0.0,
+        emission_hex="#ea580c", emission_strength=1.34, mobile_mat_type=3,
+    )
+
+    # 6. Crystal-Clear Translucent Acrylic Flight Stands for 4 Corner Floating Obsidian Monoliths
+    mat_acrylic = make_diorama_mat(
+        "Titan_AcrylicStand", "#dce8f5", roughness=0.06, metallic=0.05,
+        alpha=0.28, mobile_mat_type=4,
     )
 
     return {
         "board": mat_board,
-        "wall": mat_wall,
-
-        # Collector Plinth & Titan Volcanic Canyon Rock Palette (seamlessly matched to board albedo!)
-        "plinth_black": make_diorama_mat("TitanPlinthBlack", "#121316", roughness=0.72, metallic=0.06),
-        "rust_rock": make_diorama_mat("TitanRustRock", "#bf592a", roughness=0.88, metallic=0.0),
-        "rust_rock_dark": make_diorama_mat("TitanRustRockDark", "#7a3317", roughness=0.90, metallic=0.0),
-        "rust_dust": make_diorama_mat("TitanRustDust", "#d67741", roughness=0.92, metallic=0.0),
-
-        # Ancient Titan Ruin Stone (Aqueducts, Citadel, Bunkers, Stairs, Columns)
-        "ruin_stone": make_diorama_mat("TitanRuinStone", "#76695d", roughness=0.86, metallic=0.0),
-        "ruin_stone_light": make_diorama_mat("TitanRuinStoneLight", "#a3917e", roughness=0.80, metallic=0.0),
-        "ruin_stone_dark": make_diorama_mat("TitanRuinStoneDark", "#4a4038", roughness=0.90, metallic=0.0),
-
-        # Gravity-Shattered Volcanic Black-Obsidian (keeps glossy volcanic specular in optimize_glbs!)
-        "obsidian": make_diorama_mat("TitanObsidian", "#1b1e26", roughness=0.26, metallic=0.16),
-        "obsidian_edge": make_diorama_mat("TitanObsidianEdge", "#383f4e", roughness=0.28, metallic=0.58),
-
-        # Crashed Alien Q-Ship & Starship Engine Nacelle Gunmetal Alloys
-        "gunmetal": make_diorama_mat("TitanGunmetal", "#2e343e", roughness=0.42, metallic=0.80),
-        "gunmetal_light": make_diorama_mat("TitanGunmetalLight", "#5d6778", roughness=0.32, metallic=0.88),
-        "gunmetal_burnt": make_diorama_mat("TitanGunmetalBurnt", "#573829", roughness=0.56, metallic=0.56),
-
-        # Subtle Glowing Ember-Crimson Gravity Rift Veins & Smoldering Engine Cores
-        "ember_glow": make_diorama_mat(
-            "TitanEmberGlow", "#ea580c", roughness=0.30, metallic=0.0,
-            emission_hex="#ea580c", emission_strength=1.55, mobile_mat_type=3,
-        ),
-        "crimson_rift": make_diorama_mat(
-            "TitanCrimsonRift", "#dc2626", roughness=0.28, metallic=0.0,
-            emission_hex="#c81e1e", emission_strength=1.35, mobile_mat_type=3,
-        ),
-
-        # Crystal-Clear Translucent Acrylic Tabletop Flight Stands (NW/NE/SW/SE Floating Shards)
-        "acrylic_clear": make_diorama_mat(
-            "TitanFlightStandAcrylic", "#c8dce8", roughness=0.06, metallic=0.04,
-            alpha=0.24, mobile_mat_type=4,
-        ),
+        "board_wall": mat_board_wall,
+        "ruin_stone": mat_ruin_stone,
+        "mars_rock": mat_mars_rock,
+        "alien_armor": mat_alien_armor,
+        "plinth_black": mat_plinth_black,
+        "obsidian": mat_obsidian,
+        "magma": mat_magma_crack,
+        "acrylic": mat_acrylic,
     }
 
 
 # ---------------------------------------------------------------------------
-# 1. Carved 24x16 Titan Wasteland Board Surface (Exact Planar & Wall PBR UVs)
+# 1. Carved 24x16 Titan Wasteland Board Surface
 # ---------------------------------------------------------------------------
 
 def build_titan_board(mats):
     objs = []
     rng = random.Random(202607)
     tile_specs = {}
-    crater_tiles = set(NACELLE_TILES) | {(20, 5)}
+    crater_tiles = set(NACELLE_TILES) | set(QSHIP_RING_TILES)
 
     for gy in range(H):
         for gx in range(W):
-            d_var = rng.uniform(-0.022, 0.022)
-            w_var = rng.uniform(-0.012, 0.012)
+            d_var = rng.uniform(-0.020, 0.020)
+            w_var = rng.uniform(-0.010, 0.010)
             is_promenade = (10 <= gx <= 13)
 
             if (gx, gy) in CITADEL_TILES:
                 tile_specs[(gx, gy)] = {
                     "z_top": elev_z(1),
                     "z_bot": SLAB_BOT_Z,
-                    "top_srgb": hex_vary("#7d7064", d_var * 0.85, w_var),
-                    "side_srgb": hex_vary("#5b4c42", d_var * 0.5, 0.0),
-                    "bevel_xy": 0.028,
-                    "bevel_z": 0.018,
+                    "top_srgb": hex_vary("#524740", d_var * 0.8, w_var),
+                    "side_srgb": hex_vary("#453a34", d_var * 0.5, 0.0),
+                    "bevel_xy": 0.026,
+                    "bevel_z": 0.016,
                     "shrink": 0.008,
                 }
             elif (gx, gy) in BUNKER_TILES:
                 tile_specs[(gx, gy)] = {
                     "z_top": elev_z(1),
                     "z_bot": SLAB_BOT_Z,
-                    "top_srgb": hex_vary("#796c60", d_var * 0.85, w_var),
-                    "side_srgb": hex_vary("#59493f", d_var * 0.5, 0.0),
-                    "bevel_xy": 0.028,
-                    "bevel_z": 0.018,
+                    "top_srgb": hex_vary("#50453e", d_var * 0.8, w_var),
+                    "side_srgb": hex_vary("#433832", d_var * 0.5, 0.0),
+                    "bevel_xy": 0.026,
+                    "bevel_z": 0.016,
                     "shrink": 0.008,
                 }
             elif (gx, gy) in FLANK_CLIFF_TILES:
                 tile_specs[(gx, gy)] = {
                     "z_top": elev_z(1),
                     "z_bot": SLAB_BOT_Z,
-                    "top_srgb": hex_vary("#857364", d_var * 0.85, w_var),
-                    "side_srgb": hex_vary("#8f3f1e", d_var * 0.6, 0.01),
+                    "top_srgb": hex_vary("#5c4a3e", d_var * 0.8, w_var),
+                    "side_srgb": hex_vary("#7b3a22", d_var * 0.5, 0.01),
                     "bevel_xy": 0.026,
                     "bevel_z": 0.016,
                     "shrink": 0.008,
@@ -512,31 +625,30 @@ def build_titan_board(mats):
                 tile_specs[(gx, gy)] = {
                     "z_top": elev_z(0),
                     "z_bot": SLAB_BOT_Z,
-                    "top_srgb": hex_vary("#7c3b20", d_var * 0.7, w_var),
-                    "side_srgb": hex_vary("#602b16", d_var * 0.4, 0.0),
+                    "top_srgb": hex_vary("#6b321c", d_var * 0.7, w_var),
+                    "side_srgb": hex_vary("#4f2313", d_var * 0.4, 0.0),
                     "bevel_xy": 0.016,
                     "bevel_z": 0.010,
                     "shrink": 0.004,
                 }
             elif is_promenade:
-                center_weight = 1.0 if gx in (11, 12) else 0.55
-                base_hex = "#87624c" if center_weight > 0.8 else "#a35a36"
+                base_hex = "#584840" if gx in (11, 12) else "#74442e"
                 tile_specs[(gx, gy)] = {
                     "z_top": elev_z(0),
                     "z_bot": SLAB_BOT_Z,
                     "top_srgb": hex_vary(base_hex, d_var * 0.8, w_var),
-                    "side_srgb": hex_vary("#6b3b24", d_var * 0.5, 0.0),
+                    "side_srgb": hex_vary("#4d2c1e", d_var * 0.5, 0.0),
                     "bevel_xy": 0.022,
                     "bevel_z": 0.014,
                     "shrink": 0.006,
                 }
             else:
-                checker = 0.010 if (gx + gy) % 2 == 0 else -0.010
+                checker = 0.008 if (gx + gy) % 2 == 0 else -0.008
                 tile_specs[(gx, gy)] = {
                     "z_top": elev_z(0),
                     "z_bot": SLAB_BOT_Z,
-                    "top_srgb": hex_vary("#c16130", d_var * 0.85 + checker, w_var),
-                    "side_srgb": hex_vary("#8c3f1d", d_var * 0.5, 0.0),
+                    "top_srgb": hex_vary("#944926", d_var * 0.8 + checker, w_var),
+                    "side_srgb": hex_vary("#6e331a", d_var * 0.5, 0.0),
                     "bevel_xy": 0.018,
                     "bevel_z": 0.010,
                     "shrink": 0.005,
@@ -548,124 +660,127 @@ def build_titan_board(mats):
         tile_specs,
         mat=mats["board"],
         slab_bot_z=SLAB_BOT_Z,
-        wall_mat=mats["wall"],
-        wall_uv_scale=1.45,
+        wall_mat=mats["board_wall"],
+        wall_uv_scale=2.0,
     )
     objs.append(board_obj)
 
-    # Solid recessed sub-groove backing strictly below tile bevels (zero Z-fighting!)
+    # Dark volcanic sub-groove shadow backing strictly below tile bevels (zero Z-fighting!)
     bm_back = bmesh.new()
-    bm_append_box(bm_back, (0.0, 0.0, -0.062), (W + 0.02, H + 0.02, 0.056))
-    objs.append(bm_to_obj("Floor_GrooveBacking", bm_back, mats["rust_rock_dark"]))
+    bm_append_box(bm_back, (0.0, 0.0, -0.064), (W + 0.02, H + 0.02, 0.056))
+    objs.append(bm_to_vcol_obj(
+        "Floor_GrooveBacking", bm_back, mats["plinth_black"], "#2b160e",
+        ground_z=-0.09, ao_dark=0.10, top_lift=0.0,
+    ))
 
     return objs
 
 
 # ---------------------------------------------------------------------------
-# 2. Matte-Black Collector Plinth Skirt & Jagged Layered Volcanic Canyon Rim
+# 2. Matte-Black Collector Base Plinth & Sculpted Martian Canyon Rim
 # ---------------------------------------------------------------------------
 
 def build_plinth_and_canyon_rim(mats):
     objs = []
     bm_plinth = bmesh.new()
-    bm_rust = bmesh.new()
-    bm_rust_dark = bmesh.new()
-    bm_dust = bmesh.new()
-    bm_stone_dk = bmesh.new()
+    bm_rock_mid = bmesh.new()
+    bm_rock_dark = bmesh.new()
+    bm_rock_sun = bmesh.new()
+    bm_ruin_spill = bmesh.new()
+    bm_basalt = bmesh.new()
 
     hw, hh = W * 0.5, H * 0.5  # 12.0, 8.0
-    rim_x = 1.48   # Outer edge bx = +-13.48
-    rim_y = 1.32   # Outer edge by = +-9.32
-    ow = W + rim_x * 2.0  # 26.96
-    oh = H + rim_y * 2.0  # 18.64
+    rim_x = 1.50   # Outer edge bx = +-13.50
+    rim_y = 1.34   # Outer edge by = +-9.34
+    ow = W + rim_x * 2.0  # 27.00
+    oh = H + rim_y * 2.0  # 18.68
 
-    # A. Crisp Matte-Black Museum Collector Plinth Skirt (SLAB_BOT_Z = -0.380 .. -0.048)
+    # A. Sleek Matte-Black Museum Collector Base Plinth (SLAB_BOT_Z=-0.380 .. z=-0.026)
     skirt_bot = SLAB_BOT_Z
-    skirt_top = -0.048
+    skirt_top = -0.026
     skirt_h = skirt_top - skirt_bot
     skirt_zc = 0.5 * (skirt_bot + skirt_top)
 
-    # Solid under-tray + subtle stepped museum base foot
-    bm_append_box(bm_plinth, (0.0, 0.0, skirt_bot + 0.038), (ow + 0.08, oh + 0.08, 0.076))
+    # Solid under-tray + thick recessed collector base bevel foot + 4 clean perimeter skirt walls
+    bm_append_box(bm_plinth, (0.0, 0.0, skirt_bot + 0.036), (ow + 0.06, oh + 0.06, 0.072))
     bm_append_box(bm_plinth, (0.0, +(hh + rim_y * 0.5 + 0.02), skirt_zc), (ow, rim_y - 0.04, skirt_h))
     bm_append_box(bm_plinth, (0.0, -(hh + rim_y * 0.5 + 0.02), skirt_zc), (ow, rim_y - 0.04, skirt_h))
     bm_append_box(bm_plinth, (-(hw + rim_x * 0.5 + 0.02), 0.0, skirt_zc), (rim_x - 0.04, H + 0.08, skirt_h))
     bm_append_box(bm_plinth, (+(hw + rim_x * 0.5 + 0.02), 0.0, skirt_zc), (rim_x - 0.04, H + 0.08, skirt_h))
 
-    # B. Fractured Rust-Orange Volcanic Rim Apron Crust atop the Plinth Skirt
-    #    Strictly outside |bx| >= 12.05 or |by| >= 8.05!
-    apron_z_bot = -0.056
+    # B. Overhanging Cracked Terracotta Desert Rim Crust atop the Black Plinth
+    #    Bottom at z=-0.026, top at z=+0.024, proud by 20mm outside plinth (ZERO Z-fighting!)
+    #    Strictly outside |bx| >= 12.04 or |by| >= 8.04!
+    apron_z_bot = -0.026
     apron_z_top = +0.024
     apron_h = apron_z_top - apron_z_bot
     apron_zc = 0.5 * (apron_z_bot + apron_z_top)
 
-    bm_append_box(bm_rust, (0.0, +(hh + 0.05 + (rim_y - 0.03) * 0.5), apron_zc), (ow + 0.04, rim_y - 0.03, apron_h))
-    bm_append_box(bm_rust, (0.0, -(hh + 0.05 + (rim_y - 0.03) * 0.5), apron_zc), (ow + 0.04, rim_y - 0.03, apron_h))
-    bm_append_box(bm_rust, (-(hw + 0.05 + (rim_x - 0.03) * 0.5), 0.0, apron_zc), (rim_x - 0.03, H + 0.12, apron_h))
-    bm_append_box(bm_rust, (+(hw + 0.05 + (rim_x - 0.03) * 0.5), 0.0, apron_zc), (rim_x - 0.03, H + 0.12, apron_h))
+    bm_append_box(bm_rock_mid, (0.0, +(hh + 0.04 + (rim_y - 0.02) * 0.5), apron_zc), (ow + 0.04, rim_y - 0.02, apron_h))
+    bm_append_box(bm_rock_mid, (0.0, -(hh + 0.04 + (rim_y - 0.02) * 0.5), apron_zc), (ow + 0.04, rim_y - 0.02, apron_h))
+    bm_append_box(bm_rock_mid, (-(hw + 0.04 + (rim_x - 0.02) * 0.5), 0.0, apron_zc), (rim_x - 0.02, H + 0.12, apron_h))
+    bm_append_box(bm_rock_mid, (+(hw + 0.04 + (rim_x - 0.02) * 0.5), 0.0, apron_zc), (rim_x - 0.02, H + 0.12, apron_h))
 
     rng = random.Random(7702)
 
-    # C. Sculpted Multi-Tier Jagged Volcanic Canyon Rim Terraces & Crags (matching concept art!)
-    # 1. North Rim Craggy Terraces (by in [+8.16..+9.30])
+    # C. Sculpted Multi-Tier Jagged Martian Canyon Rim Terraces & Sandstone Outcrops
+    # 1. North Rim Terraces (by in [+8.16..+9.30])
     for ix in range(22):
         tx = -11.6 + ix * (23.2 / 21.0)
-        in_nw_aq = (-7.9 <= tx <= -4.0)
-        in_ne_aq = (+4.2 <= tx <= +8.1)
+        in_nw_aq = (-8.0 <= tx <= -4.1)
+        in_ne_aq = (+4.1 <= tx <= +8.0)
         if in_nw_aq or in_ne_aq:
-            # Stepped rocky foundation shelf beneath North aqueducts + back canyon rim lip
             bm_append_trap_box(
-                bm_dust, (tx, +8.74, apron_z_top + 0.055),
-                (1.22, 1.06, 0.11), 0.88, 0.84,
+                bm_rock_sun, (tx, +8.74, apron_z_top + 0.052),
+                (1.24, 1.08, 0.104), 0.88, 0.84,
             )
             bm_append_trap_box(
-                bm_rust_dark, (tx, +9.14, apron_z_top + 0.14),
-                (1.14, 0.34, 0.28), 0.68, 0.60, rot_deg(0, 0, rng.uniform(-8, 8)),
+                bm_rock_dark, (tx, +9.16, apron_z_top + 0.15),
+                (1.16, 0.36, 0.30), 0.68, 0.60, rot_deg(0, 0, rng.uniform(-8, 8)),
             )
             continue
-        if abs(tx) < 1.65:
-            # Weathered fractured stone promenade spill + orange dust crags (organic, non-boxy!)
+        if abs(tx) < 1.75:
+            # Fractured dark stone promenade spill + low volcanic rubble at North center
             bm_append_trap_box(
-                bm_dust, (tx, +8.68, apron_z_top + 0.042),
-                (1.16, 0.96, 0.084), 0.84, 0.80, rot_deg(0, 0, rng.uniform(-9, 9)),
+                bm_rock_mid, (tx, +8.68, apron_z_top + 0.040),
+                (1.18, 0.98, 0.080), 0.86, 0.82, rot_deg(0, 0, rng.uniform(-7, 7)),
             )
             bm_append_box(
-                bm_stone_dk,
+                bm_ruin_spill,
                 (tx * 0.92, +8.44 + rng.uniform(-0.08, 0.08), apron_z_top + 0.096),
-                (rng.uniform(0.54, 0.78), rng.uniform(0.42, 0.58), 0.044),
+                (rng.uniform(0.56, 0.82), rng.uniform(0.44, 0.60), 0.048),
                 rot_deg(rng.uniform(-4, 4), rng.uniform(-4, 4), rng.uniform(-14, 14)),
             )
             bm_append_faceted_rock(
-                bm_rust_dark, (tx + rng.uniform(-0.2, 0.2), +9.06, apron_z_top + 0.12),
-                (0.42, 0.24, 0.14), seed=780 + ix, z_floor=apron_z_top - 0.01, sub=1,
+                bm_rock_dark, (tx + rng.uniform(-0.2, 0.2), +9.06, apron_z_top + 0.12),
+                (0.44, 0.26, 0.16), seed=780 + ix, z_floor=apron_z_top - 0.01, sub=1,
             )
             continue
-        # Tall jagged burnt-sienna volcanic canyon crag ridges framing North wasteland!
-        h_crag = rng.uniform(0.24, 0.44)
+        # Bold jagged stratified Martian sandstone canyon crags along North rim!
+        h_crag = rng.uniform(0.28, 0.50)
         bm_append_trap_box(
-            bm_rust_dark if ix % 2 == 0 else bm_rust,
+            bm_rock_dark if ix % 2 == 0 else bm_rock_mid,
             (tx, +8.78 + rng.uniform(-0.12, 0.14), apron_z_top + h_crag * 0.5 - 0.01),
-            (rng.uniform(1.10, 1.48), rng.uniform(0.84, 1.04), h_crag),
+            (rng.uniform(1.12, 1.50), rng.uniform(0.86, 1.06), h_crag),
             0.66, 0.62, rot_deg(0, 0, rng.uniform(-14, 14)),
         )
-        # Upper stepped volcanic cap rock
         bm_append_trap_box(
-            bm_dust if ix % 3 == 0 else bm_rust,
-            (tx + rng.uniform(-0.15, 0.15), +8.96, apron_z_top + h_crag + 0.07),
-            (rng.uniform(0.68, 0.96), rng.uniform(0.46, 0.64), rng.uniform(0.14, 0.22)),
+            bm_rock_sun if ix % 3 == 0 else bm_rock_mid,
+            (tx + rng.uniform(-0.15, 0.15), +8.98, apron_z_top + h_crag + 0.07),
+            (rng.uniform(0.70, 0.98), rng.uniform(0.48, 0.66), rng.uniform(0.14, 0.24)),
             0.60, 0.58, rot_deg(0, 0, rng.uniform(-18, 18)),
         )
 
-    # Signature Large Tilted Rust-Orange Boulder Outcrops flanking North central promenade (concept art!)
+    # Signature Dramatic Tilted Martian Sandstone Boulder Outcrops flanking North Promenade!
     north_boulders = [
-        (-2.55, +8.72, (0.78, 0.46, 0.62), rot_deg(14, -22, 24), 101, bm_rust),
-        (-3.42, +8.58, (0.48, 0.34, 0.36), rot_deg(-8, 14, -16), 102, bm_rust_dark),
-        (-2.05, +8.92, (0.38, 0.28, 0.32), rot_deg(10, -10, 12), 107, bm_dust),
-        (+2.75, +8.74, (0.82, 0.48, 0.66), rot_deg(12, 24, -26), 103, bm_rust),
-        (+3.68, +8.58, (0.48, 0.34, 0.36), rot_deg(6, -16, 20), 104, bm_rust_dark),
-        (+2.10, +8.94, (0.40, 0.28, 0.34), rot_deg(-8, 12, -15), 108, bm_dust),
-        (-10.10, +8.74, (0.72, 0.46, 0.50), rot_deg(10, -16, 18), 105, bm_rust),
-        (+10.10, +8.74, (0.72, 0.46, 0.50), rot_deg(-8, 18, -20), 106, bm_rust),
+        (-2.55, +8.70, (0.88, 0.52, 0.72), rot_deg(14, -22, 24), 101, bm_rock_sun),
+        (-3.52, +8.58, (0.54, 0.36, 0.42), rot_deg(-8, 14, -16), 102, bm_rock_dark),
+        (-2.00, +8.92, (0.44, 0.30, 0.36), rot_deg(10, -10, 12), 107, bm_rock_mid),
+        (+2.80, +8.72, (0.94, 0.54, 0.78), rot_deg(12, 24, -26), 103, bm_rock_sun),
+        (+3.76, +8.58, (0.54, 0.38, 0.44), rot_deg(6, -16, 20), 104, bm_rock_dark),
+        (+2.12, +8.94, (0.44, 0.30, 0.38), rot_deg(-8, 12, -15), 108, bm_rock_mid),
+        (-10.15, +8.74, (0.78, 0.48, 0.56), rot_deg(10, -16, 18), 105, bm_rock_sun),
+        (+10.15, +8.74, (0.78, 0.48, 0.56), rot_deg(-8, 18, -20), 106, bm_rock_sun),
     ]
     for bx_r, by_r, rads, rm_r, sd, target_bm in north_boulders:
         bm_append_faceted_rock(
@@ -673,65 +788,71 @@ def build_plinth_and_canyon_rim(mats):
             rads, seed=sd, rot_mat3=rm_r, z_floor=apron_z_top - 0.02, sub=1,
         )
 
-    # 2. West & East Dramatic Layered Jagged Martian Canyon Cliff Rims (|bx| in [12.16..13.44])
+    # 2. West & East Dramatic Layered Martian Canyon Cliff Walls (|bx| in [12.16..13.48])
     for side_sign in (-1.0, 1.0):
         for iy in range(16):
             ty = -7.2 + iy * (14.4 / 15.0)
-            near_cliff = abs(ty) <= 3.0
-            h_crag = rng.uniform(0.28, 0.48) if near_cliff else rng.uniform(0.16, 0.30)
+            near_cliff = abs(ty) <= 3.2
+            h_crag = rng.uniform(0.36, 0.54) if near_cliff else rng.uniform(0.18, 0.34)
             cx_r = side_sign * (hw + 0.78 + rng.uniform(-0.10, 0.14))
             bm_append_trap_box(
-                bm_rust_dark if iy % 2 == 0 else bm_rust,
+                bm_rock_dark if iy % 2 == 0 else bm_rock_mid,
                 (cx_r, ty, apron_z_top + h_crag * 0.5 - 0.01),
-                (rng.uniform(0.98, 1.24), rng.uniform(0.96, 1.24), h_crag),
+                (rng.uniform(1.02, 1.28), rng.uniform(0.98, 1.26), h_crag),
                 0.70, 0.72, rot_deg(0, 0, rng.uniform(-10, 10)),
             )
-            # Outer jagged cliff-edge strata blocks
             bm_append_trap_box(
-                bm_dust if iy % 3 == 0 else bm_rust,
-                (side_sign * (hw + 1.12), ty + rng.uniform(-0.14, 0.14), apron_z_top + h_crag + 0.06),
-                (rng.uniform(0.46, 0.62), rng.uniform(0.70, 0.96), rng.uniform(0.12, 0.22)),
+                bm_rock_sun if iy % 3 == 0 else bm_rock_mid,
+                (side_sign * (hw + 1.14), ty + rng.uniform(-0.14, 0.14), apron_z_top + h_crag + 0.065),
+                (rng.uniform(0.48, 0.64), rng.uniform(0.72, 0.98), rng.uniform(0.14, 0.24)),
                 0.64, 0.68, rot_deg(0, 0, rng.uniform(-12, 12)),
             )
-            # Sculpted dark volcanic crag outcrops & weathered basalt rocks along flanks
+            # Bold jagged volcanic sandstone & dark obsidian crag outcrops along flanks (concept art!)
             if iy in (1, 4, 7, 10, 13):
                 bm_append_faceted_rock(
-                    bm_rust if iy % 2 == 0 else bm_stone_dk,
-                    (side_sign * 13.06, ty + rng.uniform(-0.2, 0.2), apron_z_top + h_crag + 0.12),
-                    (0.38, 0.48, 0.32), seed=210 + iy + (50 if side_sign > 0 else 0),
+                    bm_rock_sun if iy % 2 == 0 else bm_rock_dark,
+                    (side_sign * 13.08, ty + rng.uniform(-0.2, 0.2), apron_z_top + h_crag + 0.14),
+                    (0.40, 0.50, 0.36), seed=210 + iy + (50 if side_sign > 0 else 0),
                     rot_mat3=rot_deg(rng.uniform(-14, 14), rng.uniform(-14, 14), rng.uniform(0, 90)),
                     z_floor=apron_z_top, sub=1,
                 )
 
-    # 3. South Front Rim (by in [-9.30..-8.12]):
+        # Signature Dark Volcanic Basalt Spires perched on West/East outer canyon ledges (concept art!)
+        for by_s, sh_s, sd_s in [(-5.4, 0.68, 281), (+5.6, 0.72, 282)]:
+            bm_append_faceted_shard(
+                bm_basalt, (side_sign * 12.82, by_s, apron_z_top + 0.16),
+                (0.20, 0.24), sh_s,
+                rot_mat3=rot_deg(rng.uniform(-12, 12), side_sign * 10.0, rng.uniform(0, 60)),
+                sides=5, tip_ratio=0.45, seed=sd_s + (10 if side_sign > 0 else 0),
+            )
+
+    # 3. South Front Rim (by in [-9.32..-8.12]):
     #    STRICT CONTRACT: Central South front (|bx| <= 7.35) stays <= 0.135m tall
-    #    so default & low tabletop camera views are NEVER blocked!
+    #    so Hero 3/4 & Low Tabletop cameras NEVER get blocked!
     for ix in range(18):
         tx = -11.2 + ix * (22.4 / 17.0)
         if abs(tx) <= 7.30:
-            # Organic fractured stepped burnt-sienna volcanic ledges (z_top <= 0.115m!)
-            h_low = rng.uniform(0.036, 0.078)
+            h_low = rng.uniform(0.036, 0.080)
             bm_append_trap_box(
-                bm_dust if ix % 3 == 0 else (bm_rust_dark if ix % 4 == 1 else bm_rust),
+                bm_rock_sun if ix % 3 == 0 else (bm_rock_dark if ix % 4 == 1 else bm_rock_mid),
                 (tx, -8.68 + rng.uniform(-0.12, 0.10), apron_z_top + h_low * 0.5 - 0.01),
                 (rng.uniform(1.16, 1.48), rng.uniform(0.84, 1.06), h_low),
                 0.78, 0.74, rot_deg(0, 0, rng.uniform(-8, 8)),
             )
         else:
-            # Stepped rocky foundation pads for the SW & SE ruined South-corner aqueducts
             bm_append_trap_box(
-                bm_dust, (tx, -8.74, apron_z_top + 0.042),
-                (1.42, 1.06, 0.084), 0.88, 0.85,
+                bm_rock_sun, (tx, -8.74, apron_z_top + 0.044),
+                (1.44, 1.08, 0.088), 0.88, 0.85,
             )
 
-    # Sculpted low fractured rust boulders along South front (strictly capped <= 0.128m!)
+    # Low chiseled terracotta sandstone boulders along South front (strictly capped <= 0.128m!)
     south_rocks = [
-        (-6.2, -8.68, (0.54, 0.34, 0.092), 301, bm_rust),
-        (-5.4, -8.84, (0.42, 0.28, 0.086), 302, bm_rust_dark),
-        (-3.6, -8.72, (0.48, 0.30, 0.082), 303, bm_rust),
-        (+3.8, -8.74, (0.50, 0.32, 0.084), 304, bm_rust_dark),
-        (+5.5, -8.68, (0.56, 0.34, 0.094), 305, bm_rust),
-        (+6.3, -8.86, (0.40, 0.26, 0.086), 306, bm_dust),
+        (-6.2, -8.68, (0.58, 0.36, 0.095), 301, bm_rock_sun),
+        (-5.3, -8.84, (0.44, 0.30, 0.088), 302, bm_rock_dark),
+        (-3.5, -8.72, (0.52, 0.32, 0.084), 303, bm_rock_mid),
+        (+3.7, -8.74, (0.56, 0.34, 0.088), 304, bm_rock_dark),
+        (+5.4, -8.68, (0.60, 0.36, 0.096), 305, bm_rock_sun),
+        (+6.3, -8.86, (0.42, 0.28, 0.088), 306, bm_rock_mid),
     ]
     for sx_b, sy_b, rads, sd, t_bm in south_rocks:
         bm_append_faceted_rock(
@@ -741,34 +862,54 @@ def build_plinth_and_canyon_rim(mats):
         )
 
     # 4. 4 Flat Outer-Corner Shelf Pads for the Crystal-Clear Flight Stands (NW/NE/SW/SE)
+    #    Top surface at z = 0.088 -> clear acrylic disc bottom sits at z = 0.100 (+12mm, ZERO Z-fighting!)
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
             cx_c = sx * 12.60
             cy_c = sy * 8.58
             bm_append_trap_box(
-                bm_dust, (cx_c, cy_c, apron_z_top + 0.032),
-                (1.18, 1.10, 0.074), 0.90, 0.90,
+                bm_rock_sun, (cx_c, cy_c, apron_z_top + 0.032),
+                (1.22, 1.14, 0.064), 0.90, 0.90,
             )
 
-    objs.append(bm_to_obj("Frame_PlinthBlack", bm_plinth, mats["plinth_black"]))
-    objs.append(bm_to_obj("Rim_VolcanicRust", bm_rust, mats["rust_rock"]))
-    objs.append(bm_to_obj("Rim_VolcanicDark", bm_rust_dark, mats["rust_rock_dark"]))
-    objs.append(bm_to_obj("Rim_VolcanicDust", bm_dust, mats["rust_dust"]))
-    objs.append(bm_to_obj("Rim_BasaltCrags", bm_stone_dk, mats["ruin_stone_dark"]))
+    objs.append(bm_to_vcol_obj(
+        "Frame_PlinthBlack", bm_plinth, mats["plinth_black"], "#0f1014",
+        ground_z=SLAB_BOT_Z, ao_range=0.16, ao_dark=0.20, top_lift=0.03, underside_dark=0.12,
+    ))
+    objs.append(bm_to_pbr_obj(
+        "Rim_MarsRockMid", bm_rock_mid, mats["mars_rock"], uv_scale=2.4, ground_z=0.0,
+        tint_srgb=(0.94, 0.90, 0.88), ao_range=0.32, ao_dark=0.28, top_lift=0.08,
+    ))
+    objs.append(bm_to_pbr_obj(
+        "Rim_MarsRockDark", bm_rock_dark, mats["mars_rock"], uv_scale=2.3, ground_z=0.0,
+        tint_srgb=(0.76, 0.70, 0.66), ao_range=0.38, ao_dark=0.34, top_lift=0.05,
+    ))
+    objs.append(bm_to_pbr_obj(
+        "Rim_MarsRockSun", bm_rock_sun, mats["mars_rock"], uv_scale=2.4, ground_z=0.0,
+        tint_srgb=(1.0, 0.98, 0.95), ao_range=0.28, ao_dark=0.24, top_lift=0.10,
+    ))
+    objs.append(bm_to_pbr_obj(
+        "Rim_PromenadeSlabs", bm_ruin_spill, mats["ruin_stone"], uv_scale=2.0, ground_z=0.04,
+        tint_srgb=(0.92, 0.88, 0.86), ao_range=0.18, ao_dark=0.26,
+    ))
+    objs.append(bm_to_vcol_obj(
+        "Rim_BasaltSpires", bm_basalt, mats["obsidian"], "#262530",
+        ground_z=0.14, ao_range=0.35, ao_dark=0.34, top_lift=0.22,
+    ))
     return [o for o in objs if o is not None]
 
 
 # ---------------------------------------------------------------------------
-# 3. 7 Monumental Ruined Multi-Arch Alien Stone Aqueduct Segments Along Rim
+# 3. 7 Monumental Weathered 3-Arch Ancient Stone Colonnade Aqueducts
 # ---------------------------------------------------------------------------
 
 def _append_aqueduct_segment(bm_stone, bm_light, bm_dark, center_xy, z_base, yaw_deg,
-                             n_arches=3, arch_span=1.04, pier_w=0.28, depth=0.40,
-                             pier_h=0.56, arch_r=0.35, broken_end=1, low_stub=False, seed=1):
+                             n_arches=3, arch_span=1.08, pier_w=0.32, depth=0.46,
+                             pier_h=0.54, arch_r=0.36, broken_end=1, low_stub=False, seed=1):
     """
-    Append a bold monumental ruined multi-arch stone aqueduct with thick piers,
-    stepped footings, overhanging capitals, true hollow 5-voussoir arches, bold
-    keystones, and weathered broken top aqueduct trough channels!
+    Append a bold monumental weathered multi-arch stone aqueduct colonnade with heavy
+    stepped piers, overhanging carved capitals, true hollow 5-voussoir arches, bold
+    protruding keystones, heavy entablature cornice & jagged ruined aqueduct parapets!
     """
     rng = random.Random(seed)
     rm = rot_deg(0, 0, yaw_deg)
@@ -781,24 +922,24 @@ def _append_aqueduct_segment(bm_stone, bm_light, bm_dark, center_xy, z_base, yaw
     total_len = n_arches * arch_span
     u_start = -total_len * 0.5
 
-    # Piers (stepped footing + heavy shaft + overhanging capital)
+    # Piers (wide stepped base footing + heavy masonry column pier + overhanging capital)
     for pi in range(n_piers):
         u_p = u_start + pi * arch_span
         is_end_broken = (broken_end > 0 and pi == n_piers - 1) or (broken_end < 0 and pi == 0)
-        ph = pier_h * (0.76 if is_end_broken and low_stub else 1.0)
-        bm_append_box(bm_dark, lp(u_p, 0.0, 0.062), (pier_w + 0.10, depth + 0.10, 0.125), rm)
-        bm_append_box(bm_stone, lp(u_p, 0.0, 0.11 + ph * 0.5), (pier_w, depth, ph), rm)
-        bm_append_box(bm_light, lp(u_p, 0.0, 0.11 + ph + 0.036), (pier_w + 0.08, depth + 0.07, 0.074), rm)
+        ph = pier_h * (0.84 if is_end_broken and low_stub else 1.0)
+        bm_append_box(bm_dark, lp(u_p, 0.0, 0.068), (pier_w + 0.12, depth + 0.12, 0.136), rm)
+        bm_append_box(bm_stone, lp(u_p, 0.0, 0.12 + ph * 0.5), (pier_w, depth, ph), rm)
+        bm_append_box(bm_light, lp(u_p, 0.0, 0.12 + ph + 0.042), (pier_w + 0.10, depth + 0.09, 0.084), rm)
 
-    spring_z = 0.11 + pier_h + 0.02
+    spring_z = 0.12 + pier_h + 0.024
     crown_z = spring_z + arch_r
-    lintel_z = crown_z + (0.108 if not low_stub else 0.082)
+    lintel_z = crown_z + (0.120 if not low_stub else 0.100)
 
     for ai in range(n_arches):
         u_mid = u_start + (ai + 0.5) * arch_span
         is_crumbled_arch = low_stub and ((broken_end > 0 and ai == n_arches - 1) or (broken_end < 0 and ai == 0))
 
-        # 5 thick stone voussoirs forming a true hollow semicircular arch!
+        # 5 thick stone voussoirs forming a true hollow semicircular Roman/Titan arch!
         n_v = 5
         for vi in range(n_v):
             if is_crumbled_arch and vi in (3, 4):
@@ -806,60 +947,60 @@ def _append_aqueduct_segment(bm_stone, bm_light, bm_dark, center_xy, z_base, yaw
             a0 = math.pi * (vi / float(n_v))
             a1 = math.pi * ((vi + 1) / float(n_v))
             am = 0.5 * (a0 + a1)
-            r_mid = arch_r + 0.064
+            r_mid = arch_r + 0.072
             vu = u_mid - math.cos(am) * r_mid
             vz = spring_z + math.sin(am) * r_mid
             ang_deg = math.degrees(am) - 90.0
             is_key = (vi == 2)
-            v_thick = 0.135 if is_key else 0.108
-            v_len = (math.pi * r_mid / n_v) + 0.032
-            v_dep = depth + (0.044 if is_key else 0.010)
+            v_thick = 0.155 if is_key else 0.124
+            v_len = (math.pi * r_mid / n_v) + 0.036
+            v_dep = depth + (0.056 if is_key else 0.016)
             target = bm_light if is_key else bm_stone
             bm_append_box(target, lp(vu, 0.0, vz), (v_len, v_dep, v_thick), rm @ rot_deg(0, -ang_deg, 0))
 
         if is_crumbled_arch:
             continue
 
-        # Recessed spandrel masonry haunches above arch shoulders
+        # Recessed spandrel masonry haunches above arch shoulders (inset 20mm -> zero Z-fighting!)
         for su in (-1.0, 1.0):
             bm_append_box(
                 bm_dark,
                 lp(u_mid + su * (arch_span * 0.34), 0.0, spring_z + arch_r * 0.64),
-                (arch_span * 0.30, depth - 0.032, arch_r * 0.72),
+                (arch_span * 0.30, depth - 0.040, arch_r * 0.72),
                 rm,
             )
 
-        # Heavy overhanging stone entablature slab
+        # Heavy overhanging stone entablature cornice slab
         seg_w = arch_span + (0.05 if ai < n_arches - 1 else -0.02)
         bm_append_box(
             bm_light,
             lp(u_mid, 0.0, lintel_z),
-            (seg_w, depth + 0.07, 0.080),
+            (seg_w, depth + 0.09, 0.092),
             rm,
         )
 
-        # Ruined open top aqueduct channel parapet curbs (jagged uneven broken skyline!)
+        # Jagged ruined open top aqueduct channel parapet curbs
         for sv in (-1.0, 1.0):
             if ai == n_arches - 1 and sv > 0:
                 continue
-            curb_h = rng.uniform(0.055, 0.085) if low_stub else rng.uniform(0.10, 0.16)
+            curb_h = rng.uniform(0.08, 0.12) if low_stub else rng.uniform(0.11, 0.18)
             curb_len = seg_w * (0.64 if ai == n_arches - 1 else 0.94)
             curb_u = u_mid - (seg_w * 0.14 if ai == n_arches - 1 else 0.0)
             bm_append_box(
                 bm_stone,
-                lp(curb_u, sv * (depth * 0.44), lintel_z + 0.036 + curb_h * 0.5),
-                (curb_len, 0.085, curb_h),
+                lp(curb_u, sv * (depth * 0.44), lintel_z + 0.044 + curb_h * 0.5),
+                (curb_len, 0.096, curb_h),
                 rm,
             )
 
-    # Fallen weathered masonry debris around pier feet
-    for bi in range(2):
-        fu = rng.uniform(-total_len * 0.42, total_len * 0.42)
-        fv = rng.choice([-1.0, 1.0]) * (depth * 0.5 + 0.10)
+    # Tumbled weathered stone rubble blocks around pier feet
+    for bi in range(3):
+        fu = rng.uniform(-total_len * 0.44, total_len * 0.44)
+        fv = rng.choice([-1.0, 1.0]) * (depth * 0.5 + 0.12)
         bm_append_box(
             bm_dark if bi % 2 == 0 else bm_stone,
-            lp(fu, fv, 0.055),
-            (rng.uniform(0.16, 0.24), rng.uniform(0.14, 0.20), rng.uniform(0.09, 0.14)),
+            lp(fu, fv, 0.062),
+            (rng.uniform(0.16, 0.26), rng.uniform(0.14, 0.22), rng.uniform(0.10, 0.16)),
             rm @ rot_deg(0, 0, rng.uniform(-35, 35)),
         )
 
@@ -870,137 +1011,148 @@ def build_ruined_aqueducts(mats):
     bm_light = bmesh.new()
     bm_dark = bmesh.new()
 
-    z_rim = 0.076  # Seated solidly into rim foundation terrace
+    z_rim = 0.072  # Seated solidly into rim foundation terrace
 
-    # 1. North-West Grand 3-Arch Aqueduct (top-left of concept art, height ~1.18m!)
+    # 1. North-West Grand 3-Arch Aqueduct (top-left of concept art, height ~1.28m!)
     _append_aqueduct_segment(
         bm_stone, bm_light, bm_dark,
-        center_xy=(-6.00, +8.74), z_base=z_rim, yaw_deg=0.0,
-        n_arches=3, arch_span=1.06, pier_w=0.29, depth=0.42,
-        pier_h=0.52, arch_r=0.35, broken_end=1, low_stub=False, seed=401,
+        center_xy=(-6.05, +8.74), z_base=z_rim, yaw_deg=0.0,
+        n_arches=3, arch_span=1.08, pier_w=0.32, depth=0.46,
+        pier_h=0.56, arch_r=0.36, broken_end=1, low_stub=False, seed=401,
     )
-    # 2. North-East Grand 3-Arch Aqueduct (top-right of concept art, height ~1.16m!)
+    # 2. North-East Grand 3-Arch Aqueduct (top-right of concept art, height ~1.26m!)
     _append_aqueduct_segment(
         bm_stone, bm_light, bm_dark,
-        center_xy=(+6.15, +8.74), z_base=z_rim, yaw_deg=0.0,
-        n_arches=3, arch_span=1.06, pier_w=0.29, depth=0.42,
-        pier_h=0.50, arch_r=0.35, broken_end=-1, low_stub=False, seed=402,
+        center_xy=(+6.10, +8.74), z_base=z_rim, yaw_deg=0.0,
+        n_arches=3, arch_span=1.08, pier_w=0.32, depth=0.46,
+        pier_h=0.54, arch_r=0.36, broken_end=-1, low_stub=False, seed=402,
     )
-    # 3. West-South Grand 3-Arch Aqueduct (left-mid of concept art!)
+    # 3. West-South Grand 3-Arch Colonnade (mid-left of concept art!)
     _append_aqueduct_segment(
         bm_stone, bm_light, bm_dark,
-        center_xy=(-12.76, -1.75), z_base=z_rim + 0.08, yaw_deg=90.0,
-        n_arches=3, arch_span=1.04, pier_w=0.28, depth=0.40,
-        pier_h=0.48, arch_r=0.34, broken_end=1, low_stub=False, seed=403,
+        center_xy=(-12.74, -1.70), z_base=z_rim + 0.08, yaw_deg=90.0,
+        n_arches=3, arch_span=1.06, pier_w=0.31, depth=0.44,
+        pier_h=0.52, arch_r=0.35, broken_end=1, low_stub=False, seed=403,
     )
-    # 4. West-North Ruined 2-Arch Aqueduct Stub (upper-left of concept art!)
+    # 4. West-North Ruined 2-Arch Colonnade (upper-left of concept art!)
     _append_aqueduct_segment(
         bm_stone, bm_light, bm_dark,
-        center_xy=(-12.76, +4.95), z_base=z_rim + 0.06, yaw_deg=90.0,
-        n_arches=2, arch_span=1.02, pier_w=0.28, depth=0.40,
-        pier_h=0.42, arch_r=0.32, broken_end=-1, low_stub=False, seed=404,
+        center_xy=(-12.74, +4.90), z_base=z_rim + 0.06, yaw_deg=90.0,
+        n_arches=2, arch_span=1.04, pier_w=0.30, depth=0.44,
+        pier_h=0.46, arch_r=0.34, broken_end=-1, low_stub=False, seed=404,
     )
-    # 5. East Grand 3-Arch Aqueduct (right rim balancing the colossal 24x16 board!)
+    # 5. East Grand 3-Arch Colonnade (right rim balancing the colossal 24x16 board!)
     _append_aqueduct_segment(
         bm_stone, bm_light, bm_dark,
-        center_xy=(+12.76, +1.05), z_base=z_rim + 0.08, yaw_deg=90.0,
-        n_arches=3, arch_span=1.04, pier_w=0.28, depth=0.40,
-        pier_h=0.48, arch_r=0.34, broken_end=-1, low_stub=False, seed=405,
+        center_xy=(+12.74, +1.15), z_base=z_rim + 0.08, yaw_deg=90.0,
+        n_arches=3, arch_span=1.06, pier_w=0.31, depth=0.44,
+        pier_h=0.52, arch_r=0.35, broken_end=-1, low_stub=False, seed=405,
     )
-    # 6. South-West Ruined 3-Arch Aqueduct Stub (far outer SW corner — unmistakable arch silhouette,
-    #    leaves entire South center |bx| <= 7.35 100% open & low!)
+    # 6. South-West Bold 3-Arch Colonnade (foreground-left of concept art!
+    #    Inner edge |bx| = 9.55 - 1.50 - 0.22 = 7.83 > 7.35 -> South center stays 100% open & low!)
     _append_aqueduct_segment(
         bm_stone, bm_light, bm_dark,
-        center_xy=(-9.45, -8.74), z_base=z_rim, yaw_deg=0.0,
-        n_arches=3, arch_span=0.96, pier_w=0.25, depth=0.36,
-        pier_h=0.26, arch_r=0.24, broken_end=1, low_stub=True, seed=406,
+        center_xy=(-9.55, -8.74), z_base=z_rim, yaw_deg=0.0,
+        n_arches=3, arch_span=1.00, pier_w=0.28, depth=0.42,
+        pier_h=0.42, arch_r=0.32, broken_end=1, low_stub=False, seed=406,
     )
-    # 7. South-East Ruined 3-Arch Aqueduct Stub (far outer SE corner — matching concept art!)
+    # 7. South-East Bold 3-Arch Colonnade (foreground-right of concept art!
+    #    Inner edge |bx| = 7.83 > 7.35 -> South center stays 100% open & low!)
     _append_aqueduct_segment(
         bm_stone, bm_light, bm_dark,
-        center_xy=(+9.45, -8.74), z_base=z_rim, yaw_deg=0.0,
-        n_arches=3, arch_span=0.96, pier_w=0.25, depth=0.36,
-        pier_h=0.26, arch_r=0.24, broken_end=-1, low_stub=True, seed=407,
+        center_xy=(+9.55, -8.74), z_base=z_rim, yaw_deg=0.0,
+        n_arches=3, arch_span=1.00, pier_w=0.28, depth=0.42,
+        pier_h=0.42, arch_r=0.32, broken_end=-1, low_stub=False, seed=407,
     )
 
-    objs.append(bm_to_obj("Aqueduct_Stone", bm_stone, mats["ruin_stone"]))
-    objs.append(bm_to_obj("Aqueduct_StoneLight", bm_light, mats["ruin_stone_light"]))
-    objs.append(bm_to_obj("Aqueduct_StoneDark", bm_dark, mats["ruin_stone_dark"]))
+    objs.append(bm_to_pbr_obj(
+        "Aqueduct_StoneMain", bm_stone, mats["ruin_stone"], uv_scale=2.2, ground_z=z_rim,
+        tint_srgb=(0.94, 0.91, 0.89), ao_range=0.44, ao_dark=0.34, top_lift=0.08,
+    ))
+    objs.append(bm_to_pbr_obj(
+        "Aqueduct_StoneTrim", bm_light, mats["ruin_stone"], uv_scale=2.0, ground_z=z_rim,
+        tint_srgb=(1.0, 0.99, 0.97), ao_range=0.36, ao_dark=0.24, top_lift=0.10,
+    ))
+    objs.append(bm_to_pbr_obj(
+        "Aqueduct_StoneBase", bm_dark, mats["ruin_stone"], uv_scale=2.2, ground_z=z_rim,
+        tint_srgb=(0.74, 0.70, 0.68), ao_range=0.46, ao_dark=0.38, top_lift=0.04,
+    ))
     return [o for o in objs if o is not None]
 
 
 # ---------------------------------------------------------------------------
-# 4. 4 Signature Floating Black-Obsidian Shards on Crystal-Clear Flight Stands
+# 4. 4 Iconic Floating Gravity-Defying Obsidian Monoliths on Clear Acrylic Pegs
 # ---------------------------------------------------------------------------
 
 def build_corner_floating_shards(mats):
     objs = []
     bm_acrylic = bmesh.new()
     bm_obs = bmesh.new()
-    bm_obs_edge = bmesh.new()
 
-    # Bold iconic hovering obsidian shards perched cleanly in all 4 outer corners!
-    # Strictly outside [-12.06..+12.06] x [-8.06..+8.06] (disc r=0.44 at 12.60/8.58 -> min edge 12.16/8.14!)
+    # Perched boldly at all 4 outer corners strictly outside [-12.04..+12.04] x [-8.04..+8.04]
+    # Disc r=0.44 at (±12.60, ±8.58) -> inner disc edge at 12.16 / 8.14 (ZERO intrusion!)
     corner_specs = [
         # (cx, cy, peg_h, shard_h, shard_r, tilt_eul_deg, seed)
-        (-12.60, +8.58, 0.72, 1.34, (0.33, 0.27), (-10, +13, +24), 501),  # NW
-        (+12.60, +8.58, 0.74, 1.36, (0.34, 0.28), (-10, -14, -30), 502),  # NE
-        (-12.60, -8.58, 0.58, 1.12, (0.30, 0.25), (+11, +12, -22), 503),  # SW
-        (+12.60, -8.58, 0.58, 1.14, (0.31, 0.26), (+10, -13, +28), 504),  # SE
+        (-12.60, +8.58, 0.70, 1.52, (0.39, 0.33), (-10, +13, +24), 501),  # NW
+        (+12.60, +8.58, 0.72, 1.54, (0.40, 0.34), (-10, -14, -30), 502),  # NE
+        (-12.60, -8.58, 0.60, 1.36, (0.36, 0.30), (+11, +12, -22), 503),  # SW
+        (+12.60, -8.58, 0.60, 1.38, (0.37, 0.31), (+10, -13, +28), 504),  # SE
     ]
-    z_pad_top = 0.094
+    z_pad_top = 0.088
 
     for cx, cy, peg_h, sh_h, sh_r, tilt, sd in corner_specs:
-        # Crystal-Clear Circular Acrylic Tabletop Flight-Stand Disc (+14mm above pad -> ZERO Z-fighting!)
-        disc_z0 = z_pad_top + 0.014
-        disc_thick = 0.018
+        # Crystal-Clear Circular Acrylic Tabletop Flight-Stand Disc (+12mm above pad -> ZERO Z-fighting!)
+        disc_z0 = z_pad_top + 0.012
+        disc_thick = 0.020
         bm_append_cyl(
             bm_acrylic, (cx, cy, disc_z0 + disc_thick * 0.5),
-            0.44, 0.43, disc_thick, None, segs=18,
+            0.44, 0.425, disc_thick, None, segs=16,
         )
-        # Subtle stepped center acrylic peg collar
+        # Stepped acrylic center socket collar
         collar_z0 = disc_z0 + disc_thick
         bm_append_cyl(
             bm_acrylic, (cx, cy, collar_z0 + 0.022),
-            0.082, 0.056, 0.044, None, segs=10,
+            0.084, 0.054, 0.044, None, segs=10,
         )
-        # Slender vertical clear acrylic flight rod
+        # Slim vertical clear acrylic flight stand rod
         peg_z0 = collar_z0 + 0.040
         bm_append_cyl(
             bm_acrylic, (cx, cy, peg_z0 + peg_h * 0.5),
-            0.026, 0.024, peg_h, None, segs=8,
+            0.027, 0.024, peg_h, None, segs=8,
         )
 
-        # Dramatic Gravity-Defying Faceted Black-Obsidian Volcanic Rock Shard hovering above!
+        # Hovering Tall Faceted Volcanic Black-Obsidian Diamond Monolith (~0.56m above sand!)
         rm_sh = rot_deg(*tilt)
         shard_base = Vector((cx, cy, peg_z0 + peg_h - 0.14))
         bm_append_faceted_shard(
             bm_obs, shard_base, sh_r, sh_h,
-            rot_mat3=rm_sh, sides=6, tip_ratio=0.30, seed=sd,
-            skew=(0.06, -0.04), bottom_taper=0.26,
+            rot_mat3=rm_sh, sides=6, tip_ratio=0.32, seed=sd,
+            skew=(0.06, -0.04), bottom_taper=0.28,
         )
-        # Sculpted flanking cleaved obsidian crystal ridges catching crisp specular highlights!
+        # Secondary cleaved diamond facet shoulder catching sharp specular edge highlights!
         bm_append_faceted_shard(
-            bm_obs_edge, shard_base + (rm_sh @ Vector((sh_r[0] * 0.44, 0.03, sh_h * 0.22))),
-            (sh_r[0] * 0.54, sh_r[1] * 0.48), sh_h * 0.62,
+            bm_obs, shard_base + (rm_sh @ Vector((sh_r[0] * 0.42, 0.03, sh_h * 0.22))),
+            (sh_r[0] * 0.52, sh_r[1] * 0.46), sh_h * 0.62,
             rot_mat3=rm_sh @ rot_deg(6, 10, 42), sides=5, tip_ratio=0.34, seed=sd + 10,
             bottom_taper=0.28,
         )
         bm_append_faceted_shard(
-            bm_obs, shard_base + (rm_sh @ Vector((-sh_r[0] * 0.36, -0.04, sh_h * 0.16))),
-            (sh_r[0] * 0.46, sh_r[1] * 0.42), sh_h * 0.50,
+            bm_obs, shard_base + (rm_sh @ Vector((-sh_r[0] * 0.34, -0.04, sh_h * 0.16))),
+            (sh_r[0] * 0.44, sh_r[1] * 0.40), sh_h * 0.52,
             rot_mat3=rm_sh @ rot_deg(-8, -12, -36), sides=5, tip_ratio=0.36, seed=sd + 20,
             bottom_taper=0.25,
         )
 
-    objs.append(bm_to_obj("Stand_AcrylicFlight", bm_acrylic, mats["acrylic_clear"], smooth=True))
-    objs.append(bm_to_obj("Stand_ObsidianShard", bm_obs, mats["obsidian"]))
-    objs.append(bm_to_obj("Stand_ObsidianRidge", bm_obs_edge, mats["obsidian_edge"]))
+    objs.append(bm_to_obj("Stand_AcrylicFlight", bm_acrylic, mats["acrylic"], smooth=True))
+    objs.append(bm_to_vcol_obj(
+        "Stand_ObsidianMonoliths", bm_obs, mats["obsidian"], "#2c2b38",
+        ground_z=0.52, ao_range=0.45, ao_dark=0.34, top_lift=0.32, underside_dark=0.36,
+    ))
     return [o for o in objs if o is not None]
 
 
 # ---------------------------------------------------------------------------
-# 5. Citadel, 4 Quadrant Bunkers & Flank Cliff Architecture
+# 5. Central Shattered Citadel, 4 Ruined Corner Platforms & Sculpted Canyon Cliffs
 # ---------------------------------------------------------------------------
 
 def build_elevated_ruin_architecture(mats):
@@ -1008,32 +1160,32 @@ def build_elevated_ruin_architecture(mats):
     z0 = elev_z(0)
     z1 = elev_z(1)
 
-    # A. 19 Sculpted Ancient Stone Staircases (EVERY landing tile verified 100% CLEAR!)
+    # A. 19 Broad Carved Stone Staircases (EVERY landing tile verified 100% CLEAR!)
     stair_defs = [
-        # Grand Central Shattered Citadel (5 grand stone stairs matching concept art!)
-        ("Citadel_N", 11, 6, "-Y", 0.78, 0.40),   # lands on clear (11,5)
-        ("Citadel_S", 12, 9, "+Y", 0.78, 0.40),   # lands on clear (12,10)
-        ("Citadel_SC", 11, 8, "+Y", 0.78, 0.40),  # lands on clear (11,9)
-        ("Citadel_W", 10, 7, "+X", 0.78, 0.40),   # lands on clear (9,7)
-        ("Citadel_E", 13, 8, "-X", 0.78, 0.40),   # lands on clear (14,8)
+        # Grand Central Shattered Citadel (broad grand stone stairs on all 4 sides!)
+        ("Citadel_N", 11, 6, "-Y", 0.86, 0.46),   # lands on clear (11,5)
+        ("Citadel_S", 12, 9, "+Y", 0.90, 0.48),   # lands on clear (12,10) — grand front stair!
+        ("Citadel_SC", 11, 8, "+Y", 0.80, 0.42),  # lands on clear (11,9)
+        ("Citadel_W", 10, 7, "+X", 0.86, 0.46),   # lands on clear (9,7)
+        ("Citadel_E", 13, 8, "-X", 0.86, 0.46),   # lands on clear (14,8)
 
-        # 4 Symmetric Quadrant Bunkers (2 stone staircases each!)
-        ("NW_S", 5, 5, "+Y", 0.74, 0.38),         # lands on clear (5,6)
-        ("NW_E", 6, 4, "-X", 0.74, 0.38),         # lands on clear (7,4)
-        ("NE_S", 18, 5, "+Y", 0.74, 0.38),        # lands on clear (18,6)
-        ("NE_W", 17, 4, "+X", 0.74, 0.38),        # lands on clear (16,4)
-        ("SW_N", 5, 10, "-Y", 0.74, 0.38),        # lands on clear (5,9)
-        ("SW_E", 6, 11, "-X", 0.74, 0.38),        # lands on clear (7,11)
-        ("SE_N", 18, 10, "-Y", 0.74, 0.38),       # lands on clear (18,9)
-        ("SE_W", 17, 11, "+X", 0.74, 0.38),       # lands on clear (16,11)
+        # 4 Symmetric Quadrant Ruined Stone Platforms (2 broad carved stairs each!)
+        ("NW_S", 5, 5, "+Y", 0.78, 0.42),         # lands on clear (5,6)
+        ("NW_E", 6, 4, "-X", 0.78, 0.42),         # lands on clear (7,4)
+        ("NE_S", 18, 5, "+Y", 0.78, 0.42),        # lands on clear (18,6)
+        ("NE_W", 17, 4, "+X", 0.78, 0.42),        # lands on clear (16,4)
+        ("SW_N", 5, 10, "-Y", 0.78, 0.42),        # lands on clear (5,9)
+        ("SW_E", 6, 11, "-X", 0.78, 0.42),        # lands on clear (7,11)
+        ("SE_N", 18, 10, "-Y", 0.78, 0.42),       # lands on clear (18,9)
+        ("SE_W", 17, 11, "+X", 0.78, 0.42),       # lands on clear (16,11)
 
-        # Twin Flank Canyon Cliff Overlooks (3 stairs each!)
-        ("WCliff_N", 1, 6, "-Y", 0.70, 0.36),     # lands on clear (1,5)
-        ("WCliff_S", 1, 9, "+Y", 0.70, 0.36),     # lands on clear (1,10)
-        ("WCliff_E", 1, 7, "-X", 0.70, 0.36),     # lands on clear (2,7)
-        ("ECliff_N", 22, 6, "-Y", 0.70, 0.36),    # lands on clear (22,5)
-        ("ECliff_S", 22, 9, "+Y", 0.70, 0.36),    # lands on clear (22,10)
-        ("ECliff_W", 22, 8, "+X", 0.70, 0.36),    # lands on clear (21,8)
+        # East & West Rocky Canyon Cliff Ridges (3 sculpted stone/rock stairs each!)
+        ("WCliff_N", 1, 6, "-Y", 0.72, 0.38),     # lands on clear (1,5)
+        ("WCliff_S", 1, 9, "+Y", 0.72, 0.38),     # lands on clear (1,10)
+        ("WCliff_E", 1, 7, "-X", 0.72, 0.38),     # lands on clear (2,7)
+        ("ECliff_N", 22, 6, "-Y", 0.72, 0.38),    # lands on clear (22,5)
+        ("ECliff_S", 22, 9, "+Y", 0.72, 0.38),    # lands on clear (22,10)
+        ("ECliff_W", 22, 8, "+X", 0.72, 0.38),    # lands on clear (21,8)
     ]
 
     stair_edges = set()
@@ -1061,20 +1213,31 @@ def build_elevated_ruin_architecture(mats):
         assert land not in BLOCKING_TILES, f"Stair {tag} lands on blocking {land}!"
         assert land not in set(HINDERING_TILES), f"Stair {tag} lands on hindering {land}!"
 
+        is_cliff_st = tag.startswith(("WCliff_", "ECliff_"))
+        st_mat = mats["mars_rock"] if is_cliff_st else mats["ruin_stone"]
         st_objs = build_sculpted_staircase(
             f"Stairs_{tag}", cx, cy, z0, z1, d, w_st,
-            mats["ruin_stone"], steps=5, run=run,
-            side_curbs=True, curb_mat=mats["ruin_stone_dark"],
+            st_mat, steps=5, run=run,
+            side_curbs=True, curb_mat=st_mat,
         )
+        # Apply crisp world-space triplanar UVs + ground-contact AO to EVERY stair & curb!
+        for idx_s, so in enumerate(st_objs):
+            tint = (0.98, 0.96, 0.94) if idx_s == 0 else (0.76, 0.72, 0.70)
+            apply_box_uv_and_ao(
+                so, scale=1.9, ground_z=z0, ao_range=0.34, ao_dark=0.32,
+                top_lift=0.08, tint_srgb=tint,
+            )
         objs.extend(st_objs)
 
-    # B. Weathered Ancient Stone Bastion Facades, Cornices, Pilasters & Crumbled Corner Rubble
+    # B. Weathered Ancient Stone Bastion Facades, Chipped Cornices, Pilasters & Crumbled Corner Rubble
     bm_stone = bmesh.new()
     bm_light = bmesh.new()
     bm_dark = bmesh.new()
+    bm_cols = bmesh.new()
+    bm_cols_trim = bmesh.new()
     bm_cliff = bmesh.new()
     bm_cliff_dk = bmesh.new()
-    bm_cliff_dust = bmesh.new()
+    bm_cliff_sun = bmesh.new()
 
     rng = random.Random(607)
     ruin_elev = CITADEL_TILES | BUNKER_TILES
@@ -1091,233 +1254,323 @@ def build_elevated_ruin_architecture(mats):
             if nb in ELEV_TILES or (gx, gy, etag) in stair_edges:
                 continue
             is_x = (abs(nx) > 0.5)
+            # Main masonry wall panel proud of tile riser (+28mm -> ZERO Z-fighting!)
             wx = tx + nx * 0.526
             wy = ty + ny * 0.526
-            sz_panel = (0.044, 0.94, 0.39) if is_x else (0.94, 0.044, 0.39)
+            sz_panel = (0.052, 0.96, 0.39) if is_x else (0.96, 0.052, 0.39)
             bm_append_box(bm_stone, (wx, wy, z0 + 0.215), sz_panel)
-            wx_f = tx + nx * 0.548
-            wy_f = ty + ny * 0.548
-            sz_foot = (0.052, 0.96, 0.095) if is_x else (0.96, 0.052, 0.095)
-            bm_append_box(bm_dark, (wx_f, wy_f, z0 + 0.047), sz_foot)
-            wx_c = tx + nx * 0.546
-            wy_c = ty + ny * 0.546
-            sz_corn = (0.050, 0.96, 0.058) if is_x else (0.96, 0.050, 0.058)
-            bm_append_box(bm_light, (wx_c, wy_c, z1 - 0.052), sz_corn)
-            for p_off in (-0.36, +0.36):
-                px = tx + nx * 0.558 + (0.0 if is_x else p_off)
-                py = ty + ny * 0.558 + (p_off if is_x else 0.0)
-                sz_pil = (0.054, 0.14, 0.35) if is_x else (0.14, 0.054, 0.35)
-                bm_append_box(bm_dark, (px, py, z0 + 0.22), sz_pil)
+            # Heavy stepped temple base footing (+24mm proud of wall)
+            wx_f = tx + nx * 0.552
+            wy_f = ty + ny * 0.552
+            sz_foot = (0.058, 0.98, 0.105) if is_x else (0.98, 0.058, 0.105)
+            bm_append_box(bm_dark, (wx_f, wy_f, z0 + 0.052), sz_foot)
+            # Chipped weathered overhanging cornice slab (2 segmented stones with subtle ruin gap!)
+            for c_seg in (-0.25, +0.25):
+                if rng.random() < 0.12:
+                    continue
+                seg_l = rng.uniform(0.42, 0.47)
+                wx_c = tx + nx * 0.550 + (0.0 if is_x else c_seg)
+                wy_c = ty + ny * 0.550 + (c_seg if is_x else 0.0)
+                sz_corn = (0.058, seg_l, 0.066) if is_x else (seg_l, 0.058, 0.066)
+                bm_append_box(
+                    bm_light, (wx_c, wy_c, z1 - 0.048), sz_corn,
+                    rot_deg(rng.uniform(-2.0, 2.0), rng.uniform(-2.0, 2.0), 0.0),
+                )
+            # Carved temple wall buttress pilaster at center-edge
+            px = tx + nx * 0.562
+            py = ty + ny * 0.562
+            sz_pil = (0.056, 0.17, 0.36) if is_x else (0.17, 0.056, 0.36)
+            bm_append_box(bm_dark, (px, py, z0 + 0.22), sz_pil)
 
-    # Crumbled masonry rubble piles tucked right up against non-stair bunker outer corners
-    bunker_rubble_spots = [
-        (-7.09, +4.09, 611), (-4.91, +1.91, 612),
-        (+7.09, +4.09, 613), (+4.91, +1.91, 614),
-        (-7.09, -4.09, 615), (-4.91, -1.91, 616),
-        (+7.09, -4.09, 617), (+4.91, -1.91, 618),
+    # Dramatic Crumbled Masonry Corner Rubble Cascades on all 4 Corner Platforms + Citadel!
+    rubble_spots = [
+        (-7.10, +4.10, 611), (-4.90, +1.90, 612),
+        (+7.10, +4.10, 613), (+4.90, +1.90, 614),
+        (-7.10, -4.10, 615), (-4.90, -1.90, 616),
+        (+7.10, -4.10, 617), (+4.90, -1.90, 618),
+        (-1.58, -0.06, 619), (+1.58, +0.06, 620),
     ]
-    for rx, ry, sd in bunker_rubble_spots:
+    for rx, ry, sd in rubble_spots:
         r_loc = random.Random(sd)
-        for k in range(3):
-            ox = r_loc.uniform(-0.09, 0.09)
-            oy = r_loc.uniform(-0.09, 0.09)
-            bh = r_loc.uniform(0.08, 0.20)
+        for k in range(4):
+            ox = r_loc.uniform(-0.14, 0.14)
+            oy = r_loc.uniform(-0.14, 0.14)
+            bh = r_loc.uniform(0.09, 0.24) if k < 2 else r_loc.uniform(0.06, 0.14)
             bm_append_box(
-                bm_dark if k == 0 else (bm_light if k == 2 else bm_stone),
-                (rx + ox, ry + oy, z0 + bh * 0.5),
-                (r_loc.uniform(0.11, 0.18), r_loc.uniform(0.10, 0.16), bh),
-                rot_deg(r_loc.uniform(-12, 12), r_loc.uniform(-12, 12), r_loc.uniform(0, 80)),
+                bm_dark if k % 3 == 0 else (bm_light if k % 3 == 2 else bm_stone),
+                (rx + ox, ry + oy, z0 + bh * 0.48),
+                (r_loc.uniform(0.12, 0.21), r_loc.uniform(0.11, 0.19), bh),
+                rot_deg(r_loc.uniform(-16, 16), r_loc.uniform(-16, 16), r_loc.uniform(0, 85)),
             )
 
-    # C. 4 Iconic Broken Ancient Fluted Stone Column Stubs Strictly on Central Citadel Corners!
-    #    Positioned at (+-0.91, +-1.91 / +-0.91): center is 0.580m from tile center,
-    #    outer radius = 0.092m -> min vertex radius = 0.488m >= 0.440m!
+    # C. 4 HEROIC CHUNKY BROKEN FLUTED ANCIENT STONE COLUMNS on Central Citadel Perimeter Corners!
+    #    Column r=0.138m, plinth 0.31m sq -> min vertex radius = 0.474m >= 0.440m!
     citadel_cols = [
-        (-0.91, +1.91, 0.54, 18.0),
-        (+0.91, +0.91, 0.66, -22.0),
-        (-0.91, -0.91, 0.58, 16.0),
-        (+0.91, -1.91, 0.44, -20.0),
+        # (cx, cy, total_h, seed)
+        (-0.99, +1.99, 0.86, 631),  # NW summit corner (tall dramatic broken pillar!)
+        (+0.99, +0.99, 0.94, 632),  # NE summit corner (tallest hero temple pillar!)
+        (-0.99, -0.99, 0.78, 633),  # SW summit corner
+        (+0.99, -1.99, 0.68, 634),  # SE summit corner
     ]
-    for cx_c, cy_c, ch, tilt_y in citadel_cols:
-        bm_append_box(bm_dark, (cx_c, cy_c, z1 + 0.038), (0.168, 0.168, 0.076))
-        bm_append_box(bm_light, (cx_c, cy_c, z1 + 0.088), (0.146, 0.146, 0.028))
-        shaft_h = ch - 0.14
+    for cx_c, cy_c, ch, sd in citadel_cols:
+        bm_append_box(bm_dark, (cx_c, cy_c, 0.5 * (z0 + z1 - 0.014)), (0.28, 0.28, (z1 - 0.014) - z0))
+        bm_append_box(bm_cols_trim, (cx_c, cy_c, z1 + 0.044), (0.31, 0.31, 0.088))
+        bm_append_box(bm_cols_trim, (cx_c, cy_c, z1 + 0.106), (0.26, 0.26, 0.040))
+        bm_append_cyl(bm_cols_trim, (cx_c, cy_c, z1 + 0.142), 0.148, 0.140, 0.036, None, segs=10)
+        shaft_h = ch - 0.16
         bm_append_fluted_column(
-            bm_stone, (cx_c, cy_c, z1 + 0.100 + shaft_h * 0.5),
-            0.084, 0.076, shaft_h, None, flutes=6, flute_depth=0.14,
-        )
-        bm_append_cyl(
-            bm_light, (cx_c, cy_c, z1 + 0.100 + shaft_h + 0.018),
-            0.074, 0.056, 0.048, rot_deg(tilt_y, 9.0, 0.0), segs=8,
+            bm_cols, (cx_c, cy_c, z1 + 0.158 + shaft_h * 0.5),
+            0.138, 0.122, shaft_h, None, flutes=8, flute_depth=0.20, jagged_top=0.078, seed=sd,
         )
 
-    # D. Organic Layered Martian Canyon Cliff Strata along Twin Flank Overlooks (1,6..9) & (22,6..9)
-    #    Varied craggy rock buttresses (strictly <= 0.13m proud of cliff face -> walkable neighbors!)
+    # D. Organic Sculpted Stratified Martian Canyon Cliff Faces along East & West Ridges (1,6..9) & (22,6..9)
+    #    Irregular craggy faceted Martian rock cliffs hugging walls (<= 0.145m into adjacent clear tiles!)
     for gx, gy in sorted(FLANK_CLIFF_TILES):
         tx, ty = tile_xy(gx, gy, W, H)
-        for etag, nb, nx, ny in [("+X", (gx + 1, gy), +1.0, 0.0), ("-X", (gx - 1, gy), -1.0, 0.0)]:
+        for etag, nb, nx, ny in [
+            ("+X", (gx + 1, gy), +1.0, 0.0),
+            ("-X", (gx - 1, gy), -1.0, 0.0),
+            ("+Y", (gx, gy - 1), 0.0, +1.0),
+            ("-Y", (gx, gy + 1), 0.0, -1.0),
+        ]:
             if nb in ELEV_TILES or (gx, gy, etag) in stair_edges:
                 continue
-            # Full-height rocky cliff ledge face hugging vertical wall + varied organic boulders
-            bm_append_trap_box(
-                bm_cliff_dk,
-                (tx + nx * 0.532, ty, z0 + 0.205),
-                (0.068, 0.94, 0.41), 0.72, 0.92,
-            )
-            # Varied irregular horizontal strata outcrops (non-repetitive!)
-            for k in range(2):
-                yo = (-0.28 + k * 0.54) + rng.uniform(-0.08, 0.08)
-                h_st = rng.uniform(0.18, 0.36)
-                w_st = rng.uniform(0.30, 0.48)
+            is_x = abs(nx) > 0.5
+            # Stepped irregular terraced sandstone canyon cliff ribs (organic eroded rock profile!)
+            for k in range(3):
+                off_t = (-0.33 + k * 0.33) + rng.uniform(-0.05, 0.05)
+                h_st = rng.uniform(0.24, 0.425)
+                w_st = rng.uniform(0.28, 0.42)
+                depth_st = rng.uniform(0.105, 0.148)
+                px = tx + nx * (0.50 + depth_st * 0.5) + (0.0 if is_x else off_t)
+                py = ty + ny * (0.50 + depth_st * 0.5) + (off_t if is_x else 0.0)
+                t_bm = bm_cliff_dk if k == 0 else (bm_cliff if (gy + k) % 2 == 0 else bm_cliff_sun)
                 bm_append_trap_box(
-                    bm_cliff if (gy + k) % 2 == 0 else bm_cliff_dust,
-                    (tx + nx * 0.562, ty + yo, z0 + h_st * 0.5),
-                    (0.095, w_st, h_st), 0.55, 0.68,
+                    t_bm, (px, py, z0 + h_st * 0.5),
+                    (depth_st, w_st, h_st) if is_x else (w_st, depth_st, h_st),
+                    0.50, 0.64, rot_deg(0, 0, rng.uniform(-11, 11)),
                 )
+            # Craggy faceted canyon foot boulder hugging base seam (strictly <= 0.145m proud!)
+            bm_append_faceted_rock(
+                bm_cliff_dk,
+                (tx + nx * 0.568 + (0.0 if is_x else rng.uniform(-0.22, 0.22)),
+                 ty + ny * 0.568 + (rng.uniform(-0.22, 0.22) if is_x else 0.0),
+                 z0 + 0.115),
+                (0.072, 0.17, 0.15) if is_x else (0.17, 0.072, 0.15),
+                seed=650 + gx * 13 + gy * 7, z_floor=z0 - 0.01, z_cap=z1 - 0.025, sub=1,
+            )
 
-    objs.append(bm_to_obj("Ruins_StoneWall", bm_stone, mats["ruin_stone"]))
-    objs.append(bm_to_obj("Ruins_StoneLight", bm_light, mats["ruin_stone_light"]))
-    objs.append(bm_to_obj("Ruins_StoneDark", bm_dark, mats["ruin_stone_dark"]))
-    objs.append(bm_to_obj("Ruins_CliffRust", bm_cliff, mats["rust_rock"]))
-    objs.append(bm_to_obj("Ruins_CliffDark", bm_cliff_dk, mats["rust_rock_dark"]))
-    objs.append(bm_to_obj("Ruins_CliffDust", bm_cliff_dust, mats["rust_dust"]))
+    objs.append(bm_to_pbr_obj(
+        "Ruins_StoneWall", bm_stone, mats["ruin_stone"], uv_scale=2.2, ground_z=z0,
+        tint_srgb=(0.94, 0.91, 0.89), ao_range=0.38, ao_dark=0.34, top_lift=0.08,
+    ))
+    objs.append(bm_to_pbr_obj(
+        "Ruins_StoneCornice", bm_light, mats["ruin_stone"], uv_scale=2.0, ground_z=z0,
+        tint_srgb=(1.0, 0.99, 0.97), ao_range=0.30, ao_dark=0.22, top_lift=0.10,
+    ))
+    objs.append(bm_to_pbr_obj(
+        "Ruins_StoneBase", bm_dark, mats["ruin_stone"], uv_scale=2.2, ground_z=z0,
+        tint_srgb=(0.74, 0.70, 0.68), ao_range=0.40, ao_dark=0.38, top_lift=0.04,
+    ))
+    objs.append(bm_to_pbr_obj(
+        "Ruins_CitadelColumns", bm_cols, mats["ruin_stone"], uv_scale=1.7, ground_z=z1,
+        tint_srgb=(1.0, 0.99, 0.97), ao_range=0.32, ao_dark=0.26, top_lift=0.14,
+    ))
+    objs.append(bm_to_pbr_obj(
+        "Ruins_CitadelColBases", bm_cols_trim, mats["ruin_stone"], uv_scale=1.8, ground_z=z1,
+        tint_srgb=(0.92, 0.89, 0.86), ao_range=0.20, ao_dark=0.26, top_lift=0.10,
+    ))
+    objs.append(bm_to_pbr_obj(
+        "Ruins_CliffMarsMid", bm_cliff, mats["mars_rock"], uv_scale=2.2, ground_z=z0,
+        tint_srgb=(0.95, 0.91, 0.88), ao_range=0.34, ao_dark=0.30, top_lift=0.08,
+    ))
+    objs.append(bm_to_pbr_obj(
+        "Ruins_CliffMarsDark", bm_cliff_dk, mats["mars_rock"], uv_scale=2.2, ground_z=z0,
+        tint_srgb=(0.74, 0.68, 0.64), ao_range=0.38, ao_dark=0.36, top_lift=0.04,
+    ))
+    objs.append(bm_to_pbr_obj(
+        "Ruins_CliffMarsSun", bm_cliff_sun, mats["mars_rock"], uv_scale=2.2, ground_z=z0,
+        tint_srgb=(1.0, 0.98, 0.95), ao_range=0.30, ao_dark=0.24, top_lift=0.10,
+    ))
     return [o for o in objs if o is not None]
 
 
 # ---------------------------------------------------------------------------
 # 6. 18 Hero Blocking Landmarks:
-#    - 3 Massive Broken Half-Buried Circular Alien Q-Ship Hull Rings (~1.05m tall!)
-#    - 3 Steeply-Tilted Ribbed Gunmetal Alien Starship Engine Nacelles (~0.92m!)
-#    - 12 Towering Faceted Black-Obsidian Monolith Spires w/ Subtle Crimson Rifts
+#    - 4 MASSIVE Broken Ring-Shaped Alien Q-Ship Arches (~1.10m tall!)
+#    - 4 Crashed Angled Dark-Steel Alien Ship Engines / Thrusters (~0.98m!)
+#    - 10 Tall Carved Obsidian Alien Obelisks w/ Magma-Orange Cracks (~1.46m!)
 # ---------------------------------------------------------------------------
 
-def _append_qship_ring(bm_gm, bm_gml, bm_gmb, bm_ember, bm_dust, cx, cy, z0, yaw_deg, lean_deg, seed):
+def _append_qship_ring(bm_armor, bm_ribs, bm_burnt, bm_magma, bm_crater,
+                       cx, cy, z0, yaw_deg, lean_deg, seed):
     """
-    Build a dramatic, towering half-buried broken circular alien Q-Ship hull ring
-    strictly inside <= 0.48m half-extent of its tile, soaring ~1.04m above the dust
-    with bold segmented gunmetal armor ribs and an iconic shattered crown gap!
+    Build a MASSIVE, sleek monumental half-buried broken circular alien Q-Ship ring arch!
+    Uses diagonal orientation so outer span reaches ~1.04m wide & ~1.12m tall with crisp
+    flush segmented alien armor bands & dramatic shattered crown gap (strictly <= 0.485m)!
     """
     rm = rot_deg(0, 0, yaw_deg) @ rot_deg(lean_deg, 0, 0)
-    z_stretch = 1.28  # Dramatic tall circular-arch presence while staying strictly inside 1-tile XY!
-    r_out = 0.460
-    r_in = 0.318
-    hd = 0.096
-    ring_c = Vector((cx, cy, z0 + 0.44))  # Top apex reaches z0 + 0.44 + 0.46*1.28 = +1.03m!
+    z_stretch = 1.28
+    r_out = 0.482
+    r_in = 0.312
+    hd = 0.102
+    ring_c = Vector((cx, cy, z0 + 0.49))  # Apex rises to z0 + 0.49 + 0.482*1.28 = +1.11m!
 
-    # Twin shattered curved hull arcs with iconic broken crown gap (76..104 deg)!
+    # 1. Twin massive curved armored Q-Ship hull arcs with iconic shattered crown gap (76..104 deg)!
     bm_append_ring_arc_shell(
-        bm_gm, ring_c, r_in, r_out, hd, -26.0, +76.0,
-        segs=8, rot_mat3=rm, bevel_outer=0.020, z_stretch=z_stretch,
+        bm_armor, ring_c, r_in, r_out, hd, -26.0, +76.0,
+        segs=9, rot_mat3=rm, bevel_outer=0.024, z_stretch=z_stretch,
     )
     bm_append_ring_arc_shell(
-        bm_gm, ring_c, r_in, r_out, hd, +104.0, +206.0,
-        segs=8, rot_mat3=rm, bevel_outer=0.020, z_stretch=z_stretch,
-    )
-
-    # Inner recessed dark burnt structural track ring (narrower in Y & inset in R -> ZERO Z-fighting!)
-    bm_append_ring_arc_shell(
-        bm_gmb, ring_c, r_in - 0.026, r_in + 0.008, hd * 0.46, -20.0, +74.0,
-        segs=7, rot_mat3=rm, bevel_outer=0.006, z_stretch=z_stretch,
-    )
-    bm_append_ring_arc_shell(
-        bm_gmb, ring_c, r_in - 0.026, r_in + 0.008, hd * 0.46, +106.0, +200.0,
-        segs=7, rot_mat3=rm, bevel_outer=0.006, z_stretch=z_stretch,
+        bm_armor, ring_c, r_in, r_out, hd, +104.0, +206.0,
+        segs=9, rot_mat3=rm, bevel_outer=0.024, z_stretch=z_stretch,
     )
 
-    # 8 Heavy Raised Alien Armor Rib Collars clamped radially around both curved ring halves!
-    rib_angles = [-6.0, 18.0, 42.0, 66.0, 114.0, 138.0, 162.0, 186.0]
+    # 2. Inner recessed scorched alien structural channel track (inset 44mm in Y -> ZERO Z-fighting!)
+    bm_append_ring_arc_shell(
+        bm_burnt, ring_c, r_in - 0.028, r_in + 0.012, hd * 0.50, -22.0, +74.0,
+        segs=7, rot_mat3=rm, bevel_outer=0.008, z_stretch=z_stretch,
+    )
+    bm_append_ring_arc_shell(
+        bm_burnt, ring_c, r_in - 0.028, r_in + 0.012, hd * 0.50, +106.0, +202.0,
+        segs=7, rot_mat3=rm, bevel_outer=0.008, z_stretch=z_stretch,
+    )
+
+    # 3. 8 Sleek Flush Alien Armor Rib Bands (crisp low-profile structural seams, NOT gear teeth!)
+    rib_angles = [-4.0, 20.0, 44.0, 68.0, 112.0, 136.0, 160.0, 184.0]
     r_mid = 0.5 * (r_in + r_out)
     for ang_d in rib_angles:
         ang = math.radians(ang_d)
         lp = Vector((math.cos(ang) * r_mid, 0.0, math.sin(ang) * r_mid * z_stretch))
-        # Local tangent direction along stretched ellipse
         tx_e = -math.sin(ang)
         tz_e = math.cos(ang) * z_stretch
         tang_deg = math.degrees(math.atan2(tz_e, tx_e))
         rib_rm = rm @ rot_deg(0, -tang_deg, 0)
         bm_append_box(
-            bm_gml,
+            bm_ribs,
             ring_c + (rm @ lp),
-            (0.056, hd * 2.34, (r_out - r_in) + 0.044),
+            (0.036, hd * 2.18, (r_out - r_in) + 0.024),
             rib_rm,
         )
 
-    # Sheared jagged structural beams & subtle smoldering fracture ember inside crown gap!
+    # 4. Jagged sheared internal girders & subtle glowing orange scorch fracture at broken crown!
     for ang_tip, dir_s in [(76.0, +1.0), (104.0, -1.0)]:
         ang = math.radians(ang_tip)
         pt_t = Vector((math.cos(ang) * r_mid, 0.0, math.sin(ang) * r_mid * z_stretch))
         tang = Vector((-math.sin(ang) * dir_s, 0.0, math.cos(ang) * z_stretch * dir_s)).normalized()
         g_rm = rm @ rot_deg(0, -(ang_tip - 90.0), 0)
-        bm_append_box(bm_gml, ring_c + (rm @ (pt_t + tang * 0.050)), (0.105, 0.062, 0.058), g_rm)
-        bm_append_box(bm_ember, ring_c + (rm @ (pt_t + tang * 0.016)), (0.028, 0.052, 0.052), g_rm)
+        bm_append_box(bm_ribs, ring_c + (rm @ (pt_t + tang * 0.056)), (0.105, 0.064, 0.056), g_rm)
+        bm_append_box(bm_burnt, ring_c + (rm @ (pt_t + tang * 0.036 + Vector((0, 0.048, -0.022)))), (0.080, 0.032, 0.040), g_rm)
+        bm_append_box(bm_magma, ring_c + (rm @ (pt_t + tang * 0.014)), (0.024, 0.050, 0.048), g_rm)
 
-    # Low sculpted impact dirt collars banking both buried ring legs (tight <= 0.465m!)
+    # 5. Sculpted Martian impact crater dirt mounds banking both buried ring legs (strictly <= 0.476m!)
     for sx in (-1.0, 1.0):
-        foot_p = Vector((cx, cy, z0)) + (rot_deg(0, 0, yaw_deg) @ Vector((sx * 0.34, 0.0, 0.045)))
+        foot_p = Vector((cx, cy, z0)) + (rot_deg(0, 0, yaw_deg) @ Vector((sx * 0.36, 0.0, 0.052)))
         bm_append_faceted_rock(
-            bm_dust, foot_p, (0.125, 0.165, 0.072),
+            bm_crater, foot_p, (0.145, 0.185, 0.095),
             seed=seed + (1 if sx > 0 else 2), z_floor=z0 - 0.01, sub=1,
+            clamp_tile=(cx, cy, 0.476),
         )
 
 
-def _append_crashed_nacelle(bm_gm, bm_gml, bm_gmb, bm_ember, bm_dust, cx, cy, z0, yaw_deg, seed):
+def _append_crashed_engine(bm_armor, bm_ribs, bm_burnt, bm_magma, bm_crater,
+                           cx, cy, z0, yaw_deg, pitch_deg, seed):
     """
-    Build a dramatic angled ribbed dark-gunmetal alien starship engine nacelle
-    skidding nose-first into a Martian impact crater berm (strictly <= 0.48m half-extent!).
+    Build iconic crashed alien starship wreckage matching BOTH concept-art archetypes:
+      - `pitch_deg >= 35`: Steeply jutting twin-pronged dark-steel alien starship wing/engine
+        fuselage soaring ~1.04m high at a dramatic 42-deg crash angle!
+      - `pitch_deg < 30`: Grounded heavy ribbed cylindrical alien starship thruster pod lying
+        in a plowed blast crater (NW & SE corners of concept art)!
     """
     rm_yaw = rot_deg(0, 0, yaw_deg)
-    # Iconic 33-deg dramatic alien starship crash pitch -> unmistakable hull silhouette from ALL angles!
-    rm = rm_yaw @ rot_deg(33.0, 0.0, 0.0)
-    hull_c = Vector((cx, cy, z0 + 0.30))
+    rm = rm_yaw @ rot_deg(pitch_deg, 0.0, 0.0)
 
-    def wp(lx, ly, lz):
-        return hull_c + (rm @ Vector((lx, ly, lz)))
+    if pitch_deg >= 35.0:
+        # ARCHETYPE 1: Dramatic Steeply-Angled Twin-Pronged Alien Starship Wing/Engine Wreckage!
+        hull_c = Vector((cx, cy, z0 + 0.42))
 
-    # Main heavy ribbed alien starship engine fuselage (len = 0.86m)
-    bm_append_cyl(bm_gm, hull_c, 0.145, 0.192, 0.86, rm @ rot_deg(90, 0, 0), segs=8)
+        def wp(lx, ly, lz):
+            return hull_c + (rm @ Vector((lx, ly, lz)))
 
-    # Armored dorsal keel & ventral spine plates
-    bm_append_box(bm_gml, wp(0.0, 0.04, +0.180), (0.14, 0.72, 0.055), rm)
-    bm_append_box(bm_gmb, wp(0.0, -0.04, -0.155), (0.16, 0.64, 0.048), rm)
+        # Central heavy tapered alien fuselage keel & armored spinal core (soars ~1.02m!)
+        bm_append_trap_box(bm_armor, wp(0.0, 0.0, 0.0), (0.24, 0.96, 0.22), 0.72, 0.84, rm)
+        bm_append_box(bm_ribs, wp(0.0, 0.08, +0.115), (0.13, 0.82, 0.060), rm)
 
-    # 5 Heavy Raised Alien Armored Hull Rib Bands along fuselage
-    for ly, rad_r in [(-0.28, 0.168), (-0.11, 0.178), (+0.06, 0.190), (+0.23, 0.200), (+0.37, 0.208)]:
-        bm_append_cyl(bm_gml, wp(0.0, ly, 0.0), rad_r, rad_r, 0.042, rm @ rot_deg(90, 0, 0), segs=8)
+        # Iconic Twin Long Swept Armored Engine Prongs / Wing Blades jutting skyward!
+        for sx in (-1.0, 1.0):
+            bm_append_trap_box(
+                bm_armor, wp(sx * 0.165, +0.16, +0.04),
+                (0.095, 0.84, 0.18), 0.56, 0.78, rm @ rot_deg(0, sx * 8.0, 0),
+            )
+            bm_append_box(
+                bm_ribs, wp(sx * 0.180, +0.18, +0.145),
+                (0.046, 0.74, 0.046), rm @ rot_deg(0, sx * 8.0, 0),
+            )
+            # Swept dorsal fin spar
+            bm_append_box(
+                bm_burnt, wp(sx * 0.150, -0.02, -0.10),
+                (0.075, 0.58, 0.10), rm,
+            )
 
-    # Twin Armored Lateral Intake Cowlings & Swept Alien Dorsal Stabilizer Wings
-    for sx in (-1.0, 1.0):
-        bm_append_box(bm_gmb, wp(sx * 0.195, 0.05, 0.0), (0.085, 0.56, 0.16), rm)
-        bm_append_box(
-            bm_gm, wp(sx * 0.228, +0.16, +0.135),
-            (0.042, 0.42, 0.21), rm @ rot_deg(0, sx * 28.0, 0),
-        )
-        bm_append_box(
-            bm_gml, wp(sx * 0.244, +0.16, +0.228),
-            (0.048, 0.34, 0.040), rm @ rot_deg(0, sx * 28.0, 0),
-        )
+        # 3 Transverse heavy armored fuselage rib collars
+        for ly_r in (-0.26, 0.0, +0.24):
+            bm_append_box(bm_ribs, wp(0.0, ly_r, 0.01), (0.38, 0.048, 0.24), rm)
 
-    # Heavy Dark Thruster Exhaust Bell + Subtle Deep Recessed Smoldering Core
-    bm_append_cyl(bm_gmb, wp(0.0, +0.425, 0.0), 0.174, 0.146, 0.088, rm @ rot_deg(90, 0, 0), segs=8)
-    bm_append_cyl(bm_gm, wp(0.0, +0.452, 0.0), 0.120, 0.114, 0.040, rm @ rot_deg(90, 0, 0), segs=8)
-    bm_append_cyl(bm_ember, wp(0.0, +0.464, 0.0), 0.052, 0.048, 0.026, rm @ rot_deg(90, 0, 0), segs=8)
+        # Dark recessed engine exhaust vents + subtle internal smoldering magma-orange crack (NO big dot!)
+        bm_append_box(bm_burnt, wp(0.0, +0.47, 0.0), (0.20, 0.06, 0.16), rm)
+        bm_append_box(bm_magma, wp(0.0, +0.485, 0.0), (0.085, 0.024, 0.028), rm)
+    else:
+        # ARCHETYPE 2: Heavy Grounded Ribbed Cylindrical Alien Thruster Pod (NW/SE concept art!)
+        hull_len = 0.80
+        hull_c = Vector((cx, cy, z0 + 0.22))
 
-    # Sculpted Crescent Impact Crater Dirt Berm around buried nose (<= 0.455m!)
+        def wp(lx, ly, lz):
+            return hull_c + (rm @ Vector((lx, ly, lz)))
+
+        # Main segmented heavy cylindrical engine housing (lean 8-sided armored casing)
+        bm_append_cyl(bm_armor, hull_c, 0.165, 0.205, hull_len, rm @ rot_deg(90, 0, 0), segs=8)
+        bm_append_box(bm_ribs, wp(0.0, 0.02, +0.195), (0.140, hull_len * 0.82, 0.056), rm)
+        bm_append_box(bm_burnt, wp(0.0, -0.04, -0.165), (0.168, hull_len * 0.74, 0.050), rm)
+
+        # 4 Heavy Raised Armored Hull Rib Bands
+        for ly_f, rad_r in [(-0.32, 0.184), (-0.10, 0.196), (+0.12, 0.208), (+0.34, 0.218)]:
+            bm_append_cyl(bm_ribs, wp(0.0, ly_f * hull_len, 0.0), rad_r, rad_r, 0.044, rm @ rot_deg(90, 0, 0), segs=8)
+
+        # Lateral armored intake manifolds & louver shrouds
+        for sx in (-1.0, 1.0):
+            bm_append_box(bm_burnt, wp(sx * 0.200, 0.04, 0.0), (0.086, hull_len * 0.64, 0.164), rm)
+            bm_append_box(
+                bm_ribs, wp(sx * 0.216, +0.06, +0.110),
+                (0.050, 0.44, 0.102), rm @ rot_deg(0, sx * 16.0, 0),
+            )
+
+        # Deep Dark Hollow-Look Thruster Exhaust Shroud (dark metallic turbine interior — NO goofy bright circle!)
+        end_y = hull_len * 0.49
+        bm_append_cyl(bm_burnt, wp(0.0, end_y, 0.0), 0.182, 0.152, 0.090, rm @ rot_deg(90, 0, 0), segs=8)
+        bm_append_cyl(bm_armor, wp(0.0, end_y + 0.026, 0.0), 0.118, 0.110, 0.040, rm @ rot_deg(90, 0, 0), segs=8)
+        # Subtle recessed internal turbine ember slit
+        bm_append_box(bm_magma, wp(0.0, end_y + 0.042, 0.0), (0.082, 0.020, 0.024), rm)
+
+    # Sculpted Martian Crescent Impact Crater Dirt Berm around buried nose (strictly <= 0.476m!)
     for ang_d, dist, rads, k in [
-        (-145, 0.25, (0.15, 0.13, 0.10), 1),
-        (-90,  0.28, (0.17, 0.14, 0.12), 2),
-        (-35,  0.25, (0.15, 0.13, 0.10), 3),
+        (-145, 0.26, (0.165, 0.145, 0.115), 1),
+        (-90,  0.30, (0.185, 0.155, 0.140), 2),
+        (-35,  0.26, (0.165, 0.145, 0.115), 3),
     ]:
         a = math.radians(ang_d)
-        bp = Vector((cx, cy, z0)) + (rm_yaw @ Vector((math.cos(a) * dist, math.sin(a) * dist, 0.050)))
-        bm_append_faceted_rock(bm_dust, bp, rads, seed=seed + k, z_floor=z0 - 0.01, sub=1)
+        bp = Vector((cx, cy, z0)) + (rm_yaw @ Vector((math.cos(a) * dist, math.sin(a) * dist, 0.055)))
+        bm_append_faceted_rock(
+            bm_crater, bp, rads, seed=seed + k, z_floor=z0 - 0.01, sub=1,
+            clamp_tile=(cx, cy, 0.476),
+        )
 
 
-def _append_obsidian_monolith(bm_obs, bm_obs_edge, bm_rift, bm_rust_dk, cx, cy, z0,
-                              height, yaw_deg, lean_x, lean_y, seed):
+def _append_obsidian_obelisk(bm_obs, bm_magma, bm_plinth_rock, cx, cy, z0,
+                             height, yaw_deg, lean_x, lean_y, seed):
     """
-    Build a menacing towering Gravity-Shattered Black-Obsidian Alien Monolith Spire
-    with bold faceted charcoal-obsidian obelisk mass and a RAZOR-THIN subtle recessed
-    glowing ember-crimson gravity rift fissure — 100% faithful to the concept art!
+    Build a tall, monumental carved volcanic-obsidian alien obelisk monolith with
+    substantial tapered obelisk geometry and a subtle RAZOR-THIN recessed glowing
+    magma-orange fracture line (`#ea580c`, emission=1.34) — faithful to the concept art!
     """
     rm = rot_deg(0, 0, yaw_deg) @ rot_deg(lean_x, lean_y, 0.0)
     orig = Vector((cx, cy, z0))
@@ -1325,47 +1578,58 @@ def _append_obsidian_monolith(bm_obs, bm_obs_edge, bm_rift, bm_rust_dk, cx, cy, 
     def wp(lx, ly, lz):
         return orig + (rm @ Vector((lx, ly, lz)))
 
-    # 1. Stepped angular dark-obsidian & volcanic crater plinth (r <= 0.38m)
-    bm_append_trap_box(bm_rust_dk, (cx, cy, z0 + 0.050), (0.58, 0.54, 0.100), 0.78, 0.76, rot_deg(0, 0, yaw_deg + 15))
-    bm_append_trap_box(bm_obs, (cx, cy, z0 + 0.128), (0.46, 0.42, 0.136), 0.76, 0.74, rot_deg(0, 0, yaw_deg))
-
-    # 2. Razor-Thin Recessed Crimson-Ember Gravity Rift Core (narrow 30mm hairline crack!)
-    core_h = height * 0.66
+    # 1. Stepped sculpted Martian volcanic crater & carved obsidian foundation plinth
     bm_append_trap_box(
-        bm_rift, wp(0.0, 0.0, 0.14 + core_h * 0.5),
-        (0.032, 0.245, core_h), 0.50, 0.50, rm,
+        bm_plinth_rock, (cx, cy, z0 + 0.054), (0.64, 0.60, 0.108),
+        0.78, 0.76, rot_deg(0, 0, yaw_deg + 14.0),
+    )
+    bm_append_trap_box(
+        bm_obs, (cx, cy, z0 + 0.145), (0.50, 0.46, 0.162),
+        0.80, 0.78, rot_deg(0, 0, yaw_deg),
     )
 
-    # 3. Bold Twin Towering Faceted Black-Obsidian Obelisk Armor Blades
-    #    Close tightly around the 30mm crimson seam (leaving ONLY a subtle hairline rift glow!)
+    # 2. Razor-Thin Recessed Glowing Magma-Orange Energy Fracture Hairline (16mm crack!)
+    core_h = height * 0.50
+    bm_append_trap_box(
+        bm_magma, wp(0.0, 0.0, 0.22 + core_h * 0.5),
+        (0.016, 0.236, core_h), 0.56, 0.56, rm,
+    )
+
+    # 3. Bold Monumental Twin Carved Obsidian Obelisk Armor Flanks closing tightly over the magma seam!
+    shaft_h = height * 0.76
     for sx in (-1.0, 1.0):
         bm_append_trap_box(
             bm_obs,
-            wp(sx * 0.096, 0.0, 0.10 + (height * 0.80) * 0.5),
-            (0.166, 0.285, height * 0.80),
-            0.54, 0.50, rm, top_shift=(-sx * 0.036, 0.0),
+            wp(sx * 0.102, 0.0, 0.12 + shaft_h * 0.5),
+            (0.190, 0.320, shaft_h),
+            0.64, 0.62, rm, top_shift=(-sx * 0.036, 0.0),
         )
-        # Sharp specular-catching obsidian bevel ridge along outer flank
+        # Chiseled stepped outer obsidian bevel buttress catching crisp specular!
         bm_append_trap_box(
-            bm_obs_edge,
-            wp(sx * 0.172, 0.0, 0.14 + (height * 0.66) * 0.5),
-            (0.056, 0.150, height * 0.66),
-            0.44, 0.46, rm, top_shift=(-sx * 0.044, 0.0),
+            bm_obs,
+            wp(sx * 0.186, 0.0, 0.14 + (height * 0.54) * 0.5),
+            (0.066, 0.195, height * 0.54),
+            0.50, 0.52, rm, top_shift=(-sx * 0.042, 0.0),
         )
 
-    # 4. Fractured Angled Obsidian Obelisk Crown Spire (sharp chiseled apex!)
-    bm_append_faceted_shard(
-        bm_obs, wp(0.0, 0.0, 0.10 + height * 0.70),
-        (0.148, 0.138), height * 0.36,
-        rot_mat3=rm, sides=5, tip_ratio=0.66, seed=seed, skew=(0.025, -0.015),
+    # 4. Carved Dark-Obsidian Horizontal Collar Band breaking the fissure cleanly
+    bm_append_trap_box(
+        bm_obs, wp(0.0, 0.0, 0.30), (0.40, 0.35, 0.088), 0.92, 0.92, rm,
     )
 
-    # 5. Secondary Cleaved Obsidian Splinter Shard wedged tightly at base flank
+    # 5. Chiseled Faceted Obsidian Pyramidal Obelisk Apex
     bm_append_faceted_shard(
-        bm_obs_edge, orig + (rot_deg(0, 0, yaw_deg) @ Vector((0.24, 0.12, 0.02))),
-        (0.088, 0.075), height * 0.35,
+        bm_obs, wp(0.0, 0.0, 0.12 + height * 0.68),
+        (0.190, 0.175), height * 0.34,
+        rot_mat3=rm, sides=4, tip_ratio=0.72, seed=seed, skew=(0.015, -0.010),
+    )
+
+    # 6. Companion cleaved angular obsidian splinter shard wedged cleanly at base
+    bm_append_faceted_shard(
+        bm_obs, orig + (rot_deg(0, 0, yaw_deg) @ Vector((0.25, 0.13, 0.02))),
+        (0.095, 0.082), height * 0.32,
         rot_mat3=rot_deg(0, 0, yaw_deg) @ rot_deg(12, 18, 25),
-        sides=5, tip_ratio=0.45, seed=seed + 30,
+        sides=4, tip_ratio=0.45, seed=seed + 30,
     )
 
 
@@ -1373,72 +1637,83 @@ def build_blocking_landmarks(mats):
     objs = []
     z0 = elev_z(0)
 
-    bm_gm = bmesh.new()
-    bm_gml = bmesh.new()
-    bm_gmb = bmesh.new()
-    bm_ember = bmesh.new()
-    bm_dust = bmesh.new()
+    bm_armor = bmesh.new()
+    bm_ribs = bmesh.new()
+    bm_burnt = bmesh.new()
+    bm_magma = bmesh.new()
+    bm_crater = bmesh.new()
     bm_obs = bmesh.new()
-    bm_obs_edge = bmesh.new()
-    bm_rift = bmesh.new()
-    bm_rust_dk = bmesh.new()
+    bm_ob_plinth = bmesh.new()
 
-    # A. 3 Massive Broken Half-Buried Circular Alien Q-Ship Hull Rings
+    # A. 4 MASSIVE Broken Ring-Shaped Alien Q-Ship Arches (oriented broadside to Hero camera!)
     qship_specs = [
-        ((11, 3), -26.0, +7.0, 701),
-        ((12, 12), +28.0, -7.0, 702),
-        ((20, 5), -52.0, +8.0, 703),
+        # ((gx, gy), yaw_deg, lean_deg, seed)
+        ((11, 3), -36.0, +7.0, 701),   # North promenade left arch (concept art!)
+        ((12, 12), +36.0, -7.0, 702),  # South promenade right arch (opens wide to Hero view!)
+        ((20, 5), -44.0, +8.0, 703),   # NE flank arch (concept art top-right!)
+        ((3, 10), +40.0, -8.0, 704),   # SW flank arch (symmetric counterpart!)
     ]
     for (gx, gy), yaw, lean, sd in qship_specs:
         tx, ty = tile_xy(gx, gy, W, H)
-        _append_qship_ring(bm_gm, bm_gml, bm_gmb, bm_ember, bm_dust, tx, ty, z0, yaw, lean, sd)
+        _append_qship_ring(bm_armor, bm_ribs, bm_burnt, bm_magma, bm_crater, tx, ty, z0, yaw, lean, sd)
 
-    # B. 3 Dramatically-Angled Ribbed Gunmetal Alien Starship Engine Nacelles in Craters
+    # B. 4 Crashed Angled Dark-Steel Alien Ship Engines / Twin-Prong Fuselage Wreckage
     nacelle_specs = [
-        ((3, 5), +36.0, 711),
-        ((3, 10), -54.0, 712),
-        ((20, 10), +126.0, 713),
+        # ((gx, gy), yaw_deg, pitch_deg, seed)
+        ((3, 5),   +42.0, 42.0, 711),   # Mid-West dramatic 42-deg twin-pronged alien wreckage!
+        ((20, 10), -138.0, 42.0, 712),  # Mid-East dramatic 42-deg twin-pronged alien wreckage!
+        ((2, 2),   -42.0, 16.0, 713),   # Far NW grounded ribbed cylindrical thruster pod!
+        ((21, 13), +138.0, 16.0, 714),  # Far SE grounded ribbed cylindrical thruster pod!
     ]
-    for (gx, gy), yaw, sd in nacelle_specs:
+    for (gx, gy), yaw, pitch, sd in nacelle_specs:
         tx, ty = tile_xy(gx, gy, W, H)
-        _append_crashed_nacelle(bm_gm, bm_gml, bm_gmb, bm_ember, bm_dust, tx, ty, z0, yaw, sd)
+        _append_crashed_engine(bm_armor, bm_ribs, bm_burnt, bm_magma, bm_crater, tx, ty, z0, yaw, pitch, sd)
 
-    # C. 12 Towering Gravity-Shattered Black-Obsidian Alien Monolith Spires
+    # C. 10 Tall Carved Obsidian Alien Obelisks with Razor-Thin Magma-Orange Cracks
     rng = random.Random(720)
     inner_guard = {(9, 6), (14, 9), (9, 9), (14, 6)}
-    far_corners = {(2, 2), (21, 13)}
 
     for idx, (gx, gy) in enumerate(MONOLITH_TILES):
         tx, ty = tile_xy(gx, gy, W, H)
-        if (gx, gy) in inner_guard:
-            mh = rng.uniform(1.34, 1.46)
-        elif (gx, gy) in far_corners:
-            mh = rng.uniform(1.14, 1.24)
-        else:
-            mh = rng.uniform(1.22, 1.36)
-        yaw = math.degrees(math.atan2(-ty, -tx)) + rng.uniform(-18.0, 18.0)
-        lean_x = rng.uniform(-5.0, 5.0)
-        lean_y = rng.uniform(-5.0, 5.0)
-        _append_obsidian_monolith(
-            bm_obs, bm_obs_edge, bm_rift, bm_rust_dk,
+        mh = rng.uniform(1.36, 1.48) if (gx, gy) in inner_guard else rng.uniform(1.24, 1.38)
+        yaw = math.degrees(math.atan2(-ty, -tx)) + rng.uniform(-16.0, 16.0)
+        lean_x = rng.uniform(-4.5, 4.5)
+        lean_y = rng.uniform(-4.5, 4.5)
+        _append_obsidian_obelisk(
+            bm_obs, bm_magma, bm_ob_plinth,
             tx, ty, z0, mh, yaw, lean_x, lean_y, seed=730 + idx,
         )
 
-    objs.append(bm_to_obj("Landmarks_QShipGunmetal", bm_gm, mats["gunmetal"]))
-    objs.append(bm_to_obj("Landmarks_QShipSteelRibs", bm_gml, mats["gunmetal_light"]))
-    objs.append(bm_to_obj("Landmarks_QShipBurnt", bm_gmb, mats["gunmetal_burnt"]))
-    objs.append(bm_to_obj("Landmarks_QShipEmber", bm_ember, mats["ember_glow"]))
-    objs.append(bm_to_obj("Landmarks_CraterDust", bm_dust, mats["rust_dust"]))
-    objs.append(bm_to_obj("Landmarks_MonolithObsidian", bm_obs, mats["obsidian"]))
-    objs.append(bm_to_obj("Landmarks_MonolithEdge", bm_obs_edge, mats["obsidian_edge"]))
-    objs.append(bm_to_obj("Landmarks_MonolithRift", bm_rift, mats["crimson_rift"]))
-    objs.append(bm_to_obj("Landmarks_MonolithBaseRock", bm_rust_dk, mats["rust_rock_dark"]))
+    objs.append(bm_to_pbr_obj(
+        "Landmarks_AlienArmor", bm_armor, mats["alien_armor"], uv_scale=1.15, ground_z=z0,
+        tint_srgb=(0.88, 0.88, 0.90), ao_range=0.36, ao_dark=0.34, top_lift=0.14,
+    ))
+    objs.append(bm_to_pbr_obj(
+        "Landmarks_AlienRibs", bm_ribs, mats["alien_armor"], uv_scale=1.05, ground_z=z0,
+        tint_srgb=(1.0, 1.0, 1.0), ao_range=0.30, ao_dark=0.24, top_lift=0.16,
+    ))
+    objs.append(bm_to_pbr_obj(
+        "Landmarks_AlienBurnt", bm_burnt, mats["alien_armor"], uv_scale=1.15, ground_z=z0,
+        tint_srgb=(0.64, 0.58, 0.54), ao_range=0.38, ao_dark=0.36, top_lift=0.06,
+    ))
+    objs.append(bm_to_obj("Landmarks_MagmaGlow", bm_magma, mats["magma"]))
+    objs.append(bm_to_pbr_obj(
+        "Landmarks_CraterBerms", bm_crater, mats["mars_rock"], uv_scale=2.2, ground_z=z0,
+        tint_srgb=(0.98, 0.94, 0.90), ao_range=0.24, ao_dark=0.30, top_lift=0.08,
+    ))
+    objs.append(bm_to_vcol_obj(
+        "Landmarks_ObeliskObsidian", bm_obs, mats["obsidian"], "#262532",
+        ground_z=z0, ao_range=0.45, ao_dark=0.34, top_lift=0.28, underside_dark=0.32,
+    ))
+    objs.append(bm_to_pbr_obj(
+        "Landmarks_ObeliskPlinth", bm_ob_plinth, mats["mars_rock"], uv_scale=2.0, ground_z=z0,
+        tint_srgb=(0.74, 0.68, 0.64), ao_range=0.22, ao_dark=0.32, top_lift=0.06,
+    ))
     return [o for o in objs if o is not None]
 
 
 # ---------------------------------------------------------------------------
-# 7. 28 Rim-Clustered Hindering Cover Tiles (z <= 0.34m, Center r >= 0.28m Clear!)
-#    Chunky, Unmistakable Tabletop Cover matching Concept Art!
+# 7. 28 Rim-Clustered Hindering Cover Tiles (z <= 0.34m, Center r >= 0.285m Clear!)
 # ---------------------------------------------------------------------------
 
 def build_hindering_cover(mats):
@@ -1446,12 +1721,12 @@ def build_hindering_cover(mats):
     z0 = elev_z(0)
     z_max_cap = z0 + 0.328  # Strict headroom under 0.340m!
 
-    bm_rust = bmesh.new()
-    bm_rust_dk = bmesh.new()
+    bm_rock = bmesh.new()
+    bm_rock_dk = bmesh.new()
     bm_stone = bmesh.new()
     bm_stone_lt = bmesh.new()
-    bm_gm = bmesh.new()
-    bm_gml = bmesh.new()
+    bm_armor = bmesh.new()
+    bm_ribs = bmesh.new()
 
     column_drum_tiles = {
         (10, 9), (13, 6), (10, 4), (13, 11), (10, 11), (13, 4),
@@ -1469,55 +1744,64 @@ def build_hindering_cover(mats):
         side_y = -1.0 if ((idx % 3) == 0) else 1.0
 
         if (gx, gy) in column_drum_tiles:
-            # Archetype B: Chunky Toppled Ancient Fluted Temple Column Drum tucked along tile edge
-            # Center at edge_off=0.392, r=0.088 -> inner reach=0.304m >= 0.28m, outer=0.480 <= 0.485!
+            # Archetype A: Chunky Fallen Fluted Ancient Stone Column Drum along tile edge!
+            # Center off=0.384, r=0.090, collar=0.096 -> inner=0.288m >= 0.285m, outer=0.480m <= 0.485m!
             horiz = (idx % 2 == 0)
-            drum_r = 0.086
-            drum_len = 0.44
+            drum_r = 0.090
+            drum_len = 0.58
             if horiz:
-                cx_d, cy_d = tx + side_x * 0.04, ty + side_y * 0.388
+                cx_d, cy_d = tx + side_x * 0.04, ty + side_y * 0.384
                 rm_d = rot_deg(0, 90, 0)
             else:
-                cx_d, cy_d = tx + side_x * 0.388, ty + side_y * 0.04
+                cx_d, cy_d = tx + side_x * 0.384, ty + side_y * 0.04
                 rm_d = rot_deg(90, 0, 0)
-            bm_append_fluted_column(bm_stone, (cx_d, cy_d, z0 + drum_r), drum_r, drum_r * 0.96, drum_len, rm_d, flutes=6, flute_depth=0.14)
-            bm_append_cyl(bm_stone_lt, (cx_d, cy_d, z0 + drum_r), drum_r + 0.008, drum_r + 0.008, 0.056, rm_d, segs=8)
+            bm_append_fluted_column(
+                bm_stone, (cx_d, cy_d, z0 + drum_r),
+                drum_r, drum_r * 0.96, drum_len, rm_d, flutes=6, flute_depth=0.18,
+            )
+            bm_append_cyl(
+                bm_stone_lt, (cx_d, cy_d, z0 + drum_r),
+                drum_r + 0.006, drum_r + 0.006, 0.064, rm_d, segs=8,
+            )
 
-            # Companion broken square stone capital block & orange rock in opposite corners
-            bx_c, by_c = tx - side_x * 0.355, ty - side_y * 0.355
+            # Companion broken square stone temple capital block & Martian rock in opposite corners
+            bx_c, by_c = tx - side_x * 0.365, ty - side_y * 0.365
             bm_append_box(
-                bm_stone_lt, (bx_c, by_c, z0 + 0.115),
-                (0.17, 0.15, 0.23), rot_deg(0, 0, rng.uniform(-14, 14)),
+                bm_stone_lt, (bx_c, by_c, z0 + 0.125),
+                (0.17, 0.16, 0.25), rot_deg(0, 0, rng.uniform(-10, 10)),
             )
             bm_append_faceted_rock(
-                bm_rust, (tx + side_x * 0.358, ty - side_y * 0.356, z0 + 0.105),
-                (0.088, 0.084, 0.165), seed=910 + idx, z_floor=z0, z_cap=z_max_cap, sub=1,
+                bm_rock, (tx + side_x * 0.365, ty - side_y * 0.365, z0 + 0.115),
+                (0.098, 0.092, 0.185), seed=910 + idx, z_floor=z0, z_cap=z_max_cap, sub=1,
+                clamp_tile=(tx, ty, 0.478), min_tile_r=0.292,
             )
 
         elif (gx, gy) in hull_debris_tiles:
-            # Archetype C: Bold Twisted Dark-Gunmetal Alien Hull Debris Plate + Jagged Rust Boulders
-            px_h, py_h = tx + side_x * 0.356, ty + side_y * 0.356
+            # Archetype B: Shattered Alien Hull Armor Debris Plate + Scorched Crater Rim Rocks!
+            px_h, py_h = tx + side_x * 0.354, ty + side_y * 0.354
             yaw_h = math.degrees(math.atan2(-side_y, -side_x)) + 45.0
-            rm_h = rot_deg(0, 0, yaw_h) @ rot_deg(22.0, -8.0, 0.0)
-            bm_append_box(bm_gm, (px_h, py_h, z0 + 0.145), (0.20, 0.050, 0.28), rm_h)
-            bm_append_box(bm_gml, (px_h, py_h, z0 + 0.155), (0.052, 0.070, 0.27), rm_h)
+            rm_h = rot_deg(0, 0, yaw_h) @ rot_deg(16.0, -6.0, 0.0)
+            bm_append_box(bm_armor, (px_h, py_h, z0 + 0.145), (0.20, 0.052, 0.28), rm_h)
+            bm_append_box(bm_ribs, (px_h, py_h, z0 + 0.155), (0.056, 0.072, 0.27), rm_h)
 
-            # Chunky companion volcanic boulders in adjacent rim corners
+            # Chunky jagged Martian boulders in adjacent rim corners
             bm_append_faceted_rock(
-                bm_rust, (tx - side_x * 0.352, ty + side_y * 0.352, z0 + 0.145),
-                (0.098, 0.094, 0.225), seed=950 + idx, z_floor=z0, z_cap=z_max_cap, sub=1,
+                bm_rock, (tx - side_x * 0.362, ty + side_y * 0.362, z0 + 0.155),
+                (0.110, 0.105, 0.245), seed=950 + idx, z_floor=z0, z_cap=z_max_cap, sub=1,
+                clamp_tile=(tx, ty, 0.478), min_tile_r=0.292,
             )
             bm_append_faceted_rock(
-                bm_rust_dk, (tx + side_x * 0.358, ty - side_y * 0.356, z0 + 0.095),
-                (0.084, 0.080, 0.145), seed=980 + idx, z_floor=z0, z_cap=z_max_cap, sub=1,
+                bm_rock_dk, (tx + side_x * 0.366, ty - side_y * 0.366, z0 + 0.105),
+                (0.096, 0.090, 0.165), seed=980 + idx, z_floor=z0, z_cap=z_max_cap, sub=1,
+                clamp_tile=(tx, ty, 0.478), min_tile_r=0.292,
             )
 
         else:
-            # Archetype A: Chunky Jagged Rust-Orange Alien Volcanic Boulder Cluster + Ruin Stone Slab
+            # Archetype C: Jagged Burnt-Terracotta Martian Rock Cluster + Weathered Ruin Slab!
             corners = [
-                (side_x * 0.352, side_y * 0.352, (0.098, 0.094, 0.255), bm_rust),
-                (-side_x * 0.355, side_y * 0.355, (0.092, 0.088, 0.195), bm_rust_dk),
-                (side_x * 0.356, -side_y * 0.356, (0.086, 0.082, 0.160), bm_stone),
+                (side_x * 0.362, side_y * 0.362, (0.112, 0.106, 0.275), bm_rock),
+                (-side_x * 0.364, side_y * 0.364, (0.104, 0.098, 0.215), bm_rock_dk),
+                (side_x * 0.366, -side_y * 0.366, (0.096, 0.092, 0.175), bm_stone),
             ]
             for ci, (ox, oy, rads, t_bm) in enumerate(corners):
                 bm_append_faceted_rock(
@@ -1525,14 +1809,33 @@ def build_hindering_cover(mats):
                     rads, seed=1010 + idx * 5 + ci,
                     rot_mat3=rot_deg(rng.uniform(-12, 12), rng.uniform(-12, 12), rng.uniform(0, 90)),
                     z_floor=z0, z_cap=z_max_cap, sub=1,
+                    clamp_tile=(tx, ty, 0.478), min_tile_r=0.292,
                 )
 
-    objs.append(bm_to_obj("Cover_RustBoulder", bm_rust, mats["rust_rock"]))
-    objs.append(bm_to_obj("Cover_RustDark", bm_rust_dk, mats["rust_rock_dark"]))
-    objs.append(bm_to_obj("Cover_RuinStone", bm_stone, mats["ruin_stone"]))
-    objs.append(bm_to_obj("Cover_RuinLight", bm_stone_lt, mats["ruin_stone_light"]))
-    objs.append(bm_to_obj("Cover_HullGunmetal", bm_gm, mats["gunmetal"]))
-    objs.append(bm_to_obj("Cover_HullSteel", bm_gml, mats["gunmetal_light"]))
+    objs.append(bm_to_pbr_obj(
+        "Cover_MarsBoulder", bm_rock, mats["mars_rock"], uv_scale=2.2, ground_z=z0,
+        tint_srgb=(0.98, 0.94, 0.90), ao_range=0.26, ao_dark=0.32, top_lift=0.08,
+    ))
+    objs.append(bm_to_pbr_obj(
+        "Cover_MarsDark", bm_rock_dk, mats["mars_rock"], uv_scale=2.2, ground_z=z0,
+        tint_srgb=(0.76, 0.70, 0.66), ao_range=0.26, ao_dark=0.34, top_lift=0.05,
+    ))
+    objs.append(bm_to_pbr_obj(
+        "Cover_RuinStone", bm_stone, mats["ruin_stone"], uv_scale=1.8, ground_z=z0,
+        tint_srgb=(0.98, 0.96, 0.94), ao_range=0.22, ao_dark=0.26, top_lift=0.12,
+    ))
+    objs.append(bm_to_pbr_obj(
+        "Cover_RuinLight", bm_stone_lt, mats["ruin_stone"], uv_scale=1.9, ground_z=z0,
+        tint_srgb=(1.0, 0.99, 0.97), ao_range=0.24, ao_dark=0.24, top_lift=0.10,
+    ))
+    objs.append(bm_to_pbr_obj(
+        "Cover_HullArmor", bm_armor, mats["alien_armor"], uv_scale=1.1, ground_z=z0,
+        tint_srgb=(0.82, 0.82, 0.84), ao_range=0.26, ao_dark=0.32, top_lift=0.12,
+    ))
+    objs.append(bm_to_pbr_obj(
+        "Cover_HullRibs", bm_ribs, mats["alien_armor"], uv_scale=1.0, ground_z=z0,
+        tint_srgb=(1.0, 1.0, 1.0), ao_range=0.24, ao_dark=0.26, top_lift=0.14,
+    ))
     return [o for o in objs if o is not None]
 
 
@@ -1597,14 +1900,14 @@ def verify_tactical_grid(objs):
     print(f"[QA CHECK] Outer rim/aqueduct/stand intrudes into 24x16 playable board? {rim_intrusion} (contract False)")
     print(f"[QA CHECK] Blocking landmarks max tile half-extent = {block_max_off:.3f} (contract <= 0.490)")
     print(f"[QA CHECK] Hindering cover max height above floor = {hind_max_z - z_gnd:.3f} (contract <= 0.340)")
-    print(f"[QA CHECK] Hindering cover min center radius = {hind_min_r:.3f} (contract >= 0.280), max tile half-extent = {hind_max_off:.3f}")
-    print(f"[QA CHECK] Citadel corner column stubs min center radius = {citadel_col_min_r:.3f} (contract >= 0.440)")
+    print(f"[QA CHECK] Hindering cover min center radius = {hind_min_r:.3f} (contract >= 0.285), max tile half-extent = {hind_max_off:.3f}")
+    print(f"[QA CHECK] Citadel corner columns min center radius = {citadel_col_min_r:.3f} (contract >= 0.440)")
 
     assert south_center_max_z <= 0.140, f"South center rim too tall: {south_center_max_z:.3f}"
     assert not rim_intrusion, "Outer rim/aqueduct/stand intrudes into playable 24x16 board!"
     assert block_max_off <= 0.490, f"Blocking landmark spills outside tile: {block_max_off:.3f}"
     assert (hind_max_z - z_gnd) <= 0.340, f"Hindering cover too tall: {hind_max_z - z_gnd:.3f}"
-    assert hind_min_r >= 0.280, f"Hindering cover encroaches on tile center: {hind_min_r:.3f}"
+    assert hind_min_r >= 0.285, f"Hindering cover encroaches on tile center: {hind_min_r:.3f}"
     assert hind_max_off <= 0.490, f"Hindering cover spills outside tile: {hind_max_off:.3f}"
     assert citadel_col_min_r >= 0.440, f"Citadel corner column encroaches on walkable center: {citadel_col_min_r:.3f}"
 
@@ -1658,15 +1961,11 @@ def build_titan_diorama():
         mobile_keep_exact_prefixes=(
             "Floor_",
             "Frame_",
-            "Rim_",
             "Aqueduct_",
             "Stand_",
             "Stairs_",
-            "Ruins_",
-            "Landmarks_",
-            "Cover_",
         ),
-        mobile_max_verts=28000,
+        mobile_max_verts=15200,
     )
 
     glb_path = os.path.join(models_dir, "diorama_titan.glb")

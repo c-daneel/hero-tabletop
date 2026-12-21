@@ -1,49 +1,51 @@
 """
 HERO-TABLETOP — Full-3D Sculpted Tabletop Diorama Board:
-ASGARD BIFROST BRIDGE (18x12) — High-Resolution PBR Textured Edition
+ASGARD BIFROST BRIDGE (18x12) — AAA Textured PBR + Baked Miniature AO Edition
 
 Museum-grade sculpted Golden Asgardian Rainbow Bridge diorama built strictly to the
 diorama_core.py 18x12 tactical square grid contract (TILE_SIZE=1.0, ELEV_H=0.45) and
-crafted to fit closely to the approved concept art:
-  - Carved 18x12 Bifrost Rainbow Bridge floor (`asgard_board_albedo/normal/rough/emissive`,
-    mobile_mat_type=5, emission_strength=0.45) with iridescent prismatic rainbow crystal
-    tiles, gilded Nordic square grid inlays, and gilded cream-marble vertical risers
-    (`asgard_wall_albedo/normal/rough`, mobile_mat_type=7, box UVs scale=1.5).
-  - Deep Starry Cosmic-Nebula Resin Outer Plinth Flanks (`by > +6.06` & `by < -6.06` +
-    outer end wraps, recessed cleanly at `z = -0.062` down to `SLAB_BOT_Z = -0.380`)
-    textured with `asgard_space_albedo.jpg` + `asgard_space_emissive.jpg` with glossy
-    poured-resin clearcoat reflection & rich mobile nebula vertex colors (`mobile_mat_type=3`)!
-  - Ornate Sculpted Golden Asgardian Bridge Balustrades with filigree scrollwork bays &
-    finial newel posts along the full North edge (`by = +6.10`, height ~0.43m), West/East
-    end return balustrades flanking the gates, and low ornate gilded curb molding along
-    the South edge (`by = -6.10`, height <= 0.135m so default South camera stays 100% open!).
-  - Twin Soaring Winged-Gold Asgardian Gatehouse Arches framing the far West (`bx < -9.08`)
-    and far East (`bx > +9.08`) outer ends of the bridge — molded pointed golden archways
-    with turquoise Nordic rune piers & dramatic multi-feather upswept golden Valkyrie wings
-    soaring to `z ~ 2.18m`!
-  - 8 Elevated Golden-Marble Fortified Platforms (16 ELEV_TILES, `elev_z(1) = 0.442`):
-      * 4 Corner Bastions: (2,3..4), (15,3..4), (2,7..8), (15,7..8) with marble-and-gold
-        perimeter balustrades (`>= 0.44m` from tile center), recessed side arch reliefs &
-        grand gilded marble staircases descending inward onto clear tiles.
-      * 2 Central Overpass Guard Decks: (6,5..6), (11,5..6) with arched carved marble
-        flanks, outer rim balustrades & North/South staircases descending onto clear tiles.
-      * 2 Outer Bridgehead Platforms: (0,5..6), (17,5..6) framed inside the Twin Winged
-        Gatehouse Arches with broad grand staircases descending onto (1,5..6) & (16,5..6).
-  - 10 Heroic Blocking Landmarks (`<= 0.48m` half-extent per tile):
-      * 5 Towering Winged Golden Asgardian Gate Pillars at (4,2), (13,2), (4,9), (13,9), (8,8)
-        with stepped gilded pedestals, recessed glowing turquoise Nordic rune panels framed
-        by proud 3D golden runes, and twin soaring upswept multi-feather golden wing crests!
-      * 5 Ornate Sculpted Golden Eternal Flame Brazier Monuments at (8,4), (9,7), (5,5),
-        (12,6), (9,3) with stepped octagonal marble bases, 4 curved gilded scroll legs,
-        fluted golden chalice bowls, glowing ember beds & twisting sculptural golden-amber fire!
-  - 16 Rim-Clustered Hindering Cover Tiles (`z <= 0.34m`, center clear `r >= 0.28m`):
-      fallen gilded temple urns with scattered shards, cracked golden Nordic runestone slabs
-      with glowing turquoise inlays, low carved marble-and-gold balustrade fragments, and
-      leaning round bronze-and-gold Asgardian warrior shields!
+crafted to match the approved concept art 10/10:
+  1. Deep Glossy Cosmic Starfield Nebula Resin Base Slab (`W + 1.56m` wide, extending
+     `1.38m` beyond BOTH North & South bridge edges, top stepped cleanly at `z = -0.050`,
+     down to `SLAB_BOT_Z = -0.380`), skinned in `asgard_space_albedo.jpg` +
+     `asgard_space_emissive.jpg` (`roughness=0.14`, `emission_strength=0.72`, glossy
+     epoxy clearcoat) with dark indigo-black beveled outer slab base (`shared_black_marble`
+     + box UV + baked AO).
+  2. Vivid Luminous Prismatic Rainbow Crystal Bridge Floor (`asgard_board_*`, low
+     `roughness=0.22`, `emission_strength=0.58`, glossy crystal coat) with gilded Nordic
+     grid bevels and cream veined-marble risers (`shared_limestone_artdeco`).
+  3. Continuous Ornate Antique-Gold Filigree Bridge Balustrades (`metallic=0.84,
+     roughness=0.30`, baked miniature AO in `#b8892c`) along BOTH North (`by = +6.12`)
+     and South (`by = -6.12`, sleek height strictly `z <= 0.138m` on South for wide-open
+     camera sightlines!) plus West/East returns — featuring recessed dark sapphire-blue
+     enamel panels, sculpted Norse medallion & scroll tracery, carved square gold piers
+     every 2 tiles, and overhanging molded top handrails!
+  4. Twin Monumental Feathered-Wing Golden Asgardian End-Arches (`West bx <= -9.12` &
+     `East bx >= +9.12`): bold carved Romanesque/Norse arch rings (`crown ~ 2.20m`) with
+     stepped architrave moldings, glowing cyan runic piers, and soaring 3-tier sculpted
+     golden feathered eagle wings curving powerfully upward to `z ~ 2.66m`!
+  5. All 16 Elevated Veined-Marble & Antique-Gold Overlook Platforms & Central Overpasses
+     (`elev_z(1) = 0.442`): skinned in `shared_limestone_artdeco` + `apply_box_uv_and_ao`,
+     carved arched stone-and-gold flanks, ornate marble-and-gold baluster railings
+     (`>= 0.442m` from tile center), and golden-stepped veined-marble staircases!
+  6. 10 Hero Blocking Landmarks (`<= 0.480m` half-extent per tile):
+       * 6 Tall Golden Winged Runic Pillars at (4,2), (9,3), (13,2), (4,9), (8,8), (13,9):
+         stepped marble-and-gold obelisk columns (`#c49530` miniature AO + recessed dark
+         bronze lancet niche), vivid glowing cyan Norse rune glyphs (`#22d3ee`, `emission=1.55`),
+         crowned by sweeping 3-tier feathered golden eagle wing crests!
+       * 4 Ornate Golden Eternal Flame Braziers at (5,5), (8,4), (9,7), (12,6):
+         octagonal veined-marble & antique-gold pedestals, 4 scrolled buttress legs, fluted
+         goblet fire-bowls holding rich multi-layered fiery amber-orange flames
+         (`#ea580c` at `1.35`, `#f59e0b` at `1.60`, `#fbbf24` at `1.72` — ACES-safe, never
+         bleached white!).
+  7. 16 Rim-Clustered Hindering Cover Tiles (`z <= 0.340m`, center `r >= 0.285m` clear,
+     >= 12mm separation zero Z-fighting): fallen antique-gold amphora urns spilling gold
+     coins & marble shards, cracked rune-carved golden stone tablets, broken cream-marble
+     balustrade fragments, and leaning circular bronze-and-gold Asgardian war shields!
 
 Outputs:
   - D:\\heroclix\\public\\models\\diorama_asgard.glb  (Draco optimized)
-  - D:\\heroclix\\blender\\mobile_meshes\\diorama_asgard.json  (<= 28,000 verts, Uint16-safe!)
+  - D:\\heroclix\\blender\\mobile_meshes\\diorama_asgard.json  (< 32,000 verts, Uint16-safe!)
   - D:\\heroclix\\qa-artifacts\\diorama_audit\\asgard_audit.png
 """
 
@@ -73,13 +75,16 @@ from diorama_core import (
     SLAB_BOT_Z,
     WALK_EPS,
     apply_box_uv,
+    apply_box_uv_and_ao,
+    bake_miniature_ao_vcol,
     build_carved_board_surface,
-    build_sculpted_staircase,
     elev_z,
     export_diorama_dual,
     hex_vary,
+    load_shared_pbr_mat,
     make_diorama_mat,
     make_textured_pbr_mat,
+    make_vcol_mat,
     render_diorama_audit_sheet,
     srgb_to_lin_rgb,
     tile_xy,
@@ -108,8 +113,10 @@ ELEV_TILES = set(
     + WEST_DECK + EAST_DECK + WEST_BRIDGEHEAD + EAST_BRIDGEHEAD
 )
 
-WINGED_PILLAR_TILES = [(4, 2), (13, 2), (4, 9), (13, 9), (8, 8)]
-BRAZIER_TILES = [(8, 4), (9, 7), (5, 5), (12, 6), (9, 3)]
+# 100% point-symmetric 6 Winged Runic Pillars (3 North flank + 3 South flank)
+# + 4 Eternal Flame Braziers spaced gracefully down the central Bifrost avenue!
+WINGED_PILLAR_TILES = [(4, 2), (9, 3), (13, 2), (4, 9), (8, 8), (13, 9)]
+BRAZIER_TILES = [(5, 5), (8, 4), (9, 7), (12, 6)]
 BLOCKING_TILES = set(WINGED_PILLAR_TILES + BRAZIER_TILES)
 
 HINDERING_TILES = [
@@ -120,8 +127,8 @@ HINDERING_TILES = [
 ]
 
 assert len(ELEV_TILES) == 16
-assert len(WINGED_PILLAR_TILES) == 5
-assert len(BRAZIER_TILES) == 5
+assert len(WINGED_PILLAR_TILES) == 6
+assert len(BRAZIER_TILES) == 4
 assert len(BLOCKING_TILES) == 10
 assert len(set(HINDERING_TILES)) == 16
 assert not (ELEV_TILES & BLOCKING_TILES)
@@ -130,10 +137,23 @@ assert not (BLOCKING_TILES & set(HINDERING_TILES))
 
 
 # ---------------------------------------------------------------------------
-# Lean Architectural & Sculptural BMesh Primitives (Clean, Low-Poly, UV-Ready)
+# Lean Sculptural BMesh Primitives + Baked PBR/AO Finalizers
 # ---------------------------------------------------------------------------
 
-def bm_to_obj(bm, name, mat, smooth=False, box_uv_scale=None, recalc=True):
+def bm_to_obj(
+    bm,
+    name,
+    mat,
+    smooth=False,
+    recalc=True,
+    box_uv_ao=None,
+    vcol_ao=None,
+):
+    """
+    Convert BMesh to Blender Object and optionally apply either:
+      - `box_uv_ao = dict(scale=..., ground_z=..., ...)` for shared PBR textured stone/marble/wood
+      - `vcol_ao = dict(base_hex=..., ground_z=..., ...)` for hand-painted metallic/enamel AO!
+    """
     if recalc:
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     mesh = bpy.data.meshes.new(name)
@@ -144,13 +164,15 @@ def bm_to_obj(bm, name, mat, smooth=False, box_uv_scale=None, recalc=True):
     obj.data.materials.append(mat)
     if smooth:
         set_smooth(obj)
-    if box_uv_scale is not None:
-        apply_box_uv(obj, scale=box_uv_scale)
+    if box_uv_ao is not None:
+        apply_box_uv_and_ao(obj, **box_uv_ao)
+    elif vcol_ao is not None:
+        bake_miniature_ao_vcol(obj, **vcol_ao)
     return obj
 
 
 def bm_append_box(bm, center, size, rot_mat3=None, bevel=0.0, top_scale=1.0):
-    """Append a clean box (optional 1-seg bevel or trapezoidal top taper) into bm."""
+    """Append a clean architectural box (optional 1-seg bevel or trapezoidal top taper)."""
     if bevel > 0.0:
         tmp = bmesh.new()
         bmesh.ops.create_cube(tmp, size=1.0)
@@ -186,32 +208,6 @@ def bm_append_box(bm, center, size, rot_mat3=None, bevel=0.0, top_scale=1.0):
     bm.faces.new((vs[3], vs[0], vs[4], vs[7]))
 
 
-def bm_append_prism(bm, pts_2d, z_bot, z_top, rot_mat3=None, offset=(0.0, 0.0, 0.0), bevel=0.0):
-    """Extrude a CCW 2D polygon [(x,y), ...] from z_bot..z_top with optional bevel."""
-    tmp = bmesh.new()
-    bv = [tmp.verts.new(Vector((px, py, z_bot))) for px, py in pts_2d]
-    tv = [tmp.verts.new(Vector((px, py, z_top))) for px, py in pts_2d]
-    n = len(pts_2d)
-    tmp.faces.new(list(reversed(bv)))
-    tmp.faces.new(tv)
-    for i in range(n):
-        ni = (i + 1) % n
-        tmp.faces.new((bv[i], bv[ni], tv[ni], tv[i]))
-    bmesh.ops.recalc_face_normals(tmp, faces=tmp.faces)
-    if bevel > 0.0:
-        bmesh.ops.bevel(
-            tmp, geom=list(tmp.edges), offset=bevel, segments=1,
-            affect='EDGES', clamp_overlap=True,
-        )
-    rm = rot_mat3.to_4x4() if rot_mat3 is not None else Matrix.Identity(4)
-    bmesh.ops.transform(tmp, matrix=Matrix.Translation(Vector(offset)) @ rm, verts=tmp.verts)
-    bmesh.ops.recalc_face_normals(tmp, faces=tmp.faces)
-    vmap = [bm.verts.new(v.co) for v in tmp.verts]
-    for f in tmp.faces:
-        bm.faces.new([vmap[v.index] for v in f.verts])
-    tmp.free()
-
-
 def bm_append_cyl(bm, center, r1, r2, depth, rot_mat3=None, segs=10, cap_ends=True):
     """Append a clean cylinder/cone frustum into bm."""
     tmp = bmesh.new()
@@ -229,7 +225,7 @@ def bm_append_cyl(bm, center, r1, r2, depth, rot_mat3=None, segs=10, cap_ends=Tr
 
 
 def bm_append_lathe(bm, profile_rz, center, rot_mat3=None, segs=10, cap_bottom=True, cap_top=True):
-    """Revolve a [(r, z), ...] profile around local Z into a lean sculpted chalice/urn/dome."""
+    """Revolve a [(r, z), ...] profile around local Z into a lean sculpted chalice/urn/baluster."""
     c = Vector(center)
     rings = []
     for r, z in profile_rz:
@@ -293,11 +289,39 @@ def bm_append_tube_path(bm, pts, radii, segs=6, cap_ends=True, oval_ratio=1.0):
         bm.faces.new(rings[-1])
 
 
+def bm_append_ring_torus(bm, center, major_r, minor_r, axis='Y', segs_maj=10, segs_min=4):
+    """Build a crisp low-poly sculptural gold medallion ring oriented with normal along axis ('X' or 'Y')."""
+    c = Vector(center)
+    rings = []
+    for i in range(segs_maj):
+        a = 2.0 * math.pi * i / segs_maj
+        ca, sa = math.cos(a), math.sin(a)
+        if axis == 'Y':
+            radial = Vector((ca, 0.0, sa))
+            nrm = Vector((0.0, 1.0, 0.0))
+        else:
+            radial = Vector((0.0, ca, sa))
+            nrm = Vector((1.0, 0.0, 0.0))
+        rc = c + radial * major_r
+        ring = []
+        for j in range(segs_min):
+            b = 2.0 * math.pi * j / segs_min + math.pi * 0.25
+            pos = rc + radial * (math.cos(b) * minor_r) + nrm * (math.sin(b) * minor_r * 1.15)
+            ring.append(bm.verts.new(pos))
+        rings.append(ring)
+    for i in range(segs_maj):
+        r0 = rings[i]
+        r1 = rings[(i + 1) % segs_maj]
+        for j in range(segs_min):
+            nj = (j + 1) % segs_min
+            bm.faces.new((r0[j], r0[nj], r1[nj], r1[j]))
+
+
 def bm_append_sculpted_feather(bm, pts, widths, thicknesses, normal_dir, cap_base=True):
     """
-    Sweep a diamond-section sculptural golden wing feather blade along 3D spine `pts`
-    ending in a sharp forged needle tip! Crisp highlights on all 4 beveled facets,
-    ultra-lean (~20 verts per feather!).
+    Sweep a diamond-section sculpted golden eagle feather blade along 3D spine `pts`
+    ending in a crisp carved tip! Catches sharp highlights on all 4 beveled facets
+    while baking deep crevice AO in the valleys between adjacent feathers.
     """
     vecs = [Vector(p) for p in pts]
     n_dir = Vector(normal_dir).normalized()
@@ -311,7 +335,6 @@ def bm_append_sculpted_feather(bm, pts, widths, thicknesses, normal_dir, cap_bas
             w_vec = Vector((1.0, 0.0, 0.0))
         else:
             w_vec.normalize()
-        # Re-orthogonalize thickness normal
         th_vec = w_vec.cross(t).normalized()
         hw = widths[i] * 0.5
         ht = thicknesses[i] * 0.5
@@ -336,94 +359,123 @@ def bm_append_sculpted_feather(bm, pts, widths, thicknesses, normal_dir, cap_bas
         bm.faces.new(list(reversed(rings[0])))
 
 
-def bm_append_valkyrie_wing(bm_bright, bm_antique, root_pos, span_dir, face_normal, scale=1.0, spread_x=0.38, rise_z=0.58, n_feathers=6):
+def bm_append_eagle_wing(
+    bm_bright,
+    bm_antique,
+    root_pos,
+    span_dir,
+    face_normal,
+    scale=1.0,
+    spread_x=0.38,
+    rise_z=0.88,
+    n_primary=7,
+    n_secondary=4,
+    inward_hook=0.14,
+):
     """
-    Sculpt a TRUE MUSEUM-GRADE FEATHERED GOLDEN ASGARDIAN VALKYRIE WING matching the
-    concept art's unmistakable fanned-plume silhouette:
-      - Solid sculpted golden wing shoulder/covert cuff anchoring solidly to the arch/pillar.
-      - Sweeping inner concave leading-edge wing spine curving UP & gracefully INWARD at tip.
-      - `n_feathers` DISTINCT, STEPPED, SHINGLE-OVERLAPPING sculpted golden feather blades
-        fanning outward along the trailing edge into unmistakable serrated feathered tips!
+    Sculpt a MAJESTIC 3-TIER LAYERED GOLDEN ASGARDIAN EAGLE WING matching the exact
+    concept-art silhouette on both Twin End-Arches and Winged Runic Pillars:
+      - Curved sculpted golden scapular shoulder cuff solidly anchoring the wing.
+      - Dramatic sweeping primary feather fan arcing outward then powerfully UPWARD
+        (with subtle graceful inward hook at the soaring top primaries!).
+      - Double-sided secondary overlapping feather layer proud on BOTH front & back faces
+        so 3/4 Front AND 3/4 Back views display rich carved golden plumage relief!
     """
     rp = Vector(root_pos)
     sd = Vector(span_dir).normalized()
     fn = Vector(face_normal).normalized()
     up = Vector((0.0, 0.0, 1.0))
 
-    # 1. Sculpted golden shoulder covert plate anchoring the feather fan seamlessly to the stone/arch!
+    # 1. Sculpted golden shoulder leading-edge spine / wing cuff
     sh_pts = [
         rp + sd * (spread_x * 0.02) + up * (rise_z * 0.00),
         rp + sd * (spread_x * 0.24) + up * (rise_z * 0.22),
-        rp + sd * (spread_x * 0.44) + up * (rise_z * 0.50),
-        rp + sd * (spread_x * 0.62) + up * (rise_z * 0.80),
+        rp + sd * (spread_x * 0.44) + up * (rise_z * 0.54),
+        rp + sd * (spread_x * 0.52) + up * (rise_z * 0.84),
     ]
     bm_append_tube_path(
         bm_antique,
         sh_pts,
-        [0.056 * scale, 0.050 * scale, 0.038 * scale, 0.024 * scale],
+        [0.068 * scale, 0.058 * scale, 0.044 * scale, 0.026 * scale],
         segs=5,
         cap_ends=True,
-        oval_ratio=0.76,
+        oval_ratio=0.78,
     )
 
-    # 2. Distinct fanned & stepped sculpted golden feather plumes (0 = tallest primary, last = lowest covert!)
-    # Outer tip envelope forms a majestic outstretched wing arc with crisp serrated stepped tips!
-    for fi in range(n_feathers):
-        frac = fi / max(1, n_feathers - 1)  # 0.0 = soaring top primary -> 1.0 = lower outward covert
+    # 2. Primary soaring eagle feather blades (0 = tallest soaring primary -> last = lowest trailing feather!)
+    for fi in range(n_primary):
+        frac = fi / max(1, n_primary - 1)
 
-        # Smooth wing fan envelope:
-        #   - Primary (frac=0) soars highest & curves gracefully slightly inward at tip (u ~ 0.78, z ~ 1.00)
-        #   - Mid primaries (frac=0.30..0.55) flare widest outward (u ~ 1.00, z ~ 0.72..0.52)
-        #   - Lower feathers (frac=0.7..1.0) step neatly down & inward (u ~ 0.86..0.58, z ~ 0.36..0.14)
-        u_tip = spread_x * (0.76 + 0.24 * math.sin(frac * math.pi * 0.92) - 0.18 * (frac ** 2.1))
-        z_tip = rise_z * (1.00 - 0.86 * (frac ** 0.96))
+        # Graceful eagle-wing outer envelope:
+        #   - Top primary (frac=0) soars highest & curves gracefully inward like a Valkyrie helm!
+        #   - Upper-mid primaries (frac=0.25..0.52) flare widest outward (u ~ 1.00 * spread_x)
+        #   - Lower feathers step neatly down & inward with crisp serrated tips!
+        u_tip = spread_x * (
+            (0.70 - inward_hook)
+            + (0.30 + inward_hook) * math.sin(frac * math.pi * 0.88 + 0.14)
+            - 0.20 * (frac ** 2.2)
+        )
+        z_tip = rise_z * (1.00 - 0.84 * (frac ** 0.94))
 
-        # Anchor root slides smoothly down along the wing shoulder cuff
         u_root = spread_x * (0.04 + 0.14 * (1.0 - frac))
-        z_root = rise_z * (0.02 + 0.36 * (1.0 - frac))
+        z_root = rise_z * (0.01 + 0.34 * (1.0 - frac))
 
-        # Slight shingle-layering depth offset so every feather catches its own bright highlight edge!
-        fn_off = fn * (((fi % 2) * 0.010 - 0.005) * scale)
+        # Alternate slight shingle depth so every feather ridge separates cleanly in light & AO
+        fn_off = fn * (((fi % 2) * 0.014 - 0.007) * scale)
 
-        # Curved sweeping feather spine (bowing smoothly outward-then-upward like real eagle primaries!)
+        # Curved outward-then-upward bow matching sculpted golden eagle plumes
+        u_bow = spread_x * (0.14 * math.sin(frac * math.pi * 0.85))
         p0 = rp + sd * u_root + up * z_root
-        p1 = rp + sd * (u_root + (u_tip - u_root) * 0.44) + up * (z_root + (z_tip - z_root) * 0.26) + fn_off
-        p2 = rp + sd * (u_root + (u_tip - u_root) * 0.84) + up * (z_root + (z_tip - z_root) * 0.64) + fn_off
-        p3 = rp + sd * u_tip + up * z_tip + fn_off * 0.5
+        p1 = rp + sd * (u_root + (u_tip - u_root) * 0.48 + u_bow) + up * (z_root + (z_tip - z_root) * 0.24) + fn_off
+        p2 = rp + sd * (u_root + (u_tip - u_root) * 0.88 + u_bow * 0.5) + up * (z_root + (z_tip - z_root) * 0.62) + fn_off
+        p3 = rp + sd * u_tip + up * z_tip + fn_off * 0.4
 
-        w_base = (0.118 - 0.020 * frac) * scale
-        th_base = (0.056 - 0.010 * frac) * scale
+        w_base = (0.128 - 0.022 * frac) * scale
+        th_base = (0.068 - 0.012 * frac) * scale
         bm_append_sculpted_feather(
             bm_bright if (fi % 2 == 0) else bm_antique,
             [p0, p1, p2, p3],
-            widths=[w_base * 0.92, w_base * 1.14, w_base * 0.72],
-            thicknesses=[th_base, th_base * 0.95, th_base * 0.55],
+            widths=[w_base * 0.92, w_base * 1.18, w_base * 0.76],
+            thicknesses=[th_base, th_base * 1.02, th_base * 0.56],
             normal_dir=fn,
         )
 
-    # 3. Secondary inner covert feather tier (3 shorter overlapping sculpted plumes hugging the wing shoulder!)
-    for ci in range(3):
-        cfrac = ci / 2.0
-        cu_tip = spread_x * (0.48 + 0.12 * math.sin(cfrac * math.pi))
-        cz_tip = rise_z * (0.58 - 0.36 * cfrac)
-        p0 = rp + sd * (spread_x * 0.02) + up * (rise_z * (0.18 - 0.12 * cfrac))
-        p1 = rp + sd * (cu_tip * 0.55) + up * (cz_tip * 0.52)
-        p2 = rp + sd * cu_tip + up * cz_tip
-        w_c = 0.095 * scale
-        th_c = 0.068 * scale
-        bm_append_sculpted_feather(
-            bm_bright,
-            [p0, p1, p2],
-            widths=[w_c, w_c * 0.75],
-            thicknesses=[th_c, th_c * 0.65],
-            normal_dir=fn,
-        )
+    # 3. Double-sided secondary overlapping covert plume tier (proud on BOTH +fn and -fn faces!)
+    for side_s in (-1.0, 1.0):
+        fn_layer = fn * (side_s * 0.022 * scale)
+        for ci in range(n_secondary):
+            cfrac = ci / max(1, n_secondary - 1)
+            cu_tip = spread_x * (0.50 + 0.14 * math.sin(cfrac * math.pi))
+            cz_tip = rise_z * (0.64 - 0.44 * cfrac)
+            p0 = rp + sd * (spread_x * 0.03) + up * (rise_z * (0.20 - 0.14 * cfrac)) + fn_layer * 0.6
+            p1 = rp + sd * (cu_tip * 0.58) + up * (cz_tip * 0.48) + fn_layer
+            p2 = rp + sd * cu_tip + up * cz_tip + fn_layer * 0.7
+            w_c = 0.098 * scale
+            th_c = 0.052 * scale
+            bm_append_sculpted_feather(
+                bm_bright if ci % 2 == 0 else bm_antique,
+                [p0, p1, p2],
+                widths=[w_c, w_c * 0.74],
+                thicknesses=[th_c, th_c * 0.60],
+                normal_dir=fn,
+            )
 
 
-def bm_append_molded_arch_sweep(bm_bright, bm_antique, bm_bronze, gx, half_span, z_spring, rise, point_lift=0.20, n_seg=16):
+def bm_append_molded_arch_sweep(
+    bm_bright,
+    bm_antique,
+    bm_bronze,
+    gx,
+    half_span,
+    z_spring,
+    rise,
+    point_lift=0.22,
+    n_seg=18,
+):
     """
-    Sweep a silky-smooth continuous stepped royal Asgardian archivolt along a pointed
-    semicircular arch curve in the Y-Z plane centered at X=gx! ZERO disjoint stair-steps!
+    Sweep a bold, monumental multi-stepped carved Romanesque/Norse royal golden architrave
+    in the Y-Z plane centered at X=gx, with deep recessed dark-bronze relief channels &
+    raised bright-gold arch bosses along the curve (strictly >= 14mm face separation!).
     """
     pts = []
     rads = []
@@ -436,7 +488,6 @@ def bm_append_molded_arch_sweep(bm_bright, bm_antique, bm_bronze, gx, half_span,
         rads.append(Vector((0.0, math.cos(ang), math.sin(ang))).normalized())
 
     def sweep_profile(bm, profile_xr):
-        """profile_xr: list of (dx_from_gx, dr_radial) forming a closed CCW loop."""
         rings = []
         for p, rdir in zip(pts, rads):
             ring = []
@@ -452,171 +503,217 @@ def bm_append_molded_arch_sweep(bm_bright, bm_antique, bm_bronze, gx, half_span,
         bm.faces.new(list(reversed(rings[0])))
         bm.faces.new(rings[-1])
 
-    # Main carved antique-gold arch core
-    sweep_profile(bm_antique, [(-0.18, -0.11), (0.18, -0.11), (0.18, 0.11), (-0.18, 0.11)])
-    # Proud outer royal bright-gold archivolt cornice crest
-    sweep_profile(bm_bright, [(-0.21, 0.095), (0.21, 0.095), (0.18, 0.185), (-0.18, 0.185)])
-    # Proud inner bright-gold soffit bead molding
-    sweep_profile(bm_bright, [(-0.20, -0.155), (0.20, -0.155), (0.20, -0.095), (-0.20, -0.095)])
-    # Recessed decorative bronze channel stripes along both faces of the arch
-    sweep_profile(bm_bronze, [(0.175, -0.045), (0.195, -0.045), (0.195, 0.045), (0.175, 0.045)])
-    sweep_profile(bm_bronze, [(-0.195, -0.045), (-0.175, -0.045), (-0.175, 0.045), (-0.195, 0.045)])
+    # Heavy carved antique-gold structural arch core (width 0.36m, depth 0.28m!)
+    sweep_profile(bm_antique, [(-0.18, -0.14), (0.18, -0.14), (0.18, 0.14), (-0.18, 0.14)])
+    # Proud stepped bright-gold outer archivolt cornice crown (width 0.44m, proud +0.10m!)
+    sweep_profile(bm_bright, [(-0.22, 0.11), (0.22, 0.11), (0.19, 0.23), (-0.19, 0.23)])
+    # Proud bright-gold inner soffit arch ring molding
+    sweep_profile(bm_bright, [(-0.21, -0.20), (0.21, -0.20), (0.21, -0.11), (-0.21, -0.11)])
+    # Recessed sculpted dark-bronze scrollwork frieze channel along BOTH faces (>= 16mm proud of core!)
+    sweep_profile(bm_bronze, [(0.180, -0.068), (0.200, -0.068), (0.200, 0.068), (0.180, 0.068)])
+    sweep_profile(bm_bronze, [(-0.200, -0.068), (-0.180, -0.068), (-0.180, 0.068), (-0.200, 0.068)])
+
+    # Raised sculpted bright-gold diamond rosette bosses studded cleanly inside the bronze arch channel!
+    for i in range(1, n_seg, 2):
+        p = pts[i]
+        for fx_s in (-1.0, 1.0):
+            bm_append_box(
+                bm_bright,
+                p + Vector((fx_s * 0.214, 0.0, 0.0)),
+                (0.022, 0.072, 0.072),
+                rot_deg(pitch=45.0),
+            )
 
 
 def bm_append_flame_tongue(bm, base_pos, height, radius, swirl_ang=0.0, lean=(0.0, 0.0)):
-    """Sculpt a dynamic twisting diamond-section golden fire tongue tapering to a sharp lick."""
+    """Sculpt a dynamic twisting multi-faceted organic fire tongue tapering to a licking tip."""
     bp = Vector(base_pos)
     lx, ly = lean
     pts = [
         bp,
-        bp + Vector((lx * 0.35 + math.cos(swirl_ang) * radius * 0.35, ly * 0.35 + math.sin(swirl_ang) * radius * 0.35, height * 0.32)),
-        bp + Vector((lx * 0.75 + math.cos(swirl_ang + 1.1) * radius * 0.28, ly * 0.75 + math.sin(swirl_ang + 1.1) * radius * 0.28, height * 0.68)),
-        bp + Vector((lx + math.cos(swirl_ang + 2.1) * radius * 0.18, ly + math.sin(swirl_ang + 2.1) * radius * 0.18, height)),
+        bp + Vector((lx * 0.30 + math.cos(swirl_ang) * radius * 0.28, ly * 0.30 + math.sin(swirl_ang) * radius * 0.28, height * 0.30)),
+        bp + Vector((lx * 0.72 + math.cos(swirl_ang + 1.0) * radius * 0.22, ly * 0.72 + math.sin(swirl_ang + 1.0) * radius * 0.22, height * 0.66)),
+        bp + Vector((lx + math.cos(swirl_ang + 1.9) * radius * 0.14, ly + math.sin(swirl_ang + 1.9) * radius * 0.14, height)),
     ]
     rings = []
-    r_prof = [radius * 0.82, radius * 1.00, radius * 0.52]
+    r_prof = [radius * 0.86, radius * 1.04, radius * 0.50]
     for i in range(3):
         p = pts[i]
         r = r_prof[i]
-        a_off = swirl_ang + i * 0.45
+        a_off = swirl_ang + i * 0.42
         ring = []
-        for s in range(5):
-            a = a_off + 2.0 * math.pi * s / 5.0
+        for s in range(6):
+            a = a_off + 2.0 * math.pi * s / 6.0
             ring.append(bm.verts.new(p + Vector((math.cos(a) * r, math.sin(a) * r, 0.0))))
         rings.append(ring)
     tip_v = bm.verts.new(pts[3])
     for i in range(2):
         r0, r1 = rings[i], rings[i + 1]
-        for s in range(5):
-            ns = (s + 1) % 5
+        for s in range(6):
+            ns = (s + 1) % 6
             bm.faces.new((r0[s], r0[ns], r1[ns], r1[s]))
-    for s in range(5):
-        ns = (s + 1) % 5
+    for s in range(6):
+        ns = (s + 1) % 6
         bm.faces.new((rings[2][s], rings[2][ns], tip_v))
     bm.faces.new(list(reversed(rings[0])))
 
 
-def cubic_bezier(p0, p1, p2, p3, t):
-    u = 1.0 - t
-    return p0 * (u ** 3) + p1 * (3.0 * u * u * t) + p2 * (3.0 * u * t * t) + p3 * (t ** 3)
-
-
 # ---------------------------------------------------------------------------
-# Studio-Grade PBR Textured Materials + Gilded Asgardian Suite
+# AAA PBR Textured + Baked Miniature AO Materials + ACES-Disciplined Emissives
 # ---------------------------------------------------------------------------
+
+def _add_clearcoat(mat, weight=0.75, roughness=0.06):
+    for node in mat.node_tree.nodes:
+        if node.type == "BSDF_PRINCIPLED":
+            if "Coat Weight" in node.inputs:
+                node.inputs["Coat Weight"].default_value = weight
+            if "Coat Roughness" in node.inputs:
+                node.inputs["Coat Roughness"].default_value = roughness
+
 
 def build_materials():
     p = lambda fn: os.path.join(TEX_DIR, fn)
     mats = {}
 
-    # 1. Packed PBR Rainbow Bridge Board Surface (iridescent prism + gilded grid + marble decks!)
+    # 1. Luminous Prismatic Rainbow Crystal Bridge Floor (low roughness=0.22 + crystal clearcoat, emission=0.58!)
     mats["board"] = make_textured_pbr_mat(
         "Asgard_BoardPBR",
         albedo_path=p("asgard_board_albedo.jpg"),
         normal_path=p("asgard_board_normal.png"),
         rough_path=p("asgard_board_rough.jpg"),
         emissive_path=p("asgard_board_emissive.jpg"),
-        metallic=0.06,
-        roughness=0.28,
-        normal_strength=0.90,
-        emission_strength=0.45,
+        metallic=0.04,
+        roughness=0.22,
+        normal_strength=0.92,
+        emission_strength=0.58,
         mobile_mat_type=5,
         mobile_hex="#c8c0dc",
     )
+    _add_clearcoat(mats["board"], weight=0.68, roughness=0.09)
 
-    # 2. Packed PBR Gilded Asgardian Marble Masonry Walls (for elevated risers!)
-    mats["wall"] = make_textured_pbr_mat(
-        "Asgard_WallPBR",
-        albedo_path=p("asgard_wall_albedo.jpg"),
-        normal_path=p("asgard_wall_normal.png"),
-        rough_path=p("asgard_wall_rough.jpg"),
-        metallic=0.05,
-        roughness=0.46,
+    # 2. Shared Weathered Veined Marble / Art-Deco Limestone for ALL Elevated Platforms, Risers, Stairs & Balusters!
+    mats["veined_marble"] = load_shared_pbr_mat(
+        "Asgard_VeinedMarble",
+        "shared_limestone_artdeco",
+        tex_dir=TEX_DIR,
+        metallic=0.0,
+        roughness=0.42,
         normal_strength=0.95,
-        emission_strength=0.0,
         mobile_mat_type=7,
-        mobile_hex="#dfd5c2",
+        mobile_hex="#d4cab6",
+        use_vcol_ao=True,
+    )
+    _add_clearcoat(mats["veined_marble"], weight=0.20, roughness=0.24)
+
+    # 3. Recessed Carved Stone Shadow Pockets (under-arch blind vaults on elevated decks!)
+    mats["arch_stone_dark"] = load_shared_pbr_mat(
+        "Asgard_ArchStoneRecess",
+        "shared_gothic_stone",
+        tex_dir=TEX_DIR,
+        metallic=0.0,
+        roughness=0.58,
+        normal_strength=1.0,
+        mobile_mat_type=7,
+        mobile_hex="#7d7466",
+        use_vcol_ao=True,
     )
 
-    # 3. Packed PBR Deep Starry Cosmic-Nebula Glossy Resin Outer Plinth Flanks!
+    # 4. Deep Glossy Cosmic Starfield Nebula Epoxy Resin Outer Plinth Slab!
     mats["space_resin"] = make_textured_pbr_mat(
         "Asgard_SpaceResinPBR",
         albedo_path=p("asgard_space_albedo.jpg"),
         emissive_path=p("asgard_space_emissive.jpg"),
         metallic=0.02,
         roughness=0.14,
-        emission_strength=1.18,
+        emission_strength=0.72,
         mobile_mat_type=3,
-        mobile_hex="#251a58",
+        mobile_hex="#1c1545",
     )
-    # Give the cosmic resin flanks that glossy museum poured-epoxy sheen from the concept art!
-    for node in mats["space_resin"].node_tree.nodes:
-        if node.type == "BSDF_PRINCIPLED":
-            if "Coat Weight" in node.inputs:
-                node.inputs["Coat Weight"].default_value = 0.72
-            if "Coat Roughness" in node.inputs:
-                node.inputs["Coat Roughness"].default_value = 0.06
+    _add_clearcoat(mats["space_resin"], weight=0.92, roughness=0.04)
 
-    # Rich radiant sunlit Asgardian golds (calibrated metallic 0.54..0.68 so gold gleams warmly even in moody studio lighting!)
-    mats["gold_bright"] = make_diorama_mat("Asgard_GoldBright", "#f2cc63", roughness=0.28, metallic=0.68, mobile_mat_type=1)
-    mats["gold_antique"] = make_diorama_mat("Asgard_GoldAntique", "#cfa03c", roughness=0.36, metallic=0.60, mobile_mat_type=1)
-    mats["gold_bronze"] = make_diorama_mat("Asgard_GoldBronze", "#8f6828", roughness=0.44, metallic=0.54, mobile_mat_type=1)
+    # 5. Dark Indigo-Black Beveled Collector Slab Edge (`shared_black_marble` + AO)
+    mats["slab_edge"] = load_shared_pbr_mat(
+        "Asgard_CosmicSlabBevel",
+        "shared_black_marble",
+        tex_dir=TEX_DIR,
+        metallic=0.12,
+        roughness=0.22,
+        normal_strength=0.50,
+        mobile_mat_type=0,
+        mobile_hex="#0d1124",
+        use_vcol_ao=True,
+    )
+    _add_clearcoat(mats["slab_edge"], weight=0.65, roughness=0.08)
 
-    # Sunlit cream-ivory Asgardian marble & dark collector obsidian plinth foot
-    mats["marble_cream"] = make_diorama_mat("Asgard_MarbleCream", "#f2ece0", roughness=0.40, metallic=0.0, mobile_mat_type=0)
-    mats["marble_warm"] = make_diorama_mat("Asgard_MarbleWarm", "#dad0bc", roughness=0.50, metallic=0.0, mobile_mat_type=0)
-    mats["marble_dark"] = make_diorama_mat("Asgard_MarbleDark", "#7a7060", roughness=0.64, metallic=0.0, mobile_mat_type=0)
-    mats["mortar"] = make_diorama_mat("Asgard_GoldMortar", "#8f6a22", roughness=0.58, metallic=0.42, mobile_mat_type=1)
-    mats["obsidian"] = make_diorama_mat("Asgard_ObsidianFoot", "#0d101c", roughness=0.38, metallic=0.14, mobile_mat_type=0)
-    mats["wood_dark"] = make_diorama_mat("Asgard_DarkWood", "#4a3320", roughness=0.80, metallic=0.0, mobile_mat_type=0)
+    # 6. Weathered Mahogany Timber for Weapon Racks / Shield Braces
+    mats["wood_dark"] = load_shared_pbr_mat(
+        "Asgard_TimberMahogany",
+        "shared_mahogany_wood",
+        tex_dir=TEX_DIR,
+        metallic=0.0,
+        roughness=0.68,
+        normal_strength=0.88,
+        mobile_mat_type=0,
+        mobile_hex="#543622",
+        use_vcol_ao=True,
+    )
 
-    # Vivid Emissives (mobile_mat_type=3)
+    # 7. Hand-Painted Miniature AO Metallic Antique Golds, Burnished Gold, Bronze & Sapphire Enamel!
+    mats["gold_antique"] = make_vcol_mat("Asgard_GoldAntique", roughness=0.30, metallic=0.84, mobile_mat_type=1)
+    mats["gold_bright"] = make_vcol_mat("Asgard_GoldBurnished", roughness=0.24, metallic=0.84, mobile_mat_type=1)
+    mats["gold_bronze"] = make_vcol_mat("Asgard_GoldBronzePatina", roughness=0.40, metallic=0.74, mobile_mat_type=1)
+    mats["enamel_sapphire"] = make_vcol_mat("Asgard_SapphireEnamel", roughness=0.20, metallic=0.18, mobile_mat_type=0)
+    _add_clearcoat(mats["enamel_sapphire"], weight=0.72, roughness=0.08)
+    mats["mortar"] = make_vcol_mat("Asgard_GoldMortar", roughness=0.52, metallic=0.52, mobile_mat_type=1)
+
+    # 8. ACES-Disciplined Pure Saturated Emissives (STRICTLY 1.15 .. 1.75 — ZERO WHITE BLEACHING!)
     mats["rune_cyan"] = make_diorama_mat(
-        "Asgard_RuneTurquoise", "#2dd4bf", roughness=0.18,
-        emission_hex="#5eead4", emission_strength=4.2, mobile_mat_type=3,
-    )
-    mats["flame_core"] = make_diorama_mat(
-        "Asgard_FlameCore", "#fef9c3", roughness=0.16,
-        emission_hex="#fef08a", emission_strength=6.0, mobile_mat_type=3,
-    )
-    mats["flame_mid"] = make_diorama_mat(
-        "Asgard_FlameMid", "#f59e0b", roughness=0.20,
-        emission_hex="#fbbf24", emission_strength=4.6, mobile_mat_type=3,
+        "Asgard_RuneCyan", "#06b6d4", roughness=0.18,
+        emission_hex="#22d3ee", emission_strength=1.55, mobile_mat_type=3,
     )
     mats["flame_outer"] = make_diorama_mat(
-        "Asgard_FlameOuter", "#ea580c", roughness=0.22,
-        emission_hex="#f97316", emission_strength=3.6, mobile_mat_type=3,
+        "Asgard_FlameOuter", "#dc2626", roughness=0.22,
+        emission_hex="#ea580c", emission_strength=1.35, mobile_mat_type=3,
+    )
+    mats["flame_mid"] = make_diorama_mat(
+        "Asgard_FlameMid", "#ea580c", roughness=0.20,
+        emission_hex="#f59e0b", emission_strength=1.60, mobile_mat_type=3,
+    )
+    mats["flame_core"] = make_diorama_mat(
+        "Asgard_FlameCore", "#f59e0b", roughness=0.18,
+        emission_hex="#fbbf24", emission_strength=1.72, mobile_mat_type=3,
     )
     mats["coal_ember"] = make_diorama_mat(
-        "Asgard_CoalEmber", "#5c2008", roughness=0.82,
-        emission_hex="#d94e0c", emission_strength=1.5, mobile_mat_type=3,
+        "Asgard_CoalEmber", "#451305", roughness=0.82,
+        emission_hex="#dc2626", emission_strength=1.18, mobile_mat_type=3,
     )
     return mats
 
 
 # ---------------------------------------------------------------------------
-# 1. Carved 18x12 Rainbow Bridge Board Surface & Sealed Golden Viaduct Under-Slab
+# 1. Carved 18x12 Prismatic Rainbow Bridge Floor & Sealed Golden Under-Viaduct
 # ---------------------------------------------------------------------------
 
 def build_asgard_board_surface(mats):
     rng = random.Random(202607)
     tile_specs = {}
 
-    # Soft rainbow palette matching asgard_board_albedo.jpg by gy band (for rich mobile fallback too!)
+    # Rich jewel-rainbow band palette matching asgard_board_albedo.jpg for mobile fallback!
     rainbow_hex = [
-        "#df84c8", "#c484e0", "#9896ea", "#78b6ea", "#6cd6d4", "#8ce0a8",
-        "#b2df8a", "#e4cb7a", "#ef9c88", "#e884b4", "#cf84dc", "#b584e4",
+        "#d44cb8", "#944ce0", "#4d6de6", "#2eb0e0", "#28c9a8", "#58d474",
+        "#b4cc4a", "#e8a83c", "#eb625c", "#df4ca4", "#984ce0", "#5476e4",
     ]
 
     for gy in range(H):
         for gx in range(W):
-            d = rng.uniform(-0.015, 0.015)
+            d = rng.uniform(-0.014, 0.014)
             if (gx, gy) in ELEV_TILES:
                 tile_specs[(gx, gy)] = {
                     "z_top": elev_z(1),
-                    "z_bot": -0.030,
-                    "top_srgb": hex_vary("#ece5d5", delta=d, warm_shift=0.008),
-                    "side_srgb": hex_vary("#d8ceb9", delta=d * 0.5),
+                    "z_bot": -0.032,
+                    "top_srgb": hex_vary("#ece4d2", delta=d, warm_shift=0.008),
+                    # Luminous warm ivory tint multiplying shared_limestone_artdeco_albedo + built-in bottom AO!
+                    "side_srgb": hex_vary("#faf4e6", delta=d * 0.4),
                     "bevel_xy": 0.024,
                     "bevel_z": 0.016,
                     "shrink": 0.006,
@@ -639,197 +736,216 @@ def build_asgard_board_surface(mats):
         H,
         tile_specs,
         mat=mats["board"],
-        wall_mat=mats["wall"],
-        wall_uv_scale=1.5,
+        wall_mat=mats["veined_marble"],
+        wall_uv_scale=1.35,
     )
     objs.append(floor_obj)
 
-    # Sealed gilded mortar sub-slab safely 16mm below elev_z(0) = -0.008 (zero Z-fighting!)
+    # Sealed gilded mortar sub-slab safely 18mm below elev_z(0) = -0.008 (zero Z-fighting!)
     bm_m = bmesh.new()
-    bm_append_box(bm_m, (0.0, 0.0, -0.052), (W + 0.04, H + 0.04, 0.056))
-    objs.append(bm_to_obj(bm_m, "Floor_GoldMortarSubSlab", mats["mortar"]))
+    bm_append_box(bm_m, (0.0, 0.0, -0.052), (W + 0.04, H + 0.04, 0.052))
+    objs.append(bm_to_obj(
+        bm_m, "Floor_GoldMortarSubSlab", mats["mortar"],
+        vcol_ao=dict(base_hex="#8a6620", ground_z=-0.08, ao_range=0.10, ao_dark=0.18),
+    ))
 
-    # Solid dark under-viaduct core supporting the Rainbow Bridge over the cosmic resin base
+    # Solid dark under-viaduct core grounding the Rainbow Bridge inside the cosmic resin base
     bm_v = bmesh.new()
-    bm_append_box(bm_v, (0.0, 0.0, -0.228), (W + 0.28, H + 0.28, 0.304))
-    objs.append(bm_to_obj(bm_v, "Frame_BridgeViaductCore", mats["obsidian"]))
+    bm_append_box(bm_v, (0.0, 0.0, -0.228), (W + 0.30, H + 0.30, 0.300))
+    objs.append(bm_to_obj(
+        bm_v, "Frame_BridgeViaductCore", mats["slab_edge"],
+        box_uv_ao=dict(scale=2.2, ground_z=SLAB_BOT_Z, tint_srgb=(0.24, 0.28, 0.44)),
+    ))
     return objs
 
 
 # ---------------------------------------------------------------------------
-# 2. Deep Starry Cosmic-Nebula Resin Outer Plinth Flanks & Collector Base
+# 2. Deep Glossy Cosmic Starfield Nebula Resin Outer Plinth Slab
 # ---------------------------------------------------------------------------
 
 def build_cosmic_resin_plinth(mats):
     """
     Signature Concept-Art Feature:
-      - Deep Starry Cosmic-Nebula Resin Outer Plinth Flanks extending ~1.36m outward
-        beyond the North (`by > +6.08`) and South (`by < -6.08`) edges of the bridge
-        and wrapping cleanly around the outer West/East gatehouse ends (`bx in [-9.64..+9.64]`),
-        recessed smoothly at `z = -0.062` down to the beveled obsidian foot at `-0.320`!
-      - Desktop GLB renders `asgard_space_albedo.jpg` + `asgard_space_emissive.jpg` with
-        crisp tiled planar UVs & glossy poured-resin clearcoat reflection.
-      - Mobile WebGL2 reads our rich subdivided nebula CORNER `Col` attribute
-        (`mobile_mat_type=3`) for a luminous swirling cosmic-nebula finish!
-      - Strictly verified upward `+Z` top normals and ZERO coplanar overlap!
+      - Dramatic thick glossy deep-space cosmic nebula epoxy-resin slab (`W + 1.56m` wide,
+        extending `1.38m` beyond BOTH North and South bridge edges, top cleanly stepped
+        at `z = -0.050` below the raised crystalline bridge deck!).
+      - Skinned in `asgard_space_albedo.jpg` + `asgard_space_emissive.jpg` (`roughness=0.14`,
+        `emission_strength=0.72`, `Coat Weight=0.92`) with gently sheared organic UVs so
+        swirling galaxy nebulas flow seamlessly across the entire slab without repetition.
+      - Crisp dark indigo-black beveled collector base slab (`shared_black_marble` + AO)
+        stepping cleanly down to `SLAB_BOT_Z = -0.380`!
     """
     objs = []
     hw = W * 0.5  # 9.0
     hh = H * 0.5  # 6.0
 
-    inner_x = hw + 0.14  # 9.14
-    inner_y = hh + 0.14  # 6.14
-    outer_x = hw + 0.74  # 9.74
-    outer_y = hh + 1.56  # 7.56 (1.42m wide dramatic starry cosmic resin flanks matching concept art!)
+    inner_x = hw + 0.14   # 9.14
+    inner_y = hh + 0.14   # 6.14
+    outer_x = hw + 0.78   # 9.78 (W + 1.56m -> generously supports monumental winged arches!)
+    outer_y = hh + 1.52   # 7.52 (1.38m dramatic glossy galaxy flank beyond BOTH North & South!)
 
-    z_top = -0.062
-    z_bot = -0.322
+    z_top = -0.050
+    z_chamf = -0.068      # Crisp 18mm glossy outer resin bevel catching studio highlights!
+    z_resin_bot = -0.296
+    bev = 0.022
 
-    # Build 4 non-overlapping closed rectangular cosmic resin blocks framing the bridge cleanly:
-    #   North Flank: x in [-outer_x, +outer_x], y in [+inner_y, +outer_y]
-    #   South Flank: x in [-outer_x, +outer_x], y in [-outer_y, -inner_y]
-    #   West Cap:    x in [-outer_x, -inner_x], y in [-inner_y, +inner_y]
-    #   East Cap:    x in [+inner_x, +outer_x], y in [-inner_y, +inner_y]
     bm = bmesh.new()
     col_layer = bm.loops.layers.color.new("Col")
     uv_layer = bm.loops.layers.uv.new("UVMap")
 
     def nebula_srgb(x, y):
-        """Smooth swirling royal-violet / deep-indigo / cosmic-teal nebula color for Mobile JSON."""
-        w1 = 0.5 + 0.5 * math.sin(x * 0.52 + y * 0.85 + 0.6 * math.cos(x * 0.28 - y * 0.44))
-        w2 = 0.5 + 0.5 * math.cos(x * 0.78 - y * 0.62 + 0.7 * math.sin(y * 0.55))
-        r = 0.06 + 0.24 * w1 + 0.10 * (w1 * w2)
-        g = 0.06 + 0.14 * w2 + 0.12 * (1.0 - w1) * w2
-        b = 0.18 + 0.34 * max(w1, w2) + 0.14 * w2
-        # Subtle starry sheen near bridge glow edge
-        edge_glow = max(0.0, 1.0 - abs(abs(y) - inner_y) / 0.95) * 0.10
-        return (min(1.0, r + edge_glow * 0.6), min(1.0, g + edge_glow * 0.9), min(1.0, b + edge_glow * 1.1))
+        """Deep swirling indigo/royal-violet/cosmic-cyan nebula color for Mobile WebGL2."""
+        w1 = 0.5 + 0.5 * math.sin(x * 0.48 + y * 0.82 + 0.65 * math.cos(x * 0.25 - y * 0.42))
+        w2 = 0.5 + 0.5 * math.cos(x * 0.74 - y * 0.58 + 0.72 * math.sin(y * 0.52))
+        r = 0.04 + 0.22 * (w1 ** 1.3) + 0.09 * (w1 * w2)
+        g = 0.04 + 0.12 * (w2 ** 1.2) + 0.10 * (1.0 - w1) * w2
+        b = 0.14 + 0.32 * max(w1, w2) + 0.14 * w2
+        edge_glow = max(0.0, 1.0 - abs(abs(y) - inner_y) / 1.05) * 0.09
+        return (min(1.0, r + edge_glow * 0.55), min(1.0, g + edge_glow * 0.85), min(1.0, b + edge_glow * 1.15))
 
-    def add_cosmic_slab(x0, x1, y0, y1, nx, ny):
-        dx = (x1 - x0) / nx
-        dy = (y1 - y0) / ny
-        # Top grid (strictly CCW -> upward +Z normal!)
+    def space_uv(x, y):
+        # Gentle organic diagonal sweep across the resin slab so nebula looks continuous & natural
+        return (x * 0.135 + y * 0.032 + 0.22, y * 0.155 - x * 0.024 + 0.37)
+
+    def add_cosmic_slab(x0, x1, y0, y1, nx, ny, outer_sides=(False, False, False, False)):
+        """
+        outer_sides: (west_out, east_out, south_out, north_out) — outer edges get a sleek
+        glossy resin chamfer bevel!
+        """
+        w_out, e_out, s_out, n_out = outer_sides
+        ix0 = x0 + (bev if w_out else 0.0)
+        ix1 = x1 - (bev if e_out else 0.0)
+        iy0 = y0 + (bev if s_out else 0.0)
+        iy1 = y1 - (bev if n_out else 0.0)
+        dx = (ix1 - ix0) / nx
+        dy = (iy1 - iy0) / ny
+
         top_grid = []
         for iy in range(ny + 1):
             row = []
             for ix in range(nx + 1):
-                row.append(bm.verts.new(Vector((x0 + ix * dx, y0 + iy * dy, z_top))))
+                row.append(bm.verts.new(Vector((ix0 + ix * dx, iy0 + iy * dy, z_top))))
             top_grid.append(row)
+
         for iy in range(ny):
             for ix in range(nx):
-                f = bm.faces.new((top_grid[iy][ix], top_grid[iy][ix + 1], top_grid[iy + 1][ix + 1], top_grid[iy + 1][ix]))
+                f = bm.faces.new((
+                    top_grid[iy][ix],
+                    top_grid[iy][ix + 1],
+                    top_grid[iy + 1][ix + 1],
+                    top_grid[iy + 1][ix],
+                ))
                 for l in f.loops:
                     p = l.vert.co
-                    l[uv_layer].uv = (p.x * 0.24, p.y * 0.24)
+                    l[uv_layer].uv = space_uv(p.x, p.y)
                     l[col_layer] = (*srgb_to_lin_rgb(*nebula_srgb(p.x, p.y)), 1.0)
 
-        # Bottom grid (strictly CW from above -> downward -Z normal!)
-        b0 = bm.verts.new(Vector((x0, y0, z_bot)))
-        b1 = bm.verts.new(Vector((x1, y0, z_bot)))
-        b2 = bm.verts.new(Vector((x1, y1, z_bot)))
-        b3 = bm.verts.new(Vector((x0, y1, z_bot)))
-        fb = bm.faces.new((b3, b2, b1, b0))
-        dark_c = (*srgb_to_lin_rgb(0.04, 0.04, 0.10), 1.0)
-        for l in fb.loops:
+        dark_c = (*srgb_to_lin_rgb(0.03, 0.03, 0.09), 1.0)
+        # Outer rim shoulder + vertical resin flank along each of 4 sides
+        def add_side_strip(top_vs, ox_a, oy_a, ox_b, oy_b, is_outer, flip=False):
+            n_e = len(top_vs) - 1
+            sh_vs = []
+            bt_vs = []
+            for k in range(n_e + 1):
+                t = k / float(n_e)
+                sx = ox_a + (ox_b - ox_a) * t
+                sy = oy_a + (oy_b - oy_a) * t
+                sh_vs.append(bm.verts.new(Vector((sx, sy, z_chamf if is_outer else z_top))))
+                bt_vs.append(bm.verts.new(Vector((sx, sy, z_resin_bot))))
+            for k in range(n_e):
+                if is_outer:
+                    q_bev = (sh_vs[k], sh_vs[k + 1], top_vs[k + 1], top_vs[k]) if not flip else (top_vs[k], top_vs[k + 1], sh_vs[k + 1], sh_vs[k])
+                    fb = bm.faces.new(q_bev)
+                    for l in fb.loops:
+                        p = l.vert.co
+                        l[uv_layer].uv = space_uv(p.x, p.y)
+                        l[col_layer] = (*srgb_to_lin_rgb(*nebula_srgb(p.x, p.y)), 1.0)
+                q_wall = (bt_vs[k], bt_vs[k + 1], sh_vs[k + 1], sh_vs[k]) if not flip else (sh_vs[k], sh_vs[k + 1], bt_vs[k + 1], bt_vs[k])
+                fw = bm.faces.new(q_wall)
+                for l in fw.loops:
+                    p = l.vert.co
+                    l[uv_layer].uv = (p.x * 0.16 + p.y * 0.16, p.z * 0.55)
+                    l[col_layer] = (*srgb_to_lin_rgb(*nebula_srgb(p.x, p.y)), 1.0) if p.z > z_resin_bot + 0.04 else dark_c
+
+        add_side_strip(top_grid[0], x0, y0, x1, y0, s_out, flip=False)                                # South
+        add_side_strip(top_grid[ny], x0, y1, x1, y1, n_out, flip=True)                                # North
+        add_side_strip([top_grid[iy][0] for iy in range(ny + 1)], x0, y0, x0, y1, w_out, flip=True)   # West
+        add_side_strip([top_grid[iy][nx] for iy in range(ny + 1)], x1, y0, x1, y1, e_out, flip=False) # East
+
+        # Bottom cap
+        b0 = bm.verts.new(Vector((x0, y0, z_resin_bot)))
+        b1 = bm.verts.new(Vector((x1, y0, z_resin_bot)))
+        b2 = bm.verts.new(Vector((x1, y1, z_resin_bot)))
+        b3 = bm.verts.new(Vector((x0, y1, z_resin_bot)))
+        fbot = bm.faces.new((b3, b2, b1, b0))
+        for l in fbot.loops:
             l[uv_layer].uv = (0.5, 0.5)
             l[col_layer] = dark_c
 
-        # 4 Perimeter vertical resin edges (closed manifold!)
-        # South side (y = y0)
-        for ix in range(nx):
-            vb0 = bm.verts.new(Vector((x0 + ix * dx, y0, z_bot))) if ix > 0 else b0
-            vb1 = bm.verts.new(Vector((x0 + (ix + 1) * dx, y0, z_bot))) if ix < nx - 1 else b1
-            fs = bm.faces.new((vb0, vb1, top_grid[0][ix + 1], top_grid[0][ix]))
-            for l in fs.loops:
-                p = l.vert.co
-                l[uv_layer].uv = (p.x * 0.24, p.z * 0.45)
-                l[col_layer] = (*srgb_to_lin_rgb(*nebula_srgb(p.x, p.y)), 1.0) if p.z > z_bot + 0.05 else dark_c
-        # North side (y = y1)
-        for ix in range(nx):
-            vb0 = bm.verts.new(Vector((x0 + ix * dx, y1, z_bot))) if ix > 0 else b3
-            vb1 = bm.verts.new(Vector((x0 + (ix + 1) * dx, y1, z_bot))) if ix < nx - 1 else b2
-            fn = bm.faces.new((vb1, vb0, top_grid[ny][ix], top_grid[ny][ix + 1]))
-            for l in fn.loops:
-                p = l.vert.co
-                l[uv_layer].uv = (p.x * 0.24, p.z * 0.45)
-                l[col_layer] = (*srgb_to_lin_rgb(*nebula_srgb(p.x, p.y)), 1.0) if p.z > z_bot + 0.05 else dark_c
-        # West side (x = x0)
-        for iy in range(ny):
-            vb0 = bm.verts.new(Vector((x0, y0 + iy * dy, z_bot))) if iy > 0 else b0
-            vb1 = bm.verts.new(Vector((x0, y0 + (iy + 1) * dy, z_bot))) if iy < ny - 1 else b3
-            fw = bm.faces.new((vb1, vb0, top_grid[iy][0], top_grid[iy + 1][0]))
-            for l in fw.loops:
-                p = l.vert.co
-                l[uv_layer].uv = (p.y * 0.24, p.z * 0.45)
-                l[col_layer] = (*srgb_to_lin_rgb(*nebula_srgb(p.x, p.y)), 1.0) if p.z > z_bot + 0.05 else dark_c
-        # East side (x = x1)
-        for iy in range(ny):
-            vb0 = bm.verts.new(Vector((x1, y0 + iy * dy, z_bot))) if iy > 0 else b1
-            vb1 = bm.verts.new(Vector((x1, y0 + (iy + 1) * dy, z_bot))) if iy < ny - 1 else b2
-            fe = bm.faces.new((vb0, vb1, top_grid[iy + 1][nx], top_grid[iy][nx]))
-            for l in fe.loops:
-                p = l.vert.co
-                l[uv_layer].uv = (p.y * 0.24, p.z * 0.45)
-                l[col_layer] = (*srgb_to_lin_rgb(*nebula_srgb(p.x, p.y)), 1.0) if p.z > z_bot + 0.05 else dark_c
-
-    add_cosmic_slab(-outer_x,  outer_x,  inner_y,  outer_y, nx=14, ny=2)  # North Cosmic Resin Flank
-    add_cosmic_slab(-outer_x,  outer_x, -outer_y, -inner_y, nx=14, ny=2)  # South Cosmic Resin Flank
-    add_cosmic_slab(-outer_x, -inner_x, -inner_y,  inner_y, nx=1,  ny=6)  # West Outer Cosmic Resin Margin
-    add_cosmic_slab( inner_x,  outer_x, -inner_y,  inner_y, nx=1,  ny=6)  # East Outer Cosmic Resin Margin
+    add_cosmic_slab(-outer_x,  outer_x,  inner_y,  outer_y, nx=14, ny=2, outer_sides=(True, True, False, True))
+    add_cosmic_slab(-outer_x,  outer_x, -outer_y, -inner_y, nx=14, ny=2, outer_sides=(True, True, True, False))
+    add_cosmic_slab(-outer_x, -inner_x, -inner_y,  inner_y, nx=1,  ny=6, outer_sides=(True, False, False, False))
+    add_cosmic_slab( inner_x,  outer_x, -inner_y,  inner_y, nx=1,  ny=6, outer_sides=(False, True, False, False))
 
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    # Explicitly verify every top face has strictly positive +Z normal!
     for f in bm.faces:
-        if abs(f.calc_center_median().z - z_top) < 0.01 and f.normal.z < 0.5:
+        if abs(f.calc_center_median().z - z_top) < 0.008 and f.normal.z < 0.5:
             f.normal_flip()
 
-    objs.append(bm_to_obj(bm, "Frame_CosmicResinFlanks", mats["space_resin"], recalc=False))
+    objs.append(bm_to_obj(bm, "Frame_CosmicResinSlab", mats["space_resin"], recalc=False))
 
-    # Sleek beveled dark obsidian collector base slab underneath the entire cosmic resin diorama!
+    # Crisp Dark Indigo-Black Beveled Collector Slab Base underneath the cosmic resin!
     bm_foot = bmesh.new()
     bm_append_box(
         bm_foot,
-        (0.0, 0.0, (SLAB_BOT_Z + z_bot) * 0.5),
-        (outer_x * 2.0 + 0.06, outer_y * 2.0 + 0.06, z_bot - SLAB_BOT_Z),
-        bevel=0.016,
+        (0.0, 0.0, (SLAB_BOT_Z + z_resin_bot) * 0.5),
+        (outer_x * 2.0 + 0.08, outer_y * 2.0 + 0.08, z_resin_bot - SLAB_BOT_Z),
+        bevel=0.022,
     )
-    objs.append(bm_to_obj(bm_foot, "Frame_ObsidianBasePlinth", mats["obsidian"]))
+    objs.append(bm_to_obj(
+        bm_foot, "Frame_CosmicSlabBevelBase", mats["slab_edge"],
+        box_uv_ao=dict(scale=2.4, ground_z=SLAB_BOT_Z, ao_range=0.08, ao_dark=0.30, tint_srgb=(0.24, 0.28, 0.46)),
+    ))
 
-    # Sculpted gilded cornice molding running underneath the bridge perimeter where it floats above cosmic resin!
+    # Sculpted Antique-Gold & Burnished-Gold Viaduct Cornice framing the raised bridge above the resin!
     bm_gold = bmesh.new()
     bm_ant = bmesh.new()
-    # North & South under-bridge golden cornice beams (z = -0.060 .. +0.022, flush along |by| = 6.08..6.24)
     for sy in (-1.0, 1.0):
         yc = sy * (hh + 0.145)
-        bm_append_box(bm_ant, (0.0, yc, -0.022), (W + 0.44, 0.17, 0.082))
-        bm_append_box(bm_gold, (0.0, sy * (hh + 0.225), 0.008), (W + 0.50, 0.048, 0.036))
-        bm_append_box(bm_gold, (0.0, sy * (hh + 0.215), -0.048), (W + 0.48, 0.042, 0.024))
-    # West & East under-bridge golden curb beams
+        bm_append_box(bm_ant, (0.0, yc, -0.022), (W + 0.44, 0.19, 0.064))
+        bm_append_box(bm_gold, (0.0, sy * (hh + 0.242), 0.002), (W + 0.52, 0.046, 0.030))
+        bm_append_box(bm_gold, (0.0, sy * (hh + 0.236), -0.044), (W + 0.50, 0.044, 0.022))
     for sx in (-1.0, 1.0):
         xc = sx * (hw + 0.145)
-        bm_append_box(bm_ant, (xc, 0.0, -0.022), (0.17, H + 0.14, 0.082))
-        bm_append_box(bm_gold, (sx * (hw + 0.225), 0.0, 0.008), (0.048, H + 0.20, 0.036))
-        bm_append_box(bm_gold, (sx * (hw + 0.215), 0.0, -0.048), (0.042, H + 0.18, 0.024))
+        bm_append_box(bm_ant, (xc, 0.0, -0.022), (0.19, H + 0.14, 0.064))
+        bm_append_box(bm_gold, (sx * (hw + 0.242), 0.0, 0.002), (0.046, H + 0.20, 0.030))
+        bm_append_box(bm_gold, (sx * (hw + 0.236), 0.0, -0.044), (0.044, H + 0.18, 0.022))
 
-    objs.append(bm_to_obj(bm_gold, "Frame_BridgeGoldCornice", mats["gold_bright"]))
-    objs.append(bm_to_obj(bm_ant, "Frame_BridgeAntiqueCurb", mats["gold_antique"]))
+    objs.append(bm_to_obj(
+        bm_gold, "Frame_BridgeGoldCornice", mats["gold_bright"],
+        vcol_ao=dict(base_hex="#e6be58", ground_z=-0.050, ao_range=0.14, ao_dark=0.34, top_lift=0.12),
+    ))
+    objs.append(bm_to_obj(
+        bm_ant, "Frame_BridgeAntiqueCurb", mats["gold_antique"],
+        vcol_ao=dict(base_hex="#b8892c", ground_z=-0.050, ao_range=0.14, ao_dark=0.38, top_lift=0.10),
+    ))
     return objs
 
 
 # ---------------------------------------------------------------------------
-# 3. Ornate Sculpted Golden Asgardian Bridge Balustrades (North, Low South, Ends)
+# 3. Continuous Ornate Antique-Gold Filigree Bridge Balustrades (North, South, Ends)
 # ---------------------------------------------------------------------------
 
 def build_bridge_balustrades(mats):
     """
-    Matches the iconic golden openwork balustrade framing the Bifrost Bridge in the concept art:
-      - Full-height ornate gilded balustrade along North edge (`by = +6.11`, top z = 0.43m)
-        with 10 finial newel posts & 9 filigree diamond-scrollwork bays!
-      - Low ornate gilded curb balustrade along South edge (`by = -6.11`, strictly z <= 0.135m!)
-        preserving 100% unobstructed South tabletop camera sightlines while echoing the golden trim!
-      - West & East outer end return balustrades (`bx = ±9.12`) connecting corners cleanly to
-        the Twin Winged-Gold Asgardian Gatehouse Arches!
+    Matches the museum-grade continuous antique-gold Norse filigree balustrades along
+    BOTH North (`by = +6.13`) and South (`by = -6.13`, height strictly <= 0.138m for
+    unobstructed South camera sightlines!) plus West/East returns:
+      - Carved square antique-gold piers every 2 tiles with stepped plinths & molded caps
+      - Recessed dark sapphire-blue enamel panels behind the ornate gold scrollwork!
+      - Sculpted golden Norse medallion rings, scrolled volutes & central bosses (>= 14mm proud!)
+      - Crisp overhanging molded burnished-gold top handrails!
     """
     objs = []
     hw = W * 0.5  # 9.0
@@ -838,142 +954,194 @@ def build_bridge_balustrades(mats):
     bm_gold = bmesh.new()
     bm_ant = bmesh.new()
     bm_brz = bmesh.new()
+    bm_enam = bmesh.new()
 
-    def add_newel_post(px, py, z_base, height, w=0.145, with_finial=True):
-        # Stepped base collar (height 0.036)
+    def add_carved_pier(px, py, z_base, z_top, w=0.165, with_finial=True):
+        height = z_top - z_base
         base_h = 0.036 if with_finial else 0.026
-        cap_h = 0.034 if with_finial else 0.024
-        fin_h = 0.042 if with_finial else 0.0
-        sh_h = max(0.024, height - base_h - cap_h - fin_h)
-        bm_append_box(bm_ant, (px, py, z_base + base_h * 0.5), (w * 1.16, w * 1.16, base_h))
-        # Main shaft
+        cap_h = 0.036 if with_finial else 0.024
+        fin_h = 0.044 if with_finial else 0.0
+        sh_h = max(0.030, height - base_h - cap_h - fin_h)
+        # Stepped molded base plinth
+        bm_append_box(bm_ant, (px, py, z_base + base_h * 0.5), (w * 1.22, w * 1.22, base_h))
+        # Main carved antique-gold pier shaft
         bm_append_box(bm_ant, (px, py, z_base + base_h + sh_h * 0.5), (w, w, sh_h))
-        # Corner proud gold vertical beads / recessed bronze accents on tall posts
-        if sh_h > 0.14:
-            bm_append_box(bm_brz, (px, py, z_base + base_h + sh_h * 0.5), (w + 0.016, w * 0.46, sh_h * 0.72))
-            bm_append_box(bm_brz, (px, py, z_base + base_h + sh_h * 0.5), (w * 0.46, w + 0.016, sh_h * 0.72))
-        # Molded capital cornice
+        # Recessed dark sapphire enamel vertical inlay panels on front/back faces (>= 14mm step!)
+        if sh_h >= 0.075:
+            bm_append_box(bm_enam, (px, py, z_base + base_h + sh_h * 0.5), (w * 0.52, w + 0.028, sh_h * 0.72))
+            bm_append_box(bm_enam, (px, py, z_base + base_h + sh_h * 0.5), (w + 0.028, w * 0.52, sh_h * 0.72))
+            # Raised bright-gold central diamond stud inside enamel recess (>= 14mm proud of enamel!)
+            stud_d = min(0.070, sh_h * 0.44)
+            bm_append_box(bm_gold, (px, py, z_base + base_h + sh_h * 0.5), (stud_d, w + 0.056, stud_d), rot_deg(roll=45.0))
+            bm_append_box(bm_gold, (px, py, z_base + base_h + sh_h * 0.5), (w + 0.056, stud_d, stud_d), rot_deg(pitch=45.0))
+        # Overhanging molded burnished-gold capital cornice
         z_cap = z_base + base_h + sh_h
-        bm_append_box(bm_gold, (px, py, z_cap + cap_h * 0.5), (w * 1.20, w * 1.20, cap_h))
+        bm_append_box(bm_gold, (px, py, z_cap + cap_h * 0.5), (w * 1.28, w * 1.28, cap_h))
         if with_finial:
-            bm_append_box(bm_gold, (px, py, z_cap + cap_h + fin_h * 0.5), (w * 0.72, w * 0.72, fin_h), top_scale=0.18)
+            bm_append_box(bm_gold, (px, py, z_cap + cap_h + fin_h * 0.5), (w * 0.76, w * 0.76, fin_h), top_scale=0.16)
 
-    def add_filigree_bay_x(x0, x1, py, z_bot, z_top, low_mode=False):
+    def add_ornate_bay_x(x0, x1, py, z_bot, z_top, low_mode=False):
         span = x1 - x0
         xc = (x0 + x1) * 0.5
-        # Bottom sill & top molded handrail
-        bm_append_box(bm_ant, (xc, py, z_bot + 0.022), (span, 0.105, 0.044))
-        bm_append_box(bm_gold, (xc, py, z_top - 0.022), (span + 0.02, 0.118, 0.044))
-        bm_append_box(bm_ant, (xc, py, z_top - 0.050), (span, 0.088, 0.018))
+        rail_h = 0.036 if not low_mode else 0.026
+        sill_h = 0.038 if not low_mode else 0.028
 
-        z_mid = (z_bot + 0.044 + z_top - 0.056) * 0.5
-        h_open = (z_top - 0.056) - (z_bot + 0.044)
-        if low_mode or h_open < 0.08:
-            # Low South curb delicate gold relief fretwork & corner medallion bosses
-            bm_append_box(bm_brz, (xc, py, z_mid), (span - 0.06, 0.052, max(0.026, h_open)))
-            n_studs = max(3, int(round(span / 0.34)))
-            for i in range(n_studs):
-                sx = x0 + (i + 0.5) * (span / n_studs)
-                bm_append_box(bm_gold, (sx, py, z_mid), (0.046, 0.076, max(0.026, h_open * 0.92)), rot_deg(pitch=0.0, roll=45.0))
+        # Stepped bottom plinth sill & overhanging molded top handrail
+        bm_append_box(bm_ant, (xc, py, z_bot + sill_h * 0.5), (span, 0.126, sill_h))
+        bm_append_box(bm_gold, (xc, py, z_top - rail_h * 0.5), (span + 0.02, 0.146, rail_h))
+        bm_append_box(bm_ant, (xc, py, z_top - rail_h - 0.011), (span, 0.108, 0.022))
+
+        z_lo = z_bot + sill_h
+        z_hi = z_top - rail_h - 0.020
+        z_mid = (z_lo + z_hi) * 0.5
+        h_open = max(0.044, z_hi - z_lo)
+
+        # Recessed dark sapphire-blue enamel backing panel inside the golden frame!
+        # Thickness = 0.038m -> gold scrollwork at ±0.034..±0.052m sits cleanly >= 14mm proud!
+        bm_append_box(bm_enam, (xc, py, z_mid), (span - 0.02, 0.038, h_open + 0.008))
+
+        if low_mode:
+            # Sleek South ornate filigree frieze (spans z = -0.020 .. +0.100m -> super readable gilded scrollwork!)
+            n_sub = max(3, int(round(span / 0.44)))
+            sub_w = span / n_sub
+            for i in range(n_sub):
+                sx = x0 + (i + 0.5) * sub_w
+                if i > 0:
+                    bm_append_box(bm_ant, (x0 + i * sub_w, py, z_mid), (0.042, 0.094, h_open + 0.014))
+                # Ornate raised burnished-gold Norse ring medallion + flanking horizontal scroll volutes!
+                r_med = min(h_open * 0.38, sub_w * 0.24)
+                bm_append_ring_torus(bm_gold, (sx, py, z_mid), major_r=r_med, minor_r=0.016, axis='Y', segs_maj=8, segs_min=4)
+                bm_append_box(bm_gold, (sx, py, z_mid), (r_med * 0.72, 0.082, r_med * 0.72), rot_deg(roll=45.0))
+                # Flanking gilded Norse scroll arms
+                for side_x in (-1.0, 1.0):
+                    bm_append_box(bm_gold, (sx + side_x * sub_w * 0.30, py, z_mid), (sub_w * 0.24, 0.072, 0.022))
+                    bm_append_box(bm_brz, (sx + side_x * sub_w * 0.30, py, z_mid), (0.036, 0.088, 0.036), rot_deg(roll=45.0))
             return
 
-        # Full-height Asgardian filigree diamond & scroll lattice (3 sub-panels per 2m bay!)
+        # Full-height North ornate Norse filigree bays (3 rich scrolled medallion sub-panels per 2m bay!)
         n_sub = max(2, int(round(span / 0.62)))
         sub_w = span / n_sub
-        diag_ang = math.degrees(math.atan2(h_open * 0.85, sub_w * 0.42))
-        diag_len = math.hypot(h_open * 0.85, sub_w * 0.42)
+        r_med = min(h_open * 0.34, sub_w * 0.26)
         for i in range(n_sub):
             sx = x0 + (i + 0.5) * sub_w
-            # Flanking vertical mini-balusters between sub-panels
             if i > 0:
-                bx_p = x0 + i * sub_w
-                bm_append_box(bm_ant, (bx_p, py, z_mid), (0.040, 0.068, h_open + 0.01))
-            # Sculpted X-scroll / diamond filigree + central gilded diamond medallion
-            bm_append_box(bm_gold, (sx - sub_w * 0.19, py, z_mid), (diag_len * 0.52, 0.036, 0.024), rot_deg(pitch=diag_ang))
-            bm_append_box(bm_gold, (sx - sub_w * 0.19, py, z_mid), (diag_len * 0.52, 0.036, 0.024), rot_deg(pitch=-diag_ang))
-            bm_append_box(bm_gold, (sx + sub_w * 0.19, py, z_mid), (diag_len * 0.52, 0.036, 0.024), rot_deg(pitch=diag_ang))
-            bm_append_box(bm_gold, (sx + sub_w * 0.19, py, z_mid), (diag_len * 0.52, 0.036, 0.024), rot_deg(pitch=-diag_ang))
-            # Central golden rosette diamond
-            bm_append_box(bm_gold, (sx, py, z_mid), (0.088, 0.056, 0.088), rot_deg(pitch=45.0))
-            bm_append_box(bm_brz, (sx, py, z_mid), (0.044, 0.072, 0.044), rot_deg(pitch=45.0))
+                bm_append_box(bm_ant, (x0 + i * sub_w, py, z_mid), (0.048, 0.098, h_open + 0.016))
+            # Sculpted circular gold Norse medallion + inner boss rosette
+            bm_append_ring_torus(bm_gold, (sx, py, z_mid), major_r=r_med, minor_r=0.020, axis='Y', segs_maj=10, segs_min=4)
+            bm_append_box(bm_gold, (sx, py, z_mid), (0.068, 0.090, 0.068), rot_deg(roll=45.0))
+            bm_append_box(bm_brz, (sx, py, z_mid), (0.034, 0.114, 0.034), rot_deg(roll=45.0))
+            # Sweeping diagonal scroll volute bars framing the medallion
+            for side_x in (-1.0, 1.0):
+                for side_z in (-1.0, 1.0):
+                    bm_append_box(
+                        bm_gold,
+                        (sx + side_x * sub_w * 0.27, py, z_mid + side_z * h_open * 0.24),
+                        (sub_w * 0.28, 0.074, 0.022),
+                        rot_deg(roll=side_x * side_z * 28.0),
+                    )
+            # Horizontal gold frieze tie bar
+            bm_append_box(bm_ant, (sx, py, z_mid), (sub_w - 0.05, 0.066, 0.022))
 
-    def add_filigree_bay_y(y0, y1, px, z_bot, z_top):
+    def add_ornate_bay_y(y0, y1, px, z_bot, z_top, low_mode=False):
         span = y1 - y0
         yc = (y0 + y1) * 0.5
-        bm_append_box(bm_ant, (px, yc, z_bot + 0.022), (0.105, span, 0.044))
-        bm_append_box(bm_gold, (px, yc, z_top - 0.022), (0.118, span + 0.02, 0.044))
-        bm_append_box(bm_ant, (px, yc, z_top - 0.050), (0.088, span, 0.018))
+        rail_h = 0.036 if not low_mode else 0.026
+        sill_h = 0.038 if not low_mode else 0.028
 
-        z_mid = (z_bot + 0.044 + z_top - 0.056) * 0.5
-        h_open = (z_top - 0.056) - (z_bot + 0.044)
-        n_sub = max(2, int(round(span / 0.65)))
+        bm_append_box(bm_ant, (px, yc, z_bot + sill_h * 0.5), (0.126, span, sill_h))
+        bm_append_box(bm_gold, (px, yc, z_top - rail_h * 0.5), (0.146, span + 0.02, rail_h))
+        bm_append_box(bm_ant, (px, yc, z_top - rail_h - 0.011), (0.108, span, 0.022))
+
+        z_lo = z_bot + sill_h
+        z_hi = z_top - rail_h - 0.020
+        z_mid = (z_lo + z_hi) * 0.5
+        h_open = max(0.044, z_hi - z_lo)
+
+        bm_append_box(bm_enam, (px, yc, z_mid), (0.038, span - 0.02, h_open + 0.008))
+
+        n_sub = max(2, int(round(span / (0.48 if low_mode else 0.64))))
         sub_w = span / n_sub
-        diag_ang = math.degrees(math.atan2(h_open * 0.85, sub_w * 0.42))
-        diag_len = math.hypot(h_open * 0.85, sub_w * 0.42)
+        r_med = min(h_open * 0.35, sub_w * 0.25)
         for i in range(n_sub):
             sy = y0 + (i + 0.5) * sub_w
             if i > 0:
-                bm_append_box(bm_ant, (px, y0 + i * sub_w, z_mid), (0.068, 0.040, h_open + 0.01))
-            bm_append_box(bm_gold, (px, sy - sub_w * 0.19, z_mid), (0.036, diag_len * 0.52, 0.024), rot_deg(roll=diag_ang))
-            bm_append_box(bm_gold, (px, sy - sub_w * 0.19, z_mid), (0.036, diag_len * 0.52, 0.024), rot_deg(roll=-diag_ang))
-            bm_append_box(bm_gold, (px, sy + sub_w * 0.19, z_mid), (0.036, diag_len * 0.52, 0.024), rot_deg(roll=diag_ang))
-            bm_append_box(bm_gold, (px, sy + sub_w * 0.19, z_mid), (0.036, diag_len * 0.52, 0.024), rot_deg(roll=-diag_ang))
-            bm_append_box(bm_gold, (px, sy, z_mid), (0.056, 0.088, 0.088), rot_deg(roll=45.0))
-            bm_append_box(bm_brz, (px, sy, z_mid), (0.072, 0.044, 0.044), rot_deg(roll=45.0))
+                bm_append_box(bm_ant, (px, y0 + i * sub_w, z_mid), (0.098, 0.046, h_open + 0.014))
+            bm_append_ring_torus(bm_gold, (px, sy, z_mid), major_r=r_med, minor_r=0.018 if not low_mode else 0.015, axis='X', segs_maj=8, segs_min=4)
+            bm_append_box(bm_gold, (px, sy, z_mid), (0.086, r_med * 0.72, r_med * 0.72), rot_deg(pitch=45.0))
+            if not low_mode:
+                for side_y in (-1.0, 1.0):
+                    for side_z in (-1.0, 1.0):
+                        bm_append_box(
+                            bm_gold,
+                            (px, sy + side_y * sub_w * 0.27, z_mid + side_z * h_open * 0.24),
+                            (0.074, sub_w * 0.28, 0.022),
+                            rot_deg(pitch=side_y * side_z * 28.0),
+                        )
 
-    # --- A. Full-Height Ornate North Bridge Balustrade (by = +6.15, z = 0.02 .. 0.48m) ---
-    post_xs = [-9.15, -7.0, -5.0, -3.0, -1.0, 1.0, 3.0, 5.0, 7.0, 9.15]
-    y_n = hh + 0.150
+    post_xs = [-9.14, -7.0, -5.0, -3.0, -1.0, 1.0, 3.0, 5.0, 7.0, 9.14]
+
+    # --- A. Full-Height Ornate Antique-Gold North Balustrade (`by = +6.14`, z = -0.046 .. +0.49m) ---
+    y_n = hh + 0.145
     for px in post_xs:
-        add_newel_post(px, y_n, z_base=0.018, height=0.46, w=0.152, with_finial=True)
+        add_carved_pier(px, y_n, z_base=-0.046, z_top=0.495, w=0.168, with_finial=True)
     for i in range(len(post_xs) - 1):
-        add_filigree_bay_x(post_xs[i] + 0.076, post_xs[i + 1] - 0.076, y_n, z_bot=0.022, z_top=0.425, low_mode=False)
+        add_ornate_bay_x(post_xs[i] + 0.084, post_xs[i + 1] - 0.084, y_n, z_bot=-0.042, z_top=0.435, low_mode=False)
 
-    # --- B. Low Ornate Gilded Curb Molding along South Edge (by = -6.15, STRICTLY z <= 0.135m!) ---
-    y_s = -(hh + 0.150)
+    # --- B. Sleek Ornate Antique-Gold South Balustrade (`by = -6.14`, STRICTLY z <= 0.138m!) ---
+    # Starts right down on the cosmic resin slab (-0.048) -> full 0.186m sculpted filigree profile!
+    y_s = -(hh + 0.145)
     for px in post_xs:
-        add_newel_post(px, y_s, z_base=0.018, height=0.116, w=0.144, with_finial=False)  # top = 0.134m!
+        add_carved_pier(px, y_s, z_base=-0.048, z_top=0.138, w=0.160, with_finial=False)
     for i in range(len(post_xs) - 1):
-        add_filigree_bay_x(post_xs[i] + 0.074, post_xs[i + 1] - 0.074, y_s, z_bot=0.020, z_top=0.122, low_mode=True)
+        add_ornate_bay_x(post_xs[i] + 0.082, post_xs[i + 1] - 0.082, y_s, z_bot=-0.044, z_top=0.128, low_mode=True)
 
-    # --- C. West & East End Return Balustrades framing the Twin Winged Gatehouse Arches ---
-    # Strictly outside |bx| > 9.06! North wings full height (0.44m), South wings stepped lower
-    # (0.30m down to 0.134m at South corner) so front sightlines stay open & graceful!
+    # --- C. West & East Return Balustrades framing the Twin Monumental Winged End-Arches ---
     for sx in (-1.0, 1.0):
-        px = sx * (hw + 0.150)  # ±9.15
-        # North return (y = +1.44 .. +6.06)
-        add_newel_post(px, 3.74, z_base=0.018, height=0.45, w=0.150, with_finial=True)
-        add_filigree_bay_y(1.44, 3.66, px, z_bot=0.022, z_top=0.420)
-        add_filigree_bay_y(3.82, 6.06, px, z_bot=0.022, z_top=0.420)
+        px = sx * (hw + 0.145)  # ±9.145 (strictly outside ±9.03!)
+        # North return (y = +1.54 .. +6.06)
+        add_carved_pier(px, 3.80, z_base=-0.046, z_top=0.485, w=0.164, with_finial=True)
+        add_ornate_bay_y(1.54, 3.72, px, z_bot=-0.042, z_top=0.430, low_mode=False)
+        add_ornate_bay_y(3.88, 6.06, px, z_bot=-0.042, z_top=0.430, low_mode=False)
 
-        # South return (y = -6.06 .. -1.44): medium bay near gatehouse, low stepped bay near South corner!
-        add_newel_post(px, -3.74, z_base=0.018, height=0.30, w=0.146, with_finial=True)
-        add_filigree_bay_y(-3.66, -1.44, px, z_bot=0.022, z_top=0.285)
-        # Tapered/low southern-most return bay staying low near South rim (y in -6.06..-3.82)
-        bm_append_box(bm_ant, (px, -4.94, 0.058), (0.106, 2.24, 0.076))
-        bm_append_box(bm_gold, (px, -4.94, 0.110), (0.118, 2.26, 0.036))
-        for sy_b in (-5.58, -4.94, -4.30):
-            bm_append_box(bm_gold, (px, sy_b, 0.072), (0.124, 0.16, 0.044))
+        # South return (y = -6.06 .. -1.54): graceful step down from gatehouse to sleek South rim!
+        add_carved_pier(px, -3.80, z_base=-0.046, z_top=0.335, w=0.158, with_finial=True)
+        add_ornate_bay_y(-3.72, -1.54, px, z_bot=-0.042, z_top=0.300, low_mode=False)
+        add_ornate_bay_y(-6.06, -3.88, px, z_bot=-0.044, z_top=0.128, low_mode=True)
 
-    objs.append(bm_to_obj(bm_gold, "Rails_GoldBright", mats["gold_bright"]))
-    objs.append(bm_to_obj(bm_ant, "Rails_GoldAntique", mats["gold_antique"]))
-    objs.append(bm_to_obj(bm_brz, "Rails_GoldBronze", mats["gold_bronze"]))
+    objs.append(bm_to_obj(
+        bm_gold, "Rails_GoldBurnished", mats["gold_bright"],
+        vcol_ao=dict(base_hex="#e6be58", ground_z=-0.048, ao_range=0.22, ao_dark=0.36, top_lift=0.13),
+    ))
+    objs.append(bm_to_obj(
+        bm_ant, "Rails_GoldAntique", mats["gold_antique"],
+        vcol_ao=dict(base_hex="#b8892c", ground_z=-0.048, ao_range=0.24, ao_dark=0.42, top_lift=0.11),
+    ))
+    objs.append(bm_to_obj(
+        bm_brz, "Rails_BronzeAccents", mats["gold_bronze"],
+        vcol_ao=dict(base_hex="#6e5022", ground_z=-0.048, ao_range=0.20, ao_dark=0.38, top_lift=0.08),
+    ))
+    objs.append(bm_to_obj(
+        bm_enam, "Rails_SapphireEnamel", mats["enamel_sapphire"],
+        vcol_ao=dict(base_hex="#182850", ground_z=-0.048, ao_range=0.18, ao_dark=0.36, top_lift=0.06),
+    ))
     return objs
 
 
 # ---------------------------------------------------------------------------
-# 4. Twin Soaring Winged-Gold Asgardian Gatehouse Arches (West & East Outer Ends)
+# 4. Twin Monumental Feathered-Wing Golden Asgardian End-Arches
 # ---------------------------------------------------------------------------
 
 def build_twin_winged_gatehouse_arches(mats):
     """
-    Signature Concept-Art Silhouette:
-      - Twin soaring Golden Asgardian Gatehouse Arches framing the far West (`bx = -9.32`)
-        and far East (`bx = +9.32`) ends of the Bifrost Bridge (strictly outside |bx| > 9.06!).
-      - Twin stepped marble-and-gold gate piers with recessed glowing turquoise Nordic rune
-        channels, graceful double-molded golden arch spanning the 2-tile bridgehead,
-        sculpted royal keystone crest, and dramatic upswept multi-feather sculpted golden
-        Valkyrie wings soaring proudly to `z ~ 2.18m`!
+    THE #1 ICONIC CONCEPT-ART SILHOUETTE:
+      - Massive, majestic antique-gold ceremonial gate arches framing BOTH ends of the
+        Rainbow Bridge (`West bx <= -9.12` & `East bx >= +9.12`, centered at `gx = ±9.38`).
+      - Stepped veined-marble & antique-gold gate piers (`by = ±1.28`) inlaid with dark
+        bronze lancet frames & glowing cyan Norse rune glyphs (`#22d3ee`, `emission=1.55`).
+      - Bold Romanesque/Norse multi-stepped carved arch ring (`crown ~ 2.24m`) with
+        recessed bronze frieze & raised burnished-gold rosette bosses + spear keystone!
+      - Massive soaring 3-tier sculpted golden feathered eagle wings curving dramatically
+        upward from both arch shoulders to `z ~ 2.68m`!
     """
     objs = []
     bm_gold = bmesh.new()
@@ -983,85 +1151,104 @@ def build_twin_winged_gatehouse_arches(mats):
     bm_rune = bmesh.new()
 
     for sx in (-1.0, 1.0):
-        gx = sx * 9.36  # strictly outside playable [-9.0, +9.0] (inner face at ±9.11!)
-        in_dir = Vector((-sx, 0.0, 0.0))  # facing inward toward bridge
+        gx = sx * 9.38  # Inner face stays >= 9.12 (strictly outside [-9.04, +9.04]!)
+        in_dir = Vector((-sx, 0.0, 0.0))
 
-        # --- A. Twin Sculpted Gatehouse Piers at by = ±1.18 ---
+        # --- A. Twin Massive Stepped Gatehouse Piers at by = ±1.28 ---
         for sy in (-1.0, 1.0):
-            py = sy * 1.18
-            # Stepped gilded marble base plinth rising from cosmic resin up past elevated bridgehead!
-            bm_append_box(bm_marb, (gx, py, 0.14), (0.48, 0.48, 0.42))
-            bm_append_box(bm_gold, (gx, py, 0.37), (0.50, 0.50, 0.055))
-            bm_append_box(bm_ant, (gx, py, 0.44), (0.44, 0.44, 0.095))
+            py = sy * 1.28
+            # Stepped veined-marble base pedestal resting solidly on the cosmic resin slab (-0.050)!
+            bm_append_box(bm_marb, (gx, py, 0.16), (0.50, 0.54, 0.44))
+            bm_append_box(bm_gold, (gx, py, 0.40), (0.52, 0.56, 0.056))
+            bm_append_box(bm_ant, (gx, py, 0.47), (0.46, 0.50, 0.095))
 
-            # Main fluted golden pier column (z = 0.48 .. 1.24)
-            bm_append_box(bm_ant, (gx, py, 0.86), (0.36, 0.36, 0.76))
-            # Corner gold pilasters framing the pier
+            # Heavy carved antique-gold pier shaft (z = 0.50 .. 1.26)
+            bm_append_box(bm_ant, (gx, py, 0.88), (0.38, 0.42, 0.78))
+            # 4 bold proud burnished-gold corner pilasters framing the pier
             for cx_s in (-1.0, 1.0):
                 for cy_s in (-1.0, 1.0):
-                    bm_append_box(bm_gold, (gx + cx_s * 0.165, py + cy_s * 0.165, 0.86), (0.068, 0.068, 0.76))
+                    bm_append_box(bm_gold, (gx + cx_s * 0.175, py + cy_s * 0.190, 0.88), (0.074, 0.074, 0.78))
 
-            # Recessed glowing turquoise Nordic rune panels on inner & outer X faces (>=16mm step separation!)
+            # Recessed dark-bronze lancet frame + crisp cyan Norse rune bars (strictly >= 15mm step!)
             for fx_s in (-1.0, 1.0):
-                bm_append_box(bm_brz, (gx + fx_s * 0.184, py, 0.86), (0.016, 0.18, 0.56))
-                bm_append_box(bm_rune, (gx + fx_s * 0.200, py, 0.86), (0.016, 0.125, 0.48))
-                # Proud sculpted 3D golden rune bars in front of turquoise glass
-                for rz in (0.70, 0.86, 1.02):
-                    bm_append_box(bm_gold, (gx + fx_s * 0.216, py, rz), (0.016, 0.105, 0.024), rot_deg(roll=32.0 if rz != 0.86 else -32.0))
-                bm_append_box(bm_gold, (gx + fx_s * 0.216, py, 0.86), (0.016, 0.024, 0.42))
+                bm_append_box(bm_brz, (gx + fx_s * 0.194, py, 0.88), (0.016, 0.22, 0.60))
+                # Distinct vertical rune stave + angled rune branches in pure glowing cyan!
+                rx = gx + fx_s * 0.210
+                bm_append_box(bm_rune, (rx, py, 0.88), (0.014, 0.032, 0.46))
+                for k, rz in enumerate((0.72, 0.88, 1.04)):
+                    ang = 36.0 if k % 2 == 0 else -36.0
+                    bm_append_box(bm_rune, (rx, py, rz), (0.014, 0.135, 0.026), rot_deg(pitch=ang))
+                bm_append_box(bm_rune, (rx, py, 1.13), (0.014, 0.064, 0.064), rot_deg(pitch=45.0))
+                # Proud golden outer border nibs framing the glowing rune slot
+                for rsy in (-0.11, 0.11):
+                    bm_append_box(bm_gold, (gx + fx_s * 0.208, py + rsy, 0.88), (0.020, 0.024, 0.58))
 
-            # Sculpted pier capital crown (z = 1.24 .. 1.38)
-            bm_append_box(bm_gold, (gx, py, 1.27), (0.44, 0.44, 0.065))
-            bm_append_box(bm_ant, (gx, py, 1.34), (0.40, 0.40, 0.065))
+            # Stepped sculpted capital crown (z = 1.26 .. 1.42)
+            bm_append_box(bm_gold, (gx, py, 1.29), (0.48, 0.52, 0.068))
+            bm_append_box(bm_ant, (gx, py, 1.36), (0.44, 0.46, 0.068))
 
-        # --- B. Silky-Smooth Continuous Molded Pointed Golden Asgardian Archway! ---
+        # --- B. Monumental Multi-Stepped Romanesque/Norse Golden Arch Ring! ---
         bm_append_molded_arch_sweep(
             bm_gold, bm_ant, bm_brz,
-            gx=gx, half_span=1.18, z_spring=1.18, rise=0.80, point_lift=0.20, n_seg=16,
+            gx=gx, half_span=1.28, z_spring=1.22, rise=0.84, point_lift=0.18, n_seg=18,
         )
 
-        # Royal Sculpted Golden Keystone & Spear Crest at the Peak of the Arch!
-        bm_append_box(bm_gold, (gx, 0.0, 2.24), (0.44, 0.24, 0.22), top_scale=0.56)
-        bm_append_box(bm_gold, (gx, 0.0, 2.38), (0.14, 0.14, 0.18), top_scale=0.14)
-        bm_append_box(bm_rune, (gx - sx * 0.222, 0.0, 2.20), (0.018, 0.082, 0.105))
-        bm_append_box(bm_rune, (gx + sx * 0.222, 0.0, 2.20), (0.018, 0.082, 0.105))
+        # Royal Sculpted Golden Keystone Crest & Finial Spear at Arch Crown (z ~ 2.48m!)
+        bm_append_box(bm_gold, (gx, 0.0, 2.28), (0.46, 0.28, 0.26), top_scale=0.58)
+        bm_append_box(bm_gold, (gx, 0.0, 2.46), (0.16, 0.16, 0.22), top_scale=0.14)
+        bm_append_box(bm_rune, (gx - sx * 0.236, 0.0, 2.25), (0.016, 0.078, 0.078), rot_deg(pitch=45.0))
+        bm_append_box(bm_rune, (gx + sx * 0.236, 0.0, 2.25), (0.016, 0.078, 0.078), rot_deg(pitch=45.0))
 
-        # --- C. Twin Majestic Sculpted Multi-Feather Golden Valkyrie Wings Soaring Above Arch! ---
+        # --- C. MASSIVE Soaring 3-Tier Sculpted Golden Feathered Eagle Wings! ---
+        # Sweeps dramatically UPWARD from both arch shoulders to z ~ 2.74m (soaring above crown!)
         for sy in (-1.0, 1.0):
-            wing_root = Vector((gx, sy * 1.02, 1.22))
-            bm_append_valkyrie_wing(
+            wing_root = Vector((gx, sy * 1.12, 1.18))
+            bm_append_eagle_wing(
                 bm_gold,
                 bm_ant,
                 root_pos=wing_root,
                 span_dir=Vector((0.0, sy, 0.0)),
                 face_normal=in_dir,
-                scale=1.68,
-                spread_x=0.88,
-                rise_z=1.36,  # Soars heroically to z ~ 2.58m with unmistakable fanned feathered tips!
-                n_feathers=7,
+                scale=1.95,
+                spread_x=1.08,
+                rise_z=1.56,
+                n_primary=8,
+                n_secondary=5,
+                inward_hook=0.22,
             )
 
-    objs.append(bm_to_obj(bm_gold, "Backdrop_GateGoldBright", mats["gold_bright"]))
-    objs.append(bm_to_obj(bm_ant, "Backdrop_GateGoldAntique", mats["gold_antique"]))
-    objs.append(bm_to_obj(bm_brz, "Backdrop_GateBronze", mats["gold_bronze"]))
-    objs.append(bm_to_obj(bm_marb, "Backdrop_GateMarble", mats["marble_cream"]))
+    objs.append(bm_to_obj(
+        bm_gold, "Backdrop_GateGoldBurnished", mats["gold_bright"],
+        vcol_ao=dict(base_hex="#eac45e", ground_z=-0.050, ao_range=0.45, ao_dark=0.38, top_lift=0.14),
+    ))
+    objs.append(bm_to_obj(
+        bm_ant, "Backdrop_GateGoldAntique", mats["gold_antique"],
+        vcol_ao=dict(base_hex="#c0902f", ground_z=-0.050, ao_range=0.48, ao_dark=0.44, top_lift=0.12),
+    ))
+    objs.append(bm_to_obj(
+        bm_brz, "Backdrop_GateBronze", mats["gold_bronze"],
+        vcol_ao=dict(base_hex="#684a1e", ground_z=-0.050, ao_range=0.40, ao_dark=0.40, top_lift=0.08),
+    ))
+    objs.append(bm_to_obj(
+        bm_marb, "Backdrop_GateMarble", mats["veined_marble"],
+        box_uv_ao=dict(scale=1.35, ground_z=-0.050, ao_range=0.32, ao_dark=0.36, tint_srgb=(1.0, 0.96, 0.90)),
+    ))
     objs.append(bm_to_obj(bm_rune, "Backdrop_GateRuneGlow", mats["rune_cyan"]))
     return objs
 
 
 # ---------------------------------------------------------------------------
-# 5. All 8 Elevated Golden-Marble Bastions, Overpass Decks & Sculpted Staircases
+# 5. All 16 Elevated Veined-Marble & Antique-Gold Overlook Platforms & Stairs
 # ---------------------------------------------------------------------------
 
 def build_elevated_platforms_and_stairs(mats):
     """
-    Enhances all 8 elevated 1x2 platforms (`elev_z(1) = 0.442`):
-      - Molded golden cornice trim (`z <= 0.428`, 14mm below walkable deck!) & gilded base plinths.
-      - Recessed carved golden arch reliefs along exposed marble vertical walls (matching concept art!).
-      - Low cream-marble & gold perimeter balustrades pushed strictly to the outer rim
-        (inner face >= 0.442m from every tile center -> unobstructed miniature placement!).
-      - Crisp sculpted gilded-marble staircases (`build_sculpted_staircase`) linking every
-        platform cleanly to adjacent CLEAR ground tiles (zero overlap with blocking/hindering!).
+    Upgrades all 8 elevated 1x2 platforms (16 ELEV_TILES, `elev_z(1) = 0.442`):
+      - Veined-marble (`Asgard_VeinedMarble` + `apply_box_uv_and_ao`) under-arch reliefs,
+        balusters, staircase treads & corner posts!
+      - Antique-gold & burnished-gold cornice bands, arched flank moldings, medallions,
+        overhanging balustrade rails (`>= 0.442m` from tile center!), and gilded step
+        nosings + carved stepped gold staircase cheek walls!
     """
     objs = []
     z0 = elev_z(0)   # -0.008
@@ -1070,111 +1257,171 @@ def build_elevated_platforms_and_stairs(mats):
     bm_gold = bmesh.new()
     bm_ant = bmesh.new()
     bm_marb = bmesh.new()
-    bm_m_dk = bmesh.new()
+    bm_arch_dk = bmesh.new()
 
     def add_platform_balustrade_x(x0, x1, py, z_deck):
-        """Ornate cream-marble & gold balustrade along an X edge (thickness 0.052m -> inner >= 0.448m!)."""
+        """Chunky veined-marble & antique-gold colonnade railing along X edge (inner >= 0.446m!)."""
         span = x1 - x0
         xc = (x0 + x1) * 0.5
-        bm_append_box(bm_gold, (xc, py, z_deck + 0.018), (span + 0.02, 0.052, 0.036))
-        bm_append_box(bm_gold, (xc, py, z_deck + 0.192), (span + 0.03, 0.054, 0.034))
-        n_b = max(4, int(round(span / 0.17)))
+        bm_append_box(bm_ant, (xc, py, z_deck + 0.020), (span + 0.02, 0.054, 0.040))
+        bm_append_box(bm_gold, (xc, py, z_deck + 0.214), (span + 0.03, 0.056, 0.034))
+        bm_append_box(bm_ant, (xc, py, z_deck + 0.188), (span + 0.01, 0.044, 0.018))
+        n_b = max(4, int(round(span / 0.165)))
         for i in range(n_b):
             bx = x0 + (i + 0.5) * (span / n_b)
-            bm_append_box(bm_marb, (bx, py, z_deck + 0.106), (0.048, 0.044, 0.144))
+            bm_append_box(bm_marb, (bx, py, z_deck + 0.110), (0.048, 0.044, 0.142))
+            bm_append_box(bm_gold, (bx, py, z_deck + 0.110), (0.054, 0.050, 0.022))
 
     def add_platform_balustrade_y(y0, y1, px, z_deck):
-        """Ornate cream-marble & gold balustrade along a Y edge (thickness 0.052m -> inner >= 0.448m!)."""
+        """Chunky veined-marble & antique-gold colonnade railing along Y edge (inner >= 0.446m!)."""
         span = y1 - y0
         yc = (y0 + y1) * 0.5
-        bm_append_box(bm_gold, (px, yc, z_deck + 0.018), (0.052, span + 0.02, 0.036))
-        bm_append_box(bm_gold, (px, yc, z_deck + 0.192), (0.054, span + 0.03, 0.034))
-        n_b = max(6, int(round(span / 0.18)))
+        bm_append_box(bm_ant, (px, yc, z_deck + 0.020), (0.054, span + 0.02, 0.040))
+        bm_append_box(bm_gold, (px, yc, z_deck + 0.214), (0.056, span + 0.03, 0.034))
+        bm_append_box(bm_ant, (px, yc, z_deck + 0.188), (0.044, span + 0.01, 0.018))
+        n_b = max(6, int(round(span / 0.175)))
         for i in range(n_b):
             by = y0 + (i + 0.5) * (span / n_b)
-            bm_append_box(bm_marb, (px, by, z_deck + 0.106), (0.044, 0.048, 0.144))
+            bm_append_box(bm_marb, (px, by, z_deck + 0.110), (0.044, 0.048, 0.142))
+            bm_append_box(bm_gold, (px, by, z_deck + 0.110), (0.050, 0.054, 0.022))
 
     def add_corner_post(px, py, z_deck):
-        bm_append_box(bm_marb, (px, py, z_deck + 0.114), (0.070, 0.070, 0.228))
-        bm_append_box(bm_gold, (px, py, z_deck + 0.236), (0.076, 0.076, 0.028))
-        bm_append_box(bm_gold, (px, py, z_deck + 0.262), (0.052, 0.052, 0.026), top_scale=0.22)
+        bm_append_box(bm_marb, (px, py, z_deck + 0.122), (0.072, 0.072, 0.244))
+        bm_append_box(bm_ant, (px, py, z_deck + 0.022), (0.080, 0.080, 0.042))
+        bm_append_box(bm_gold, (px, py, z_deck + 0.252), (0.082, 0.082, 0.028))
+        bm_append_box(bm_gold, (px, py, z_deck + 0.280), (0.056, 0.056, 0.028), top_scale=0.18)
 
     def add_side_arch_relief_x(px, yc, outward_sx):
-        """Sculpted vaulted blind-arch recess & molded golden archivolt along a 2m marble flank."""
-        ox = px + outward_sx * 0.015
-        # True curved dark-marble vaulted arch lunette polygon extruded 16mm proud of wall!
-        n_arc = 8
-        pts_lun = [(-0.62, 0.04)]
+        """Sculpted Romanesque blind-arch recess & heavy molded antique-gold archivolt along 2m flank."""
+        ox = px + outward_sx * 0.016
+        n_arc = 10
+        pts_lun = [(-0.68, 0.03)]
         for k in range(n_arc + 1):
             a = math.pi * (1.0 - k / float(n_arc))
-            pts_lun.append((0.62 * math.cos(a), 0.08 + 0.23 * math.sin(a)))
-        pts_lun.append((0.62, 0.04))
-        # Build clean extruded curved lunette slab facing ±X
+            pts_lun.append((0.68 * math.cos(a), 0.06 + 0.26 * math.sin(a)))
+        pts_lun.append((0.68, 0.03))
         x_in = ox - outward_sx * 0.008
         x_out = ox + outward_sx * 0.008
-        v_in = [bm_m_dk.verts.new(Vector((x_in, yc + py, pz))) for py, pz in pts_lun]
-        v_out = [bm_m_dk.verts.new(Vector((x_out, yc + py, pz))) for py, pz in pts_lun]
+        v_in = [bm_arch_dk.verts.new(Vector((x_in, yc + py, pz))) for py, pz in pts_lun]
+        v_out = [bm_arch_dk.verts.new(Vector((x_out, yc + py, pz))) for py, pz in pts_lun]
         if outward_sx > 0:
-            bm_m_dk.faces.new(v_out)
-            bm_m_dk.faces.new(list(reversed(v_in)))
+            bm_arch_dk.faces.new(v_out)
+            bm_arch_dk.faces.new(list(reversed(v_in)))
         else:
-            bm_m_dk.faces.new(list(reversed(v_out)))
-            bm_m_dk.faces.new(v_in)
+            bm_arch_dk.faces.new(list(reversed(v_out)))
+            bm_arch_dk.faces.new(v_in)
         nn = len(pts_lun)
         for i in range(nn):
             ni = (i + 1) % nn
-            bm_m_dk.faces.new((v_in[i], v_in[ni], v_out[ni], v_out[i]))
+            bm_arch_dk.faces.new((v_in[i], v_in[ni], v_out[ni], v_out[i]))
 
-        # Flanking carved golden pilasters + smooth 8-seg molded golden arch rim + keystone!
-        for sy in (-0.68, 0.68):
-            bm_append_box(bm_gold, (ox + outward_sx * 0.014, yc + sy, 0.19), (0.024, 0.082, 0.34))
-        for k in range(8):
-            a0 = math.pi * (1.0 - k / 8.0)
-            a1 = math.pi * (1.0 - (k + 1) / 8.0)
+        # Flanking carved antique-gold pilasters + smooth molded gold arch rim + keystone + spandrel bosses!
+        for sy in (-0.74, 0.74):
+            bm_append_box(bm_ant, (ox + outward_sx * 0.015, yc + sy, 0.20), (0.026, 0.092, 0.36))
+            bm_append_box(bm_gold, (ox + outward_sx * 0.024, yc + sy, 0.36), (0.022, 0.106, 0.034))
+        for k in range(10):
+            a0 = math.pi * (1.0 - k / 10.0)
+            a1 = math.pi * (1.0 - (k + 1) / 10.0)
             am = 0.5 * (a0 + a1)
-            ry = yc + 0.65 * math.cos(am)
-            rz = 0.08 + 0.255 * math.sin(am)
-            ang = math.degrees(math.atan2(0.255 * (math.sin(a1) - math.sin(a0)), 0.65 * (math.cos(a1) - math.cos(a0))))
-            bm_append_box(bm_gold, (ox + outward_sx * 0.018, ry, rz), (0.022, 0.26, 0.042), rot_deg(roll=ang))
-        bm_append_box(bm_gold, (ox + outward_sx * 0.022, yc, 0.35), (0.026, 0.11, 0.075))
+            ry = yc + 0.70 * math.cos(am)
+            rz = 0.06 + 0.285 * math.sin(am)
+            ang = math.degrees(math.atan2(0.285 * (math.sin(a1) - math.sin(a0)), 0.70 * (math.cos(a1) - math.cos(a0))))
+            bm_append_box(bm_gold, (ox + outward_sx * 0.020, ry, rz), (0.024, 0.23, 0.046), rot_deg(pitch=ang))
+        # Central keystone + 2 spandrel medallion studs
+        bm_append_box(bm_gold, (ox + outward_sx * 0.026, yc, 0.365), (0.028, 0.12, 0.082))
+        for sy in (-0.54, 0.54):
+            bm_append_box(bm_gold, (ox + outward_sx * 0.022, yc + sy, 0.34), (0.020, 0.056, 0.056), rot_deg(pitch=45.0))
 
-    def decorate_platform_rims(tag, gx, gy_n, gy_s, bal_edges, stair_specs, arch_sides=()):
+    def add_gilded_staircase(bx, by, z_low, z_high, direction, width, steps=5, run=0.38):
         """
-        gx: grid column of 1x2 vertical platform
-        gy_n, gy_s: north & south grid rows (gy_s = gy_n + 1)
-        bal_edges: tuple of edges ('N','S','W','E') getting low perimeter balustrades
-        stair_specs: list of (edge, width) where edge in ('N','S','W','E')
-        arch_sides: tuple of ('W','E') getting carved marble-and-gold blind arch reliefs
+        Custom sculpted Golden-Stepped Asgardian Staircase matching the concept art:
+          - Solid veined-marble staircase steps with crisp **burnished-gold step nosing strips**
+          - Stepped carved antique-gold cheek walls with miniature newel caps!
         """
+        step_d = run / steps
+        step_h = (z_high - z_low) / steps
+        hw = width * 0.5
+
+        def to_world(u, v, z):
+            if direction == '+X':
+                return Vector((bx + u, by + v, z))
+            if direction == '-X':
+                return Vector((bx - u, by - v, z))
+            if direction == '+Y':
+                return Vector((bx - v, by + u, z))
+            return Vector((bx + v, by - u, z))
+
+        def step_rot():
+            if direction == '+X':
+                return Matrix.Identity(3)
+            if direction == '-X':
+                return rot_deg(yaw=180.0)
+            if direction == '+Y':
+                return rot_deg(yaw=90.0)
+            return rot_deg(yaw=-90.0)
+
+        rm = step_rot()
+        for i in range(steps):
+            u0 = -run * 0.5 + i * step_d
+            u1 = run * 0.5 + 0.015
+            zs = min(z_high - 0.008, z_low + (i + 1) * step_h)
+            zb = z_low - 0.014
+            # Solid veined-marble step block
+            c_m = to_world((u0 + u1) * 0.5, 0.0, (zb + zs) * 0.5)
+            bm_append_box(bm_marb, c_m, (u1 - u0, width, zs - zb), rm)
+            # Proud burnished-gold step nosing cap along front lip of every tread (>= 13mm proud!)
+            c_g = to_world(u0 + 0.024, 0.0, zs - 0.012)
+            bm_append_box(bm_gold, c_g, (0.052, width + 0.016, 0.028), rm)
+
+        # Stepped sculpted antique-gold cheek stringer walls flanking both sides of the staircase!
+        cw = 0.072
+        for side_s in (-1.0, 1.0):
+            v_c = side_s * (hw + cw * 0.5)
+            # Sloped cheek wall built cleanly from stepped solid blocks + top sloping gold cap
+            for i in range(steps):
+                u_mid = -run * 0.5 + (i + 0.5) * step_d
+                z_cap = z_low + (i + 1) * step_h + 0.068
+                zb = z_low - 0.016
+                bm_append_box(bm_ant, to_world(u_mid, v_c, (zb + z_cap) * 0.5), (step_d + 0.012, cw, z_cap - zb), rm)
+                bm_append_box(bm_gold, to_world(u_mid, v_c, z_cap + 0.012), (step_d + 0.018, cw + 0.018, 0.024), rm)
+            # Bottom golden stair newel bollard
+            bm_append_box(bm_ant, to_world(-run * 0.5 - 0.02, v_c, z_low + 0.085), (0.086, cw + 0.018, 0.195), rm)
+            bm_append_box(bm_gold, to_world(-run * 0.5 - 0.02, v_c, z_low + 0.192), (0.096, cw + 0.028, 0.026), rm)
+
+    def decorate_platform_rims(gx, gy_n, gy_s, bal_edges, stair_specs, arch_sides=()):
         bx, by_n = tile_xy(gx, gy_n, W, H)
         _, by_s = tile_xy(gx, gy_s, W, H)
-        yc = (by_n + by_s) * 0.5  # center of 2-tile platform
+        yc = (by_n + by_s) * 0.5
         x_w, x_e = bx - 0.50, bx + 0.50
         y_s_e, y_n_e = yc - 1.00, yc + 1.00
 
-        # Molded golden upper cornice & lower plinth band hugging the vertical walls (top <= 0.428!)
-        bm_append_box(bm_gold, (bx, y_n_e + 0.018, z1 - 0.030), (1.05, 0.038, 0.034))
-        bm_append_box(bm_gold, (bx, y_s_e - 0.018, z1 - 0.030), (1.05, 0.038, 0.034))
-        bm_append_box(bm_gold, (x_w - 0.018, yc, z1 - 0.030), (0.038, 2.05, 0.034))
-        bm_append_box(bm_gold, (x_e + 0.018, yc, z1 - 0.030), (0.038, 2.05, 0.034))
+        # Bold overhanging antique-gold upper cornice (top <= z1 - 0.012!) & lower base plinth!
+        bm_append_box(bm_gold, (bx, y_n_e + 0.020, z1 - 0.028), (1.06, 0.042, 0.036))
+        bm_append_box(bm_gold, (bx, y_s_e - 0.020, z1 - 0.028), (1.06, 0.042, 0.036))
+        bm_append_box(bm_gold, (x_w - 0.020, yc, z1 - 0.028), (0.042, 2.06, 0.036))
+        bm_append_box(bm_gold, (x_e + 0.020, yc, z1 - 0.028), (0.042, 2.06, 0.036))
 
-        bm_append_box(bm_ant, (bx, y_n_e + 0.020, z0 + 0.026), (1.06, 0.042, 0.052))
-        bm_append_box(bm_ant, (bx, y_s_e - 0.020, z0 + 0.026), (1.06, 0.042, 0.052))
-        bm_append_box(bm_ant, (x_w - 0.020, yc, z0 + 0.026), (0.042, 2.06, 0.052))
-        bm_append_box(bm_ant, (x_e + 0.020, yc, z0 + 0.026), (0.042, 2.06, 0.052))
+        bm_append_box(bm_ant, (bx, y_n_e + 0.022, z0 + 0.028), (1.07, 0.044, 0.056))
+        bm_append_box(bm_ant, (bx, y_s_e - 0.022, z0 + 0.028), (1.07, 0.044, 0.056))
+        bm_append_box(bm_ant, (x_w - 0.022, yc, z0 + 0.028), (0.044, 2.07, 0.056))
+        bm_append_box(bm_ant, (x_e + 0.022, yc, z0 + 0.028), (0.044, 2.07, 0.056))
 
-        # Sculpted golden arch reliefs on vertical flanks
+        # Carved vertical corner gold pilasters framing all 4 platform corners!
+        for cpx in (x_w - 0.018, x_e + 0.018):
+            for cpy in (y_s_e - 0.018, y_n_e + 0.018):
+                bm_append_box(bm_ant, (cpx, cpy, (z0 + z1) * 0.5), (0.072, 0.072, z1 - z0 - 0.02))
+
         for side in arch_sides:
             if side == 'W':
                 add_side_arch_relief_x(x_w, yc, -1.0)
             elif side == 'E':
                 add_side_arch_relief_x(x_e, yc, 1.0)
 
-        # Low marble-and-gold rim balustrades strictly >= 0.444m from every tile center!
+        # Low veined-marble & gold rim balustrades strictly >= 0.444m from every tile center!
         px_w = bx - 0.482
         px_e = bx + 0.482
-        py_n = y_n_e - 0.018  # = by_n + 0.482
-        py_s = y_s_e + 0.018  # = by_s - 0.482
+        py_n = y_n_e - 0.018
+        py_s = y_s_e + 0.018
 
         if 'N' in bal_edges:
             add_platform_balustrade_x(px_w + 0.04, px_e - 0.04, py_n, z1)
@@ -1185,74 +1432,71 @@ def build_elevated_platforms_and_stairs(mats):
         if 'E' in bal_edges:
             add_platform_balustrade_y(py_s + 0.04, py_n - 0.04, px_e, z1)
 
-        # Corner posts at all 4 corners of the elevated platform (radius = hypot(0.472, 0.472) = 0.667m!)
         for cpx in (px_w, px_e):
             for cpy in (py_s, py_n):
                 add_corner_post(cpx, cpy, z1)
 
-        # Sculpted Gilded-Marble Staircases (`build_sculpted_staircase`) with gleaming gold curbs!
-        run = 0.34
+        # Sculpted Golden-Stepped Veined-Marble Staircases!
+        run = 0.36
         for s_edge, s_w in stair_specs:
             if s_edge == 'E':
-                objs.extend(build_sculpted_staircase(
-                    f"Platforms_{tag}_StairE", x_e + run * 0.46, yc, z0, z1, '-X',
-                    width=s_w, mat=mats["marble_cream"], steps=5, run=run,
-                    side_curbs=True, curb_mat=mats["gold_bright"],
-                ))
+                add_gilded_staircase(x_e + run * 0.48, yc, z0, z1, '-X', width=s_w, steps=5, run=run)
             elif s_edge == 'W':
-                objs.extend(build_sculpted_staircase(
-                    f"Platforms_{tag}_StairW", x_w - run * 0.46, yc, z0, z1, '+X',
-                    width=s_w, mat=mats["marble_cream"], steps=5, run=run,
-                    side_curbs=True, curb_mat=mats["gold_bright"],
-                ))
+                add_gilded_staircase(x_w - run * 0.48, yc, z0, z1, '+X', width=s_w, steps=5, run=run)
             elif s_edge == 'N':
-                objs.extend(build_sculpted_staircase(
-                    f"Platforms_{tag}_StairN", bx, y_n_e + run * 0.46, z0, z1, '-Y',
-                    width=s_w, mat=mats["marble_cream"], steps=5, run=run,
-                    side_curbs=True, curb_mat=mats["gold_bright"],
-                ))
+                add_gilded_staircase(bx, y_n_e + run * 0.48, z0, z1, '-Y', width=s_w, steps=5, run=run)
             elif s_edge == 'S':
-                objs.extend(build_sculpted_staircase(
-                    f"Platforms_{tag}_StairS", bx, y_s_e - run * 0.46, z0, z1, '+Y',
-                    width=s_w, mat=mats["marble_cream"], steps=5, run=run,
-                    side_curbs=True, curb_mat=mats["gold_bright"],
-                ))
+                add_gilded_staircase(bx, y_s_e - run * 0.48, z0, z1, '+Y', width=s_w, steps=5, run=run)
 
-    # 1–4. 4 Corner Golden-Marble Fortified Bastions (grand stairs facing inward toward bridge center!)
-    decorate_platform_rims("NW",  2, 3, 4, bal_edges=('N', 'S', 'W'), stair_specs=[('E', 1.16)], arch_sides=('W',))
-    decorate_platform_rims("SW",  2, 7, 8, bal_edges=('N', 'S', 'W'), stair_specs=[('E', 1.16)], arch_sides=('W',))
-    decorate_platform_rims("NE", 15, 3, 4, bal_edges=('N', 'S', 'E'), stair_specs=[('W', 1.16)], arch_sides=('E',))
-    decorate_platform_rims("SE", 15, 7, 8, bal_edges=('N', 'S', 'E'), stair_specs=[('W', 1.16)], arch_sides=('E',))
+    # 1–4. 4 Corner Overlook Bastions (inward golden staircases + carved outer arches!)
+    decorate_platform_rims(2, 3, 4, bal_edges=('N', 'S', 'W'), stair_specs=[('E', 1.16)], arch_sides=('W',))
+    decorate_platform_rims(2, 7, 8, bal_edges=('N', 'S', 'W'), stair_specs=[('E', 1.16)], arch_sides=('W',))
+    decorate_platform_rims(15, 3, 4, bal_edges=('N', 'S', 'E'), stair_specs=[('W', 1.16)], arch_sides=('E',))
+    decorate_platform_rims(15, 7, 8, bal_edges=('N', 'S', 'E'), stair_specs=[('W', 1.16)], arch_sides=('E',))
 
-    # 5–6. 2 Central Overpass Guard Decks (arched East/West marble flanks, North & South stairs to clear tiles!)
-    decorate_platform_rims("WestDeck",  6, 5, 6, bal_edges=('W', 'E'), stair_specs=[('N', 0.68), ('S', 0.68)], arch_sides=('W', 'E'))
-    decorate_platform_rims("EastDeck", 11, 5, 6, bal_edges=('W', 'E'), stair_specs=[('N', 0.68), ('S', 0.68)], arch_sides=('W', 'E'))
+    # 5–6. 2 Central Overpass Guard Decks (vaulted arched E/W flanks + N/S golden stairs!)
+    decorate_platform_rims(6, 5, 6, bal_edges=('W', 'E'), stair_specs=[('N', 0.68), ('S', 0.68)], arch_sides=('W', 'E'))
+    decorate_platform_rims(11, 5, 6, bal_edges=('W', 'E'), stair_specs=[('N', 0.68), ('S', 0.68)], arch_sides=('W', 'E'))
 
-    # 7–8. 2 Outer Bridgehead Platforms framed inside the Twin Winged Gatehouse Arches!
-    decorate_platform_rims("WestHead",  0, 5, 6, bal_edges=('N', 'S'), stair_specs=[('E', 1.28)], arch_sides=())
-    decorate_platform_rims("EastHead", 17, 5, 6, bal_edges=('N', 'S'), stair_specs=[('W', 1.28)], arch_sides=())
+    # 7–8. 2 Outer Bridgehead Platforms framed inside the Twin Winged End-Arches!
+    decorate_platform_rims(0, 5, 6, bal_edges=('N', 'S'), stair_specs=[('E', 1.26)], arch_sides=())
+    decorate_platform_rims(17, 5, 6, bal_edges=('N', 'S'), stair_specs=[('W', 1.26)], arch_sides=())
 
-    objs.append(bm_to_obj(bm_gold, "Platforms_GoldTrim", mats["gold_bright"]))
-    objs.append(bm_to_obj(bm_ant, "Platforms_AntiqueBase", mats["gold_antique"]))
-    objs.append(bm_to_obj(bm_marb, "Platforms_MarbleBalusters", mats["marble_cream"]))
-    objs.append(bm_to_obj(bm_m_dk, "Platforms_ArchShadow", mats["marble_dark"]))
+    objs.append(bm_to_obj(
+        bm_gold, "Platforms_GoldTrim", mats["gold_bright"],
+        vcol_ao=dict(base_hex="#e6be58", ground_z=z0, ao_range=0.22, ao_dark=0.34, top_lift=0.12),
+    ))
+    objs.append(bm_to_obj(
+        bm_ant, "Platforms_AntiqueGold", mats["gold_antique"],
+        vcol_ao=dict(base_hex="#b8892c", ground_z=z0, ao_range=0.26, ao_dark=0.40, top_lift=0.10),
+    ))
+    objs.append(bm_to_obj(
+        bm_marb, "Platforms_VeinedMarble", mats["veined_marble"],
+        box_uv_ao=dict(scale=1.25, ground_z=z0, ao_range=0.24, ao_dark=0.34, top_lift=0.08, tint_srgb=(1.0, 0.96, 0.90)),
+    ))
+    objs.append(bm_to_obj(
+        bm_arch_dk, "Platforms_ArchRecessStone", mats["arch_stone_dark"],
+        box_uv_ao=dict(scale=1.20, ground_z=z0, ao_range=0.28, ao_dark=0.42, tint_srgb=(0.74, 0.68, 0.60)),
+    ))
     return objs
 
 
 # ---------------------------------------------------------------------------
-# 6. 10 Blocking Landmarks: 5 Winged Golden Gate Pillars + 5 Eternal Flame Braziers
+# 6. 10 Blocking Landmarks: 6 Golden Winged Runic Pillars + 4 Eternal Flame Braziers
 # ---------------------------------------------------------------------------
 
 def build_blocking_landmarks(mats):
     """
-    Every blocking landmark fits strictly inside its tile (`<= 0.475m` half-extent!):
-      - 5 Towering Winged Golden Asgardian Gate Pillars at (4,2), (13,2), (4,9), (13,9), (8,8):
-          stepped marble-and-gold pedestal, tapered gilded monolith with corner pilasters,
-          recessed glowing turquoise Nordic rune panels framed by proud 3D golden runes,
-          and twin soaring upswept multi-feather golden Valkyrie wing crests (`z ~ 1.72m`)!
-      - 5 Ornate Sculpted Golden Eternal Flame Brazier Monuments at (8,4), (9,7), (5,5), (12,6), (9,3):
-          stepped octagonal marble plinth, 4 curved gilded scroll buttress legs, fluted golden
-          chalice brazier bowl, glowing ember coal bed & twisting sculptural golden-amber fire!
+    Strictly <= 0.475m half-extent inside every blocking tile:
+      - 6 Tall Golden Winged Runic Pillars at (4,2), (9,3), (13,2), (4,9), (8,8), (13,9):
+          stepped veined-marble & antique-gold obelisk plinth, fluted gilded shaft
+          (`#c49530` baked AO) with recessed dark-bronze lancet niches & crisp glowing
+          cyan Norse rune glyphs (`#22d3ee`, `emission=1.55`), crowned by soaring 3-tier
+          sweeping feathered golden eagle wing blades!
+      - 4 Ornate Golden Eternal Flame Braziers at (5,5), (8,4), (9,7), (12,6):
+          stepped octagonal veined-marble & antique-gold pedestal, 4 curved gilded scroll
+          buttress legs, fluted antique-gold goblet fire-bowl, glowing red-ember coal bed,
+          and rich multi-layered fiery amber-orange sculpted flames (NEVER white!)!
     """
     objs = []
     z0 = elev_z(0)  # -0.008
@@ -1267,78 +1511,87 @@ def build_blocking_landmarks(mats):
     bm_f_out = bmesh.new()
     bm_coal = bmesh.new()
 
-    # --- A. 5 Towering Winged Golden Asgardian Gate Pillars ---
+    # --- A. 6 Tall Golden Winged Runic Pillars ---
     for idx, (gx, gy) in enumerate(WINGED_PILLAR_TILES):
         cx, cy = tile_xy(gx, gy, W, H)
 
-        # Stepped square gilded marble & royal gold base plinth (footprint 0.78x0.72 -> <= 0.39m half-extent!)
-        bm_append_box(bm_marb, (cx, cy, z0 + 0.042), (0.76, 0.70, 0.084))
-        bm_append_box(bm_gold, (cx, cy, z0 + 0.106), (0.68, 0.62, 0.050))
-        bm_append_box(bm_ant, (cx, cy, z0 + 0.172), (0.56, 0.50, 0.088), top_scale=0.84)
+        # Stepped veined-marble & antique-gold pedestal plinth (0.74 x 0.68 -> <= 0.37m half-extent!)
+        bm_append_box(bm_marb, (cx, cy, z0 + 0.044), (0.74, 0.68, 0.088))
+        bm_append_box(bm_gold, (cx, cy, z0 + 0.110), (0.66, 0.60, 0.048))
+        bm_append_box(bm_ant, (cx, cy, z0 + 0.178), (0.54, 0.48, 0.092), top_scale=0.84)
 
-        # Tapered sculpted golden monolith shaft (z = 0.21 .. 1.24)
-        bm_append_box(bm_ant, (cx, cy, z0 + 0.72), (0.38, 0.34, 1.04), top_scale=0.88)
-        # 4 proud bright-gold corner pilasters framing the recessed lancet rune panels!
+        # Tapered antique-gold Norse obelisk shaft (z = 0.22 .. 1.24)
+        bm_append_box(bm_ant, (cx, cy, z0 + 0.72), (0.38, 0.34, 1.02), top_scale=0.88)
+        # 4 sculpted burnished-gold corner pilasters framing the recessed rune niches
         for sx in (-1.0, 1.0):
             for sy in (-1.0, 1.0):
-                bm_append_box(bm_gold, (cx + sx * 0.168, cy + sy * 0.148, z0 + 0.72), (0.076, 0.072, 1.04))
+                bm_append_box(bm_gold, (cx + sx * 0.166, cy + sy * 0.146, z0 + 0.72), (0.072, 0.068, 1.02))
 
-        # Recessed Glowing Turquoise Nordic Lancet Rune Panels on North & South major faces (+ slim E/W slits!)
+        # Recessed dark-bronze Gothic lancet niches on North & South faces with crisp glowing cyan Norse runes!
         # Strictly >= 15mm step separation -> ZERO Z-fighting!
         for sy in (-1.0, 1.0):
             bm_append_box(bm_brz, (cx, cy + sy * 0.174, z0 + 0.72), (0.21, 0.016, 0.86))
-            bm_append_box(bm_rune, (cx, cy + sy * 0.190, z0 + 0.70), (0.140, 0.016, 0.74))
-            # Pointed lancet turquoise diamond apex above the vertical slit
-            bm_append_box(bm_rune, (cx, cy + sy * 0.190, z0 + 1.11), (0.102, 0.016, 0.102), rot_deg(pitch=45.0))
-            # Bold sculpted 3D golden Elder-Futhark tracery & crossbars breaking up the turquoise glow!
-            ry = cy + sy * 0.206
-            bm_append_box(bm_gold, (cx, ry, z0 + 0.71), (0.026, 0.016, 0.72))
+            # Pointed lancet arch cap in dark bronze
+            bm_append_box(bm_brz, (cx, cy + sy * 0.174, z0 + 1.15), (0.148, 0.016, 0.148), rot_deg(roll=45.0))
+            # Crisp glowing cyan Elder-Futhark Norse rune glyphs proud of dark bronze backing!
+            ry = cy + sy * 0.190
+            bm_append_box(bm_rune, (cx, ry, z0 + 0.72), (0.028, 0.015, 0.74))
             for k, rz in enumerate((z0 + 0.44, z0 + 0.62, z0 + 0.80, z0 + 0.98)):
-                ang = 38.0 if (k + idx) % 2 == 0 else -38.0
-                bm_append_box(bm_gold, (cx, ry, rz), (0.145, 0.016, 0.028), rot_deg(pitch=ang))
-                bm_append_box(bm_gold, (cx, ry, rz), (0.056, 0.016, 0.056), rot_deg(pitch=45.0))
-        for sx in (-1.0, 1.0):
-            bm_append_box(bm_brz, (cx + sx * 0.196, cy, z0 + 0.71), (0.016, 0.13, 0.72))
-            bm_append_box(bm_rune, (cx + sx * 0.212, cy, z0 + 0.71), (0.016, 0.068, 0.60))
+                ang = 36.0 if (k + idx) % 2 == 0 else -36.0
+                bm_append_box(bm_rune, (cx, ry, rz), (0.132, 0.015, 0.026), rot_deg(roll=ang))
+                if k % 2 == 1:
+                    bm_append_box(bm_rune, (cx, ry, rz + 0.06), (0.064, 0.015, 0.064), rot_deg(roll=45.0))
+            # Glowing cyan spearhead diamond at top of lancet
+            bm_append_box(bm_rune, (cx, ry, z0 + 1.14), (0.068, 0.015, 0.068), rot_deg(roll=45.0))
+            # Delicate outer bright-gold chevron arch molding framing the top of the lancet niche
+            for sx in (-1.0, 1.0):
+                bm_append_box(bm_gold, (cx + sx * 0.056, cy + sy * 0.198, z0 + 1.17), (0.118, 0.022, 0.024), rot_deg(roll=-sx * 45.0))
 
-        # Sculpted Pointed Gothic-Asgardian Crown Arch Cap (z = 1.24 .. 1.56)
+        # Slim glowing cyan vertical rune slits on East & West flanks
+        for sx in (-1.0, 1.0):
+            bm_append_box(bm_brz, (cx + sx * 0.194, cy, z0 + 0.71), (0.016, 0.13, 0.72))
+            bm_append_box(bm_rune, (cx + sx * 0.210, cy, z0 + 0.71), (0.014, 0.032, 0.56))
+            for rz in (z0 + 0.56, z0 + 0.86):
+                bm_append_box(bm_rune, (cx + sx * 0.210, cy, rz), (0.014, 0.072, 0.024), rot_deg(pitch=35.0))
+
+        # Sculpted Gothic-Asgardian Crown Cap & Central Spear Finial (z = 1.24 .. 1.58)
         bm_append_box(bm_gold, (cx, cy, z0 + 1.25), (0.44, 0.38, 0.068))
-        bm_append_box(bm_ant, (cx, cy, z0 + 1.38), (0.34, 0.28, 0.20), top_scale=0.34)
-        bm_append_box(bm_gold, (cx, cy, z0 + 1.52), (0.14, 0.14, 0.14), top_scale=0.12)
-        for sy in (-1.0, 1.0):
-            bm_append_box(bm_gold, (cx, cy + sy * 0.150, z0 + 1.38), (0.14, 0.022, 0.14), rot_deg(pitch=45.0))
+        bm_append_box(bm_ant, (cx, cy, z0 + 1.38), (0.32, 0.26, 0.20), top_scale=0.32)
+        bm_append_box(bm_gold, (cx, cy, z0 + 1.54), (0.13, 0.13, 0.16), top_scale=0.12)
 
-        # Twin LUSH Soaring Sculpted Multi-Feather Golden Valkyrie Wings cradling the crown!
-        # Starts cleanly at upper shaft shoulders (z0 + 0.98), sweeps to ±0.460m (strictly <= 0.475m!) & rises to z ~ 1.84m!
+        # Twin Sweeping 3-Tier Sculpted Feathered Golden Eagle Wings cradling the crown!
+        # Root at ±0.085 + spread_x 0.375 = 0.460m (strictly <= 0.475m!) & soars to z ~ 1.88m!
         for sx in (-1.0, 1.0):
-            bm_append_valkyrie_wing(
+            bm_append_eagle_wing(
                 bm_gold,
                 bm_ant,
-                root_pos=Vector((cx + sx * 0.09, cy, z0 + 0.98)),
+                root_pos=Vector((cx + sx * 0.085, cy, z0 + 0.94)),
                 span_dir=Vector((sx, 0.0, 0.0)),
                 face_normal=Vector((0.0, -1.0, 0.0)),
-                scale=1.06,
-                spread_x=0.370,  # 0.09 + 0.370 = 0.460m strictly <= 0.475m!
-                rise_z=0.86,     # 0.98 + 0.86 = 1.84m soaring feathered Valkyrie silhouette!
-                n_feathers=6,
+                scale=1.08,
+                spread_x=0.375,
+                rise_z=0.94,
+                n_primary=7,
+                n_secondary=4,
+                inward_hook=0.16,
             )
 
-    # --- B. 5 Ornate Sculpted Golden Eternal Flame Brazier Monuments ---
+    # --- B. 4 Ornate Golden Eternal Flame Braziers ---
     for idx, (gx, gy) in enumerate(BRAZIER_TILES):
         cx, cy = tile_xy(gx, gy, W, H)
 
-        # Stepped octagonal cream-marble & antique-gold pedestal base (r = 0.39m <= 0.475m!)
-        bm_append_cyl(bm_marb, (cx, cy, z0 + 0.042), 0.39, 0.36, 0.084, segs=8)
-        bm_append_cyl(bm_ant, (cx, cy, z0 + 0.105), 0.33, 0.29, 0.048, segs=8)
+        # Stepped octagonal veined-marble & antique-gold pedestal base (r = 0.39m <= 0.475m!)
+        bm_append_cyl(bm_marb, (cx, cy, z0 + 0.044), 0.39, 0.36, 0.088, segs=8)
+        bm_append_cyl(bm_ant, (cx, cy, z0 + 0.110), 0.33, 0.28, 0.050, segs=8)
 
-        # Central fluted gilded pedestal baluster shaft
+        # Central sculpted antique-gold pedestal baluster column
         bal_prof = [
-            (0.24, z0 + 0.125), (0.15, z0 + 0.19), (0.11, z0 + 0.34),
-            (0.16, z0 + 0.44), (0.13, z0 + 0.54), (0.22, z0 + 0.60),
+            (0.24, z0 + 0.130), (0.15, z0 + 0.195), (0.11, z0 + 0.340),
+            (0.16, z0 + 0.435), (0.13, z0 + 0.525), (0.22, z0 + 0.585),
         ]
         bm_append_lathe(bm_ant, bal_prof, (cx, cy, 0.0), segs=8)
 
-        # 4 Ornate Curved Gilded Scroll Buttress Legs splayed cleanly around the pedestal!
+        # 4 Ornate Curved Gilded Scroll Buttress Legs with Lion-Paw Feet!
         for k in range(4):
             ang = math.radians(45.0 + k * 90.0)
             ca, sa = math.cos(ang), math.sin(ang)
@@ -1346,80 +1599,91 @@ def build_blocking_landmarks(mats):
                 Vector((cx + ca * 0.34, cy + sa * 0.34, z0 + 0.09)),
                 Vector((cx + ca * 0.30, cy + sa * 0.30, z0 + 0.22)),
                 Vector((cx + ca * 0.19, cy + sa * 0.19, z0 + 0.39)),
-                Vector((cx + ca * 0.26, cy + sa * 0.26, z0 + 0.56)),
-                Vector((cx + ca * 0.35, cy + sa * 0.35, z0 + 0.68)),
+                Vector((cx + ca * 0.26, cy + sa * 0.26, z0 + 0.55)),
+                Vector((cx + ca * 0.36, cy + sa * 0.36, z0 + 0.68)),
             ]
-            bm_append_tube_path(bm_gold, leg_pts, [0.052, 0.044, 0.036, 0.042, 0.046], segs=5, oval_ratio=0.78)
-            # Decorative lion-paw gold foot pad
-            bm_append_box(bm_gold, (cx + ca * 0.35, cy + sa * 0.35, z0 + 0.10), (0.095, 0.095, 0.055), rot_deg(yaw=45.0 + k * 90.0))
+            bm_append_tube_path(bm_gold, leg_pts, [0.054, 0.045, 0.036, 0.042, 0.048], segs=5, oval_ratio=0.78)
+            bm_append_box(bm_gold, (cx + ca * 0.35, cy + sa * 0.35, z0 + 0.105), (0.10, 0.10, 0.058), rot_deg(yaw=45.0 + k * 90.0))
 
-        # Broad Sculpted Fluted Golden Brazier Chalice Bowl (z = 0.58 .. 0.86, r_max = 0.39m!)
+        # Broad Fluted Antique-Gold Goblet Fire-Bowl (`z = 0.56 .. 0.85`, `r_max = 0.40m`!)
         bowl_prof = [
-            (0.19, z0 + 0.58),
-            (0.29, z0 + 0.64),
-            (0.36, z0 + 0.74),
-            (0.40, z0 + 0.83),
-            (0.37, z0 + 0.86),
-            (0.31, z0 + 0.85),
-            (0.26, z0 + 0.78),
+            (0.19, z0 + 0.56),
+            (0.29, z0 + 0.62),
+            (0.37, z0 + 0.72),
+            (0.405, z0 + 0.81),
+            (0.38, z0 + 0.85),
+            (0.31, z0 + 0.84),
+            (0.26, z0 + 0.76),
         ]
-        bm_append_lathe(bm_gold, bowl_prof, (cx, cy, 0.0), segs=10, cap_bottom=True, cap_top=True)
+        bm_append_lathe(bm_ant, bowl_prof, (cx, cy, 0.0), segs=12, cap_bottom=True, cap_top=True)
+        # Bright burnished-gold overhanging rim crown collar around the top of the goblet!
+        rim_prof = [
+            (0.39, z0 + 0.79),
+            (0.42, z0 + 0.82),
+            (0.40, z0 + 0.855),
+            (0.35, z0 + 0.855),
+        ]
+        bm_append_lathe(bm_gold, rim_prof, (cx, cy, 0.0), segs=12, cap_bottom=True, cap_top=True)
 
-        # 8 Proud Sculpted Vertical Bronze/Gold Flutes hugging exterior of the chalice bowl!
+        # 8 Sculpted Vertical Bronze & Bright-Gold Flutes hugging exterior of goblet bowl!
         for k in range(8):
             ang = 2.0 * math.pi * k / 8.0
             ca, sa = math.cos(ang), math.sin(ang)
             f_pts = [
-                Vector((cx + ca * 0.25, cy + sa * 0.25, z0 + 0.62)),
-                Vector((cx + ca * 0.35, cy + sa * 0.35, z0 + 0.73)),
-                Vector((cx + ca * 0.405, cy + sa * 0.405, z0 + 0.83)),
+                Vector((cx + ca * 0.25, cy + sa * 0.25, z0 + 0.60)),
+                Vector((cx + ca * 0.36, cy + sa * 0.36, z0 + 0.71)),
+                Vector((cx + ca * 0.412, cy + sa * 0.412, z0 + 0.80)),
             ]
-            bm_append_tube_path(bm_brz if k % 2 == 0 else bm_ant, f_pts, [0.022, 0.028, 0.024], segs=4)
+            bm_append_tube_path(bm_brz if k % 2 == 0 else bm_gold, f_pts, [0.024, 0.030, 0.024], segs=4)
 
-        # Glowing Dark-Ember Coal Bed inside the bowl (`z = 0.79 .. 0.85`)
-        bm_append_cyl(bm_coal, (cx, cy, z0 + 0.82), 0.28, 0.22, 0.075, segs=8)
+        # Glowing Dark-Red Ember Coal Bed nestled inside the goblet (`z = 0.78 .. 0.84`)
+        bm_append_cyl(bm_coal, (cx, cy, z0 + 0.81), 0.29, 0.23, 0.072, segs=8)
 
-        # Blazing Multi-Layered Sculptural Eternal Fire (`z = 0.83 .. 1.38`)!
-        sw = idx * 1.15
-        # Central brilliant white-gold blazing core tongue
-        bm_append_flame_tongue(bm_f_core, (cx, cy, z0 + 0.83), height=0.54, radius=0.145, swirl_ang=sw, lean=(0.02, -0.02))
-        bm_append_flame_tongue(bm_f_core, (cx + 0.04, cy - 0.03, z0 + 0.83), height=0.40, radius=0.10, swirl_ang=sw + 2.2, lean=(-0.03, 0.03))
-        # 4 swirling warm golden-amber mid flame licks
-        for k in range(4):
-            a = sw + k * (math.pi * 0.5)
+        # Rich Multi-Layered Fiery Amber-Orange Sculpted Eternal Flames (`z = 0.82 .. 1.38`)!
+        # ACES-safe saturated gold/amber/orange — NEVER bleached white!
+        sw = idx * 1.35
+        # Inner blazing golden heart spire
+        bm_append_flame_tongue(bm_f_core, (cx, cy, z0 + 0.82), height=0.54, radius=0.145, swirl_ang=sw, lean=(0.02, -0.02))
+        bm_append_flame_tongue(bm_f_core, (cx + 0.03, cy - 0.03, z0 + 0.82), height=0.41, radius=0.105, swirl_ang=sw + 2.1, lean=(-0.03, 0.02))
+        # 5 swirling warm amber-gold mid-layer tongues
+        for k in range(5):
+            a = sw + k * (2.0 * math.pi / 5.0)
             bm_append_flame_tongue(
                 bm_f_mid,
-                (cx + math.cos(a) * 0.11, cy + math.sin(a) * 0.11, z0 + 0.83),
-                height=0.38 + 0.07 * (k % 2),
+                (cx + math.cos(a) * 0.115, cy + math.sin(a) * 0.115, z0 + 0.82),
+                height=0.39 + 0.07 * (k % 2),
                 radius=0.105,
-                swirl_ang=a + 0.7,
-                lean=(math.cos(a) * 0.05, math.sin(a) * 0.05),
+                swirl_ang=a + 0.6,
+                lean=(math.cos(a) * 0.045, math.sin(a) * 0.045),
             )
-        # 4 outer fiery deep-orange curling flame tongues + rising ember sparks!
-        for k in range(4):
-            a = sw + math.pi * 0.25 + k * (math.pi * 0.5)
+        # 6 outer deep fiery-orange curling flame petals framing the bowl rim!
+        for k in range(6):
+            a = sw + 0.3 + k * (2.0 * math.pi / 6.0)
             bm_append_flame_tongue(
                 bm_f_out,
-                (cx + math.cos(a) * 0.17, cy + math.sin(a) * 0.17, z0 + 0.83),
-                height=0.28 + 0.05 * (k % 2),
-                radius=0.078,
-                swirl_ang=a + 1.4,
-                lean=(math.cos(a) * 0.07, math.sin(a) * 0.07),
-            )
-        # 3 small floating fiery ember diamonds hovering cleanly above the flame
-        for k in range(3):
-            a = sw + k * 2.1
-            bm_append_box(
-                bm_f_core,
-                (cx + math.cos(a) * 0.11, cy + math.sin(a) * 0.11, z0 + 1.34 + k * 0.05),
-                (0.030, 0.030, 0.044),
-                rot_deg(pitch=45.0, yaw=k * 40.0),
+                (cx + math.cos(a) * 0.175, cy + math.sin(a) * 0.175, z0 + 0.82),
+                height=0.27 + 0.06 * (k % 2),
+                radius=0.082,
+                swirl_ang=a + 1.3,
+                lean=(math.cos(a) * 0.065, math.sin(a) * 0.065),
             )
 
-    objs.append(bm_to_obj(bm_gold, "Landmarks_GoldBright", mats["gold_bright"]))
-    objs.append(bm_to_obj(bm_ant, "Landmarks_GoldAntique", mats["gold_antique"]))
-    objs.append(bm_to_obj(bm_brz, "Landmarks_GoldBronze", mats["gold_bronze"]))
-    objs.append(bm_to_obj(bm_marb, "Landmarks_MarbleBases", mats["marble_cream"]))
+    objs.append(bm_to_obj(
+        bm_gold, "Landmarks_GoldBurnished", mats["gold_bright"],
+        vcol_ao=dict(base_hex="#eac45e", ground_z=z0, ao_range=0.36, ao_dark=0.36, top_lift=0.14),
+    ))
+    objs.append(bm_to_obj(
+        bm_ant, "Landmarks_GoldAntique", mats["gold_antique"],
+        vcol_ao=dict(base_hex="#c49530", ground_z=z0, ao_range=0.38, ao_dark=0.42, top_lift=0.12),
+    ))
+    objs.append(bm_to_obj(
+        bm_brz, "Landmarks_BronzeRecess", mats["gold_bronze"],
+        vcol_ao=dict(base_hex="#684a1e", ground_z=z0, ao_range=0.32, ao_dark=0.40, top_lift=0.08),
+    ))
+    objs.append(bm_to_obj(
+        bm_marb, "Landmarks_VeinedMarbleBases", mats["veined_marble"],
+        box_uv_ao=dict(scale=1.20, ground_z=z0, ao_range=0.22, ao_dark=0.36, tint_srgb=(1.0, 0.96, 0.90)),
+    ))
     objs.append(bm_to_obj(bm_rune, "Landmarks_RuneGlow", mats["rune_cyan"]))
     objs.append(bm_to_obj(bm_coal, "Landmarks_BrazierCoals", mats["coal_ember"]))
     objs.append(bm_to_obj(bm_f_core, "Landmarks_FlameCore", mats["flame_core"], smooth=True))
@@ -1429,20 +1693,21 @@ def build_blocking_landmarks(mats):
 
 
 # ---------------------------------------------------------------------------
-# 7. 16 Rim-Clustered Hindering Cover Tiles (<= 0.34m tall, Center r >= 0.28m Clear!)
+# 7. 16 Rim-Clustered Hindering Cover Tiles (<= 0.34m tall, Center r >= 0.285m Clear!)
 # ---------------------------------------------------------------------------
 
 def build_hindering_cover(mats):
     """
-    All 16 Hindering Cover tiles stay strictly:
-      - Height <= 0.330m above elev_z(0) (contract <= 0.340m)
-      - Tile center radius >= 0.295m completely clear (contract >= 0.280m)
+    Strictly verifies:
+      - Height <= 0.335m above elev_z(0) (contract <= 0.340m)
+      - Tile center radius >= 0.295m completely clear (contract >= 0.285m)
       - Outer footprint <= 0.478m half-extent inside tile
+      - ZERO Z-fighting (all stacked layers >= 13mm apart!)
     4 Authentic Concept-Art Asgardian Cover Archetypes:
-      1. Fallen Gilded Temple Urns + scattered golden shards
-      2. Cracked Golden Nordic Runestone Slabs with glowing turquoise runes
-      3. Low Carved Marble-and-Gold Balustrade Fragments
-      4. Leaning Round Bronze-and-Gold Asgardian Warrior Shields
+      1. Fallen ornate antique-gold amphora urns spilling little gold coins & marble shards
+      2. Cracked rune-carved golden stone tablets with dark-bronze recess & glowing cyan runes
+      3. Broken cream-veined-marble & gold balustrade fragments
+      4. Leaning circular bronze-and-gold Asgardian war shields braced against marble blocks
     """
     objs = []
     z0 = elev_z(0)  # -0.008
@@ -1454,33 +1719,40 @@ def build_hindering_cover(mats):
     bm_wood = bmesh.new()
     bm_rune = bmesh.new()
 
-    def add_fallen_urn(cx, cy, corner_sx, corner_sy, yaw_deg):
-        """Chunky gleaming gilded Asgardian amphora urn tucked cleanly into a tile corner + bright shards."""
-        px = cx + corner_sx * 0.315
-        py = cy + corner_sy * 0.315
-        # Orient urn cleanly tangential to the corner (45 deg) so it is chunky yet strictly <= 0.475m inside tile!
+    def add_fallen_urn(cx, cy, corner_sx, corner_sy):
+        """Fallen antique-gold Greek/Norse amphora urn tucked into tile corner + spilled coins & marble shards!"""
+        px = cx + corner_sx * 0.320
+        py = cy + corner_sy * 0.320
         tan_yaw = math.degrees(math.atan2(-corner_sx, corner_sy))
         rm = rot_deg(yaw=tan_yaw) @ rot_deg(roll=85.0)
         urn_prof = [
-            (0.050, -0.118), (0.040, -0.098), (0.096, -0.042),
-            (0.102,  0.015), (0.052,  0.076), (0.062,  0.104),
-            (0.074,  0.118), (0.056,  0.120),
+            (0.052, -0.125), (0.040, -0.102), (0.102, -0.044),
+            (0.108,  0.018), (0.052,  0.080), (0.064,  0.108),
+            (0.078,  0.124), (0.058,  0.126),
         ]
-        bm_append_lathe(bm_gold, urn_prof, (px, py, z0 + 0.102), rot_mat3=rm, segs=10)
-        # Decorative antique-gold belly band & twin scroll handles
-        bm_append_cyl(bm_ant, (px, py, z0 + 0.102), 0.106, 0.106, 0.032, rot_mat3=rm, segs=10)
+        bm_append_lathe(bm_ant, urn_prof, (px, py, z0 + 0.108), rot_mat3=rm, segs=10)
+        # Raised burnished-gold belly rib band + twin S-handles + dark recessed amphora mouth
+        bm_append_cyl(bm_gold, (px, py, z0 + 0.108), 0.114, 0.114, 0.028, rot_mat3=rm, segs=10)
+        bm_append_cyl(bm_brz, Vector((px, py, z0 + 0.108)) + rm @ Vector((0.0, 0.0, 0.118)), 0.046, 0.046, 0.022, rot_mat3=rm, segs=8)
         for hs in (-1.0, 1.0):
-            hp = Vector((px, py, z0 + 0.102)) + rm @ Vector((hs * 0.076, 0.0, 0.064))
-            bm_append_box(bm_ant, hp, (0.028, 0.022, 0.072), rm)
-        # 2 gleaming scattered golden/marble temple shards tucked along adjacent tile rim (r >= 0.30m!)
-        s_off1 = Vector((cx + corner_sx * 0.40, cy + corner_sy * 0.08, z0 + 0.022))
-        s_off2 = Vector((cx + corner_sx * 0.08, cy + corner_sy * 0.40, z0 + 0.020))
-        bm_append_box(bm_gold, s_off1, (0.086, 0.068, 0.042), rot_deg(yaw=tan_yaw + 18.0))
-        bm_append_box(bm_marb, s_off2, (0.092, 0.070, 0.038), rot_deg(yaw=tan_yaw - 22.0))
+            hp = Vector((px, py, z0 + 0.108)) + rm @ Vector((hs * 0.082, 0.0, 0.062))
+            bm_append_box(bm_gold, hp, (0.028, 0.024, 0.078), rm)
+        # Spilled little burnished-gold Asgardian coins & broken veined-marble temple shards along rim (r >= 0.305m!)
+        coin_spots = [
+            (corner_sx * 0.415, corner_sy * 0.105, 0.014, 0.032),
+            (corner_sx * 0.390, corner_sy * 0.035, 0.014, 0.028),
+            (corner_sx * 0.432, corner_sy * 0.055, 0.026, 0.026),
+            (corner_sx * 0.140, corner_sy * 0.405, 0.014, 0.030),
+        ]
+        for dx, dy, cz, cr in coin_spots:
+            bm_append_cyl(bm_gold, (cx + dx, cy + dy, z0 + cz), cr, cr, 0.018, segs=8)
+        # Broken veined-marble temple shard slabs
+        bm_append_box(bm_marb, (cx + corner_sx * 0.06, cy + corner_sy * 0.395, z0 + 0.024), (0.105, 0.078, 0.044), rot_deg(yaw=tan_yaw - 22.0))
+        bm_append_box(bm_gold, (cx + corner_sx * 0.395, cy + corner_sy * -0.04, z0 + 0.022), (0.084, 0.066, 0.040), rot_deg(yaw=tan_yaw + 18.0))
 
     def add_cracked_runestone(cx, cy, edge_dir):
-        """Bold gleaming golden-trimmed Nordic runestone tablet resting along one tile edge."""
-        off = 0.382
+        """Cracked rune-carved golden stone tablet resting along one tile edge with cyan rune inlays!"""
+        off = 0.386
         if edge_dir in ('N', 'S'):
             s = 1.0 if edge_dir == 'N' else -1.0
             px, py, rm = cx, cy + s * off, Matrix.Identity(3)
@@ -1488,26 +1760,31 @@ def build_hindering_cover(mats):
             s = 1.0 if edge_dir == 'E' else -1.0
             px, py, rm = cx + s * off, cy, rot_deg(yaw=90.0)
 
-        # Two chunky shifted cracked golden-sandstone runestone slabs (inner edge >= 0.295m, outer <= 0.475m!)
-        p_a = Vector((px, py, z0 + 0.076)) + rm @ Vector((-0.160, 0.0, 0.0))
-        p_b = Vector((px, py, z0 + 0.066)) + rm @ Vector(( 0.165, 0.0, 0.0))
-        rm_a = rm @ rot_deg(yaw=3.0, pitch=5.0)
-        rm_b = rm @ rot_deg(yaw=-4.0, pitch=-4.0)
+        p_a = Vector((px, py, z0 + 0.074)) + rm @ Vector((-0.162, 0.0, 0.0))
+        p_b = Vector((px, py, z0 + 0.064)) + rm @ Vector(( 0.168, 0.0, 0.0))
+        rm_a = rm @ rot_deg(yaw=3.5, pitch=4.5)
+        rm_b = rm @ rot_deg(yaw=-4.5, pitch=-3.5)
 
-        bm_append_box(bm_gold, p_a, (0.31, 0.154, 0.150), rm_a)
-        bm_append_box(bm_ant, p_a + Vector((0, 0, 0.068)), (0.320, 0.160, 0.028), rm_a)
-        bm_append_box(bm_rune, p_a + Vector((0, 0, 0.089)), (0.19, 0.038, 0.016), rm_a)
+        # Chunky cracked antique-gold carved stone slabs + proud beveled border + bronze rune trough + cyan rune bar (>= 14mm steps!)
+        bm_append_box(bm_ant, p_a, (0.31, 0.156, 0.148), rm_a)
+        bm_append_box(bm_gold, p_a + Vector((0, 0, 0.066)), (0.322, 0.164, 0.026), rm_a)
+        bm_append_box(bm_brz, p_a + Vector((0, 0, 0.082)), (0.24, 0.082, 0.016), rm_a)
+        bm_append_box(bm_rune, p_a + Vector((0, 0, 0.097)), (0.18, 0.028, 0.015), rm_a)
 
-        bm_append_box(bm_gold, p_b, (0.27, 0.148, 0.130), rm_b)
-        bm_append_box(bm_ant, p_b + Vector((0, 0, 0.058)), (0.280, 0.154, 0.026), rm_b)
-        bm_append_box(bm_rune, p_b + Vector((0, 0, 0.078)), (0.14, 0.034, 0.016), rm_b)
+        bm_append_box(bm_ant, p_b, (0.27, 0.148, 0.128), rm_b)
+        bm_append_box(bm_gold, p_b + Vector((0, 0, 0.056)), (0.282, 0.156, 0.024), rm_b)
+        bm_append_box(bm_brz, p_b + Vector((0, 0, 0.072)), (0.19, 0.074, 0.016), rm_b)
+        bm_append_box(bm_rune, p_b + Vector((0, 0, 0.086)), (0.13, 0.026, 0.015), rm_b)
+
+        # Fallen corner stone chip right beside the crack
+        p_c = Vector((px, py, z0 + 0.028)) + rm @ Vector((0.01, -0.02, 0.0))
+        bm_append_box(bm_marb, p_c, (0.068, 0.062, 0.054), rm @ rot_deg(yaw=26.0))
 
     def add_balustrade_fragment(cx, cy, edge_dir):
-        """Crisp white-marble & bright-gold broken balustrade fragment (length 0.68m, height 0.32m!)."""
-        off = 0.398
-        length = 0.68
+        """Broken cream-veined-marble & antique-gold balustrade fragment (len 0.70m, height 0.32m!)."""
+        off = 0.400
+        length = 0.70
         depth = 0.145
-        # Inner edge at 0.398 - 0.073 = 0.325m >= 0.28m! Top z = z0 + 0.324 <= 0.340m!
         if edge_dir in ('N', 'S'):
             s = 1.0 if edge_dir == 'N' else -1.0
             px, py, rm = cx, cy + s * off, Matrix.Identity(3)
@@ -1515,64 +1792,65 @@ def build_hindering_cover(mats):
             s = 1.0 if edge_dir == 'E' else -1.0
             px, py, rm = cx + s * off, cy, rot_deg(yaw=90.0)
 
-        # Base white-marble plinth + gold fillet
+        # Base veined-marble plinth + antique-gold fillet
         bm_append_box(bm_marb, (px, py, z0 + 0.036), (length, depth, 0.072), rm)
-        bm_append_box(bm_gold, (px, py, z0 + 0.082), (length + 0.016, depth + 0.012, 0.022), rm)
-        # End intact square post + 4 carved bright-marble balusters
-        bm_append_box(bm_marb, Vector((px, py, z0 + 0.195)) + rm @ Vector((-length * 0.43, 0.0, 0.0)), (0.102, depth, 0.215), rm)
-        bm_append_box(bm_gold, Vector((px, py, z0 + 0.312)) + rm @ Vector((-length * 0.43, 0.0, 0.0)), (0.114, depth + 0.014, 0.026), rm)
-        for bx_o in (-0.15, -0.02, 0.11, 0.24):
-            bm_append_box(bm_marb, Vector((px, py, z0 + 0.178)) + rm @ Vector((bx_o, 0.0, 0.0)), (0.064, 0.078, 0.178), rm)
-        # Molded golden handrail stopping cleanly before broken marble end
-        bm_append_box(bm_gold, Vector((px, py, z0 + 0.282)) + rm @ Vector((-0.05, 0.0, 0.0)), (length * 0.80, depth + 0.014, 0.040), rm)
-        # Fallen marble block chip at broken end
-        bm_append_box(bm_marb, Vector((px, py, z0 + 0.040)) + rm @ Vector((length * 0.44, 0.0, 0.0)), (0.090, 0.088, 0.080), rm @ rot_deg(yaw=22.0))
+        bm_append_box(bm_ant, (px, py, z0 + 0.084), (length + 0.018, depth + 0.014, 0.024), rm)
+        # Intact square marble end-post + gilded cap
+        bm_append_box(bm_marb, Vector((px, py, z0 + 0.198)) + rm @ Vector((-length * 0.43, 0.0, 0.0)), (0.104, depth, 0.214), rm)
+        bm_append_box(bm_gold, Vector((px, py, z0 + 0.314)) + rm @ Vector((-length * 0.43, 0.0, 0.0)), (0.118, depth + 0.016, 0.026), rm)
+        # 4 sculpted veined-marble balusters with golden mid-collars
+        for bx_o in (-0.155, -0.025, 0.105, 0.235):
+            bm_append_box(bm_marb, Vector((px, py, z0 + 0.180)) + rm @ Vector((bx_o, 0.0, 0.0)), (0.064, 0.078, 0.174), rm)
+            bm_append_box(bm_gold, Vector((px, py, z0 + 0.180)) + rm @ Vector((bx_o, 0.0, 0.0)), (0.072, 0.086, 0.024), rm)
+        # Molded burnished-gold handrail stopping cleanly at the jagged break
+        bm_append_box(bm_gold, Vector((px, py, z0 + 0.282)) + rm @ Vector((-0.06, 0.0, 0.0)), (length * 0.78, depth + 0.016, 0.040), rm)
+        # Fallen marble block & broken baluster chunk at broken end
+        bm_append_box(bm_marb, Vector((px, py, z0 + 0.042)) + rm @ Vector((length * 0.44, 0.0, 0.0)), (0.094, 0.088, 0.082), rm @ rot_deg(yaw=24.0))
 
     def add_leaning_shield(cx, cy, edge_dir):
-        """Heroic round bronze-and-gold Asgardian warrior shield braced against a carved marble stone block, ALWAYS facing South toward camera!"""
-        # Align cleanly along N/S tile edge (no rotation overflow!), keeping shield on the South-facing (-Y) side!
+        """Circular domed bronze-and-gold Asgardian war shield braced against a veined-marble block, facing South!"""
         if edge_dir == 'N':
-            px, py_blk, py_sh = cx, cy + 0.415, cy + 0.354
+            px, py_blk, py_sh = cx, cy + 0.418, cy + 0.362
         else:
-            # South edge: block sits inner at -0.350 (inner face -0.306 >= 0.28m!), shield gleams on its South face (-0.406 -> outer <= 0.475m!)
-            px, py_blk, py_sh = cx, cy - 0.350, cy - 0.406
+            px, py_blk, py_sh = cx, cy - 0.348, cy - 0.402
 
-        # Carved cream-marble support plinth + timber weapon brace (clean >=12mm trim steps!)
-        bm_append_box(bm_marb, (px, py_blk, z0 + 0.082), (0.42, 0.088, 0.164))
-        bm_append_box(bm_gold, (px, py_blk, z0 + 0.170), (0.44, 0.104, 0.032))
-        bm_append_box(bm_wood, (px - 0.11, py_blk, z0 + 0.198), (0.16, 0.064, 0.054), rot_deg(roll=12.0))
+        # Carved veined-marble support plinth + gold cornice cap + mahogany timber weapon brace
+        bm_append_box(bm_marb, (px, py_blk, z0 + 0.082), (0.44, 0.088, 0.164))
+        bm_append_box(bm_gold, (px, py_blk, z0 + 0.174), (0.46, 0.104, 0.030))
+        bm_append_box(bm_wood, (px - 0.12, py_blk, z0 + 0.204), (0.16, 0.062, 0.052), rot_deg(roll=12.0))
 
-        # Bold round domed golden-bronze Asgardian war shield facing South (-Y), leaning gracefully back (+14 deg)!
+        # Bold round domed bronze-and-gold Asgardian war shield facing South (-Y), leaning gracefully back (+14 deg)!
+        # Note: R_x(+76 deg) maps local +Z to (0, -0.97, +0.24) = SOUTH & slightly UP (front facing camera!)
         sh_rm = rot_deg(pitch=76.0)
-        sh_pos = Vector((px + 0.03, py_sh, z0 + 0.164))
-        bm_append_cyl(bm_brz, sh_pos, 0.156, 0.142, 0.026, rot_mat3=sh_rm, segs=12)
-        # Gold backing rim sits 12mm behind bronze front and extends wider radially (zero coplanar faces!)
-        bm_append_cyl(bm_gold, sh_pos + sh_rm @ Vector((0.0, 0.0, +0.013)), 0.166, 0.164, 0.028, rot_mat3=sh_rm, segs=12)
-        # Raised concentric golden boss umbo + bold cross-strap ribs (15mm proud in front, deeply anchored inside!)
-        bm_append_cyl(bm_gold, sh_pos + sh_rm @ Vector((0.0, 0.0, -0.022)), 0.060, 0.024, 0.044, rot_mat3=sh_rm, segs=8)
-        bm_append_box(bm_gold, sh_pos + sh_rm @ Vector((0.0, 0.0, -0.015)), (0.29, 0.032, 0.026), sh_rm)
-        bm_append_box(bm_gold, sh_pos + sh_rm @ Vector((0.0, 0.0, -0.015)), (0.032, 0.29, 0.026), sh_rm)
+        sh_pos = Vector((px + 0.04, py_sh, z0 + 0.166))
+        # Bronze main shield face plate
+        bm_append_cyl(bm_brz, sh_pos, 0.156, 0.144, 0.024, rot_mat3=sh_rm, segs=14)
+        # Burnished-gold backing rim stepped 14mm BEHIND (-Z) bronze plate & wider radially (ZERO coplanar faces!)
+        bm_append_cyl(bm_gold, sh_pos + sh_rm @ Vector((0.0, 0.0, -0.014)), 0.170, 0.168, 0.026, rot_mat3=sh_rm, segs=14)
+        # Raised concentric burnished-gold hemispherical boss umbo + bold cross-strap ribs (15mm proud in FRONT +Z!)
+        bm_append_cyl(bm_gold, sh_pos + sh_rm @ Vector((0.0, 0.0, +0.022)), 0.062, 0.024, 0.042, rot_mat3=sh_rm, segs=10)
+        bm_append_box(bm_ant, sh_pos + sh_rm @ Vector((0.0, 0.0, +0.015)), (0.295, 0.032, 0.024), sh_rm)
+        bm_append_box(bm_ant, sh_pos + sh_rm @ Vector((0.0, 0.0, +0.015)), (0.032, 0.295, 0.024), sh_rm)
 
-    # Carefully curated placement across all 16 HINDERING_TILES (mirroring the concept art!)
     cover_plan = [
-        # Outer corners (Urns & Cracked Runestones just like concept art!)
+        # Outer corners (Fallen Gold Amphorae & Cracked Runestones matching concept art!)
         ((1, 2),  "runestone",  'N'),
         ((16, 9), "runestone",  'S'),
-        ((1, 9),  "urn",        (-1.0, -1.0,  28.0)),
-        ((16, 2), "urn",        ( 1.0,  1.0, -34.0)),
-        # Mid-outer flanks (Balustrade fragments & Leaning Shields!)
+        ((1, 9),  "urn",        (-1.0, -1.0)),
+        ((16, 2), "urn",        ( 1.0,  1.0)),
+        # Mid-outer flanks (Broken Marble Balustrade Fragments & Leaning War Shields!)
         ((3, 5),  "balustrade", 'N'),
         ((14, 6), "balustrade", 'S'),
         ((3, 6),  "shield",     'S'),
         ((14, 5), "shield",     'N'),
-        # Mid North/South lanes (Shields, Urn, Runestone!)
+        # Mid North/South avenues (Leaning Shields, Fallen Urn, Cracked Runestone!)
         ((7, 2),  "shield",     'N'),
         ((10, 9), "shield",     'S'),
         ((7, 9),  "runestone",  'S'),
-        ((10, 2), "urn",        ( 1.0,  1.0,  18.0)),
-        # Central flanks beside elevated overpass decks (pushed strictly to outer clear edges!)
+        ((10, 2), "urn",        ( 1.0,  1.0)),
+        # Central overpass flanks
         ((7, 5),  "runestone",  'N'),
-        ((10, 6), "urn",        (-1.0, -1.0, -22.0)),
+        ((10, 6), "urn",        (-1.0, -1.0)),
         ((7, 6),  "balustrade", 'S'),
         ((10, 5), "balustrade", 'N'),
     ]
@@ -1582,7 +1860,7 @@ def build_hindering_cover(mats):
     for (gx, gy), kind, arg in cover_plan:
         cx, cy = tile_xy(gx, gy, W, H)
         if kind == "urn":
-            add_fallen_urn(cx, cy, arg[0], arg[1], arg[2])
+            add_fallen_urn(cx, cy, arg[0], arg[1])
         elif kind == "runestone":
             add_cracked_runestone(cx, cy, arg)
         elif kind == "balustrade":
@@ -1590,11 +1868,26 @@ def build_hindering_cover(mats):
         elif kind == "shield":
             add_leaning_shield(cx, cy, arg)
 
-    objs.append(bm_to_obj(bm_gold, "Cover_GoldBright", mats["gold_bright"]))
-    objs.append(bm_to_obj(bm_ant, "Cover_GoldAntique", mats["gold_antique"]))
-    objs.append(bm_to_obj(bm_brz, "Cover_BronzeShields", mats["gold_bronze"]))
-    objs.append(bm_to_obj(bm_marb, "Cover_MarbleCream", mats["marble_cream"]))
-    objs.append(bm_to_obj(bm_wood, "Cover_TimberBraces", mats["wood_dark"]))
+    objs.append(bm_to_obj(
+        bm_gold, "Cover_GoldBurnished", mats["gold_bright"],
+        vcol_ao=dict(base_hex="#eac45e", ground_z=z0, ao_range=0.18, ao_dark=0.34, top_lift=0.14),
+    ))
+    objs.append(bm_to_obj(
+        bm_ant, "Cover_GoldAntique", mats["gold_antique"],
+        vcol_ao=dict(base_hex="#c49530", ground_z=z0, ao_range=0.18, ao_dark=0.40, top_lift=0.12),
+    ))
+    objs.append(bm_to_obj(
+        bm_brz, "Cover_BronzeShields", mats["gold_bronze"],
+        vcol_ao=dict(base_hex="#765422", ground_z=z0, ao_range=0.18, ao_dark=0.40, top_lift=0.10),
+    ))
+    objs.append(bm_to_obj(
+        bm_marb, "Cover_VeinedMarble", mats["veined_marble"],
+        box_uv_ao=dict(scale=1.10, ground_z=z0, ao_range=0.16, ao_dark=0.36, tint_srgb=(1.0, 0.96, 0.90)),
+    ))
+    objs.append(bm_to_obj(
+        bm_wood, "Cover_TimberBraces", mats["wood_dark"],
+        box_uv_ao=dict(scale=1.10, ground_z=z0, ao_range=0.16, ao_dark=0.35, tint_srgb=(0.92, 0.86, 0.80)),
+    ))
     objs.append(bm_to_obj(bm_rune, "Cover_RuneInlays", mats["rune_cyan"]))
     return objs
 
@@ -1650,7 +1943,7 @@ def verify_tactical_grid(objs):
                     for gx, gy in BLOCKING_TILES
                 )
                 block_max_off = max(block_max_off, best_off)
-            if o.name.startswith("Platforms_") and "Stair" not in o.name and wp.z > z_elev + 0.01:
+            if o.name.startswith("Platforms_") and wp.z > z_elev + 0.01:
                 for gx, gy in ELEV_TILES:
                     tx, ty = tile_xy(gx, gy, W, H)
                     if abs(wp.x - tx) < 0.51 and abs(wp.y - ty) < 0.51:
@@ -1661,7 +1954,7 @@ def verify_tactical_grid(objs):
     print(f"[QA CHECK] Bridge Balustrades intrude into playable board? {rails_intrusion} (contract False)")
     print(f"[QA CHECK] Blocking landmarks max tile half-extent = {block_max_off:.3f} (contract <= 0.480)")
     print(f"[QA CHECK] Hindering cover max height above floor = {hind_max_z - z_gnd:.3f} (contract <= 0.340)")
-    print(f"[QA CHECK] Hindering cover min center radius = {hind_min_r:.3f} (contract >= 0.280), max tile half-extent = {hind_max_off:.3f}")
+    print(f"[QA CHECK] Hindering cover min center radius = {hind_min_r:.3f} (contract >= 0.285), max tile half-extent = {hind_max_off:.3f}")
     print(f"[QA CHECK] Elevated balustrades min tile-center Chebyshev dist = {plat_bal_min_r:.3f} (contract >= 0.440)")
 
     assert south_max_z <= 0.140, f"South rim too tall! {south_max_z:.3f}"
@@ -1669,7 +1962,7 @@ def verify_tactical_grid(objs):
     assert not rails_intrusion, "Bridge balustrade intrudes into playable 18x12 board!"
     assert block_max_off <= 0.480, f"Blocking landmark spills outside tile! {block_max_off:.3f}"
     assert (hind_max_z - z_gnd) <= 0.340, f"Hindering cover too tall! {hind_max_z - z_gnd:.3f}"
-    assert hind_min_r >= 0.280, f"Hindering cover encroaches on tile center! {hind_min_r:.3f}"
+    assert hind_min_r >= 0.285, f"Hindering cover encroaches on tile center! {hind_min_r:.3f}"
     assert hind_max_off <= 0.485, f"Hindering cover spills outside tile! {hind_max_off:.3f}"
     assert plat_bal_min_r >= 0.440, f"Elevated balustrade encroaches on tile center! {plat_bal_min_r:.3f}"
 
@@ -1713,11 +2006,7 @@ def build_asgard_diorama():
         mobile_keep_exact_prefixes=(
             "Floor_",
             "Frame_",
-            "Rails_",
-            "Backdrop_",
             "Platforms_",
-            "Landmarks_",
-            "Cover_",
         ),
         mobile_max_verts=28000,
     )

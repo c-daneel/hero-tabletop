@@ -2,55 +2,63 @@
 HERO-TABLETOP — Full-3D Sculpted & Full-PBR-Textured Diorama Board:
                 CASTLE DOOM (LATVERIA) (12x10)
 
-Museum-grade Gothic Latverian castle courtyard tabletop diorama aligned 100.000%
-to the 12x10 tactical square grid (TILE_SIZE = 1.0, ELEV_H = 0.45) with full
-packed PBR texture maps (Albedo + Normal + Roughness + Emissive):
+Museum-grade Gothic Latverian castle courtyard tabletop diorama sculpted to match
+the approved Castle Doom concept art and aligned 100.000% to the 12x10 tactical
+square grid (TILE_SIZE = 1.0, ELEV_H = 0.45) with packed PBR + baked AO maps:
 
+  - Dark Weathered Gothic Ashlar Stonework (`shared_gothic_stone` + baked AO):
+      Every perimeter wall, crenellated merlon, stepped ruined course, corner
+      bastion, 4-sided pointed-arch blind-arcade plinth, central 2x2 Arcane Dais,
+      staircase, flanking balcony, fluted column, pedestal, broken column stump,
+      and fallen gargoyle is skinned in `Doom_GothicStone` (`shared_gothic_stone`,
+      normal_strength=1.15, roughness=0.80) + world-space box UVs & baked
+      ground-contact/crevice Ambient Occlusion (ZERO flat plastic grey blocks!).
   - Walkable Courtyard & Elevated Decks (`build_carved_board_surface`):
       * Elev 0 (z = -0.008): Weathered gothic flagstone courtyard textured via
-        `latveria_board_albedo/normal/rough/emissive` featuring the blazing
-        central emerald-and-gold arcane summoning circle.
+        `latveria_board_albedo/normal/rough/emissive` featuring the glowing
+        emerald-and-gold arcane summoning circle.
       * Elev 1 (z = +0.442):
-          - Commanding Central 2x2 Gothic Arcane Dais `(5,4),(6,4),(5,5),(6,5)`
-            with 4 wide 5-step sculpted stone staircases (N/S/E/W), 4 stepped
-            gothic corner rune piers topped with glowing emerald arcane rune
-            medallions, and inset emerald stair-curb rune glyphs.
-          - Twin Flanking Gothic Stone Balconies `(1,4),(1,5)` & `(10,4),(10,5)`
-            supported by carved corner columns, mossy-green weathered stone
-            under-cornices, carved gothic stone balustrades strictly along outer
-            edges (>= 0.445m from tile centers), and stone staircases descending
-            smoothly into `(1,6)` and `(10,3)`.
+          - Central 2x2 Gothic Arcane Dais `(5,4),(6,4),(5,5),(6,5)` with 4 broad
+            5-step gothic stone staircases (N/S/E/W), 4 beveled corner rune piers
+            bearing inlaid glowing emerald arcane rune tablets, and recessed
+            stair-curb emerald rune plaques.
+          - Twin Flanking Gothic Wall Balconies `(1,4),(1,5)` & `(10,4),(10,5)`
+            supported on fluted mossy-patinated stone columns with courtyard
+            pointed blind arches, carved stone balustrades strictly along outer
+            edges (>= 0.445m clear of tile centers), stone staircases descending
+            into `(1,6)` and `(10,3)`, and tall recessed pointed-arch gothic
+            doorway portals on the outer castle walls directly behind them.
   - Blocking Landmarks (4 symmetric tiles framing the Central Dais):
-      * `(3,3)` & `(8,3)`: 2 Towering Sculpted Hooded Iron Doom-Monarch Guardian
-        Statues on carved gothic blind-arch stone pedestals — burnished iron
-        armor, broad layered pauldrons, flowing verdigris-patina hooded cloaks,
-        riveted Doom iron faceplates under spiked sovereign crowns, and clenched
-        iron gauntlets resting on massive vertical greatswords planted in front.
-      * `(3,6)` & `(8,6)`: 2 Tall Gothic Stone-and-Iron Cauldron Braziers on
-        carved rune-inlaid stone plinths topped with riveted pronged iron bowls
-        blazing with sculpted multi-tongue vivid emerald arcane flames & halos.
-  - Hindering Cover (10 tiles, z <= 0.34m above floor, rim-clustered r >= 0.29m):
-      Broken fluted stone column drums, angled medieval iron-strapped wood
-      shield barricades with rear struts, fallen sculpted stone gargoyle
-      statues with masonry debris, and iron-bound Latverian wooden supply crates.
-  - Outer Rim & Castle Framing (strictly outside |bx| > 6.06 or |by| > 5.06):
-      * Carved Gothic Pointed-Arch Blind-Arcade Stone Plinth wrapping all 4
-        outer faces (`z = -0.38 .. +0.065`) with 44 sculpted pointed lancet
-        arches, vertical mullion piers, molded stone base & cornice.
-      * Stepped Ruined Crenellated Castle Walls along West, North, and East rims
-        (peaking at NW/NE corner bastions `~1.24m`, dipping cleanly open in the
-        North center breach, and keeping the South front edge strictly low
-        `<= 0.14m` for 100% unobstructed tabletop viewing!).
-      * Twin Carved Gothic Pointed-Arch Doorway Alcoves with iron-studded doors
-        set into the West and East walls directly behind the flanking balconies.
-      * 6 Draped Forest-Green-and-Gold Royal Latverian Banners with sculpted 3D
-        golden winged crests (2 North wall, 2 West/East walls, 2 hanging down
-        the front South gothic plinth), 6 warm amber iron torch sconces, and
-        4 flickering emerald-flame wall sconces.
+      * `(3,3)` & `(8,3)`: 2 Towering Sculpted Weathered Bronze-Iron Hooded
+        Doom-Monarch Guardian Statues atop carved gothic blind-arch pedestals —
+        oxidized bronze-pewter plate armor (`#687670`, metallic=0.64, roughness=0.40
+        + baked miniature AO), weathered verdigris-forest hooded cloak (`#335742` + AO),
+        jagged 7-spike royal iron crown over hood, angular Doom iron mask, and
+        armored gauntlets clasping a gleaming vertical two-handed broadsword.
+      * `(3,6)` & `(8,6)`: 2 Monumental Gothic Stone-and-Iron Cauldron Braziers
+        on carved rune-inlaid stone pedestals topped with 8-claw wrought-iron
+        goblet cauldrons blazing with tall swirling ACES-calibrated VIVID EMERALD
+        GREEN fire (`#059669`/`#10c96a` @ 1.35 outer petals + `#22c55e`/`#4ade80`
+        @ 1.65 inner core — pure vivid emerald, never bleached white or cyan!).
+  - Hindering Cover (10 tiles, z <= 0.34m above floor, center r >= 0.285m clear):
+      4 fluted broken gothic stone column stumps + rubble, 2 angled iron-strapped
+      dark-oak pavise shield barricades, 2 pairs of iron-bound medieval supply
+      crates (`shared_mahogany_wood` + AO), and 2 fallen carved stone gargoyles.
+  - Outer Rim & Castle Framing (strictly outside |bx| > 6.04 or |by| > 5.04):
+      * 4-Sided Carved Gothic Pointed-Arch Blind-Arcade Plinth (`z = -0.38..+0.062`)
+        with 44 deep recessed pointed lancet Y-tracery bays, heavy corner pilasters,
+        and intermediate buttress piers.
+      * Stepped Crumbling Crenellated Gothic Rampart Walls with NW/NE corner
+        bastions, open stepped North center breach, and low open ruined South
+        foreground parapet (`z <= 0.138m`) preserving wide-open tabletop sightlines.
+      * 6 Sculpted Pleated Deep-Emerald Royal Latverian Banners (`#1b6e3c` + AO)
+        trimmed in gleaming antique gold (`#d8aa38`) with raised 3D golden
+        double-headed eagle crests, 6 warm glowing orange iron wall torches
+        (`em=1.55/1.70`), and 4 vivid emerald arcane wall sconces (`em=1.35/1.65`).
 
 Outputs:
   - D:\\heroclix\\public\\models\\diorama_latveria.glb  (Draco-optimized!)
-  - D:\\heroclix\\blender\\mobile_meshes\\diorama_latveria.json  (<= 26,000 verts)
+  - D:\\heroclix\\blender\\mobile_meshes\\diorama_latveria.json  (< 32,000 verts!)
   - D:\\heroclix\\qa-artifacts\\diorama_audit\\latveria_audit.png
 """
 
@@ -81,14 +89,17 @@ from diorama_core import (
     ELEV_H,
     SLAB_BOT_Z,
     WALK_EPS,
-    apply_box_uv,
+    apply_box_uv_and_ao,
+    bake_miniature_ao_vcol,
     build_carved_board_surface,
     build_sculpted_staircase,
     elev_z,
     export_diorama_dual,
     hex_vary,
+    load_shared_pbr_mat,
     make_diorama_mat,
     make_textured_pbr_mat,
+    make_vcol_mat,
     render_diorama_audit_sheet,
     tile_xy,
 )
@@ -129,11 +140,20 @@ for _gx, _gy in ELEV_TILES | BLOCKING_TILES | set(HINDERING_TILES):
 
 
 # ---------------------------------------------------------------------------
-# Clean Low-Poly Architectural & Sculpting BMesh Primitives
+# Stone Contrast Hierarchy for `Doom_GothicStone` (Multiplied w/ shared_gothic_stone)
+# Crisp carved trim/arches/stairs/columns vs darker walls vs deep recessed niches!
+# ---------------------------------------------------------------------------
+STONE_WALL_TINT = (0.76, 0.79, 0.83)   # Main weathered ashlar curtain walls & plinth core
+STONE_TRIM_TINT = (1.00, 1.00, 1.00)   # Sunlit/moonlit carved arches, copings, steps, columns, gargoyles
+STONE_DARK_TINT = (0.34, 0.37, 0.42)   # Deeply recessed gothic arcade niches & shadowed crevices
+STONE_MOSS_TINT = (0.68, 0.96, 0.78)   # Moss-patinated damp masonry (balcony undersides/columns, plinth foot)
+
+
+# ---------------------------------------------------------------------------
+# Clean Architectural & Sculpting BMesh Primitives + PBR/AO Finalizers
 # ---------------------------------------------------------------------------
 
-def bm_to_obj(bm, name, mat, smooth=False, box_uv_scale=None):
-    """Finalize a BMesh into a scene object with guaranteed outward normals."""
+def _finalize_bm(bm, name, mat, smooth=False):
     if len(bm.faces) == 0:
         bm.free()
         return None
@@ -146,9 +166,68 @@ def bm_to_obj(bm, name, mat, smooth=False, box_uv_scale=None):
     obj.data.materials.append(mat)
     if smooth:
         set_smooth(obj)
-    if box_uv_scale is not None:
-        apply_box_uv(obj, scale=box_uv_scale)
     return obj
+
+
+def bm_to_pbr_obj(
+    bm,
+    name,
+    mat,
+    scale=1.8,
+    ground_z=0.0,
+    tint_srgb=STONE_TRIM_TINT,
+    ao_range=0.36,
+    ao_dark=0.30,
+    underside_dark=0.26,
+    top_lift=0.12,
+    smooth=False,
+):
+    """Finalize BMesh with world-space box UVs + baked ground/crevice AO multiplying PBR texture."""
+    obj = _finalize_bm(bm, name, mat, smooth=smooth)
+    if obj is not None:
+        apply_box_uv_and_ao(
+            obj,
+            scale=scale,
+            ground_z=ground_z,
+            ao_range=ao_range,
+            ao_dark=ao_dark,
+            underside_dark=underside_dark,
+            top_lift=top_lift,
+            tint_srgb=tint_srgb,
+        )
+    return obj
+
+
+def bm_to_vcol_obj(
+    bm,
+    name,
+    mat,
+    base_hex,
+    ground_z=0.0,
+    ao_range=0.34,
+    ao_dark=0.30,
+    top_lift=0.14,
+    underside_dark=0.24,
+    smooth=False,
+):
+    """Finalize BMesh with hand-painted miniature ground grime, crevice AO & sunlit top-lift."""
+    obj = _finalize_bm(bm, name, mat, smooth=smooth)
+    if obj is not None:
+        bake_miniature_ao_vcol(
+            obj,
+            base_hex,
+            ground_z=ground_z,
+            ao_range=ao_range,
+            ao_dark=ao_dark,
+            top_lift=top_lift,
+            underside_dark=underside_dark,
+        )
+    return obj
+
+
+def bm_to_emissive_obj(bm, name, mat, smooth=True):
+    """Finalize ACES-calibrated emissive flame/rune mesh."""
+    return _finalize_bm(bm, name, mat, smooth=smooth)
 
 
 def bm_append_box(bm, center, size, rot_mat3=None, bevel=0.0):
@@ -207,7 +286,7 @@ def bm_append_frustum(bm, base_center, bot_xy, top_xy, height, rot_mat3=None, to
     tmp.free()
 
 
-def bm_append_cyl(bm, center, r1, r2, depth, rot_mat3=None, segs=10):
+def bm_append_cyl(bm, center, r1, r2, depth, rot_mat3=None, segs=8):
     """Append a closed cylinder/cone centered at `center`."""
     tmp = bmesh.new()
     bmesh.ops.create_cone(
@@ -223,7 +302,7 @@ def bm_append_cyl(bm, center, r1, r2, depth, rot_mat3=None, segs=10):
     tmp.free()
 
 
-def bm_append_sphere(bm, center, radii, rot_mat3=None, u_segs=10, v_segs=7):
+def bm_append_sphere(bm, center, radii, rot_mat3=None, u_segs=8, v_segs=5):
     """Append a closed ellipsoid centered at `center` with (rx, ry, rz) radii."""
     tmp = bmesh.new()
     bmesh.ops.create_uvsphere(tmp, u_segments=u_segs, v_segments=v_segs, radius=1.0)
@@ -258,17 +337,13 @@ def bm_append_prism(bm, pts_2d, z_bot, z_top, rot_mat3=None, offset=(0.0, 0.0, 0
 
 
 def bm_append_loft(bm, ring_defs, rot_mat3=None, offset=(0.0, 0.0, 0.0), segs=10, fold_amp=0.0, fold_freq=5):
-    """
-    Append a closed sculpted organic loft from [(cx, cy, cz, rx, ry, pitch_deg), ...].
-    Optional vertical cloth fold scalloping (`fold_amp`) for drapery & cloaks!
-    """
+    """Append a closed sculpted organic loft with optional vertical cloth folds."""
     tmp = bmesh.new()
     vrings = []
     n_rings = len(ring_defs)
     for ri, (cx, cy, cz, rx, ry, pitch_deg) in enumerate(ring_defs):
         p_mat = rot_deg(pitch_deg, 0.0, 0.0)
         ctr = Vector((cx, cy, cz))
-        # Stronger drapery folds toward lower hem (ri near 0)
         fold_t = (1.0 - ri / max(1.0, n_rings - 1.0)) if fold_amp != 0.0 else 0.0
         ring = []
         for i in range(segs):
@@ -295,11 +370,8 @@ def bm_append_loft(bm, ring_defs, rot_mat3=None, offset=(0.0, 0.0, 0.0), segs=10
     tmp.free()
 
 
-def bm_append_flame_tongue(bm, pts_r, segs=6, rot_mat3=None, offset=(0.0, 0.0, 0.0)):
-    """
-    Sculpt a tapered sinuous flame tongue along 3D spine points [(x, y, z, radius), ...]
-    ending in a crisp pointed flame tip!
-    """
+def bm_append_flame_tongue(bm, pts_r, segs=5, rot_mat3=None, offset=(0.0, 0.0, 0.0), flat_ratio=0.72):
+    """Sculpt a sinuous gothic flame ribbon along 3D spine points [(x, y, z, radius), ...] to a crisp tip."""
     tmp = bmesh.new()
     rings = []
     n_pts = len(pts_r)
@@ -314,9 +386,8 @@ def bm_append_flame_tongue(bm, pts_r, segs=6, rot_mat3=None, offset=(0.0, 0.0, 0
         ring = []
         for s in range(segs):
             a = 2.0 * math.pi * s / segs
-            # Slight angular diamond pinch for fiery flickering facet look
-            rs = r * (1.08 if s % 2 == 0 else 0.88)
-            ring.append(tmp.verts.new(p + (u * math.cos(a) + v * math.sin(a)) * rs))
+            rs = r * (1.10 if s % 2 == 0 else 0.84)
+            ring.append(tmp.verts.new(p + (u * math.cos(a) + v * math.sin(a) * flat_ratio) * rs))
         rings.append(ring)
     apex = tmp.verts.new(Vector(pts_r[-1][:3]))
     tmp.faces.new(list(reversed(rings[0])))
@@ -340,7 +411,7 @@ def bm_append_flame_tongue(bm, pts_r, segs=6, rot_mat3=None, offset=(0.0, 0.0, 0
 
 
 def bm_append_fluted_drum(bm, base_center, r_bot, r_top, height, rot_mat3=None, flutes=8, broken_tilt=0.0):
-    """Sculpted broken fluted gothic stone column drum."""
+    """Sculpted fluted gothic stone column shaft or broken drum."""
     tmp = bmesh.new()
     segs = flutes * 2
     rings = []
@@ -350,12 +421,12 @@ def bm_append_fluted_drum(bm, base_center, r_bot, r_top, height, rot_mat3=None, 
         ring = []
         for i in range(segs):
             a = 2.0 * math.pi * i / segs
-            sc = 0.91 if (i % 2 == 1) else 1.03
+            sc = 0.88 if (i % 2 == 1) else 1.05
             px = math.cos(a) * rb * sc
             py = math.sin(a) * rb * sc
             pz = t * height
             if ri == 2 and broken_tilt != 0.0:
-                pz += px * broken_tilt + (0.012 if i % 4 == 0 else -0.008)
+                pz += px * broken_tilt + (0.015 if i % 4 == 0 else -0.009)
             ring.append(tmp.verts.new(Vector((px, py, max(0.02, pz)))))
         rings.append(ring)
     tmp.faces.new(list(reversed(rings[0])))
@@ -374,28 +445,42 @@ def bm_append_fluted_drum(bm, base_center, r_bot, r_top, height, rot_mat3=None, 
     tmp.free()
 
 
-def bm_append_gothic_arch_rib(bm, center_xyz, span_w, arch_h, depth, thickness, facing_axis='+Y', n_arc=3):
+def bm_append_gothic_arch_rib(bm, center_xyz, span_w, arch_h, depth, thickness, facing_axis='+Y', n_arc=2):
     """
-    Append a sculpted 2-centered pointed gothic lancet arch molding frame (two vertical
-    jambs + 2 curved lancet arch legs meeting cleanly at a pointed gothic apex!).
-    facing_axis: '+Y', '-Y', '+X', '-X' (outward normal direction of the wall face).
+    Append a SINGLE clean watertight extruded 2-centered pointed gothic lancet arch
+    molding frame (ZERO internal overlap, crisp mitered gothic apex, ultra-clean
+    low-poly topology: 28 verts for n_arc=2, 36 verts for n_arc=3!).
     """
-    half_w = span_w * 0.5
-    spring_z = arch_h * 0.50
-    peak_z = arch_h
-    pts_left = [(-half_w, 0.0), (-half_w, spring_z)]
-    for k in range(1, n_arc + 1):
-        t = k / float(n_arc)
-        u = -half_w * (1.0 - t) ** 1.18
-        z = spring_z + (peak_z - spring_z) * math.sin(t * math.pi * 0.5) ** 0.88
-        pts_left.append((u, z))
+    hw_out = (span_w + thickness) * 0.5
+    hw_in = max(0.02, (span_w - thickness) * 0.5)
+    spring_z = arch_h * 0.48
+    peak_out = arch_h + thickness * 0.55
+    peak_in = max(spring_z + 0.02, arch_h - thickness * 0.55)
 
-    pts_right = [(half_w, 0.0), (half_w, spring_z)]
-    for k in range(1, n_arc + 1):
+    outer_pts = [(-hw_out, 0.0), (-hw_out, spring_z)]
+    inner_pts = [(-hw_in, 0.0), (-hw_in, spring_z)]
+    for k in range(1, n_arc):
         t = k / float(n_arc)
-        u = half_w * (1.0 - t) ** 1.18
-        z = spring_z + (peak_z - spring_z) * math.sin(t * math.pi * 0.5) ** 0.88
-        pts_right.append((u, z))
+        uo = -hw_out * (1.0 - t) ** 1.15
+        zo = spring_z + (peak_out - spring_z) * math.sin(t * math.pi * 0.5) ** 0.86
+        ui = -hw_in * (1.0 - t) ** 1.15
+        zi = spring_z + (peak_in - spring_z) * math.sin(t * math.pi * 0.5) ** 0.86
+        outer_pts.append((uo, zo))
+        inner_pts.append((ui, zi))
+    # Pointed Gothic Apex
+    outer_pts.append((0.0, peak_out))
+    inner_pts.append((0.0, peak_in))
+    # Right side mirror
+    for k in range(n_arc - 1, 0, -1):
+        t = k / float(n_arc)
+        uo = +hw_out * (1.0 - t) ** 1.15
+        zo = spring_z + (peak_out - spring_z) * math.sin(t * math.pi * 0.5) ** 0.86
+        ui = +hw_in * (1.0 - t) ** 1.15
+        zi = spring_z + (peak_in - spring_z) * math.sin(t * math.pi * 0.5) ** 0.86
+        outer_pts.append((uo, zo))
+        inner_pts.append((ui, zi))
+    outer_pts.extend([(+hw_out, spring_z), (+hw_out, 0.0)])
+    inner_pts.extend([(+hw_in, spring_z), (+hw_in, 0.0)])
 
     cx, cy, cz = center_xyz
     if facing_axis == '+Y':
@@ -407,37 +492,39 @@ def bm_append_gothic_arch_rib(bm, center_xyz, span_w, arch_h, depth, thickness, 
     else:  # '-X'
         rot = rot_deg(0, 0, 90)
 
-    def _add_seg_chain(pts_2d):
-        for i in range(len(pts_2d) - 1):
-            u0, z0 = pts_2d[i]
-            u1, z1 = pts_2d[i + 1]
-            du = u1 - u0
-            dz = z1 - z0
-            seg_len = math.hypot(du, dz)
-            if seg_len < 1e-4:
-                continue
-            ang = math.atan2(dz, du)
-            mid_u = (u0 + u1) * 0.5
-            mid_z = (z0 + z1) * 0.5
-            # Local bar along X (length = seg_len + slight miter overlap)
-            local_rot = Matrix.Rotation(ang, 3, 'Y')
-            # Wait: in local space X is along wall, Y is outward normal, Z is up!
-            # Rotation around Y by -ang maps +X to (+cos(ang), 0, +sin(ang))
-            local_rot = Matrix.Rotation(-ang, 3, 'Y')
-            loc_pos = Vector((mid_u, 0.0, mid_z))
-            w_pos = Vector((cx, cy, cz)) + rot @ loc_pos
-            bm_append_box(bm, w_pos, (seg_len + thickness * 0.55, depth, thickness), rot @ local_rot)
+    hd = depth * 0.5
+    tmp = bmesh.new()
+    m = len(outer_pts)
+    of = [tmp.verts.new(Vector((u, +hd, z))) for u, z in outer_pts]
+    ob = [tmp.verts.new(Vector((u, -hd, z))) for u, z in outer_pts]
+    inf = [tmp.verts.new(Vector((u, +hd, z))) for u, z in inner_pts]
+    inb = [tmp.verts.new(Vector((u, -hd, z))) for u, z in inner_pts]
 
-    _add_seg_chain(pts_left)
-    _add_seg_chain(pts_right)
+    for i in range(m - 1):
+        tmp.faces.new((of[i], of[i + 1], inf[i + 1], inf[i]))       # Front arch face
+        tmp.faces.new((inb[i], inb[i + 1], ob[i + 1], ob[i]))       # Back arch face
+        tmp.faces.new((ob[i], ob[i + 1], of[i + 1], of[i]))         # Outer molding rim
+        tmp.faces.new((inf[i], inf[i + 1], inb[i + 1], inb[i]))     # Inner soffit rim
+    # Bottom jamb foot caps
+    tmp.faces.new((ob[0], of[0], inf[0], inb[0]))
+    tmp.faces.new((of[-1], ob[-1], inb[-1], inf[-1]))
+
+    bmesh.ops.transform(tmp, matrix=Matrix.Translation(Vector((cx, cy, cz))) @ rot.to_4x4(), verts=tmp.verts)
+    bmesh.ops.recalc_face_normals(tmp, faces=tmp.faces)
+    vmap = [bm.verts.new(v.co) for v in tmp.verts]
+    for f in tmp.faces:
+        bm.faces.new([vmap[v.index] for v in f.verts])
+    tmp.free()
 
 
 # ---------------------------------------------------------------------------
-# Materials Suite (Desktop PBR + Mobile WebGL2 Tags)
+# Materials Suite (Textured PBR+AO + Miniature AO + ACES-Calibrated Emissives)
 # ---------------------------------------------------------------------------
 
 def build_materials():
     m = {}
+
+    # 1. Courtyard & Elevated Deck Board Floor PBR (flagstones + emerald/gold arcane circle)
     m["board_pbr"] = make_textured_pbr_mat(
         "Mat_LatveriaBoard",
         albedo_path=os.path.join(TEX_DIR, "latveria_board_albedo.jpg"),
@@ -446,49 +533,68 @@ def build_materials():
         emissive_path=os.path.join(TEX_DIR, "latveria_board_emissive.jpg"),
         metallic=0.0,
         roughness=0.80,
-        normal_strength=0.95,
-        emission_strength=0.80,
+        normal_strength=1.05,
+        emission_strength=0.92,
         mobile_mat_type=5,
-        mobile_hex="#4e555e",
+        mobile_hex="#424952",
     )
-    m["wall_pbr"] = make_textured_pbr_mat(
-        "Mat_LatveriaWall",
-        albedo_path=os.path.join(TEX_DIR, "latveria_wall_albedo.jpg"),
-        normal_path=os.path.join(TEX_DIR, "latveria_wall_normal.png"),
-        rough_path=os.path.join(TEX_DIR, "latveria_wall_rough.jpg"),
+
+    # 2. Dark Weathered Gothic Ashlar Stonework PBR + Baked AO Multiply (ALL stone architecture!)
+    m["gothic_stone"] = load_shared_pbr_mat(
+        "Doom_GothicStone",
+        "shared_gothic_stone",
+        tex_dir=TEX_DIR,
         metallic=0.0,
-        roughness=0.84,
-        normal_strength=1.0,
-        emission_strength=0.0,
+        roughness=0.80,
+        normal_strength=1.15,
         mobile_mat_type=7,
-        mobile_hex="#555c66",
+        mobile_hex="#343b44",
+        use_vcol_ao=True,
     )
 
-    # Architectural stone palette matching concept art's cool gothic slate + aged moss patina
-    m["stone_light"] = make_diorama_mat("Mat_GothicStoneLight", "#7d8690", roughness=0.78, mobile_mat_type=0)
-    m["stone_mid"]   = make_diorama_mat("Mat_GothicStoneMid",   "#545c66", roughness=0.83, mobile_mat_type=0)
-    m["stone_dark"]  = make_diorama_mat("Mat_GothicStoneDark",  "#282d34", roughness=0.88, mobile_mat_type=0)
-    m["stone_moss"]  = make_diorama_mat("Mat_GothicStoneMoss",  "#365344", roughness=0.84, mobile_mat_type=0)
+    # 3. Weathered Dark Medieval Oak Timber PBR + Baked AO Multiply (crates, pavise shields, doors)
+    m["dark_timber"] = load_shared_pbr_mat(
+        "Doom_DarkTimber",
+        "shared_mahogany_wood",
+        tex_dir=TEX_DIR,
+        metallic=0.0,
+        roughness=0.80,
+        normal_strength=0.95,
+        mobile_mat_type=7,
+        mobile_hex="#5c3d24",
+        use_vcol_ao=True,
+    )
 
-    # Royal Latverian velvet banners & rich medieval oak timber cover
-    m["banner_green"]    = make_diorama_mat("Mat_BannerGreen",     "#1e633c", roughness=0.76, mobile_mat_type=0)
-    m["banner_green_dk"] = make_diorama_mat("Mat_BannerGreenDark", "#123f26", roughness=0.82, mobile_mat_type=0)
-    m["wood_oak"]        = make_diorama_mat("Mat_OakTimber",       "#724d2e", roughness=0.80, mobile_mat_type=0)
-    m["wood_dark"]       = make_diorama_mat("Mat_OakDark",         "#422a18", roughness=0.86, mobile_mat_type=0)
+    # 4. Hand-Painted Miniature AO Vertex-Colored Materials (rich weathered value separation!)
+    m["bronze_armor"] = make_vcol_mat("Doom_BronzeArmor", roughness=0.40, metallic=0.64, mobile_mat_type=1)
+    m["sword_steel"]  = make_vcol_mat("Doom_SwordSteel",  roughness=0.36, metallic=0.72, mobile_mat_type=1)
+    m["doom_cloak"]   = make_vcol_mat("Doom_CloakGreen",  roughness=0.64, metallic=0.10, mobile_mat_type=0)
+    m["wrought_iron"] = make_vcol_mat("Doom_WroughtIron", roughness=0.46, metallic=0.72, mobile_mat_type=1)
+    m["banner_green"] = make_vcol_mat("Doom_BannerGreen", roughness=0.74, metallic=0.00, mobile_mat_type=0)
+    m["antique_gold"] = make_vcol_mat("Doom_AntiqueGold", roughness=0.34, metallic=0.82, mobile_mat_type=1)
+    m["bronze_trim"]  = make_vcol_mat("Doom_BronzeTrim",  roughness=0.40, metallic=0.72, mobile_mat_type=1)
 
-    # Metals & oxidized royal bronze/iron patina (brighter burnished Doom armor steel!)
-    m["doom_iron"]    = make_diorama_mat("Mat_DoomIron",    "#8b95a0", roughness=0.33, metallic=0.84, mobile_mat_type=1)
-    m["doom_cloak"]   = make_diorama_mat("Mat_DoomCloak",   "#264c3a", roughness=0.58, metallic=0.22, mobile_mat_type=0)
-    m["wrought_iron"] = make_diorama_mat("Mat_WroughtIron", "#2b3138", roughness=0.45, metallic=0.78, mobile_mat_type=1)
-    m["royal_gold"]   = make_diorama_mat("Mat_RoyalGold",   "#d8ae46", roughness=0.32, metallic=0.84, mobile_mat_type=1)
-
-    # Vivid Arcane Emerald & Warm Amber Flame Emissives
-    m["emerald_core"]  = make_diorama_mat("Mat_EmeraldCore",  "#ccfce5", roughness=0.20, emission_hex="#86f7c8", emission_strength=4.6, mobile_mat_type=3)
-    m["emerald_flame"] = make_diorama_mat("Mat_EmeraldFlame", "#10c98a", roughness=0.25, emission_hex="#00ff88", emission_strength=3.2, mobile_mat_type=3)
-    m["emerald_rune"]  = make_diorama_mat("Mat_EmeraldRune",  "#34d399", roughness=0.28, emission_hex="#10b981", emission_strength=2.6, mobile_mat_type=3)
-    m["emerald_halo"]  = make_diorama_mat("Mat_EmeraldHalo",  "#10b981", roughness=0.30, emission_hex="#00ff88", emission_strength=1.8, alpha=0.30, mobile_mat_type=4)
-    m["amber_core"]    = make_diorama_mat("Mat_AmberCore",    "#fef9c3", roughness=0.20, emission_hex="#fde047", emission_strength=4.6, mobile_mat_type=3)
-    m["amber_flame"]   = make_diorama_mat("Mat_AmberFlame",   "#f59e0b", roughness=0.26, emission_hex="#fb923c", emission_strength=3.2, mobile_mat_type=3)
+    # 5. ACES-Filmic Calibrated PURE VIVID EMERALD & WARM ORANGE Emissives (1.35..1.70 — NEVER white/cyan!)
+    m["emerald_outer"] = make_diorama_mat(
+        "Doom_EmeraldOuter", "#059669", roughness=0.28,
+        emission_hex="#10c96a", emission_strength=1.35, mobile_mat_type=3,
+    )
+    m["emerald_core"] = make_diorama_mat(
+        "Doom_EmeraldCore", "#22c55e", roughness=0.22,
+        emission_hex="#4ade80", emission_strength=1.65, mobile_mat_type=3,
+    )
+    m["emerald_rune"] = make_diorama_mat(
+        "Doom_EmeraldRune", "#059669", roughness=0.26,
+        emission_hex="#14cc6e", emission_strength=1.45, mobile_mat_type=3,
+    )
+    m["amber_outer"] = make_diorama_mat(
+        "Doom_AmberOuter", "#ea580c", roughness=0.28,
+        emission_hex="#f97316", emission_strength=1.55, mobile_mat_type=3,
+    )
+    m["amber_core"] = make_diorama_mat(
+        "Doom_AmberCore", "#f59e0b", roughness=0.22,
+        emission_hex="#fbbf24", emission_strength=1.70, mobile_mat_type=3,
+    )
     return m
 
 
@@ -506,8 +612,8 @@ def build_board_surface(mats):
             d_center = math.hypot(bx, by)
             jitter = rng.uniform(-0.025, 0.025)
             if (gx, gy) in DAIS_TILES:
-                top_c = hex_vary("#6b787d", delta=jitter)
-                side_c = hex_vary("#454e55", delta=jitter * 0.5)
+                top_c = hex_vary("#566468", delta=jitter)
+                side_c = (0.94, 0.96, 0.98)
                 tile_specs[(gx, gy)] = {
                     "z_top": elev_z(1),
                     "z_bot": SLAB_BOT_Z,
@@ -518,8 +624,8 @@ def build_board_surface(mats):
                     "shrink": 0.008,
                 }
             elif (gx, gy) in WEST_BALCONY_TILES or (gx, gy) in EAST_BALCONY_TILES:
-                top_c = hex_vary("#646d75", delta=jitter)
-                side_c = hex_vary("#414951", delta=jitter * 0.5)
+                top_c = hex_vary("#525b63", delta=jitter)
+                side_c = (0.92, 0.94, 0.96)
                 tile_specs[(gx, gy)] = {
                     "z_top": elev_z(1),
                     "z_bot": SLAB_BOT_Z,
@@ -530,10 +636,9 @@ def build_board_surface(mats):
                     "shrink": 0.008,
                 }
             else:
-                # Subtle emerald bounce tint on ground flagstones around the central arcane ring
-                base_hex = "#4e635c" if (1.2 < d_center < 2.6) else "#535a63"
+                base_hex = "#3f524c" if (1.2 < d_center < 2.6) else "#454c54"
                 top_c = hex_vary(base_hex, delta=jitter)
-                side_c = hex_vary("#383e46", delta=jitter * 0.5)
+                side_c = (0.86, 0.88, 0.92)
                 tile_specs[(gx, gy)] = {
                     "z_top": elev_z(0),
                     "z_bot": SLAB_BOT_Z,
@@ -551,8 +656,8 @@ def build_board_surface(mats):
         tile_specs,
         mats["board_pbr"],
         slab_bot_z=SLAB_BOT_Z,
-        wall_mat=mats["wall_pbr"],
-        wall_uv_scale=1.35,
+        wall_mat=mats["gothic_stone"],
+        wall_uv_scale=1.6,
     )
     return [board]
 
@@ -562,24 +667,15 @@ def build_board_surface(mats):
 # ---------------------------------------------------------------------------
 
 def build_central_dais_details(mats):
-    """
-    Enhances the Central 2x2 Arcane Dais (bx in [-1..+1], by in [-1..+1]):
-      - 4 Wide 5-step sculpted stone staircases (N, S, E, W)
-      - 4 Stepped carved gothic corner rune piers at (+/-0.98, +/-0.98) (strictly
-        r >= 0.438m clear of all 4 adjacent tile centers!) bearing inlaid
-        glowing emerald square arcane rune medallions
-      - Glowing emerald stair-curb rune medallions & subtle mossy lower molding
-    """
     objs = []
     z0 = elev_z(0)
     z1 = elev_z(1)
 
-    bm_stone_lt = bmesh.new()
-    bm_stone_dk = bmesh.new()
+    bm_trim = bmesh.new()
+    bm_dark = bmesh.new()
     bm_moss = bmesh.new()
     bm_rune = bmesh.new()
 
-    # 4 Grand Cardinal Staircases (5 steps, width=1.02, run=0.38)
     stair_defs = [
         ("Dais_Stair_N",  0.00, +1.19, "-Y"),
         ("Dais_Stair_S",  0.00, -1.19, "+Y"),
@@ -589,102 +685,96 @@ def build_central_dais_details(mats):
     for sname, sx, sy, sdir in stair_defs:
         s_objs = build_sculpted_staircase(
             sname, sx, sy, z0, z1, sdir,
-            width=1.02, mat=mats["stone_light"], steps=5, run=0.38,
-            side_curbs=True, curb_mat=mats["stone_mid"],
+            width=1.02, mat=mats["gothic_stone"], steps=5, run=0.38,
+            side_curbs=True, curb_mat=mats["gothic_stone"],
         )
+        for s_o in s_objs:
+            is_curb = "Curb" in s_o.name
+            apply_box_uv_and_ao(
+                s_o,
+                scale=1.55,
+                ground_z=z0,
+                ao_range=0.30,
+                ao_dark=0.18 if not is_curb else 0.28,
+                top_lift=0.16 if not is_curb else 0.12,
+                tint_srgb=STONE_TRIM_TINT if not is_curb else STONE_WALL_TINT,
+            )
         objs.extend(s_objs)
 
-        # Inset glowing emerald rune stone medallions cleanly on the stair side-curbs (>= 0.014m offset!)
+        # Inset glowing emerald rune plaques on stair side-curbs (>= 14mm proud, zero Z-fighting!)
         for side_s in (-1.0, 1.0):
-            # Curb outer face sits at v = side_s * (0.51 + 0.065) = side_s * 0.575
-            # Place a carved stone bezel + glowing emerald rune plaque on outer cheek
-            # AND a glowing square rune cap near the top of the curb!
-            v_cheek = side_s * 0.588
-            v_top = side_s * 0.542
+            v_bezel = side_s * 0.592
+            v_rune  = side_s * 0.606
+            v_top   = side_s * 0.542
             if sdir in ("+Y", "-Y"):
                 u_sign = 1.0 if sdir == "+Y" else -1.0
                 cy_mid = sy + u_sign * 0.03
-                cy_top = sy + u_sign * 0.14
-                # Outer cheek bezel & emerald rune strip
-                bm_append_box(bm_stone_dk, (sx + v_cheek, cy_mid, z0 + 0.16), (0.016, 0.16, 0.09))
-                bm_append_box(bm_rune,     (sx + v_cheek + side_s * 0.010, cy_mid, z0 + 0.16), (0.010, 0.11, 0.055))
-                # Top curb glowing rune tablet
-                bm_append_box(bm_rune,     (sx + v_top, cy_top, z1 + 0.048), (0.036, 0.065, 0.014))
+                cy_top = sy + u_sign * 0.13
+                bm_append_box(bm_dark, (sx + v_bezel, cy_mid, z0 + 0.16), (0.018, 0.16, 0.092))
+                bm_append_box(bm_rune, (sx + v_rune,  cy_mid, z0 + 0.16), (0.014, 0.11, 0.056))
+                bm_append_box(bm_rune, (sx + v_top,   cy_top, z1 + 0.058), (0.036, 0.064, 0.016))
             else:
                 u_sign = 1.0 if sdir == "+X" else -1.0
                 cx_mid = sx + u_sign * 0.03
-                cx_top = sx + u_sign * 0.14
-                bm_append_box(bm_stone_dk, (cx_mid, sy + v_cheek, z0 + 0.16), (0.16, 0.016, 0.09))
-                bm_append_box(bm_rune,     (cx_mid, sy + v_cheek + side_s * 0.010, z0 + 0.16), (0.11, 0.010, 0.055))
-                bm_append_box(bm_rune,     (cx_top, sy + v_top, z1 + 0.048), (0.065, 0.036, 0.014))
+                cx_top = sx + u_sign * 0.13
+                bm_append_box(bm_dark, (cx_mid, sy + v_bezel, z0 + 0.16), (0.16, 0.018, 0.092))
+                bm_append_box(bm_rune, (cx_mid, sy + v_rune,  z0 + 0.16), (0.11, 0.014, 0.056))
+                bm_append_box(bm_rune, (cx_top, sy + v_top,   z1 + 0.058), (0.064, 0.036, 0.016))
 
-    # 4 Stepped Carved Gothic Corner Rune Piers at (+/-0.98, +/-0.98)
-    # Size 0.34 x 0.34 -> spans [0.81..1.15], min distance from ALL 4 adjacent tile centers = 0.438m (> 0.41m base!)
+    # 4 Beveled Carved Gothic Corner Rune Piers at (+/-0.98, +/-0.98)
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
             px = sx * 0.98
             py = sy * 0.98
-            # Mossy weathered base skirt strictly flush at z0
-            bm_append_box(bm_moss,     (px, py, z0 + 0.045), (0.36, 0.36, 0.09), bevel=0.008)
-            # Main carved gothic corner pier body
-            bm_append_box(bm_stone_dk, (px, py, (z0 + 0.08 + z1) * 0.5), (0.31, 0.31, z1 - z0 - 0.08))
-            # Projecting carved cornice cap (z = 0.434 .. 0.470, 2.8cm proud of dais top!)
-            bm_append_box(bm_stone_lt, (px, py, z1 + 0.010), (0.34, 0.34, 0.036), bevel=0.007)
-            # Recessed dark stone frame on top + Glowing Emerald Rune Medallion!
-            bm_append_box(bm_stone_dk, (px, py, z1 + 0.034), (0.21, 0.21, 0.014))
-            bm_append_box(bm_rune,     (px, py, z1 + 0.044), (0.155, 0.155, 0.012))
-            # Inner dark gothic stone dot-frame inside the emerald medallion so it reads like a carved rune sigil!
-            bm_append_box(bm_stone_dk, (px, py, z1 + 0.052), (0.075, 0.075, 0.008), rot_deg(0, 0, 45))
-            bm_append_box(bm_rune,     (px, py, z1 + 0.058), (0.036, 0.036, 0.008))
+            bm_append_box(bm_moss, (px, py, z0 + 0.048), (0.36, 0.36, 0.096))
+            bm_append_box(bm_dark, (px, py, (z0 + 0.09 + z1 + 0.008) * 0.5), (0.31, 0.31, z1 + 0.008 - (z0 + 0.09)))
+            bm_append_box(bm_trim, (px, py, z1 + 0.026), (0.34, 0.34, 0.036), bevel=0.006)
+            bm_append_box(bm_dark, (px, py, z1 + 0.051), (0.215, 0.215, 0.014))
+            bm_append_box(bm_rune, (px, py, z1 + 0.065), (0.158, 0.158, 0.014))
+            bm_append_box(bm_dark, (px, py, z1 + 0.079), (0.076, 0.076, 0.014), rot_deg(0, 0, 45))
+            bm_append_box(bm_rune, (px, py, z1 + 0.092), (0.036, 0.036, 0.012))
 
-            # Subtle mossy low flanking skirt bridging between corner pier and stair curbs (strictly outside dais!)
-            bm_append_box(bm_moss, (sx * 0.70, sy * 1.055, z0 + 0.14), (0.24, 0.10, 0.28), bevel=0.008)
-            bm_append_box(bm_moss, (sx * 1.055, sy * 0.70, z0 + 0.14), (0.10, 0.24, 0.28), bevel=0.008)
+            bm_append_box(bm_moss, (sx * 0.70, sy * 1.055, z0 + 0.145), (0.24, 0.10, 0.29))
+            bm_append_box(bm_moss, (sx * 1.055, sy * 0.70, z0 + 0.145), (0.10, 0.24, 0.29))
 
-    objs.append(bm_to_obj(bm_stone_lt, "Dais_CornerCaps", mats["stone_light"]))
-    objs.append(bm_to_obj(bm_stone_dk, "Dais_CornerPiers", mats["stone_dark"]))
-    objs.append(bm_to_obj(bm_moss,     "Dais_MossSkirts",  mats["stone_moss"]))
-    objs.append(bm_to_obj(bm_rune,     "Dais_EmeraldRunes", mats["emerald_rune"]))
+    objs.append(bm_to_pbr_obj(bm_trim, "Dais_CornerCaps",  mats["gothic_stone"], scale=1.5, ground_z=z0, tint_srgb=STONE_TRIM_TINT, ao_dark=0.18, top_lift=0.16))
+    objs.append(bm_to_pbr_obj(bm_dark, "Dais_CornerPiers", mats["gothic_stone"], scale=1.5, ground_z=z0, tint_srgb=STONE_DARK_TINT, ao_dark=0.38, top_lift=0.06))
+    objs.append(bm_to_pbr_obj(bm_moss, "Dais_MossSkirts",  mats["gothic_stone"], scale=1.6, ground_z=z0, tint_srgb=STONE_MOSS_TINT, ao_dark=0.30, top_lift=0.08))
+    objs.append(bm_to_emissive_obj(bm_rune, "Dais_EmeraldRunes", mats["emerald_rune"], smooth=False))
     return objs
 
 
 # ---------------------------------------------------------------------------
-# 3. Twin Flanking Gothic Stone Balconies: Columns, Moss Cornices, Balustrades & Stairs
+# 3. Twin Flanking Gothic Stone Balconies: Fluted Columns, Arches, Balustrades & Stairs
 # ---------------------------------------------------------------------------
 
 def build_flanking_balconies(mats):
-    """
-    Enhances West Balcony (1,4..5) and East Balcony (10,4..5):
-      - Sculpted stone staircases descending into (1,6) and (10,3)
-      - Mossy-green-tinted carved stone cornice band right under the deck edge
-      - 4 carved cylindrical gothic corner columns with plinths & capitals hugging
-        the vertical riser corners (below deck level, zero walkable encroachment)
-      - Carved gothic stone balustrades strictly along outer edges (>= 0.445m
-        from tile centers!) with stone balusters, molded rail & newel posts.
-    """
     objs = []
     z0 = elev_z(0)
     z1 = elev_z(1)
 
-    bm_lt = bmesh.new()
-    bm_mid = bmesh.new()
-    bm_dk = bmesh.new()
+    bm_trim = bmesh.new()
+    bm_wall = bmesh.new()
+    bm_dark = bmesh.new()
     bm_moss = bmesh.new()
 
-    # West Balcony Staircase into (1,6) & East Balcony Staircase into (10,3)
-    objs.extend(build_sculpted_staircase(
+    for s_o in build_sculpted_staircase(
         "Balc_Stair_W", -4.50, -1.19, z0, z1, "+Y",
-        width=0.76, mat=mats["stone_light"], steps=5, run=0.38,
-        side_curbs=True, curb_mat=mats["stone_mid"],
-    ))
-    objs.extend(build_sculpted_staircase(
+        width=0.76, mat=mats["gothic_stone"], steps=5, run=0.38,
+        side_curbs=True, curb_mat=mats["gothic_stone"],
+    ):
+        apply_box_uv_and_ao(s_o, scale=1.55, ground_z=z0, tint_srgb=STONE_TRIM_TINT, ao_dark=0.20, top_lift=0.16)
+        objs.append(s_o)
+
+    for s_o in build_sculpted_staircase(
         "Balc_Stair_E", +4.50, +1.19, z0, z1, "-Y",
-        width=0.76, mat=mats["stone_light"], steps=5, run=0.38,
-        side_curbs=True, curb_mat=mats["stone_mid"],
-    ))
+        width=0.76, mat=mats["gothic_stone"], steps=5, run=0.38,
+        side_curbs=True, curb_mat=mats["gothic_stone"],
+    ):
+        apply_box_uv_and_ao(s_o, scale=1.55, ground_z=z0, tint_srgb=STONE_TRIM_TINT, ao_dark=0.20, top_lift=0.16)
+        objs.append(s_o)
 
     def add_balustrade_span(p0, p1, n_balusters):
-        """Add stone plinth sill + turned stone balusters + molded top handrail between p0 and p1."""
         v0 = Vector((p0[0], p0[1], 0.0))
         v1 = Vector((p1[0], p1[1], 0.0))
         d = v1 - v0
@@ -695,133 +785,106 @@ def build_flanking_balconies(mats):
         rm = Matrix.Rotation(ang, 3, 'Z')
         mid = (v0 + v1) * 0.5
 
-        # Lower rail curb (z1 .. z1+0.044)
-        bm_append_box(bm_mid, (mid.x, mid.y, z1 + 0.022), (span, 0.048, 0.044), rm)
-        # Upper molded stone handrail (z1+0.195 .. z1+0.242)
-        bm_append_box(bm_lt,  (mid.x, mid.y, z1 + 0.218), (span + 0.02, 0.062, 0.046), rm, bevel=0.005)
-        # Turned gothic stone balusters between lower & upper rails
+        bm_append_box(bm_wall, (mid.x, mid.y, z1 + 0.022), (span, 0.048, 0.044), rm)
+        bm_append_box(bm_trim, (mid.x, mid.y, z1 + 0.222), (span + 0.02, 0.064, 0.048), rm)
         for i in range(n_balusters):
             t = (i + 0.5) / float(n_balusters)
             bp = v0.lerp(v1, t)
-            bm_append_cyl(bm_lt, (bp.x, bp.y, z1 + 0.120), 0.017, 0.014, 0.152, segs=8)
-            bm_append_cyl(bm_mid, (bp.x, bp.y, z1 + 0.118), 0.023, 0.023, 0.038, segs=8)
+            bm_append_cyl(bm_trim, (bp.x, bp.y, z1 + 0.122), 0.019, 0.016, 0.156, segs=6)
 
     def add_newel_post(px, py):
-        bm_append_box(bm_mid, (px, py, z1 + 0.125), (0.072, 0.072, 0.250))
-        bm_append_box(bm_lt,  (px, py, z1 + 0.264), (0.088, 0.088, 0.030), bevel=0.005)
+        bm_append_box(bm_wall, (px, py, z1 + 0.128), (0.074, 0.074, 0.256))
+        bm_append_box(bm_trim, (px, py, z1 + 0.270), (0.092, 0.092, 0.032))
 
     for side in (-1.0, 1.0):
-        # West: bx in [-5.0, -4.0], stair on South (open South, rail on North/East/West)
-        # East: bx in [+4.0, +5.0], stair on North (open North, rail on South/West/East)
-        cx = side * 4.50
-        inner_x = side * 4.022   # courtyard-facing edge (>= 0.448m from center +/-4.50)
-        outer_x = side * 4.978   # wall-facing edge (>= 0.448m from center +/-4.50)
+        inner_x = side * 4.022
+        outer_x = side * 4.978
         closed_y = +0.978 if side < 0 else -0.978
-        open_y   = -0.978 if side < 0 else +0.978
 
-        # Mossy-green weathered carved under-cornice band around all 4 balcony sides (z = 0.34..0.432)
-        for ex in (inner_x + (-0.015 if side < 0 else 0.015), outer_x + (0.015 if side < 0 else -0.015)):
-            # Place slightly outside the 1x2 slab riser (at |bx|=4.005 and |bx|=4.995)
-            pass
-        # Cleanly wrap the 4 sides outside the slab riser (slab is [4.004..4.996] x [-0.996..+0.996])
-        bm_append_box(bm_moss, (side * 4.50, 0.0, z1 - 0.052), (1.045, 2.045, 0.082), bevel=0.008)
-        bm_append_box(bm_dk,   (side * 4.50, 0.0, z1 - 0.104), (1.015, 2.015, 0.028))
+        # Moss-patinated carved under-cornice frieze cleanly proud (>= 28mm) of slab riser!
+        bm_append_box(bm_moss, (side * 4.50, 0.0, z1 - 0.056), (1.052, 2.052, 0.076))
+        bm_append_box(bm_dark, (side * 4.50, 0.0, z1 - 0.108), (1.022, 2.022, 0.030))
 
-        # 6 Carved Gothic Support Columns tucked cleanly along balcony vertical corners & mid-span (below cornice!)
-        col_ys = (-0.92, 0.0, +0.92)
-        for cy in col_ys:
-            for col_x in (side * 4.05, side * 4.95):
-                # Square column base plinth
-                bm_append_box(bm_mid, (col_x, cy, z0 + 0.042), (0.145, 0.145, 0.084), bevel=0.006)
-                # Round stone shaft
-                bm_append_cyl(bm_moss, (col_x, cy, (z0 + 0.08 + z1 - 0.13) * 0.5), 0.058, 0.052, (z1 - 0.13) - (z0 + 0.08), segs=10)
-                # Flared gothic stone capital
-                bm_append_frustum(bm_lt, (col_x, cy, z1 - 0.145), (0.11, 0.11), (0.155, 0.155), 0.062)
+        # 6 Fluted Gothic Stone Support Columns
+        for cy in (-0.92, 0.0, +0.92):
+            for col_x in (side * 4.04, side * 4.96):
+                bm_append_box(bm_wall, (col_x, cy, z0 + 0.042), (0.152, 0.152, 0.084))
+                bm_append_fluted_drum(
+                    bm_moss, (col_x, cy, z0 + 0.080), 0.064, 0.056, (z1 - 0.145) - (z0 + 0.080),
+                    flutes=6, broken_tilt=0.0,
+                )
+                bm_append_frustum(bm_trim, (col_x, cy, z1 - 0.152), (0.116, 0.116), (0.164, 0.164), 0.066)
 
-        # Courtyard-facing gothic blind arch lintels between the 3 columns under the balcony
-        arch_x = side * 3.988
+        # Courtyard-facing pointed gothic arch moldings spanning between columns
+        arch_x = side * 3.972
         facing = "+X" if side < 0 else "-X"
         for ay in (-0.46, +0.46):
-            bm_append_gothic_arch_rib(bm_lt, (arch_x, ay, z0 + 0.02), 0.78, 0.30, 0.036, 0.034, facing_axis=facing)
+            bm_append_gothic_arch_rib(bm_trim, (arch_x, ay, z0 + 0.02), 0.78, 0.30, 0.040, 0.038, facing_axis=facing, n_arc=2)
 
-        # Carved Stone Balustrades strictly >= 0.445m from tile centers (+/-4.5, +/-0.5)!
-        # Long courtyard-facing rail (broken by mid newel post)
+        # Carved Stone Balustrades strictly >= 0.445m clear of tile centers!
         add_balustrade_span((inner_x, -0.94), (inner_x, -0.04), 5)
         add_balustrade_span((inner_x, +0.04), (inner_x, +0.94), 5)
-        # Outer wall-side rail
         add_balustrade_span((outer_x, -0.94), (outer_x, -0.04), 5)
         add_balustrade_span((outer_x, +0.04), (outer_x, +0.94), 5)
-        # Closed end rail (North on West balcony, South on East balcony)
         add_balustrade_span((side * 4.06, closed_y), (side * 4.94, closed_y), 5)
 
-        # 6 Corner & Mid Newel Posts
         for ny in (-0.965, 0.0, +0.965):
             add_newel_post(inner_x, ny)
             add_newel_post(outer_x, ny)
 
-    objs.append(bm_to_obj(bm_lt,   "Balcony_StoneLight", mats["stone_light"]))
-    objs.append(bm_to_obj(bm_mid,  "Balcony_StoneMid",   mats["stone_mid"]))
-    objs.append(bm_to_obj(bm_dk,   "Balcony_StoneDark",  mats["stone_dark"]))
-    objs.append(bm_to_obj(bm_moss, "Balcony_MossTrim",   mats["stone_moss"]))
+    objs.append(bm_to_pbr_obj(bm_trim, "Balcony_StoneTrim", mats["gothic_stone"], scale=1.5, ground_z=z0, tint_srgb=STONE_TRIM_TINT, ao_dark=0.18, top_lift=0.16))
+    objs.append(bm_to_pbr_obj(bm_wall, "Balcony_StoneBody", mats["gothic_stone"], scale=1.6, ground_z=z0, tint_srgb=STONE_WALL_TINT, ao_dark=0.30, top_lift=0.08))
+    objs.append(bm_to_pbr_obj(bm_dark, "Balcony_StoneDark", mats["gothic_stone"], scale=1.6, ground_z=z0, tint_srgb=STONE_DARK_TINT, ao_dark=0.40, top_lift=0.05))
+    objs.append(bm_to_pbr_obj(bm_moss, "Balcony_MossCols",  mats["gothic_stone"], scale=1.4, ground_z=z0, tint_srgb=STONE_MOSS_TINT, ao_dark=0.28, top_lift=0.10))
     return objs
 
 
 # ---------------------------------------------------------------------------
-# 4. Blocking Landmarks: 2 Hooded Iron Doom-Monarch Statues + 2 Emerald Braziers
+# 4. Blocking Landmarks: 2 Weathered Bronze-Iron Doom Monarch Statues +
+#                        2 Blazing Vivid-Emerald Gothic Cauldron Braziers
 # ---------------------------------------------------------------------------
 
 def build_doom_monarch_statues(mats):
     """
-    2 Towering Sculpted Hooded Iron Doom-Monarch Guardian Statues at (3,3) & (8,3):
-      - Carved gothic blind-arch square stone pedestal (z = -0.008..0.44)
-      - Armored iron Doom-Monarch figure (z = 0.44..1.96) facing ~55 deg inward
-        toward the central dais & South camera:
-          * Armored boots, greaves, flowing sculpted verdigris-patina hooded cloak
-          * Heroic iron cuirass, layered broad pauldrons, royal gold cloak clasps
-            & belt buckle, bent articulated arms with gauntlets clasped over hilt
-          * Deep pointed gothic hood framing the iconic angular Doom iron faceplate
-            (brow, recessed eye slits, ventilated mouth grille) crowned by a
-            spiked iron sovereign crown!
-          * Massive vertical greatsword planted point-down into the pedestal front!
-      - Strictly within <= 0.46m half-extent of each blocking tile!
+    2 Monumental Weathered Bronze-Iron Hooded Doom-Monarch Statues on (3,3) & (8,3):
+      - Ornate carved dark gothic stone pedestal (`Doom_GothicStone` + AO)
+      - Tall heroic armored king figure (z = 0.440 .. 2.06m) with CRISP value
+        separation between weathered oxidized pewter-bronze plate armor (`#687670`),
+        verdigris-forest hooded stone cloak (`#335742`), jagged 7-spike royal iron
+        crown, and gleaming forged vertical two-handed broadsword (`#7f8c92`)!
     """
     objs = []
     z0 = elev_z(0)
 
-    bm_st_lt = bmesh.new()
-    bm_st_mid = bmesh.new()
-    bm_st_dk = bmesh.new()
-    bm_moss = bmesh.new()
-    bm_iron = bmesh.new()
-    bm_cloak = bmesh.new()
-    bm_dark_iron = bmesh.new()
-    bm_gold = bmesh.new()
+    bm_st_trim = bmesh.new()
+    bm_st_wall = bmesh.new()
+    bm_st_dark = bmesh.new()
+    bm_st_moss = bmesh.new()
+    bm_armor   = bmesh.new()
+    bm_blade   = bmesh.new()
+    bm_cloak   = bmesh.new()
+    bm_iron    = bmesh.new()
+    bm_bronze  = bmesh.new()
 
     for idx, (gx, gy) in enumerate(STATUE_TILES):
         bx, by = tile_xy(gx, gy, W, H)
-        # West statue faces East-Southeast (yaw=-60 deg from +Y -> actually +Y is North!
-        # Let's define statue local +Y as FRONT facing direction:
-        # Local +Y = front, +X = statue's left, +Z = up!
-        # To face ESE (dx=+0.82, dy=-0.57): angle from +Y is -125 deg!
-        # Wait: Rotation around Z by theta maps (0, 1) -> (-sin(theta), cos(theta)).
-        # For West statue at (-2.5, +1.5): we want front vector = (+0.78, -0.62) -> -sin(t)=+0.78, cos(t)=-0.62 => t = -128 deg!
-        # For East statue at (+2.5, +1.5): we want front vector = (-0.78, -0.62) -> -sin(t)=-0.78, cos(t)=-0.62 => t = +128 deg!
-        yaw_deg = -128.0 if bx < 0 else +128.0
+        yaw_deg = -132.0 if bx < 0 else +132.0
         rm = rot_deg(0.0, 0.0, yaw_deg)
 
-        # ---- A. Carved Gothic Stone Pedestal (axis-aligned to tile, z = z0 .. z0+0.45) ----
-        bm_append_box(bm_st_mid, (bx, by, z0 + 0.042), (0.84, 0.84, 0.084), bevel=0.010)
-        bm_append_frustum(bm_moss, (bx, by, z0 + 0.080), (0.78, 0.78), (0.68, 0.68), 0.055)
-        bm_append_box(bm_st_mid, (bx, by, z0 + 0.250), (0.62, 0.62, 0.230))
-        # Recessed gothic pointed-arch panels on all 4 pedestal faces
-        for fax, fdx, fdy in (("+Y", 0.0, 0.312), ("-Y", 0.0, -0.312), ("+X", 0.312, 0.0), ("-X", -0.312, 0.0)):
-            sx_p = 0.44 if fax in ("+Y", "-Y") else 0.016
-            sy_p = 0.016 if fax in ("+Y", "-Y") else 0.44
-            bm_append_box(bm_st_dk, (bx + fdx, by + fdy, z0 + 0.245), (sx_p, sy_p, 0.175))
-            bm_append_gothic_arch_rib(bm_st_lt, (bx + fdx * 1.03, by + fdy * 1.03, z0 + 0.155), 0.36, 0.175, 0.024, 0.024, facing_axis=fax)
-        # Stepped pedestal cornice cap (top at z_ped = z0 + 0.448 = 0.440)
-        bm_append_frustum(bm_st_lt, (bx, by, z0 + 0.362), (0.64, 0.64), (0.76, 0.76), 0.046)
-        bm_append_box(bm_st_lt, (bx, by, z0 + 0.428), (0.78, 0.78, 0.042), bevel=0.008)
+        # ---- A. Carved Gothic Stone Pedestal (z = z0 .. 0.440) ----
+        bm_append_box(bm_st_wall, (bx, by, z0 + 0.044), (0.84, 0.84, 0.088), bevel=0.008)
+        bm_append_frustum(bm_st_moss, (bx, by, z0 + 0.084), (0.78, 0.78), (0.68, 0.68), 0.056)
+        bm_append_box(bm_st_wall, (bx, by, z0 + 0.252), (0.60, 0.60, 0.228))
+        for sx in (-1.0, 1.0):
+            for sy in (-1.0, 1.0):
+                bm_append_cyl(bm_st_trim, (bx + sx * 0.295, by + sy * 0.295, z0 + 0.252), 0.036, 0.034, 0.230, segs=6)
+        for fax, fdx, fdy in (("+Y", 0.0, 0.308), ("-Y", 0.0, -0.308), ("+X", 0.308, 0.0), ("-X", -0.308, 0.0)):
+            sx_p = 0.42 if fax in ("+Y", "-Y") else 0.018
+            sy_p = 0.018 if fax in ("+Y", "-Y") else 0.42
+            bm_append_box(bm_st_dark, (bx + fdx, by + fdy, z0 + 0.248), (sx_p, sy_p, 0.175))
+            bm_append_gothic_arch_rib(bm_st_trim, (bx + fdx * 1.08, by + fdy * 1.08, z0 + 0.158), 0.36, 0.178, 0.026, 0.026, facing_axis=fax, n_arc=2)
+        bm_append_frustum(bm_st_trim, (bx, by, z0 + 0.364), (0.62, 0.62), (0.76, 0.76), 0.044)
+        bm_append_box(bm_st_trim, (bx, by, z0 + 0.428), (0.78, 0.78, 0.040), bevel=0.008)
 
         z_ped = z0 + 0.448
         org = Vector((bx, by, z_ped))
@@ -829,414 +892,381 @@ def build_doom_monarch_statues(mats):
         def wpt(lx, ly, lz):
             return org + rm @ Vector((lx, ly, lz))
 
-        # ---- B. Armored Iron Boots, Greaves & Knee Poleyns ----
+        # ---- B. Armored Sabatons, Tapered Greaves & Angular Knee Poleyns ----
         for sx in (-1.0, 1.0):
-            # Sabaton boot (wider commanding knight stance)
-            bm_append_box(bm_iron, wpt(sx * 0.118, 0.055, 0.044), (0.115, 0.215, 0.088), rm, bevel=0.012)
-            bm_append_box(bm_iron, wpt(sx * 0.118, 0.150, 0.034), (0.098, 0.080, 0.064), rm, bevel=0.010)
-            # Greave calf + winged knee poleyn
-            bm_append_cyl(bm_iron, wpt(sx * 0.115, 0.01, 0.25), 0.072, 0.082, 0.35, rm, segs=8)
-            bm_append_sphere(bm_iron, wpt(sx * 0.115, 0.062, 0.43), (0.076, 0.068, 0.074), rm, u_segs=8, v_segs=5)
-            # Armored thigh cuisse
-            bm_append_cyl(bm_iron, wpt(sx * 0.115, 0.00, 0.57), 0.084, 0.092, 0.25, rm, segs=8)
+            bm_append_box(bm_armor, wpt(sx * 0.118, 0.052, 0.044), (0.112, 0.210, 0.088), rm, bevel=0.008)
+            bm_append_frustum(bm_armor, wpt(sx * 0.118, 0.152, 0.006), (0.098, 0.082), (0.068, 0.056), 0.064, rm)
+            bm_append_cyl(bm_armor, wpt(sx * 0.115, 0.010, 0.265), 0.066, 0.078, 0.38, rm, segs=8)
+            bm_append_frustum(bm_armor, wpt(sx * 0.115, 0.062, 0.410), (0.082, 0.064), (0.096, 0.072), 0.090, rm)
+            bm_append_cyl(bm_armor, wpt(sx * 0.115, 0.000, 0.600), 0.080, 0.092, 0.26, rm, segs=8)
 
-        # ---- C. Floor-Length Sculpted Draped Hooded Cloak & Tunic ----
-        # Sweeping regal forest-patina armored cloak fanning dramatically down to the pedestal!
+        # ---- C. Regal Floor-Length Weathered Verdigris-Forest Cloak & Tabard ----
         cloak_rings = [
-            (0.0, -0.09, 0.01, 0.32, 0.21, 0.0),
-            (0.0, -0.09, 0.30, 0.29, 0.19, 0.0),
-            (0.0, -0.08, 0.62, 0.27, 0.17, 0.0),
-            (0.0, -0.06, 0.90, 0.28, 0.17, 0.0),
-            (0.0, -0.04, 1.12, 0.30, 0.17, 0.0),
+            (0.0, -0.095, 0.01, 0.34, 0.21, 0.0),
+            (0.0, -0.092, 0.34, 0.31, 0.19, 0.0),
+            (0.0, -0.080, 0.68, 0.28, 0.17, 0.0),
+            (0.0, -0.058, 0.98, 0.29, 0.17, 0.0),
+            (0.0, -0.036, 1.20, 0.32, 0.17, 0.0),
         ]
-        bm_append_loft(bm_cloak, cloak_rings, rot_mat3=rm, offset=org, segs=12, fold_amp=0.12, fold_freq=6)
-        # Front green royal tunic tabard hanging between legs behind the greatsword
-        bm_append_frustum(bm_cloak, wpt(0.0, 0.070, 0.22), (0.18, 0.045), (0.21, 0.055), 0.45, rm)
-        # Green armored tunic waist & royal cape mantle draping over shoulders
-        bm_append_box(bm_cloak, wpt(0.0, 0.02, 0.72), (0.31, 0.22, 0.16), rm, bevel=0.014)
-        bm_append_frustum(bm_cloak, wpt(0.0, -0.02, 1.02), (0.48, 0.28), (0.30, 0.22), 0.16, rm, bevel=0.012)
+        bm_append_loft(bm_cloak, cloak_rings, rot_mat3=rm, offset=org, segs=12, fold_amp=0.14, fold_freq=6)
+        bm_append_frustum(bm_cloak, wpt(0.0, 0.068, 0.16), (0.18, 0.044), (0.21, 0.052), 0.56, rm)
+        bm_append_box(bm_cloak, wpt(0.0, 0.015, 0.75), (0.31, 0.22, 0.16), rm)
+        bm_append_frustum(bm_cloak, wpt(0.0, -0.018, 1.09), (0.49, 0.28), (0.30, 0.22), 0.15, rm)
 
-        # ---- D. Heroic Broad Iron Cuirass, Belt, Massive Layered Pauldrons & Cloak Clasps ----
-        # Broad commanding armored breastplate & backplate
-        bm_append_frustum(bm_iron, wpt(0.0, 0.020, 0.75), (0.30, 0.21), (0.44, 0.26), 0.36, rm, bevel=0.018)
-        # Sharp gothic vertical breastplate keel ridge
-        bm_append_frustum(bm_iron, wpt(0.0, 0.145, 0.77), (0.10, 0.045), (0.16, 0.062), 0.32, rm, bevel=0.008)
-        # Armored gorget throat guard
-        bm_append_cyl(bm_iron, wpt(0.0, 0.02, 1.13), 0.155, 0.122, 0.080, rm, segs=10)
-        # Heavy dark-iron waist belt + royal gold hexagonal Doom buckle + hip tassets!
-        bm_append_box(bm_dark_iron, wpt(0.0, 0.02, 0.71), (0.34, 0.24, 0.068), rm, bevel=0.008)
-        bm_append_cyl(bm_gold, wpt(0.0, 0.150, 0.71), 0.050, 0.050, 0.026, rm @ rot_deg(90, 0, 0), segs=6)
+        # ---- D. Gothic Plate Cuirass, Tassets, Broad Layered Pauldrons & Gauntlets ----
+        bm_append_frustum(bm_armor, wpt(0.0, 0.020, 0.79), (0.30, 0.20), (0.44, 0.25), 0.38, rm, bevel=0.014)
+        bm_append_frustum(bm_armor, wpt(0.0, 0.148, 0.81), (0.096, 0.044), (0.148, 0.058), 0.34, rm)
+        bm_append_cyl(bm_armor, wpt(0.0, 0.020, 1.19), 0.154, 0.122, 0.084, rm, segs=8)
+        bm_append_box(bm_iron, wpt(0.0, 0.020, 0.745), (0.34, 0.24, 0.066), rm)
+        bm_append_box(bm_bronze, wpt(0.0, 0.154, 0.745), (0.072, 0.024, 0.068), rm)
         for sx in (-1.0, 1.0):
-            bm_append_box(bm_iron, wpt(sx * 0.165, 0.035, 0.62), (0.11, 0.16, 0.16), rm @ rot_deg(0, sx * -10, 0), bevel=0.008)
-            # Signature twin circular gold Doom cloak clasps at collarbones
-            bm_append_cyl(bm_gold, wpt(sx * 0.145, 0.142, 1.075), 0.048, 0.044, 0.026, rm @ rot_deg(80, 0, sx * -18), segs=8)
-        bm_append_box(bm_gold, wpt(0.0, 0.146, 1.065), (0.22, 0.020, 0.024), rm)
+            bm_append_box(bm_armor, wpt(sx * 0.165, 0.036, 0.645), (0.118, 0.168, 0.180), rm @ rot_deg(0, sx * -10, 0))
+            bm_append_cyl(bm_bronze, wpt(sx * 0.144, 0.150, 1.125), 0.042, 0.038, 0.022, rm @ rot_deg(80, 0, sx * -18), segs=6)
+        bm_append_box(bm_bronze, wpt(0.0, 0.152, 1.116), (0.22, 0.018, 0.020), rm)
 
-        # Massive Layered Domed Iron Pauldrons + Articulated Arms Clasping Greatsword Pommel
         for sx in (-1.0, 1.0):
-            # Heroic oversized domed gothic pauldrons + upper flange + spaulder plates
-            bm_append_sphere(bm_iron, wpt(sx * 0.275, 0.00, 1.065), (0.138, 0.148, 0.112), rm @ rot_deg(0, sx * 18, 0), u_segs=8, v_segs=6)
-            bm_append_box(bm_gold, wpt(sx * 0.285, 0.00, 1.005), (0.142, 0.172, 0.022), rm @ rot_deg(0, sx * 14, 0))
-            bm_append_box(bm_iron, wpt(sx * 0.282, 0.00, 0.960), (0.130, 0.168, 0.080), rm @ rot_deg(0, sx * 12, 0), bevel=0.010)
-            # Upper arm angled slightly forward
-            bm_append_cyl(bm_iron, wpt(sx * 0.255, 0.052, 0.87), 0.068, 0.076, 0.23, rm @ rot_deg(-18, sx * -10, 0), segs=8)
-            # Elbow cop
-            bm_append_sphere(bm_iron, wpt(sx * 0.225, 0.105, 0.77), (0.068, 0.068, 0.068), rm, u_segs=8, v_segs=5)
-            # Forearm vambrace sweeping inward to clasp the greatsword pommel at (0, 0.235, 0.86)!
-            bm_append_cyl(bm_iron, wpt(sx * 0.138, 0.180, 0.815), 0.056, 0.064, 0.23, rm @ rot_deg(74, 0, sx * 52), segs=8)
-            # Clenched armored iron gauntlet resting atop sword hilt/pommel
-            bm_append_box(bm_iron, wpt(sx * 0.042, 0.235, 0.865 + (0.024 if sx > 0 else -0.024)), (0.086, 0.095, 0.072), rm, bevel=0.010)
+            # Sculpted multi-tier gothic pauldrons catching bright rim highlights!
+            bm_append_frustum(bm_armor, wpt(sx * 0.272, 0.00, 1.055), (0.180, 0.210), (0.138, 0.158), 0.132, rm @ rot_deg(0, sx * 16, 0), bevel=0.012)
+            bm_append_box(bm_bronze, wpt(sx * 0.288, 0.00, 1.042), (0.168, 0.198, 0.020), rm @ rot_deg(0, sx * 14, 0))
+            bm_append_frustum(bm_armor, wpt(sx * 0.282, 0.00, 0.955), (0.148, 0.178), (0.170, 0.196), 0.090, rm @ rot_deg(0, sx * 12, 0))
+            bm_append_cyl(bm_armor, wpt(sx * 0.252, 0.052, 0.910), 0.066, 0.074, 0.23, rm @ rot_deg(-18, sx * -10, 0), segs=8)
+            bm_append_box(bm_armor, wpt(sx * 0.222, 0.106, 0.805), (0.098, 0.102, 0.096), rm @ rot_deg(0, sx * 12, 0))
+            bm_append_cyl(bm_armor, wpt(sx * 0.138, 0.182, 0.855), 0.056, 0.064, 0.23, rm @ rot_deg(74, 0, sx * 52), segs=8)
+            bm_append_box(bm_armor, wpt(sx * 0.038, 0.240, 0.912 + (0.026 if sx > 0 else -0.026)), (0.086, 0.094, 0.070), rm)
 
-        # ---- E. Sweeping Pointed Gothic Hood, Gleaming Angular Doom Faceplate & Spiked Sovereign Crown ----
-        # Sculpted tapering pointed gothic hood hugging cleanly over the brow & sweeping back!
+        # ---- E. Deep Pointed Gothic Hood, Angular Doom Faceplate & Jagged 7-Spike Crown ----
         hood_rings = [
-            (0.0,  0.00, 1.14, 0.172, 0.168, 0.0),
-            (0.0, -0.02, 1.23, 0.148, 0.162, 0.0),
-            (0.0, -0.03, 1.31, 0.134, 0.152, 0.0),
-            (0.0, -0.06, 1.37, 0.095, 0.115, -14.0),
-            (0.0, -0.11, 1.40, 0.035, 0.045, -24.0),
+            (0.0,  0.00, 1.20, 0.176, 0.172, 0.0),
+            (0.0, -0.02, 1.29, 0.152, 0.166, 0.0),
+            (0.0, -0.03, 1.37, 0.138, 0.156, 0.0),
+            (0.0, -0.06, 1.43, 0.096, 0.116, -14.0),
+            (0.0, -0.11, 1.47, 0.032, 0.042, -26.0),
         ]
         bm_append_loft(bm_cloak, hood_rings, rot_mat3=rm, offset=org, segs=10, fold_amp=0.06, fold_freq=4)
-        # Forward pointed gothic hood brow framing the top of the iron mask
-        bm_append_frustum(bm_cloak, wpt(0.0, 0.060, 1.30), (0.20, 0.12), (0.12, 0.08), 0.065, rm @ rot_deg(-10, 0, 0), bevel=0.008)
-        # Dark recessed shadow cavity behind the faceplate
-        bm_append_sphere(bm_dark_iron, wpt(0.0, 0.048, 1.258), (0.096, 0.095, 0.108), rm, u_segs=8, v_segs=6)
-        # Gleaming Burnished-Steel Angular Doom Iron Faceplate (projecting sharply forward to catch key light!)
-        bm_append_frustum(bm_iron, wpt(0.0, 0.108, 1.175), (0.094, 0.070), (0.126, 0.082), 0.162, rm, bevel=0.010)
-        # Sharp scowling angled steel brow ridge
-        bm_append_box(bm_iron, wpt(0.0, 0.146, 1.305), (0.134, 0.056, 0.034), rm @ rot_deg(-12, 0, 0), bevel=0.005)
-        # Twin recessed dark menacing eye slits
+        bm_append_frustum(bm_cloak, wpt(0.0, 0.062, 1.36), (0.208, 0.126), (0.124, 0.082), 0.070, rm @ rot_deg(-12, 0, 0))
+        bm_append_sphere(bm_iron, wpt(0.0, 0.048, 1.318), (0.098, 0.098, 0.110), rm, u_segs=8, v_segs=5)
+        bm_append_frustum(bm_blade, wpt(0.0, 0.108, 1.235), (0.094, 0.072), (0.126, 0.084), 0.166, rm)
+        bm_append_box(bm_blade, wpt(0.0, 0.148, 1.365), (0.134, 0.054, 0.032), rm @ rot_deg(-12, 0, 0))
         for sx in (-1.0, 1.0):
-            bm_append_box(bm_dark_iron, wpt(sx * 0.035, 0.164, 1.278), (0.038, 0.018, 0.015), rm @ rot_deg(0, 0, sx * -12))
-        # Iconic riveted vertical Doom mouth-grille plate
-        bm_append_box(bm_dark_iron, wpt(0.0, 0.160, 1.216), (0.068, 0.018, 0.044), rm)
+            bm_append_box(bm_iron, wpt(sx * 0.036, 0.166, 1.336), (0.038, 0.020, 0.016), rm @ rot_deg(0, 0, sx * -12))
+        bm_append_box(bm_iron, wpt(0.0, 0.164, 1.274), (0.068, 0.020, 0.046), rm)
         for vx in (-0.020, 0.0, +0.020):
-            bm_append_box(bm_iron, wpt(vx, 0.166, 1.216), (0.010, 0.014, 0.040), rm)
+            bm_append_box(bm_blade, wpt(vx, 0.178, 1.274), (0.011, 0.014, 0.042), rm)
 
-        # Bold Gothic Spiked Sovereign Crown seated tight over the brow & hood crest (matching concept art!)
-        bm_append_cyl(bm_iron, wpt(0.0, 0.012, 1.358), 0.124, 0.138, 0.046, rm, segs=10)
-        bm_append_cyl(bm_gold, wpt(0.0, 0.012, 1.338), 0.130, 0.130, 0.016, rm, segs=10)
-        for sp_i in range(6):
-            ang = sp_i * math.pi / 3.0 + math.pi / 6.0
-            sx_c = math.cos(ang) * 0.126
-            sy_c = 0.012 + math.sin(ang) * 0.126
-            # Taller front royal spire & flaring crown spikes
-            sp_h = 0.150 if (sp_i in (1, 2)) else 0.108
-            tilt_out = Matrix.Rotation(ang, 3, 'Z') @ rot_deg(0, 18, 0)
-            bm_append_cyl(bm_iron, wpt(sx_c * 1.05, sy_c + math.sin(ang) * 0.012, 1.376 + sp_h * 0.45), 0.025, 0.004, sp_h, rm @ tilt_out, segs=4)
+        # Jagged 7-Spike Royal Iron Crown seated regally atop the hood!
+        bm_append_cyl(bm_blade,  wpt(0.0, 0.012, 1.422), 0.126, 0.142, 0.050, rm, segs=10)
+        bm_append_cyl(bm_bronze, wpt(0.0, 0.012, 1.398), 0.134, 0.134, 0.018, rm, segs=10)
+        for sp_i in range(7):
+            ang = sp_i * (2.0 * math.pi / 7.0) + math.pi * 0.5
+            sx_c = math.cos(ang) * 0.130
+            sy_c = 0.012 + math.sin(ang) * 0.130
+            sp_h = 0.175 if sp_i == 0 else (0.140 if sp_i in (1, 6) else 0.112)
+            tilt_out = Matrix.Rotation(ang, 3, 'Z') @ rot_deg(0, 16, 0)
+            bm_append_cyl(
+                bm_blade,
+                wpt(sx_c * 1.04, sy_c + math.sin(ang) * 0.010, 1.444 + sp_h * 0.44),
+                0.024, 0.004, sp_h, rm @ tilt_out, segs=4,
+            )
 
-        # ---- F. Massive Vertical Greatsword Planted Point-Down in Front of the Boots ----
-        sw_y = 0.235
-        # Broad gleaming fullered greatsword blade (z = 0.00 .. 0.74)
-        bm_append_frustum(bm_iron, wpt(0.0, sw_y, 0.00), (0.024, 0.018), (0.102, 0.036), 0.74, rm)
-        # Central dark fuller groove along blade
-        bm_append_box(bm_dark_iron, wpt(0.0, sw_y + 0.018, 0.43), (0.024, 0.012, 0.48), rm)
-        # Wide Ornate Gothic Crossguard with upturned royal gold quillons
-        bm_append_box(bm_gold, wpt(0.0, sw_y, 0.748), (0.345, 0.052, 0.044), rm, bevel=0.006)
+        # ---- F. Gleaming Massive Vertical Two-Handed Broadsword Planted Point-Down ----
+        sw_y = 0.240
+        bm_append_frustum(bm_blade, wpt(0.0, sw_y, 0.00), (0.024, 0.018), (0.104, 0.036), 0.79, rm)
+        bm_append_box(bm_iron, wpt(0.0, sw_y + 0.024, 0.46), (0.024, 0.014, 0.52), rm)
+        bm_append_box(bm_bronze, wpt(0.0, sw_y, 0.794), (0.355, 0.052, 0.046), rm)
         for sx in (-1.0, 1.0):
-            bm_append_box(bm_gold, wpt(sx * 0.170, sw_y, 0.774), (0.038, 0.050, 0.064), rm @ rot_deg(0, sx * -24, 0), bevel=0.005)
-        # Leather-wrapped grip + heavy faceted royal gold pommel cradled beneath clasped gauntlets
-        bm_append_cyl(bm_dark_iron, wpt(0.0, sw_y, 0.850), 0.026, 0.026, 0.180, rm, segs=8)
-        bm_append_sphere(bm_gold, wpt(0.0, sw_y, 0.955), (0.050, 0.050, 0.046), rm, u_segs=8, v_segs=5)
+            bm_append_box(bm_bronze, wpt(sx * 0.174, sw_y, 0.822), (0.038, 0.050, 0.066), rm @ rot_deg(0, sx * -22, 0))
+        bm_append_cyl(bm_iron, wpt(0.0, sw_y, 0.900), 0.026, 0.026, 0.190, rm, segs=6)
+        bm_append_sphere(bm_bronze, wpt(0.0, sw_y, 1.008), (0.050, 0.050, 0.048), rm, u_segs=7, v_segs=4)
 
-    objs.append(bm_to_obj(bm_st_lt,     "Statues_PedestalLight", mats["stone_light"]))
-    objs.append(bm_to_obj(bm_st_mid,    "Statues_PedestalMid",   mats["stone_mid"]))
-    objs.append(bm_to_obj(bm_st_dk,     "Statues_PedestalDark",  mats["stone_dark"]))
-    objs.append(bm_to_obj(bm_moss,      "Statues_PedestalMoss",  mats["stone_moss"]))
-    objs.append(bm_to_obj(bm_iron,      "Statues_DoomIron",      mats["doom_iron"], smooth=True))
-    objs.append(bm_to_obj(bm_cloak,     "Statues_DoomCloak",     mats["doom_cloak"], smooth=True))
-    objs.append(bm_to_obj(bm_dark_iron, "Statues_DarkIron",      mats["wrought_iron"]))
-    objs.append(bm_to_obj(bm_gold,      "Statues_RoyalGold",     mats["royal_gold"]))
+    objs.append(bm_to_pbr_obj(bm_st_trim, "Statues_PedestalTrim", mats["gothic_stone"], scale=1.4, ground_z=z0, tint_srgb=STONE_TRIM_TINT, ao_dark=0.18, top_lift=0.16))
+    objs.append(bm_to_pbr_obj(bm_st_wall, "Statues_PedestalBody", mats["gothic_stone"], scale=1.5, ground_z=z0, tint_srgb=STONE_WALL_TINT, ao_dark=0.30, top_lift=0.08))
+    objs.append(bm_to_pbr_obj(bm_st_dark, "Statues_PedestalDark", mats["gothic_stone"], scale=1.5, ground_z=z0, tint_srgb=STONE_DARK_TINT, ao_dark=0.40, top_lift=0.05))
+    objs.append(bm_to_pbr_obj(bm_st_moss, "Statues_PedestalMoss", mats["gothic_stone"], scale=1.5, ground_z=z0, tint_srgb=STONE_MOSS_TINT, ao_dark=0.28, top_lift=0.08))
+    objs.append(bm_to_vcol_obj(bm_armor,  "Statues_BronzeArmor",  mats["bronze_armor"], "#687670", ground_z=z0 + 0.44, ao_range=0.42, ao_dark=0.28, top_lift=0.18, smooth=True))
+    objs.append(bm_to_vcol_obj(bm_blade,  "Statues_SwordSteel",   mats["sword_steel"],  "#829096", ground_z=z0 + 0.44, ao_range=0.35, ao_dark=0.22, top_lift=0.18, smooth=False))
+    objs.append(bm_to_vcol_obj(bm_cloak,  "Statues_HoodedCloak",  mats["doom_cloak"],   "#335742", ground_z=z0 + 0.44, ao_range=0.48, ao_dark=0.32, top_lift=0.14, smooth=True))
+    objs.append(bm_to_vcol_obj(bm_iron,   "Statues_WroughtIron",  mats["wrought_iron"], "#2a3038", ground_z=z0 + 0.44, ao_range=0.32, ao_dark=0.28, top_lift=0.10, smooth=False))
+    objs.append(bm_to_vcol_obj(bm_bronze, "Statues_BronzeTrim",   mats["bronze_trim"],  "#8c7a52", ground_z=z0 + 0.44, ao_range=0.32, ao_dark=0.24, top_lift=0.16, smooth=False))
     return objs
 
 
 def build_emerald_cauldron_braziers(mats):
     """
-    2 Tall Gothic Stone-and-Iron Cauldron Braziers at (3,6) & (8,6) blazing
-    with vivid multi-tongue emerald arcane fire (strictly <= 0.46m half-extent!):
-      - Carved gothic square stone pedestal with recessed lancet arch panels
-        and glowing emerald rune inlay
-      - Flared riveted wrought-iron cauldron bowl ringed with 6 gothic iron
-        crown-fin prongs
-      - Multi-tongue sculpted emerald flame core + outer emerald flame licks +
-        translucent glowing emerald magic flame shroud!
+    2 Monumental Gothic Stone-and-Iron Cauldron Braziers on (3,6) & (8,6) with
+    tall, graceful, multi-layered swirling PURE VIVID EMERALD GREEN fire!
     """
     objs = []
     z0 = elev_z(0)
 
-    bm_st_lt = bmesh.new()
-    bm_st_mid = bmesh.new()
-    bm_st_dk = bmesh.new()
-    bm_moss = bmesh.new()
-    bm_iron = bmesh.new()
-    bm_rune = bmesh.new()
-    bm_core = bmesh.new()
-    bm_flame = bmesh.new()
-    bm_halo = bmesh.new()
+    bm_st_trim = bmesh.new()
+    bm_st_wall = bmesh.new()
+    bm_st_dark = bmesh.new()
+    bm_st_moss = bmesh.new()
+    bm_iron    = bmesh.new()
+    bm_rune    = bmesh.new()
+    bm_outer   = bmesh.new()
+    bm_core    = bmesh.new()
 
     for idx, (gx, gy) in enumerate(BRAZIER_TILES):
         bx, by = tile_xy(gx, gy, W, H)
 
-        # ---- A. Carved Gothic Square Stone Pedestal (z0 .. z0+0.72) ----
-        bm_append_box(bm_st_mid, (bx, by, z0 + 0.044), (0.76, 0.76, 0.088), bevel=0.010)
-        bm_append_frustum(bm_moss, (bx, by, z0 + 0.084), (0.68, 0.68), (0.56, 0.56), 0.075)
-        bm_append_box(bm_st_mid, (bx, by, z0 + 0.370), (0.48, 0.48, 0.425))
+        # ---- A. Carved Gothic Square Stone Pedestal (z0 .. z0+0.71) ----
+        bm_append_box(bm_st_wall, (bx, by, z0 + 0.044), (0.76, 0.76, 0.088), bevel=0.008)
+        bm_append_frustum(bm_st_moss, (bx, by, z0 + 0.084), (0.68, 0.68), (0.56, 0.56), 0.075)
+        bm_append_box(bm_st_wall, (bx, by, z0 + 0.368), (0.48, 0.48, 0.422))
 
-        # Corner colonnette pilasters + 4 recessed gothic arch panels + glowing rune glyphs
         for sx in (-1.0, 1.0):
             for sy in (-1.0, 1.0):
-                bm_append_cyl(bm_st_lt, (bx + sx * 0.232, by + sy * 0.232, z0 + 0.370), 0.036, 0.034, 0.425, segs=8)
-        for fax, fdx, fdy in (("+Y", 0.0, 0.242), ("-Y", 0.0, -0.242), ("+X", 0.242, 0.0), ("-X", -0.242, 0.0)):
-            sx_p = 0.32 if fax in ("+Y", "-Y") else 0.016
-            sy_p = 0.016 if fax in ("+Y", "-Y") else 0.32
-            bm_append_box(bm_st_dk, (bx + fdx, by + fdy, z0 + 0.365), (sx_p, sy_p, 0.310))
-            bm_append_gothic_arch_rib(bm_st_lt, (bx + fdx * 1.04, by + fdy * 1.04, z0 + 0.215), 0.28, 0.30, 0.022, 0.024, facing_axis=fax)
-            # Subtle glowing emerald arcane rune diamond centered inside each recessed arch
-            rx_s = 0.068 if fax in ("+Y", "-Y") else 0.012
-            ry_s = 0.012 if fax in ("+Y", "-Y") else 0.068
-            bm_append_box(bm_rune, (bx + fdx * 1.05, by + fdy * 1.05, z0 + 0.355), (rx_s, ry_s, 0.088))
+                bm_append_cyl(bm_st_trim, (bx + sx * 0.236, by + sy * 0.236, z0 + 0.368), 0.036, 0.034, 0.422, segs=6)
+        for fax, fdx, fdy in (("+Y", 0.0, 0.248), ("-Y", 0.0, -0.248), ("+X", 0.248, 0.0), ("-X", -0.248, 0.0)):
+            sx_p = 0.32 if fax in ("+Y", "-Y") else 0.018
+            sy_p = 0.018 if fax in ("+Y", "-Y") else 0.32
+            bm_append_box(bm_st_dark, (bx + fdx, by + fdy, z0 + 0.362), (sx_p, sy_p, 0.310))
+            bm_append_gothic_arch_rib(bm_st_trim, (bx + fdx * 1.10, by + fdy * 1.10, z0 + 0.212), 0.28, 0.30, 0.024, 0.024, facing_axis=fax, n_arc=2)
+            rx_s = 0.068 if fax in ("+Y", "-Y") else 0.014
+            ry_s = 0.014 if fax in ("+Y", "-Y") else 0.068
+            bm_append_box(bm_rune, (bx + fdx * 1.10, by + fdy * 1.10, z0 + 0.352), (rx_s, ry_s, 0.088))
 
-        # Flared gothic capital cornice
-        bm_append_frustum(bm_moss, (bx, by, z0 + 0.578), (0.50, 0.50), (0.64, 0.64), 0.068)
-        bm_append_box(bm_st_lt, (bx, by, z0 + 0.678), (0.68, 0.68, 0.066), bevel=0.010)
+        bm_append_frustum(bm_st_moss, (bx, by, z0 + 0.576), (0.50, 0.50), (0.64, 0.64), 0.068)
+        bm_append_box(bm_st_trim, (bx, by, z0 + 0.676), (0.68, 0.68, 0.066), bevel=0.008)
 
-        # ---- B. Riveted Wrought-Iron Gothic Cauldron Bowl (z0+0.71 .. z0+1.12) ----
-        z_bowl = z0 + 0.710
-        # Iron pedestal foot collar
-        bm_append_cyl(bm_iron, (bx, by, z_bowl + 0.035), 0.25, 0.20, 0.075, segs=12)
-        # Main flared cauldron basin
-        bm_append_cyl(bm_iron, (bx, by, z_bowl + 0.172), 0.19, 0.385, 0.225, segs=12)
-        # Heavy riveted upper rim hoop
-        bm_append_cyl(bm_iron, (bx, by, z_bowl + 0.295), 0.402, 0.415, 0.050, segs=12)
-        # 6 Sculpted Gothic Iron Claw/Fin Ribs curving up outside the cauldron into bold crown spikes!
-        for fi in range(6):
-            ang = fi * math.pi / 3.0 + (math.pi / 6.0 if idx == 1 else 0.0)
+        # ---- B. Clawed Forged Wrought-Iron Gothic Cauldron Bowl ----
+        z_bowl = z0 + 0.705
+        bm_append_cyl(bm_iron, (bx, by, z_bowl + 0.038), 0.255, 0.195, 0.076, segs=10)
+        bm_append_cyl(bm_iron, (bx, by, z_bowl + 0.174), 0.188, 0.382, 0.224, segs=10)
+        bm_append_cyl(bm_iron, (bx, by, z_bowl + 0.296), 0.402, 0.416, 0.052, segs=10)
+        for fi in range(8):
+            ang = fi * math.pi / 4.0 + (math.pi / 8.0 if idx == 1 else 0.0)
             rm_f = Matrix.Rotation(ang, 3, 'Z')
-            rib_pos = Vector((bx, by, z_bowl + 0.188)) + rm_f @ Vector((0.315, 0.0, 0.0))
-            bm_append_box(bm_iron, rib_pos, (0.048, 0.052, 0.27), rm_f @ rot_deg(0, -34, 0), bevel=0.005)
-            pr_pos = Vector((bx, by, z_bowl + 0.365)) + rm_f @ Vector((0.398, 0.0, 0.0))
-            bm_append_frustum(bm_iron, pr_pos - Vector((0, 0, 0.055)), (0.052, 0.052), (0.012, 0.014), 0.165, rm_f @ rot_deg(0, 12, 0))
+            rib_pos = Vector((bx, by, z_bowl + 0.190)) + rm_f @ Vector((0.312, 0.0, 0.0))
+            bm_append_box(bm_iron, rib_pos, (0.044, 0.044, 0.275), rm_f @ rot_deg(0, -34, 0))
+            pr_pos = Vector((bx, by, z_bowl + 0.368)) + rm_f @ Vector((0.398, 0.0, 0.0))
+            bm_append_frustum(
+                bm_iron,
+                pr_pos - Vector((0.0, 0.0, 0.055)),
+                (0.048, 0.048),
+                (0.010, 0.012),
+                0.175,
+                rm_f @ rot_deg(0, 12, 0),
+            )
 
-        # Glowing emerald arcane ember coal bed inside the bowl
-        bm_append_sphere(bm_core, (bx, by, z_bowl + 0.285), (0.290, 0.290, 0.075), u_segs=10, v_segs=5)
+        # Emerald ember bed inside the cauldron
+        bm_append_sphere(bm_outer, (bx, by, z_bowl + 0.276), (0.285, 0.285, 0.072), u_segs=8, v_segs=4)
 
-        # ---- C. Wild Multi-Tongue Sculpted Vivid Emerald Arcane Fire (z0+0.98 .. z0+1.68) ----
-        # NO bulbous outer teardrop dome hiding the tongues — crisp separate licking fire spires!
-        zf = z_bowl + 0.275
-        spin = 0.45 if idx == 0 else -0.45
+        # ---- C. Tall, Graceful Swirling Gothic Vivid-Emerald Fire Spire (z0+0.98 .. z0+1.82) ----
+        zf = z_bowl + 0.270
+        spin = 0.42 if idx == 0 else -0.42
         org_f = Vector((bx, by, zf))
 
-        # 1. Blazing white-hot mint-emerald twisted heart spire + 3 inner leaping core licks
-        bm_append_flame_tongue(bm_core, [
-            (0.00, 0.00, 0.00, 0.135),
-            (0.025, -0.02, 0.14, 0.095),
-            (-0.030, 0.025, 0.29, 0.052),
-            (0.015, 0.010, 0.44, 0.008),
-        ], segs=5, rot_mat3=Matrix.Rotation(spin, 3, 'Z'), offset=org_f)
-        for ci in range(3):
-            ca = ci * 2.0 * math.pi / 3.0 + spin + 0.3
-            bm_append_flame_tongue(bm_core, [
-                (math.cos(ca) * 0.10, math.sin(ca) * 0.10, 0.00, 0.075),
-                (math.cos(ca + 0.25) * 0.08, math.sin(ca + 0.25) * 0.08, 0.16, 0.045),
-                (math.cos(ca + 0.45) * 0.03, math.sin(ca + 0.45) * 0.03, 0.30, 0.007),
-            ], segs=5, offset=org_f)
-
-        # 2. Central tall twisting pure-emerald flame spire leaping high above the cauldron!
-        bm_append_flame_tongue(bm_flame, [
-            (0.00, 0.00, 0.02, 0.165),
-            (0.045, 0.030, 0.20, 0.115),
-            (-0.055, 0.040, 0.40, 0.065),
-            (0.030, -0.025, 0.56, 0.026),
-            (-0.010, 0.010, 0.68, 0.006),
-        ], segs=5, rot_mat3=Matrix.Rotation(spin, 3, 'Z'), offset=org_f)
-
-        # 3. 6 Wild curling outer emerald flame tongues licking up & outward with clear negative space!
+        # 1. Outer Ring of 6 Sleek Swirling Deep-Emerald Flame Petals curling inward & upward (1.35)
         for ti in range(6):
             ta = ti * math.pi / 3.0 + spin
-            ca, sa = math.cos(ta), math.sin(ta)
-            ca2, sa2 = math.cos(ta + 0.42), math.sin(ta + 0.42)
-            ca3, sa3 = math.cos(ta + 0.72), math.sin(ta + 0.72)
-            th = 0.50 if (ti % 2 == 0) else 0.36
-            bm_append_flame_tongue(bm_flame, [
-                (ca * 0.18, sa * 0.18, 0.00, 0.090),
-                (ca * 0.26, sa * 0.26, th * 0.34, 0.068),
-                (ca2 * 0.20, sa2 * 0.20, th * 0.70, 0.034),
-                (ca3 * 0.11, sa3 * 0.11, th, 0.006),
-            ], segs=5, offset=org_f)
+            swirl = 1.0 if idx == 0 else -1.0
+            ca0, sa0 = math.cos(ta), math.sin(ta)
+            ca1, sa1 = math.cos(ta + swirl * 0.28), math.sin(ta + swirl * 0.28)
+            ca2, sa2 = math.cos(ta + swirl * 0.65), math.sin(ta + swirl * 0.65)
+            ca3, sa3 = math.cos(ta + swirl * 0.95), math.sin(ta + swirl * 0.95)
+            th = 0.62 if (ti % 2 == 0) else 0.46
+            bm_append_flame_tongue(bm_outer, [
+                (ca0 * 0.15, sa0 * 0.15, 0.00, 0.088),
+                (ca1 * 0.21, sa1 * 0.21, th * 0.32, 0.068),
+                (ca2 * 0.14, sa2 * 0.14, th * 0.68, 0.034),
+                (ca3 * 0.05, sa3 * 0.05, th, 0.006),
+            ], segs=5, offset=org_f, flat_ratio=0.72)
 
-        # 4. Subtle low translucent magical glow wisps flaring gently from the cauldron rim (never hiding tips!)
-        for hi in range(3):
-            ha = hi * 2.0 * math.pi / 3.0 - spin
-            bm_append_flame_tongue(bm_halo, [
-                (math.cos(ha) * 0.16, math.sin(ha) * 0.16, 0.02, 0.14),
-                (math.cos(ha + 0.3) * 0.14, math.sin(ha + 0.3) * 0.14, 0.22, 0.085),
-                (math.cos(ha + 0.5) * 0.06, math.sin(ha + 0.5) * 0.06, 0.42, 0.010),
-            ], segs=5, offset=org_f)
+        # 2. Towering Sinuous Outer Emerald Main Spire rising gracefully to +0.82m above rim!
+        bm_append_flame_tongue(bm_outer, [
+            (0.00, 0.00, 0.02, 0.165),
+            (0.045, 0.028, 0.24, 0.118),
+            (-0.048, 0.036, 0.48, 0.064),
+            (0.024, -0.020, 0.68, 0.026),
+            (-0.006, 0.010, 0.82, 0.006),
+        ], segs=5, rot_mat3=Matrix.Rotation(spin, 3, 'Z'), offset=org_f, flat_ratio=0.80)
 
-    objs.append(bm_to_obj(bm_st_lt,  "Braziers_StoneLight",   mats["stone_light"]))
-    objs.append(bm_to_obj(bm_st_mid, "Braziers_StoneMid",     mats["stone_mid"]))
-    objs.append(bm_to_obj(bm_st_dk,  "Braziers_StoneDark",    mats["stone_dark"]))
-    objs.append(bm_to_obj(bm_moss,   "Braziers_StoneMoss",    mats["stone_moss"]))
-    objs.append(bm_to_obj(bm_iron,   "Braziers_IronBowl",     mats["wrought_iron"]))
-    objs.append(bm_to_obj(bm_rune,   "Braziers_PedestalRune", mats["emerald_rune"]))
-    objs.append(bm_to_obj(bm_core,   "Braziers_FlameCore",    mats["emerald_core"], smooth=True))
-    objs.append(bm_to_obj(bm_flame,  "Braziers_FlameEmerald", mats["emerald_flame"], smooth=True))
-    objs.append(bm_to_obj(bm_halo,   "Braziers_FlameHalo",    mats["emerald_halo"], smooth=True))
+        # 3. Inner Vivid Spring-Emerald Fire Core Spire + 3 Inner Leaping Tongues (1.65)
+        bm_append_flame_tongue(bm_core, [
+            (0.00, 0.00, 0.01, 0.118),
+            (-0.028, 0.022, 0.20, 0.082),
+            (0.030, -0.020, 0.40, 0.042),
+            (-0.010, 0.008, 0.58, 0.006),
+        ], segs=5, rot_mat3=Matrix.Rotation(spin, 3, 'Z'), offset=org_f, flat_ratio=0.78)
+        for ci in range(3):
+            ca = ci * 2.0 * math.pi / 3.0 + spin + 0.4
+            bm_append_flame_tongue(bm_core, [
+                (math.cos(ca) * 0.095, math.sin(ca) * 0.095, 0.01, 0.068),
+                (math.cos(ca + 0.30) * 0.075, math.sin(ca + 0.30) * 0.075, 0.21, 0.040),
+                (math.cos(ca + 0.58) * 0.025, math.sin(ca + 0.58) * 0.025, 0.39, 0.006),
+            ], segs=4, offset=org_f, flat_ratio=0.74)
+
+        # 4. 3 Floating Sculpted Emerald Ember Sparks above the flames!
+        for sp_i, (sx_e, sy_e, sz_e, sr_e) in enumerate([
+            (0.10, -0.07, 0.70, 0.019),
+            (-0.11, 0.08, 0.62, 0.017),
+            (0.03, 0.09, 0.85, 0.015),
+        ]):
+            bm_append_sphere(
+                bm_core if sp_i == 2 else bm_outer,
+                org_f + Matrix.Rotation(spin, 3, 'Z') @ Vector((sx_e, sy_e, sz_e)),
+                (sr_e, sr_e, sr_e * 1.75),
+                u_segs=5, v_segs=3,
+            )
+
+    objs.append(bm_to_pbr_obj(bm_st_trim, "Braziers_PedestalTrim", mats["gothic_stone"], scale=1.4, ground_z=z0, tint_srgb=STONE_TRIM_TINT, ao_dark=0.18, top_lift=0.16))
+    objs.append(bm_to_pbr_obj(bm_st_wall, "Braziers_PedestalBody", mats["gothic_stone"], scale=1.5, ground_z=z0, tint_srgb=STONE_WALL_TINT, ao_dark=0.30, top_lift=0.08))
+    objs.append(bm_to_pbr_obj(bm_st_dark, "Braziers_PedestalDark", mats["gothic_stone"], scale=1.5, ground_z=z0, tint_srgb=STONE_DARK_TINT, ao_dark=0.40, top_lift=0.05))
+    objs.append(bm_to_pbr_obj(bm_st_moss, "Braziers_PedestalMoss", mats["gothic_stone"], scale=1.5, ground_z=z0, tint_srgb=STONE_MOSS_TINT, ao_dark=0.28, top_lift=0.08))
+    objs.append(bm_to_vcol_obj(bm_iron,   "Braziers_IronBowl",     mats["wrought_iron"], "#343c46", ground_z=z0 + 0.70, ao_range=0.34, ao_dark=0.28, top_lift=0.14, smooth=False))
+    objs.append(bm_to_emissive_obj(bm_rune,  "Braziers_PedestalRune", mats["emerald_rune"], smooth=False))
+    objs.append(bm_to_emissive_obj(bm_outer, "Braziers_FlameOuter",   mats["emerald_outer"], smooth=True))
+    objs.append(bm_to_emissive_obj(bm_core,  "Braziers_FlameCore",    mats["emerald_core"], smooth=True))
     return objs
 
 
 # ---------------------------------------------------------------------------
-# 5. Outer Carved Gothic Blind-Arcade Plinth, Stepped Ruined Castle Walls,
-#    Side Doorway Alcoves, Draped Latverian Banners & Amber/Emerald Sconces
+# 5. Outer Carved Gothic Blind-Arcade Plinth, Stepped Crumbling Castle Walls,
+#    Gothic Balcony Doorway Portals, Pleated Latverian Banners & Sconces
 # ---------------------------------------------------------------------------
 
 def build_castle_rim_walls_and_decor(mats):
-    """
-    Constructs the museum-grade Castle Doom outer perimeter strictly outside the
-    playable 12x10 grid (|bx| > 6.06 or |by| > 5.06):
-      - Dark recessed floor under-tray & mortar curb at z = SLAB_BOT_Z .. -0.032
-      - Carved Gothic Pointed-Arch Blind-Arcade Stone Plinth (44 lancet bays!)
-        wrapping ALL 4 sides from z = -0.380 .. +0.065
-      - Stepped Ruined Crenellated Castle Walls along West, North (with dramatic
-        open North-center breach!), and East rims peaking at NW/NE bastions ~1.24m
-      - Low carved stone parapet on the South front edge (strictly z <= 0.138m!)
-        with 2 front Latverian banners draped down the outer South gothic plinth
-      - Twin Carved Gothic Pointed-Arch Doorway Alcoves on West & East walls
-        directly behind the flanking balconies
-      - 6 Draped Forest-Green-and-Gold Royal Latverian Banners with sculpted 3D
-        golden winged crests + 6 warm amber torch sconces + 4 emerald wall sconces!
-    """
     objs = []
     hw = W * 0.5  # 6.0
     hh = H * 0.5  # 5.0
 
-    bm_wall_tex = bmesh.new()   # Textured PBR ashlar castle walls (box UVs!)
-    bm_st_lt = bmesh.new()      # Carved gothic arch ribs, coping caps, merlon tops
-    bm_st_mid = bmesh.new()     # Plinth base, bastions, buttresses
-    bm_st_dk = bmesh.new()      # Recessed arcade panels, dark gothic door alcoves, under-tray
-    bm_moss = bmesh.new()       # Weathered moss accents on walls & doorway arches
-    bm_iron = bmesh.new()       # Door iron studs/hinges, banner rods, sconce brackets
-    bm_green = bmesh.new()      # Royal forest-green velvet banners
-    bm_gold = bmesh.new()       # Banner gold border trims, finials & 3D winged crests!
+    bm_wall    = bmesh.new()
+    bm_trim    = bmesh.new()
+    bm_dark    = bmesh.new()
+    bm_moss    = bmesh.new()
+    bm_door_wd = bmesh.new()
+    bm_iron    = bmesh.new()
+    bm_green   = bmesh.new()
+    bm_gold    = bmesh.new()
+    bm_em_out  = bmesh.new()
     bm_em_core = bmesh.new()
-    bm_em_flm = bmesh.new()
+    bm_am_out  = bmesh.new()
     bm_am_core = bmesh.new()
-    bm_am_flm = bmesh.new()
 
-    # ---- A. Solid Recessed Under-Tray & Perimeter Mortar Base (z = -0.380 .. -0.032) ----
-    # Covers underneath the entire board & outer plinth with zero gaps and zero Z-fighting!
-    bm_append_box(bm_st_dk, (0.0, 0.0, (SLAB_BOT_Z - 0.032) * 0.5), (W + 1.24, H + 1.24, (-0.032) - SLAB_BOT_Z))
+    # ---- A. Solid Recessed Under-Tray (z = -0.380 .. -0.042) ----
+    bm_append_box(bm_dark, (0.0, 0.0, (SLAB_BOT_Z - 0.042) * 0.5), (W + 1.12, H + 1.12, (-0.042) - SLAB_BOT_Z))
 
-    # ---- B. Carved Gothic Blind-Arcade Stone Plinth (ALL 4 outer sides, z = -0.380 .. +0.065) ----
-    # Outer plinth face at |bx| = 6.62, |by| = 5.62; inner wall face at |bx| = 6.16, |by| = 5.16
-    # Base projecting foot molding (z = -0.380 .. -0.312)
-    bm_append_box(bm_st_mid, (0.0, -(hh + 0.38), -0.346), (W + 1.42, 0.64, 0.068), bevel=0.012)
-    bm_append_box(bm_st_mid, (0.0, +(hh + 0.38), -0.346), (W + 1.42, 0.64, 0.068), bevel=0.012)
-    bm_append_box(bm_st_mid, (-(hw + 0.38), 0.0, -0.346), (0.64, H + 0.12, 0.068), bevel=0.012)
-    bm_append_box(bm_st_mid, (+(hw + 0.38), 0.0, -0.346), (0.64, H + 0.12, 0.068), bevel=0.012)
+    # ---- B. 4-Sided Carved Gothic Blind-Arcade Stone Plinth (z = -0.380 .. +0.062) ----
+    bm_append_box(bm_moss, (0.0, -(hh + 0.43), -0.346), (W + 1.46, 0.58, 0.068))
+    bm_append_box(bm_moss, (0.0, +(hh + 0.43), -0.346), (W + 1.46, 0.58, 0.068))
+    bm_append_box(bm_moss, (-(hw + 0.43), 0.0, -0.346), (0.58, H + 0.28, 0.068))
+    bm_append_box(bm_moss, (+(hw + 0.43), 0.0, -0.346), (0.58, H + 0.28, 0.068))
 
-    # Plinth core wall band (z = -0.312 .. +0.018)
-    bm_append_box(bm_wall_tex, (0.0, -(hh + 0.355), -0.147), (W + 1.24, 0.52, 0.330))
-    bm_append_box(bm_wall_tex, (0.0, +(hh + 0.355), -0.147), (W + 1.24, 0.52, 0.330))
-    bm_append_box(bm_wall_tex, (-(hw + 0.355), 0.0, -0.147), (0.52, H + 0.18, 0.330))
-    bm_append_box(bm_wall_tex, (+(hw + 0.355), 0.0, -0.147), (0.52, H + 0.18, 0.330))
+    bm_append_box(bm_wall, (0.0, -(hh + 0.35), -0.148), (W + 1.12, 0.42, 0.328))
+    bm_append_box(bm_wall, (0.0, +(hh + 0.35), -0.148), (W + 1.12, 0.42, 0.328))
+    bm_append_box(bm_wall, (-(hw + 0.35), 0.0, -0.148), (0.42, H + 0.28, 0.328))
+    bm_append_box(bm_wall, (+(hw + 0.35), 0.0, -0.148), (0.42, H + 0.28, 0.328))
 
-    # Projecting upper gothic plinth stringcourse cornice (z = +0.018 .. +0.065)
-    bm_append_box(bm_st_lt, (0.0, -(hh + 0.37), 0.0415), (W + 1.36, 0.58, 0.047), bevel=0.008)
-    bm_append_box(bm_st_lt, (0.0, +(hh + 0.37), 0.0415), (W + 1.36, 0.58, 0.047), bevel=0.008)
-    bm_append_box(bm_st_lt, (-(hw + 0.37), 0.0, 0.0415), (0.58, H + 0.16, 0.047), bevel=0.008)
-    bm_append_box(bm_st_lt, (+(hw + 0.37), 0.0, 0.0415), (0.58, H + 0.16, 0.047), bevel=0.008)
+    bm_append_box(bm_trim, (0.0, -(hh + 0.415), 0.039), (W + 1.38, 0.55, 0.046))
+    bm_append_box(bm_trim, (0.0, +(hh + 0.415), 0.039), (W + 1.38, 0.55, 0.046))
+    bm_append_box(bm_trim, (-(hw + 0.415), 0.0, 0.039), (0.55, H + 0.26, 0.046))
+    bm_append_box(bm_trim, (+(hw + 0.415), 0.0, 0.039), (0.55, H + 0.26, 0.046))
 
-    # Sculpted Gothic Pointed-Arch Blind Arcade along ALL 4 outer plinth faces!
-    # South & North: 12 lancet bays (bx = -5.5 .. +5.5); West & East: 10 bays (by = -4.5 .. +4.5)
+    # Deep-relief Gothic Pointed-Arch Blind Arcade + crisp Y-tracery mullions on ALL 4 sides!
     arch_z0 = -0.308
-    arch_h = 0.295
+    arch_h = 0.300
     for sy_s, fax in ((-1.0, "-Y"), (+1.0, "+Y")):
-        y_face = sy_s * (hh + 0.625)
+        y_niche = sy_s * (hh + 0.578)
+        y_trac  = sy_s * (hh + 0.606)
+        y_arch  = sy_s * (hh + 0.632)
+        y_pier  = sy_s * (hh + 0.638)
         for i in range(W):
             ax = -hw + 0.5 + i
-            # Recessed dark pointed-arch niche backing (offset 0.012 proud of wall, behind protruding stone ribs)
-            bm_append_box(bm_st_dk, (ax, y_face, arch_z0 + 0.135), (0.76, 0.018, 0.255))
-            # Sculpted outer pointed lancet arch rib
-            bm_append_gothic_arch_rib(bm_st_lt, (ax, y_face + sy_s * 0.022, arch_z0), 0.74, arch_h, 0.042, 0.044, facing_axis=fax)
-            # Delicate inner gothic mullion tracery stem inside each bay
-            bm_append_box(bm_st_mid, (ax, y_face + sy_s * 0.014, arch_z0 + 0.095), (0.036, 0.024, 0.185))
-        # Vertical mullion piers between every bay
+            bm_append_box(bm_dark, (ax, y_niche, arch_z0 + 0.145), (0.78, 0.036, 0.275))
+            # Crisp Gothic Y-Tracery inside each lancet niche (1 stem + 2 flared Y-cusp arms)
+            bm_append_box(bm_wall, (ax, y_trac, arch_z0 + 0.092), (0.036, 0.024, 0.184))
+            bm_append_box(bm_wall, (ax - 0.105, y_trac, arch_z0 + 0.205), (0.21, 0.024, 0.028), rot_deg(0, -34, 0))
+            bm_append_box(bm_wall, (ax + 0.105, y_trac, arch_z0 + 0.205), (0.21, 0.024, 0.028), rot_deg(0, +34, 0))
+            # Watertight sculpted pointed gothic lancet arch rib!
+            bm_append_gothic_arch_rib(bm_trim, (ax, y_arch, arch_z0), 0.74, arch_h, 0.048, 0.048, facing_axis=fax, n_arc=2)
         for i in range(W + 1):
             px = -hw + i
-            bm_append_box(bm_st_lt, (px, y_face + sy_s * 0.028, arch_z0 + 0.155), (0.095, 0.056, 0.315), bevel=0.006)
+            if abs(px) in (2.0, 6.0):
+                continue
+            bm_append_box(bm_trim, (px, y_pier, arch_z0 + 0.160), (0.094, 0.056, 0.324))
+        for bx_p in (-2.0, +2.0):
+            bm_append_box(bm_wall, (bx_p, sy_s * (hh + 0.650), -0.150), (0.28, 0.15, 0.440))
+            bm_append_box(bm_trim, (bx_p, sy_s * (hh + 0.662), +0.044), (0.33, 0.18, 0.052))
+            bm_append_box(bm_moss, (bx_p, sy_s * (hh + 0.665), -0.342), (0.34, 0.19, 0.074))
 
     for sx_s, fax in ((-1.0, "-X"), (+1.0, "+X")):
-        x_face = sx_s * (hw + 0.625)
+        x_niche = sx_s * (hw + 0.578)
+        x_trac  = sx_s * (hw + 0.606)
+        x_arch  = sx_s * (hw + 0.632)
+        x_pier  = sx_s * (hw + 0.638)
         for j in range(H):
             ay = -hh + 0.5 + j
-            bm_append_box(bm_st_dk, (x_face, ay, arch_z0 + 0.135), (0.018, 0.76, 0.255))
-            bm_append_gothic_arch_rib(bm_st_lt, (x_face + sx_s * 0.022, ay, arch_z0), 0.74, arch_h, 0.042, 0.044, facing_axis=fax)
-            bm_append_box(bm_st_mid, (x_face + sx_s * 0.014, ay, arch_z0 + 0.095), (0.024, 0.036, 0.185))
+            bm_append_box(bm_dark, (x_niche, ay, arch_z0 + 0.145), (0.036, 0.78, 0.275))
+            bm_append_box(bm_wall, (x_trac, ay, arch_z0 + 0.092), (0.024, 0.036, 0.184))
+            bm_append_box(bm_wall, (x_trac, ay - 0.105, arch_z0 + 0.205), (0.024, 0.21, 0.028), rot_deg(+34, 0, 0))
+            bm_append_box(bm_wall, (x_trac, ay + 0.105, arch_z0 + 0.205), (0.024, 0.21, 0.028), rot_deg(-34, 0, 0))
+            bm_append_gothic_arch_rib(bm_trim, (x_arch, ay, arch_z0), 0.74, arch_h, 0.048, 0.048, facing_axis=fax, n_arc=2)
         for j in range(H + 1):
             py = -hh + j
-            bm_append_box(bm_st_lt, (x_face + sx_s * 0.028, py, arch_z0 + 0.155), (0.056, 0.095, 0.315), bevel=0.006)
+            if abs(py) in (2.0, 5.0):
+                continue
+            bm_append_box(bm_trim, (x_pier, py, arch_z0 + 0.160), (0.056, 0.094, 0.324))
+        for by_p in (-2.0, +2.0):
+            bm_append_box(bm_wall, (sx_s * (hw + 0.650), by_p, -0.150), (0.15, 0.28, 0.440))
+            bm_append_box(bm_trim, (sx_s * (hw + 0.662), by_p, +0.044), (0.18, 0.33, 0.052))
+            bm_append_box(bm_moss, (sx_s * (hw + 0.665), by_p, -0.342), (0.19, 0.34, 0.074))
 
-    # 4 Corner Buttress Plinth Pedestals (stepped out proud of the arcade walls -> zero coplanar overlap!)
+    # 4 Heavy Corner Stone Buttress Plinth Pilasters
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
-            cx = sx * (hw + 0.40)
-            cy = sy * (hh + 0.40)
-            bm_append_box(bm_st_mid, (cx, cy, -0.155), (0.64, 0.64, 0.450), bevel=0.012)
-            bm_append_box(bm_st_lt,  (cx, cy, +0.052), (0.68, 0.68, 0.056), bevel=0.008)
+            cx = sx * (hw + 0.42)
+            cy = sy * (hh + 0.42)
+            bm_append_box(bm_wall, (cx, cy, -0.155), (0.64, 0.64, 0.450), bevel=0.010)
+            bm_append_box(bm_moss, (cx, cy, -0.342), (0.70, 0.70, 0.076))
+            bm_append_box(bm_trim, (cx, cy, +0.046), (0.69, 0.69, 0.054))
 
-    # ---- C. Low South Front Ruined Parapet (STRICTLY z <= 0.138m across ALL by < -5.0!) ----
-    # Sculpted broken crenellation stubs & stepped weathered coping blocks dipping open in South center!
+    # ---- C. Low Open South Front Ruined Parapet (STRICTLY z <= 0.138m across ALL by < -5.00!) ----
     south_segments = [
-        (-5.98, -4.65, 0.124),
-        (-4.65, -3.35, 0.112),
-        (-3.35, -2.15, 0.092),
-        (+2.15, +3.35, 0.092),
-        (+3.35, +4.65, 0.112),
-        (+4.65, +5.98, 0.124),
+        (-5.98, -4.60, 0.124),
+        (-4.60, -3.20, 0.112),
+        (-3.20, -2.05, 0.094),
+        (+2.05, +3.20, 0.094),
+        (+3.20, +4.60, 0.112),
+        (+4.60, +5.98, 0.124),
     ]
     for x0, x1, zt in south_segments:
-        h_seg = zt - 0.062
-        bm_append_box(bm_wall_tex, ((x0 + x1) * 0.5, -(hh + 0.38), 0.062 + h_seg * 0.5), (x1 - x0 - 0.02, 0.42, h_seg))
-        bm_append_box(bm_st_lt,    ((x0 + x1) * 0.5, -(hh + 0.38), zt - 0.006), (x1 - x0, 0.46, 0.018), bevel=0.004)
-    # Ruined low stone merlon stubs & fractured ashlar parapet blocks along SW/SE flanks (strictly <= 0.138m!)
+        h_seg = zt - 0.060
+        bm_append_box(bm_wall, ((x0 + x1) * 0.5, -(hh + 0.39), 0.060 + h_seg * 0.5), (x1 - x0 - 0.02, 0.42, h_seg))
+        bm_append_box(bm_trim, ((x0 + x1) * 0.5, -(hh + 0.39), zt - 0.006), (x1 - x0, 0.46, 0.018))
     for sx_s in (-1.0, 1.0):
-        for mx, mz in ((5.55, 0.136), (4.85, 0.134), (4.10, 0.128), (3.45, 0.120), (2.75, 0.106)):
-            bm_append_box(bm_st_mid, (sx_s * mx, -(hh + 0.38), (0.095 + mz) * 0.5), (0.34, 0.44, mz - 0.095), bevel=0.004)
-        bm_append_box(bm_st_mid, (sx_s * 2.18, -(hh + 0.38), 0.088), (0.24, 0.32, 0.044), rot_deg(0, 0, sx_s * 12), bevel=0.006)
-        bm_append_box(bm_st_lt,  (sx_s * 1.92, -(hh + 0.37), 0.078), (0.18, 0.24, 0.028), rot_deg(0, 0, -sx_s * 9), bevel=0.004)
-    # Low SW & SE corner bollard caps (strictly z <= 0.138m!)
+        for mx, mz in ((5.55, 0.137), (4.85, 0.135), (4.10, 0.129), (3.42, 0.120), (2.70, 0.108)):
+            bm_append_box(bm_trim, (sx_s * mx, -(hh + 0.39), (0.094 + mz) * 0.5), (0.36, 0.44, mz - 0.094))
+        bm_append_box(bm_moss, (sx_s * 2.08, -(hh + 0.39), 0.088), (0.24, 0.34, 0.048), rot_deg(0, 0, sx_s * 14))
+        bm_append_box(bm_trim, (sx_s * 1.80, -(hh + 0.38), 0.076), (0.18, 0.24, 0.028), rot_deg(0, 0, -sx_s * 9))
     for sx in (-1.0, 1.0):
-        bm_append_box(bm_st_mid, (sx * (hw + 0.40), -(hh + 0.40), 0.102), (0.62, 0.62, 0.066), bevel=0.008)
-        bm_append_box(bm_st_lt,  (sx * (hw + 0.40), -(hh + 0.40), 0.130), (0.66, 0.66, 0.016), bevel=0.004)
+        bm_append_box(bm_wall, (sx * (hw + 0.42), -(hh + 0.42), 0.098), (0.62, 0.62, 0.064))
+        bm_append_box(bm_trim, (sx * (hw + 0.42), -(hh + 0.42), 0.128), (0.66, 0.66, 0.018))
 
-    # ---- D. NW & NE Corner Castle Bastion Towers (z = 0.06 .. 1.24m) ----
+    # ---- D. NW & NE Corner Castle Bastion Towers (z = 0.06 .. 1.32m) ----
     for sx in (-1.0, 1.0):
-        cx = sx * (hw + 0.40)
-        cy = +(hh + 0.40)
-        # Tall square corner bastion shaft (proud of curtain walls -> zero Z-fighting!)
-        bm_append_box(bm_wall_tex, (cx, cy, 0.62), (0.64, 0.64, 1.12))
-        # Mid-height weathered stone stringcourse
-        bm_append_box(bm_moss, (cx, cy, 0.72), (0.68, 0.68, 0.055), bevel=0.008)
-        # Overhanging bastion cornice crown (inner edge at 6.40 - 0.35 = 6.05 > 6.04!)
-        bm_append_box(bm_st_lt, (cx, cy, 1.18), (0.70, 0.70, 0.068), bevel=0.010)
-        # 4 Corner crenellation merlons atop each bastion (z = 1.21 .. 1.29)
-        for mx in (-0.21, 0.21):
-            for my in (-0.21, 0.21):
-                bm_append_box(bm_st_mid, (cx + mx, cy + my, 1.245), (0.20, 0.20, 0.082), bevel=0.006)
+        cx = sx * (hw + 0.42)
+        cy = +(hh + 0.42)
+        bm_append_box(bm_wall, (cx, cy, 0.64), (0.66, 0.66, 1.16))
+        bm_append_box(bm_moss, (cx, cy, 0.74), (0.70, 0.70, 0.058))
+        bm_append_box(bm_trim, (cx, cy, 1.21), (0.72, 0.72, 0.068), bevel=0.008)
+        for mx in (-0.215, 0.215):
+            for my in (-0.215, 0.215):
+                mh = 0.098 if (mx * sx > 0 or my > 0) else 0.076
+                bm_append_box(bm_trim, (cx + mx, cy + my, 1.244 + mh * 0.5), (0.22, 0.22, mh))
 
-    # ---- E. North Stepped Ruined Crenellated Castle Wall (Open Center Breach!) ----
-    # Matches concept art: tall crenellated wings stepping down in jagged ashlar courses to open center!
-    north_wall_y = +(hh + 0.38)
+    # ---- E. North Stepped Crumbling Crenellated Castle Wall (Open Center Breach!) ----
+    north_wall_y = +(hh + 0.39)
     north_wall_t = 0.42
-    # (x_start, x_end, z_top, has_merlons) for West half; mirrored cleanly for East half!
     north_half_courses = [
-        (-6.02, -4.85, 1.10, True),
-        (-4.85, -3.10, 1.02, True),
-        (-3.10, -2.50, 0.84, False),
-        (-2.50, -1.98, 0.60, False),
-        (-1.98, -1.52, 0.38, False),
-        (-1.52, -1.12, 0.20, False),
+        (-6.04, -4.80, 1.12, True),
+        (-4.80, -3.10, 1.02, True),
+        (-3.10, -2.56, 0.86, False),
+        (-2.56, -2.10, 0.68, False),
+        (-2.10, -1.70, 0.50, False),
+        (-1.70, -1.36, 0.32, False),
+        (-1.36, -1.08, 0.18, False),
     ]
     for side_s in (-1.0, 1.0):
         for x0_raw, x1_raw, zt, merlons in north_half_courses:
@@ -1244,112 +1274,91 @@ def build_castle_rim_walls_and_decor(mats):
             xb = x1_raw if side_s < 0 else -x0_raw
             xm = (xa + xb) * 0.5
             wl = abs(xb - xa)
-            wh = zt - 0.062
-            bm_append_box(bm_wall_tex, (xm, north_wall_y, 0.062 + wh * 0.5), (wl - 0.012, north_wall_t, wh))
-            # Carved coping slab on top of each ruined step
-            bm_append_box(bm_st_lt, (xm, north_wall_y, zt + 0.016), (wl + 0.01, north_wall_t + 0.04, 0.036), bevel=0.006)
+            wh = zt - 0.060
+            bm_append_box(bm_wall, (xm, north_wall_y, 0.060 + wh * 0.5), (wl - 0.012, north_wall_t, wh))
+            bm_append_box(bm_trim, (xm, north_wall_y, zt + 0.018), (wl + 0.012, north_wall_t + 0.044, 0.038))
             if merlons:
-                # 2 Crenellation merlons along the high wall section
-                n_m = max(1, int(wl // 0.62))
+                n_m = max(1, int(wl // 0.60))
                 for mi in range(n_m):
                     mx = xa + (mi + 0.5) * (wl / n_m)
-                    bm_append_box(bm_st_mid, (mx, north_wall_y, zt + 0.088), (0.34, north_wall_t + 0.02, 0.115), bevel=0.007)
-                    bm_append_box(bm_st_lt,  (mx, north_wall_y, zt + 0.152), (0.37, north_wall_t + 0.05, 0.024), bevel=0.004)
-        # Subtle ruined loose stone rubble steps hugging the inner breach edge (strictly by > 5.06!)
-        bm_append_box(bm_moss, (side_s * 1.48, north_wall_y - 0.15, 0.14), (0.28, 0.18, 0.15), rot_deg(0, 0, side_s * 12), bevel=0.008)
+                    bm_append_box(bm_wall, (mx, north_wall_y, zt + 0.098), (0.36, north_wall_t + 0.016, 0.128))
+                    bm_append_box(bm_trim, (mx, north_wall_y, zt + 0.172), (0.40, north_wall_t + 0.048, 0.028))
+        bm_append_box(bm_trim, (side_s * 4.95, north_wall_y - 0.21, 0.54), (0.22, 0.08, 0.96))
+        bm_append_box(bm_trim, (side_s * 3.08, north_wall_y - 0.21, 0.44), (0.20, 0.07, 0.76))
+        bm_append_box(bm_moss, (side_s * 2.34, north_wall_y - 0.04, 0.73), (0.26, 0.22, 0.085), rot_deg(4, side_s * -10, side_s * 8))
+        bm_append_box(bm_moss, (side_s * 1.46, north_wall_y - 0.13, 0.15), (0.28, 0.18, 0.16), rot_deg(0, 0, side_s * 14))
 
-    # Low stone sill across North center breach (bx in [-1.12, +1.12])
-    bm_append_box(bm_st_mid, (0.0, north_wall_y, 0.082), (2.22, 0.42, 0.042), bevel=0.006)
+    bm_append_box(bm_trim, (0.0, north_wall_y, 0.082), (2.14, 0.42, 0.044))
 
-    # ---- F. West & East Stepped Ruined Castle Walls + Central Gothic Arched Doorway Alcoves ----
-    # Starts cleanly at y0 = -4.96 so South front edge (by < -5.00) stays strictly <= 0.14m!
+    # ---- F. West & East Stepped Crumbling Castle Walls + Tall Balcony Gothic Doorway Portals ----
     side_courses = [
-        (-4.96, -4.40, 0.26, False),
-        (-4.40, -3.72, 0.48, False),
-        (-3.72, -2.95, 0.74, True),
-        (-2.95, -1.05, 0.98, True),
-        (-1.05, +1.05, 1.18, True),   # Tall gothic arched doorway gable section behind balcony!
-        (+1.05, +3.10, 1.04, True),
-        (+3.10, +5.02, 1.12, True),
+        (-4.96, -4.40, 0.28, False),
+        (-4.40, -3.72, 0.52, False),
+        (-3.72, -2.92, 0.78, True),
+        (-2.92, -1.08, 1.02, True),
+        (-1.08, +1.08, 1.40, True),   # Commanding gothic arched doorway gable rising clearly above balcony!
+        (+1.08, +3.10, 1.06, True),
+        (+3.10, +5.04, 1.14, True),
     ]
     for sx in (-1.0, 1.0):
-        wx = sx * (hw + 0.38)
+        wx = sx * (hw + 0.41)
         wt = 0.42
         for y0, y1, zt, merlons in side_courses:
             ym = (y0 + y1) * 0.5
             wl = y1 - y0
-            wh = zt - 0.062
-            bm_append_box(bm_wall_tex, (wx, ym, 0.062 + wh * 0.5), (wt, wl - 0.012, wh))
-            bm_append_box(bm_st_lt, (wx, ym, zt + 0.016), (wt + 0.04, wl + 0.01, 0.036), bevel=0.006)
+            wh = zt - 0.060
+            bm_append_box(bm_wall, (wx, ym, 0.060 + wh * 0.5), (wt, wl - 0.012, wh))
+            bm_append_box(bm_trim, (wx, ym, zt + 0.018), (wt + 0.044, wl + 0.012, 0.038))
             if merlons:
-                n_m = max(1, int(wl // 0.72))
+                n_m = max(1, int(wl // 0.70))
                 for mi in range(n_m):
                     my = y0 + (mi + 0.5) * (wl / n_m)
-                    bm_append_box(bm_st_mid, (wx, my, zt + 0.088), (wt + 0.02, 0.36, 0.115), bevel=0.007)
-                    bm_append_box(bm_st_lt,  (wx, my, zt + 0.152), (wt + 0.05, 0.39, 0.024), bevel=0.004)
+                    bm_append_box(bm_wall, (wx, my, zt + 0.098), (wt + 0.016, 0.36, 0.128))
+                    bm_append_box(bm_trim, (wx, my, zt + 0.172), (wt + 0.048, 0.40, 0.028))
 
-        # ---- Carved Gothic Pointed-Arch Doorway Alcove Behind Each Balcony (by = 0.0) ----
-        # Inner wall face sits at |bx| = 6.17 -> doorway projects cleanly to |bx| = 6.11 (safely > 6.06!)
-        in_dir = -sx  # +1 on West wall (facing +X into courtyard), -1 on East wall (facing -X)
-        x_in = sx * (hw + 0.155)
+        for by_pi, ph in ((-3.00, 0.70), (+3.12, 0.98)):
+            bm_append_box(bm_trim, (sx * (hw + 0.175), by_pi, 0.06 + ph * 0.5), (0.08, 0.22, ph))
+
+        # ---- Tall Carved Gothic Pointed-Arch Doorway Portal Directly Behind Each Balcony ----
         facing_in = "+X" if sx < 0 else "-X"
-
-        # Framing gothic buttress jamb piers flanking the arched doorway
         for dy in (-0.64, +0.64):
-            bm_append_box(bm_st_lt, (x_in, dy, 0.56), (0.068, 0.18, 1.04), bevel=0.008)
-            bm_append_box(bm_moss,  (x_in, dy, 1.09), (0.082, 0.21, 0.055), bevel=0.006)
+            bm_append_box(bm_trim, (sx * (hw + 0.130), dy, 0.71), (0.11, 0.18, 1.30))
+            bm_append_box(bm_moss, (sx * (hw + 0.125), dy, 1.37), (0.13, 0.22, 0.056))
 
-        # Deeply recessed dark iron-studded double gothic doorway panel (at |bx| = 6.165)
-        bm_append_box(bm_st_dk, (sx * (hw + 0.165), 0.0, 0.52), (0.024, 1.08, 0.92))
-        # Vertical center seam & horizontal iron strap hinges across the gothic double doors
-        bm_append_box(bm_iron, (sx * (hw + 0.150), 0.0, 0.52), (0.022, 0.036, 0.88))
-        for hz in (0.24, 0.52, 0.78):
-            bm_append_box(bm_iron, (sx * (hw + 0.150), 0.0, hz), (0.020, 0.98, 0.038))
-        # Twin iron ring door knockers
+        bm_append_box(bm_door_wd, (sx * (hw + 0.192), 0.0, 0.84), (0.024, 1.06, 0.88))
+        bm_append_box(bm_dark,    (sx * (hw + 0.190), 0.0, 1.18), (0.026, 0.86, 0.30))
+        bm_append_box(bm_iron,    (sx * (hw + 0.168), 0.0, 0.82), (0.022, 0.038, 0.82))
+        for hz in (0.58, 0.84, 1.08):
+            bm_append_box(bm_iron, (sx * (hw + 0.168), 0.0, hz), (0.020, 0.96, 0.036))
         for dy in (-0.18, +0.18):
-            bm_append_cyl(bm_gold, (sx * (hw + 0.140), dy, 0.46), 0.038, 0.038, 0.018, rot_deg(0, 90, 0), segs=8)
+            bm_append_cyl(bm_gold, (sx * (hw + 0.152), dy, 0.74), 0.038, 0.038, 0.018, rot_deg(0, 90, 0), segs=6)
 
-        # Double concentric pointed gothic stone archway moldings framing the doorway!
-        bm_append_gothic_arch_rib(bm_st_lt,  (x_in + in_dir * 0.012, 0.0, 0.06), 1.14, 1.04, 0.055, 0.072, facing_axis=facing_in)
-        bm_append_gothic_arch_rib(bm_moss,   (x_in + in_dir * 0.002, 0.0, 0.06), 0.96, 0.94, 0.042, 0.050, facing_axis=facing_in)
+        # Bold Double Concentric Pointed Gothic Archivolts rising cleanly above the balcony!
+        bm_append_gothic_arch_rib(bm_trim, (sx * (hw + 0.120), 0.0, 0.42), 1.14, 0.94, 0.080, 0.082, facing_axis=facing_in, n_arc=3)
+        bm_append_gothic_arch_rib(bm_moss, (sx * (hw + 0.155), 0.0, 0.42), 0.96, 0.84, 0.048, 0.054, facing_axis=facing_in, n_arc=3)
 
-    # ---- G. 6 Draped Forest-Green-and-Gold Royal Latverian Banners with 3D Winged Crests ----
-    def add_latverian_banner(pos_xyz, facing_axis, width=0.46, height=0.68):
-        """
-        Sculpt a draped Royal Latverian Forest-Green & Gold Banner with:
-          - Iron mounting rod & twin gold finials
-          - Swallowtail/chevron pointed forest-green cloth with vertical pleats
-          - Gold trim side & chevron border bars
-          - Sculpted 3D Golden Winged Latverian Crest emblem centered on the cloth!
-        Local coords: +X along banner width, +Y outward normal, +Z up from banner top!
-        """
+    # ---- G. 6 Sculpted Pleated Deep-Emerald Royal Latverian Banners with 3D Golden Double-Headed Eagles ----
+    def add_latverian_banner(pos_xyz, facing_axis, width=0.56, height=0.74):
         if facing_axis == "+Y":
             rot = rot_deg(0, 0, 0)
         elif facing_axis == "-Y":
             rot = rot_deg(0, 0, 180)
         elif facing_axis == "+X":
             rot = rot_deg(0, 0, -90)
-        else:  # "-X"
+        else:
             rot = rot_deg(0, 0, 90)
         org = Vector(pos_xyz)
 
         def bpt(lx, ly, lz):
             return org + rot @ Vector((lx, ly, lz))
 
-        # Horizontal wrought-iron crossbar & gold finials
-        bm_append_cyl(bm_iron, bpt(0.0, 0.012, 0.0), 0.016, 0.016, width + 0.14, rot @ rot_deg(0, 90, 0), segs=6)
+        bm_append_cyl(bm_iron, bpt(0.0, 0.014, 0.0), 0.016, 0.016, width + 0.14, rot @ rot_deg(0, 90, 0), segs=6)
         for sx in (-1.0, 1.0):
-            bm_append_sphere(bm_gold, bpt(sx * (width * 0.5 + 0.075), 0.012, 0.0), (0.028, 0.024, 0.024), rot, u_segs=6, v_segs=4)
+            bm_append_sphere(bm_gold, bpt(sx * (width * 0.5 + 0.075), 0.014, 0.0), (0.028, 0.024, 0.024), rot, u_segs=6, v_segs=4)
 
-        # Draped banner cloth body (pointed heraldic shield-tip bottom!)
         hw_b = width * 0.5
         tip_z = -height
         sh_z = -height * 0.76
-        # Build as extruded vertical polygon along local Y (thickness 0.020m, proud of wall!)
-        # Using bm_append_prism in XY then rotating X->X, Y->Z, Z->Y via rot_deg(90, 0, 0):
-        # Wait: rot_deg(90, 0, 0) maps (x, y, z) -> (x, -z, y)!
-        # So if pts_2d = (u, v) in XY and z in [0, depth], then after rot_deg(90, 0, 0),
-        # world local = (u, -z, v)! Thus z in [-0.022, 0.0] maps to local y in [0.0, +0.022]!
         cloth_pts = [
             (-hw_b, 0.0),
             (-hw_b, sh_z),
@@ -1358,59 +1367,63 @@ def build_castle_rim_walls_and_decor(mats):
             (+hw_b, 0.0),
         ]
         bm_append_prism(bm_green, cloth_pts, -0.022, 0.0, rot_mat3=rot @ rot_deg(90, 0, 0), offset=org)
+        for px_f in (-hw_b * 0.54, +hw_b * 0.54):
+            bm_append_box(bm_green, bpt(px_f, 0.025, sh_z * 0.48), (0.042, 0.012, abs(sh_z) * 0.86), rot)
 
-        # Gold border trim strips along top, left, right, and pointed bottom chevron (offset +0.008 proud of cloth!)
-        bm_append_box(bm_gold, bpt(0.0, 0.026, -0.022), (width + 0.01, 0.012, 0.026), rot)
+        # Antique gold border trims (14mm proud!)
+        bm_append_box(bm_gold, bpt(0.0, 0.036, -0.022), (width + 0.012, 0.014, 0.028), rot)
         for sx in (-1.0, 1.0):
-            bm_append_box(bm_gold, bpt(sx * (hw_b - 0.016), 0.026, sh_z * 0.5), (0.024, 0.012, abs(sh_z)), rot)
-            # Angled chevron gold hem
+            bm_append_box(bm_gold, bpt(sx * (hw_b - 0.016), 0.036, sh_z * 0.5), (0.024, 0.014, abs(sh_z)), rot)
             ch_dx = hw_b
             ch_dz = tip_z - sh_z
             ch_len = math.hypot(ch_dx, ch_dz)
             ch_ang = math.atan2(ch_dz, -sx * ch_dx)
             bm_append_box(
                 bm_gold,
-                bpt(sx * hw_b * 0.5, 0.026, (sh_z + tip_z) * 0.5),
-                (ch_len, 0.012, 0.024),
+                bpt(sx * hw_b * 0.5, 0.036, (sh_z + tip_z) * 0.5),
+                (ch_len, 0.014, 0.024),
                 rot @ Matrix.Rotation(-ch_ang, 3, 'Y'),
             )
 
-        # Sculpted 3D Golden Winged Latverian Crest Emblem centered on the banner!
+        # Sculpted 3D Golden Double-Headed Eagle Latverian Crest (18mm proud!)
         zc = -height * 0.40
-        sc = width * 0.65
-        crest_pts = [
-            (0.0,         zc + sc * 0.28),
-            (-sc * 0.14,  zc + sc * 0.14),
-            (-sc * 0.44,  zc + sc * 0.30),
-            (-sc * 0.34,  zc - sc * 0.04),
-            (-sc * 0.16,  zc - sc * 0.06),
-            (0.0,         zc - sc * 0.30),
-            (+sc * 0.16,  zc - sc * 0.06),
-            (+sc * 0.34,  zc - sc * 0.04),
-            (+sc * 0.44,  zc + sc * 0.30),
-            (+sc * 0.14,  zc + sc * 0.14),
+        sc = width * 0.70
+        eagle_pts = [
+            (0.0,         zc + sc * 0.16),
+            (-sc * 0.11,  zc + sc * 0.30),
+            (-sc * 0.20,  zc + sc * 0.24),
+            (-sc * 0.14,  zc + sc * 0.12),
+            (-sc * 0.46,  zc + sc * 0.28),
+            (-sc * 0.42,  zc + sc * 0.04),
+            (-sc * 0.30,  zc - sc * 0.08),
+            (-sc * 0.14,  zc - sc * 0.10),
+            (-sc * 0.18,  zc - sc * 0.28),
+            (0.0,         zc - sc * 0.34),
+            (+sc * 0.18,  zc - sc * 0.28),
+            (+sc * 0.14,  zc - sc * 0.10),
+            (+sc * 0.30,  zc - sc * 0.08),
+            (+sc * 0.42,  zc + sc * 0.04),
+            (+sc * 0.46,  zc + sc * 0.28),
+            (+sc * 0.14,  zc + sc * 0.12),
+            (+sc * 0.20,  zc + sc * 0.24),
+            (+sc * 0.11,  zc + sc * 0.30),
         ]
-        bm_append_prism(bm_gold, crest_pts, -0.034, -0.020, rot_mat3=rot @ rot_deg(90, 0, 0), offset=org)
+        bm_append_prism(bm_gold, eagle_pts, -0.040, -0.022, rot_mat3=rot @ rot_deg(90, 0, 0), offset=org)
 
-    # 2 North Inner Wall Banners (strictly at by = +5.15, facing South "-Y" into courtyard!)
-    add_latverian_banner((-3.75, +(hh + 0.155), 0.96), "-Y", width=0.54, height=0.72)
-    add_latverian_banner((+3.75, +(hh + 0.155), 0.96), "-Y", width=0.54, height=0.72)
+    # 2 North Inner Wall Banners
+    add_latverian_banner((-3.75, +(hh + 0.162), 0.96), "-Y", width=0.56, height=0.74)
+    add_latverian_banner((+3.75, +(hh + 0.162), 0.96), "-Y", width=0.56, height=0.74)
 
-    # 2 Tall West & East Inner Wall Banners south of the balconies (strictly |bx| = 6.155!)
-    add_latverian_banner((-(hw + 0.155), -2.05, 0.94), "+X", width=0.56, height=0.76)
-    add_latverian_banner((+(hw + 0.155), -2.05, 0.94), "-X", width=0.56, height=0.76)
+    # 2 Tall West & East Inner Wall Banners south of the balconies
+    add_latverian_banner((-(hw + 0.162), -1.98, 0.96), "+X", width=0.58, height=0.78)
+    add_latverian_banner((+(hw + 0.162), -1.98, 0.96), "-X", width=0.58, height=0.78)
 
-    # 2 Front South Outer Plinth Banners draping boldly DOWN the gothic blind-arcade plinth (z <= +0.078!)
-    add_latverian_banner((-3.15, -(hh + 0.695), 0.068), "-Y", width=0.54, height=0.42)
-    add_latverian_banner((+3.15, -(hh + 0.695), 0.068), "-Y", width=0.54, height=0.42)
+    # 2 Front South Outer Plinth Banners draping boldly DOWN the front blind arcade (max z <= 0.138m!)
+    add_latverian_banner((-3.25, -(hh + 0.705), 0.114), "-Y", width=0.58, height=0.45)
+    add_latverian_banner((+3.25, -(hh + 0.705), 0.114), "-Y", width=0.58, height=0.45)
 
-    # ---- H. 6 Warm Amber Iron Torch Sconces + 4 Vivid Emerald Wall Flame Sconces ----
+    # ---- H. 6 Warm Orange Iron Wall Torches + 4 Vivid Emerald Arcane Wall Sconces ----
     def add_wall_sconce(pos_xyz, facing_axis, is_emerald=False):
-        """
-        Mount a carved wrought-iron gothic torch/flame sconce strictly outside the playable grid.
-        `pos_xyz` is on the wall inner face (|bx|=6.185 or |by|=5.185); projects 0.058m inward
-        so even the outer rim of the flame cup stays strictly outside |bx| >= 6.05 / |by| >= 5.05!
-        """
         if facing_axis == "+Y":
             rot = rot_deg(0, 0, 0)
         elif facing_axis == "-Y":
@@ -1424,182 +1437,141 @@ def build_castle_rim_walls_and_decor(mats):
         def spt(lx, ly, lz):
             return org + rot @ Vector((lx, ly, lz))
 
-        # Carved stone wall corbel + iron backplate & bracket arm
-        bm_append_box(bm_st_lt, spt(0.0, 0.025, -0.095), (0.115, 0.065, 0.060), rot, bevel=0.005)
-        bm_append_box(bm_iron,  spt(0.0, 0.010, -0.01),  (0.080, 0.022, 0.16), rot, bevel=0.004)
-        bm_append_box(bm_iron,  spt(0.0, 0.038, -0.035), (0.032, 0.068, 0.032), rot)
+        bm_append_box(bm_trim, spt(0.0, 0.026, -0.095), (0.118, 0.068, 0.062), rot)
+        bm_append_box(bm_iron, spt(0.0, 0.012, -0.010), (0.082, 0.024, 0.165), rot)
+        bm_append_box(bm_iron, spt(0.0, 0.042, -0.036), (0.032, 0.072, 0.032), rot)
 
         if is_emerald:
-            # Flared iron gothic flame cup + vivid dual-tongue glowing emerald fire!
-            bm_append_cyl(bm_iron, spt(0.0, 0.058, 0.01), 0.034, 0.072, 0.105, rot, segs=8)
-            bm_append_cyl(bm_iron, spt(0.0, 0.058, 0.062), 0.078, 0.080, 0.018, rot, segs=8)
-            f_org = spt(0.0, 0.058, 0.062)
-            bm_append_flame_tongue(bm_em_core, [
-                (0.0, 0.0, 0.0, 0.050), (0.008, 0.0, 0.09, 0.032), (0.0, 0.0, 0.18, 0.006),
+            bm_append_cyl(bm_iron, spt(0.0, 0.062, 0.012), 0.036, 0.078, 0.108, rot, segs=8)
+            bm_append_cyl(bm_iron, spt(0.0, 0.062, 0.066), 0.084, 0.088, 0.020, rot, segs=8)
+            f_org = spt(0.0, 0.062, 0.068)
+            bm_append_flame_tongue(bm_em_out, [
+                (0.0, 0.0, 0.0, 0.080), (-0.018, 0.012, 0.15, 0.054), (0.014, -0.008, 0.28, 0.022), (0.0, 0.0, 0.36, 0.006),
             ], segs=5, offset=f_org)
-            bm_append_flame_tongue(bm_em_flm, [
-                (0.0, 0.0, 0.0, 0.070), (-0.014, 0.010, 0.12, 0.048), (0.010, -0.006, 0.23, 0.020), (0.0, 0.0, 0.29, 0.006),
-            ], segs=5, offset=f_org)
-            bm_append_flame_tongue(bm_em_flm, [
-                (0.03, 0.0, 0.0, 0.040), (0.045, 0.012, 0.10, 0.024), (0.020, 0.005, 0.20, 0.005),
+            bm_append_flame_tongue(bm_em_out, [
+                (0.036, 0.0, 0.0, 0.044), (0.050, 0.014, 0.12, 0.026), (0.020, 0.006, 0.24, 0.005),
             ], segs=4, offset=f_org)
+            bm_append_flame_tongue(bm_em_core, [
+                (0.0, 0.0, 0.01, 0.050), (0.008, 0.0, 0.11, 0.032), (0.0, 0.0, 0.22, 0.005),
+            ], segs=5, offset=f_org)
         else:
-            # Tall iron medieval torch stem + blazing warm amber dual-tongue fire!
-            bm_append_cyl(bm_iron, spt(0.0, 0.056, 0.01), 0.022, 0.042, 0.195, rot, segs=7)
-            bm_append_cyl(bm_iron, spt(0.0, 0.056, 0.108), 0.054, 0.058, 0.022, rot, segs=7)
-            f_org = spt(0.0, 0.056, 0.112)
+            bm_append_cyl(bm_iron, spt(0.0, 0.058, 0.012), 0.024, 0.048, 0.195, rot, segs=7)
+            bm_append_cyl(bm_iron, spt(0.0, 0.058, 0.112), 0.062, 0.068, 0.026, rot, segs=7)
+            f_org = spt(0.0, 0.058, 0.118)
+            bm_append_flame_tongue(bm_am_out, [
+                (0.0, 0.0, 0.0, 0.076), (-0.014, 0.010, 0.14, 0.050), (0.012, 0.0, 0.27, 0.020), (0.0, 0.0, 0.34, 0.005),
+            ], segs=5, offset=f_org)
+            bm_append_flame_tongue(bm_am_out, [
+                (0.032, 0.0, 0.0, 0.040), (0.044, 0.010, 0.11, 0.022), (0.018, 0.004, 0.21, 0.004),
+            ], segs=4, offset=f_org)
             bm_append_flame_tongue(bm_am_core, [
-                (0.0, 0.0, 0.0, 0.042), (0.006, 0.0, 0.08, 0.026), (0.0, 0.0, 0.16, 0.005),
-            ], segs=5, offset=f_org)
-            bm_append_flame_tongue(bm_am_flm, [
-                (0.0, 0.0, 0.0, 0.062), (-0.010, 0.008, 0.11, 0.040), (0.008, 0.0, 0.21, 0.016), (0.0, 0.0, 0.26, 0.005),
+                (0.0, 0.0, 0.01, 0.048), (0.006, 0.0, 0.11, 0.030), (0.0, 0.0, 0.21, 0.005),
             ], segs=5, offset=f_org)
 
-    # 2 Warm Amber Torches flanking the North wall banners (exact concept-art placement!)
-    add_wall_sconce((-4.65, +(hh + 0.185), 0.78), "-Y", is_emerald=False)
-    add_wall_sconce((+4.65, +(hh + 0.185), 0.78), "-Y", is_emerald=False)
+    add_wall_sconce((-4.68, +(hh + 0.190), 0.80), "-Y", is_emerald=False)
+    add_wall_sconce((+4.68, +(hh + 0.190), 0.80), "-Y", is_emerald=False)
 
-    # West & East Walls (North-to-South alternating Amber -> Emerald -> [Doorway] -> [Banner] -> Emerald -> Amber!)
     for sx, fax in ((-1.0, "+X"), (+1.0, "-X")):
-        add_wall_sconce((sx * (hw + 0.185), +3.85, 0.80), fax, is_emerald=False)  # NW/NE warm amber torch
-        add_wall_sconce((sx * (hw + 0.185), +2.25, 0.70), fax, is_emerald=True)   # North-of-balcony emerald sconce
-        add_wall_sconce((sx * (hw + 0.185), -2.85, 0.56), fax, is_emerald=True)   # South-of-banner emerald sconce
-        add_wall_sconce((sx * (hw + 0.185), -3.95, 0.34), fax, is_emerald=False)  # SW/SE warm amber torch
+        add_wall_sconce((sx * (hw + 0.195), +3.88, 0.82), fax, is_emerald=False)
+        add_wall_sconce((sx * (hw + 0.195), +2.22, 0.72), fax, is_emerald=True)
+        add_wall_sconce((sx * (hw + 0.195), -2.85, 0.56), fax, is_emerald=True)
+        add_wall_sconce((sx * (hw + 0.195), -3.95, 0.36), fax, is_emerald=False)
 
-    objs.append(bm_to_obj(bm_wall_tex, "Rim_CastleWalls",     mats["wall_pbr"], box_uv_scale=1.35))
-    objs.append(bm_to_obj(bm_st_lt,    "Rim_GothicArcade",    mats["stone_light"]))
-    objs.append(bm_to_obj(bm_st_mid,   "Rim_PlinthMasonry",   mats["stone_mid"]))
-    objs.append(bm_to_obj(bm_st_dk,    "Rim_RecessedNiches",  mats["stone_dark"]))
-    objs.append(bm_to_obj(bm_moss,     "Rim_MossPatina",      mats["stone_moss"]))
-    objs.append(bm_to_obj(bm_iron,     "Rim_WroughtIron",     mats["wrought_iron"]))
-    objs.append(bm_to_obj(bm_green,    "Rim_LatveriaBanners", mats["banner_green"]))
-    objs.append(bm_to_obj(bm_gold,     "Rim_BannerGoldCrest", mats["royal_gold"]))
-    objs.append(bm_to_obj(bm_em_core,  "Rim_EmeraldCore",     mats["emerald_core"], smooth=True))
-    objs.append(bm_to_obj(bm_em_flm,   "Rim_EmeraldFlame",    mats["emerald_flame"], smooth=True))
-    objs.append(bm_to_obj(bm_am_core,  "Rim_AmberCore",       mats["amber_core"], smooth=True))
-    objs.append(bm_to_obj(bm_am_flm,   "Rim_AmberFlame",      mats["amber_flame"], smooth=True))
+    objs.append(bm_to_pbr_obj(bm_wall,    "Rim_CastleWalls",     mats["gothic_stone"], scale=1.8, ground_z=0.0, tint_srgb=STONE_WALL_TINT, ao_range=0.42, ao_dark=0.38, top_lift=0.06))
+    objs.append(bm_to_pbr_obj(bm_trim,    "Rim_GothicArcade",    mats["gothic_stone"], scale=1.7, ground_z=SLAB_BOT_Z, tint_srgb=STONE_TRIM_TINT, ao_range=0.30, ao_dark=0.18, top_lift=0.16))
+    objs.append(bm_to_pbr_obj(bm_dark,    "Rim_RecessedNiches",  mats["gothic_stone"], scale=1.8, ground_z=SLAB_BOT_Z, tint_srgb=STONE_DARK_TINT, ao_range=0.38, ao_dark=0.44, top_lift=0.04))
+    objs.append(bm_to_pbr_obj(bm_moss,    "Rim_MossPatina",      mats["gothic_stone"], scale=1.7, ground_z=SLAB_BOT_Z, tint_srgb=STONE_MOSS_TINT, ao_range=0.34, ao_dark=0.28, top_lift=0.10))
+    objs.append(bm_to_pbr_obj(bm_door_wd, "Rim_GothicDoors",     mats["dark_timber"],  scale=1.2, ground_z=0.44, tint_srgb=(0.82, 0.76, 0.70), ao_dark=0.34, top_lift=0.08))
+    objs.append(bm_to_vcol_obj(bm_iron,   "Rim_WroughtIron",     mats["wrought_iron"], "#343c46", ground_z=0.0, ao_range=0.28, ao_dark=0.28, top_lift=0.12))
+    objs.append(bm_to_vcol_obj(bm_green,  "Rim_LatveriaBanners", mats["banner_green"], "#1b6e3c", ground_z=-0.38, ao_range=0.24, ao_dark=0.22, top_lift=0.14))
+    objs.append(bm_to_vcol_obj(bm_gold,   "Rim_BannerGoldCrest", mats["antique_gold"], "#d8aa38", ground_z=-0.38, ao_range=0.22, ao_dark=0.18, top_lift=0.14))
+    objs.append(bm_to_emissive_obj(bm_em_out,  "Rim_EmeraldOuter", mats["emerald_outer"], smooth=True))
+    objs.append(bm_to_emissive_obj(bm_em_core, "Rim_EmeraldCore",  mats["emerald_core"],  smooth=True))
+    objs.append(bm_to_emissive_obj(bm_am_out,  "Rim_AmberOuter",   mats["amber_outer"],   smooth=True))
+    objs.append(bm_to_emissive_obj(bm_am_core, "Rim_AmberCore",    mats["amber_core"],    smooth=True))
     return objs
 
 
 # ---------------------------------------------------------------------------
-# 6. Hindering Cover Tiles (10 tiles, z <= 0.34m, rim-clustered r >= 0.29m)
+# 6. Hindering Cover Tiles (10 tiles, z <= 0.34m, center r >= 0.285m clear)
 # ---------------------------------------------------------------------------
 
 def build_hindering_cover(mats):
-    """
-    Sculpt authentic Gothic castle cover from the concept art on all 10 hindering
-    tiles, strictly keeping:
-      - height <= 0.335m above elev_z(0) (contract <= 0.340m)
-      - tile center radius >= 0.30m clear so miniatures stand cleanly without clipping
-      - strictly within each tile's +/-0.48m footprint!
-    Props:
-      - Broken fluted stone column drums + carved masonry fragments
-      - Angled medieval iron-strapped oak wood shield barricades with rear struts
-      - Fallen sculpted stone gargoyle fragments + shattered masonry
-      - Iron-bound Latverian wooden supply crates
-    """
     objs = []
     z0 = elev_z(0)
 
-    bm_st_lt = bmesh.new()
-    bm_st_mid = bmesh.new()
-    bm_moss = bmesh.new()
-    bm_wood = bmesh.new()
+    bm_st_trim = bmesh.new()
+    bm_st_wall = bmesh.new()
+    bm_st_moss = bmesh.new()
+    bm_wood    = bmesh.new()
     bm_wood_dk = bmesh.new()
-    bm_iron = bmesh.new()
+    bm_iron    = bmesh.new()
 
     def add_broken_column_cluster(cx, cy, corner_sx, corner_sy, seed):
-        """Chunky broken fluted stone column drum + base plinth + carved stone rubble at tile corner."""
-        # Placed at (+/-0.330, +/-0.330) -> r_center = 0.467; radius 0.145 -> min_r = 0.322m, max_off = 0.475m!
         px = cx + corner_sx * 0.330
         py = cy + corner_sy * 0.330
-        # Heavy molded square column base (0.29 x 0.29 -> min corner (0.185,0.185) r=0.262? Keep 0.26x0.26 -> r=0.283!)
-        bm_append_box(bm_st_mid, (px, py, z0 + 0.026), (0.255, 0.255, 0.052), bevel=0.006)
-        bm_append_cyl(bm_st_lt,  (px, py, z0 + 0.066), 0.142, 0.134, 0.032, segs=10)
-        # Chunky 8-flute broken stone drum (diameter ~0.27m, top <= z0 + 0.330 <= 0.340!)
+        bm_append_box(bm_st_wall, (px, py, z0 + 0.026), (0.255, 0.255, 0.052))
+        bm_append_cyl(bm_st_trim, (px, py, z0 + 0.066), 0.144, 0.136, 0.032, segs=8)
         bm_append_fluted_drum(
-            bm_st_lt, (px, py, z0 + 0.072), 0.132, 0.126, 0.225,
+            bm_st_trim, (px, py, z0 + 0.072), 0.136, 0.130, 0.232,
             rot_deg(0, 0, seed * 37.0), flutes=8, broken_tilt=0.14,
         )
-        # Mossy carved stone rubble chunks tucked cleanly along the adjacent rim edges (r >= 0.31m, off <= 0.475m!)
         rx = cx + corner_sx * 0.375
         ry = cy - corner_sy * 0.10
-        bm_append_box(bm_moss, (rx, ry, z0 + 0.060), (0.135, 0.165, 0.120), rot_deg(3, -4, seed * 8.0), bevel=0.010)
-        bm_append_box(bm_st_lt, (cx + corner_sx * 0.08, cy + corner_sy * 0.392, z0 + 0.048), (0.175, 0.125, 0.096), rot_deg(0, 3, seed * 6.0), bevel=0.008)
+        bm_append_box(bm_st_moss, (rx, ry, z0 + 0.060), (0.135, 0.165, 0.120), rot_deg(3, -4, seed * 8.0))
+        bm_append_box(bm_st_trim, (cx + corner_sx * 0.08, cy + corner_sy * 0.392, z0 + 0.048), (0.175, 0.125, 0.096), rot_deg(0, 3, seed * 6.0))
 
     def add_shield_barricade(cx, cy, edge_dir):
-        """
-        Bold, wide angled medieval iron-strapped oak shield barricade with rear timber props,
-        tucked cleanly along one tile edge (min_r >= 0.32m, height <= 0.325m)!
-        edge_dir: '+Y', '-Y', '+X', '-X' (which rim of the tile it sits on).
-        """
         if edge_dir == "+Y":
             pos = Vector((cx, cy + 0.382, z0))
-            rot = rot_deg(0, 0, 180)   # local +Y faces South (-Y) into tile/courtyard
+            rot = rot_deg(0, 0, 180)
         elif edge_dir == "-Y":
             pos = Vector((cx, cy - 0.382, z0))
-            rot = rot_deg(0, 0, 0)     # local +Y faces North (+Y)
+            rot = rot_deg(0, 0, 0)
         elif edge_dir == "+X":
             pos = Vector((cx + 0.382, cy, z0))
-            rot = rot_deg(0, 0, 90)    # local +Y faces West (-X)
-        else:  # "-X"
+            rot = rot_deg(0, 0, 90)
+        else:
             pos = Vector((cx - 0.382, cy, z0))
-            rot = rot_deg(0, 0, -90)   # local +Y faces East (+X)
+            rot = rot_deg(0, 0, -90)
 
-        # Tilt barricade slightly BACK toward outer rim (+12 deg around local X maps +Z toward -Y!)
         tilt = rot @ rot_deg(+12.0, 0.0, 0.0)
         def spt(lx, ly, lz, use_tilt=True):
             r = tilt if use_tilt else rot
             return pos + r @ Vector((lx, ly, lz))
 
-        # Heavy wooden base sill beam (width 0.66m!)
-        bm_append_box(bm_wood_dk, spt(0.0, 0.0, 0.026, False), (0.68, 0.095, 0.052), rot, bevel=0.006)
-        # Wide oak shield plank wall (width 0.62, height 0.270, thickness 0.046)
-        bm_append_box(bm_wood, spt(0.0, 0.012, 0.168), (0.62, 0.046, 0.268), tilt, bevel=0.006)
-        # Carved peaked top crest plank
-        bm_append_box(bm_wood, spt(0.0, 0.012, 0.300), (0.34, 0.044, 0.042), tilt, bevel=0.005)
-        # Bold wrought-iron border & cross straps!
-        bm_append_box(bm_iron, spt(0.0, 0.038, 0.280), (0.635, 0.016, 0.028), tilt)
-        bm_append_box(bm_iron, spt(0.0, 0.038, 0.072), (0.635, 0.016, 0.028), tilt)
+        bm_append_box(bm_wood_dk, spt(0.0, 0.0, 0.026, False), (0.68, 0.096, 0.052), rot)
+        bm_append_box(bm_wood, spt(0.0, 0.012, 0.168), (0.62, 0.046, 0.268), tilt)
+        bm_append_box(bm_wood, spt(0.0, 0.012, 0.300), (0.34, 0.044, 0.042), tilt)
+        bm_append_box(bm_iron, spt(0.0, 0.043, 0.280), (0.635, 0.016, 0.028), tilt)
+        bm_append_box(bm_iron, spt(0.0, 0.043, 0.072), (0.635, 0.016, 0.028), tilt)
         for sx in (-0.295, 0.0, +0.295):
-            bm_append_box(bm_iron, spt(sx, 0.038, 0.175), (0.030, 0.016, 0.268), tilt)
-        # Central forged iron shield boss
-        bm_append_sphere(bm_iron, spt(0.0, 0.050, 0.175), (0.048, 0.026, 0.048), tilt, u_segs=8, v_segs=4)
-        # Twin angled rear wooden brace struts tucked behind the barricade (toward outer rim!)
+            bm_append_box(bm_iron, spt(sx, 0.043, 0.175), (0.030, 0.016, 0.268), tilt)
+        bm_append_sphere(bm_iron, spt(0.0, 0.058, 0.175), (0.050, 0.026, 0.050), tilt, u_segs=7, v_segs=4)
         for sx in (-0.20, +0.20):
             bm_append_box(bm_wood_dk, spt(sx, -0.046, 0.120, False), (0.038, 0.038, 0.205), rot @ rot_deg(-18.0, 0.0, 0.0))
 
     def add_supply_crates(cx, cy, corner_sx, corner_sy):
-        """Chunky pair of iron-bound Latverian oak wooden supply crates tucked cleanly at a tile corner."""
-        # Primary crate (0.25 x 0.25 x 0.28) axis-aligned at (+/-0.345, +/-0.345) -> min_r = 0.305m, max_off = 0.478m!
         px = cx + corner_sx * 0.345
         py = cy + corner_sy * 0.345
         rm = rot_deg(0.0, 0.0, 0.0)
-        bm_append_box(bm_wood, (px, py, z0 + 0.140), (0.245, 0.245, 0.280), rm, bevel=0.006)
+        bm_append_box(bm_wood, (px, py, z0 + 0.140), (0.244, 0.244, 0.280), rm)
         for dz in (0.026, 0.254):
-            bm_append_box(bm_iron, (px, py, z0 + dz), (0.258, 0.258, 0.026), rm)
-        for ex in (-0.114, 0.114):
-            for ey in (-0.114, 0.114):
-                bm_append_box(bm_iron, Vector((px, py, z0 + 0.140)) + rm @ Vector((ex, ey, 0.0)), (0.026, 0.026, 0.284), rm)
-        # Diagonal wood X-bracing battens cleanly flush inside the iron corner frames!
-        bm_append_box(bm_wood_dk, (px, py, z0 + 0.140), (0.225, 0.258, 0.036), rm @ rot_deg(0, 42, 0))
-        bm_append_box(bm_wood_dk, (px, py, z0 + 0.140), (0.258, 0.225, 0.036), rm @ rot_deg(42, 0, 0))
+            bm_append_box(bm_iron, (px, py, z0 + dz), (0.272, 0.272, 0.026), rm)
+        for ex in (-0.118, 0.118):
+            for ey in (-0.118, 0.118):
+                bm_append_box(bm_iron, (px + ex, py + ey, z0 + 0.140), (0.028, 0.028, 0.284), rm)
+        bm_append_box(bm_wood_dk, (px, py, z0 + 0.140), (0.215, 0.272, 0.036), rm @ rot_deg(0, 42, 0))
+        bm_append_box(bm_wood_dk, (px, py, z0 + 0.140), (0.272, 0.215, 0.036), rm @ rot_deg(42, 0, 0))
 
-        # Secondary chunky crate tucked along the same rim edge (min_r >= 0.305m, max_off <= 0.475m!)
         px2 = cx + corner_sx * 0.382
         py2 = cy - corner_sy * 0.06
         rm2 = rot_deg(0.0, 0.0, -corner_sx * 5.0)
-        bm_append_box(bm_wood, (px2, py2, z0 + 0.095), (0.155, 0.165, 0.190), rm2, bevel=0.005)
-        bm_append_box(bm_iron, (px2, py2, z0 + 0.176), (0.166, 0.176, 0.022), rm2)
-        bm_append_box(bm_iron, (px2, py2, z0 + 0.018), (0.166, 0.176, 0.022), rm2)
+        bm_append_box(bm_wood, (px2, py2, z0 + 0.095), (0.154, 0.164, 0.190), rm2)
+        bm_append_box(bm_iron, (px2, py2, z0 + 0.176), (0.178, 0.188, 0.022), rm2)
+        bm_append_box(bm_iron, (px2, py2, z0 + 0.018), (0.178, 0.188, 0.022), rm2)
 
     def add_fallen_gargoyle(cx, cy, corner_sx, corner_sy):
-        """
-        Chunky fallen sculpted stone gargoyle statue + shattered gothic corbel slab
-        matching the concept art's SW & NE corner fallen gargoyles!
-        Tucked cleanly along outer tile rim (min_r >= 0.305m, max_off <= 0.475m, max_z <= 0.32m).
-        """
-        # Axis-aligned along the South/North outer rim edge at dy = +/-0.386 so the full 0.44m gargoyle reads BOLDLY!
         px = cx + corner_sx * 0.14
         py = cy + corner_sy * 0.386
         yaw = 180.0 if corner_sx < 0 else 0.0
@@ -1609,21 +1581,15 @@ def build_hindering_cover(mats):
         def gpt(lx, ly, lz):
             return org + rm @ Vector((lx, ly, lz))
 
-        # Heavy shattered gothic stone corbel slab underneath (length 0.42, depth 0.145)
-        bm_append_box(bm_st_mid, gpt(0.0, 0.0, 0.040), (0.42, 0.145, 0.080), rm @ rot_deg(3, -2, 0), bevel=0.008)
-        # Fallen crouched muscular gargoyle torso on its side
-        bm_append_sphere(bm_st_lt, gpt(-0.02, 0.0, 0.150), (0.145, 0.068, 0.090), rm @ rot_deg(12, 5, 0), u_segs=8, v_segs=6)
-        # Horned sculpted gargoyle beast head
-        bm_append_sphere(bm_st_lt, gpt(+0.132, 0.006, 0.182), (0.066, 0.056, 0.058), rm, u_segs=7, v_segs=5)
+        bm_append_box(bm_st_wall, gpt(0.0, 0.0, 0.042), (0.42, 0.148, 0.084), rm @ rot_deg(3, -2, 0))
+        bm_append_sphere(bm_st_trim, gpt(-0.02, 0.0, 0.154), (0.148, 0.070, 0.092), rm @ rot_deg(12, 5, 0), u_segs=7, v_segs=5)
+        bm_append_sphere(bm_st_trim, gpt(+0.132, 0.006, 0.186), (0.068, 0.058, 0.060), rm, u_segs=6, v_segs=4)
         for hs in (-1.0, 1.0):
-            bm_append_cyl(bm_st_mid, gpt(+0.122, hs * 0.042, 0.238), 0.017, 0.004, 0.080, rm @ rot_deg(hs * 24, -18, 0), segs=5)
-        # Bold folded angular bat-like stone wings arching cleanly up to z0 + 0.305m!
+            bm_append_cyl(bm_st_wall, gpt(+0.122, hs * 0.042, 0.244), 0.018, 0.004, 0.084, rm @ rot_deg(hs * 24, -18, 0), segs=4)
         for ws in (-1.0, 1.0):
-            bm_append_box(bm_st_lt, gpt(-0.035, ws * 0.046, 0.228), (0.180, 0.028, 0.128), rm @ rot_deg(ws * 16, -12, 0), bevel=0.006)
-        # Companion mossy carved masonry block along perpendicular outer corner
-        bm_append_box(bm_moss, (cx + corner_sx * 0.388, cy + corner_sy * 0.08, z0 + 0.060), (0.135, 0.185, 0.120), rot_deg(0, 0, -5), bevel=0.008)
+            bm_append_box(bm_st_trim, gpt(-0.035, ws * 0.048, 0.232), (0.184, 0.030, 0.134), rm @ rot_deg(ws * 16, -12, 0))
+        bm_append_box(bm_st_moss, (cx + corner_sx * 0.388, cy + corner_sy * 0.08, z0 + 0.060), (0.135, 0.185, 0.120), rot_deg(0, 0, -5))
 
-    # Exact assignment across all 10 HINDERING_TILES matching concept art layout!
     for gx, gy in HINDERING_TILES:
         bx, by = tile_xy(gx, gy, W, H)
         if (gx, gy) == (4, 2):
@@ -1647,12 +1613,12 @@ def build_hindering_cover(mats):
         elif (gx, gy) == (10, 2):
             add_fallen_gargoyle(bx, by, +1.0, +1.0)
 
-    objs.append(bm_to_obj(bm_st_lt,   "Cover_StoneLight",  mats["stone_light"]))
-    objs.append(bm_to_obj(bm_st_mid,  "Cover_StoneMid",    mats["stone_mid"]))
-    objs.append(bm_to_obj(bm_moss,    "Cover_StoneMoss",   mats["stone_moss"]))
-    objs.append(bm_to_obj(bm_wood,    "Cover_OakTimber",   mats["wood_oak"]))
-    objs.append(bm_to_obj(bm_wood_dk, "Cover_OakDark",     mats["wood_dark"]))
-    objs.append(bm_to_obj(bm_iron,    "Cover_WroughtIron", mats["wrought_iron"]))
+    objs.append(bm_to_pbr_obj(bm_st_trim, "Cover_StoneTrim",   mats["gothic_stone"], scale=1.35, ground_z=z0, tint_srgb=STONE_TRIM_TINT, ao_range=0.24, ao_dark=0.16, top_lift=0.16))
+    objs.append(bm_to_pbr_obj(bm_st_wall, "Cover_StoneBody",   mats["gothic_stone"], scale=1.40, ground_z=z0, tint_srgb=STONE_WALL_TINT, ao_range=0.26, ao_dark=0.28, top_lift=0.10))
+    objs.append(bm_to_pbr_obj(bm_st_moss, "Cover_StoneMoss",   mats["gothic_stone"], scale=1.40, ground_z=z0, tint_srgb=STONE_MOSS_TINT, ao_range=0.26, ao_dark=0.28, top_lift=0.08))
+    objs.append(bm_to_pbr_obj(bm_wood,    "Cover_OakTimber",   mats["dark_timber"],  scale=0.95, ground_z=z0, tint_srgb=(1.00, 0.94, 0.86), ao_range=0.26, ao_dark=0.24, top_lift=0.14))
+    objs.append(bm_to_pbr_obj(bm_wood_dk, "Cover_OakDark",     mats["dark_timber"],  scale=0.95, ground_z=z0, tint_srgb=(0.74, 0.68, 0.62), ao_range=0.26, ao_dark=0.32, top_lift=0.08))
+    objs.append(bm_to_vcol_obj(bm_iron,   "Cover_WroughtIron", mats["wrought_iron"], "#454e58", ground_z=z0, ao_range=0.24, ao_dark=0.26, top_lift=0.14))
     return objs
 
 
@@ -1661,17 +1627,6 @@ def build_hindering_cover(mats):
 # ---------------------------------------------------------------------------
 
 def verify_tactical_grid(objs):
-    """
-    Strictly verify every Castle Doom tactical & visual contract:
-      - Outer rim walls/plinth stay outside playable 12x10 board (|bx| > 6.04 or |by| > 5.04,
-        except recessed under-tray below z <= -0.030)
-      - South front edge (by < -5.00) stays strictly low (max z <= 0.140)
-      - Blocking Statues & Braziers stay strictly within <= 0.480m half-extent of their tiles
-      - All 10 Hindering Cover tiles stay height <= 0.340m above floor, min center radius >= 0.280m,
-        and strictly inside their +/-0.490m tile footprints
-      - All Dais corner piers & Balcony balustrades above elev_z(1) stay >= 0.430m clear of every
-        elevated walkable tile center!
-    """
     z0 = elev_z(0)
     z1 = elev_z(1)
 
@@ -1693,7 +1648,6 @@ def verify_tactical_grid(objs):
             if wp.y < -5.005:
                 south_max_z = max(south_max_z, wp.z)
             if o.name.startswith("Rim_") and wp.z > -0.025:
-                # Must be outside [-6.04..+6.04] x [-5.04..+5.04]
                 if abs(wp.x) < 6.04 and abs(wp.y) < 5.04:
                     intr = min(6.04 - abs(wp.x), 5.04 - abs(wp.y))
                     rim_intrusion = max(rim_intrusion, intr)
@@ -1788,11 +1742,6 @@ def main():
             "Floor_",
             "Dais_",
             "Balc_",
-            "Balcony_",
-            "Statues_",
-            "Braziers_",
-            "Rim_",
-            "Cover_",
         ),
         mobile_max_verts=26000,
     )
