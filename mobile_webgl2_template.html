@@ -6722,7 +6722,7 @@
       </button>`;
     }).join('');
     tabsEl.querySelectorAll('[data-mcard-fig]').forEach(btn => {
-      btn.onclick = () => { mCardModalFigId = btn.dataset.mcardFig; sound.select(); renderHeroCardModal(); };
+      btn.onclick = () => { mCardModalFigId = btn.dataset.mcardFig; renderHeroCardModal(); };
     });
 
     const statCells = liveClick ? [
@@ -7077,7 +7077,6 @@
         if (performance.now() < mHandSuppressClickUntil) return;
         mFocusedIdx = Number(btn.dataset.mhand);
         mStageMode = 'hero';
-        sound.select();
         renderMobileCardHand();
         updateMobileStudioStage();
       };
@@ -7199,7 +7198,7 @@
         el.onclick = (e) => {
           if (e.target.dataset.mslotRm) return;
           const idx = ALL_ROSTER_IDS.indexOf(el.dataset.mslot);
-          if (idx >= 0) { mFocusedIdx = idx; mStageMode = 'hero'; sound.select(); renderMobileCardHand(); updateMobileStudioStage(); }
+          if (idx >= 0) { mFocusedIdx = idx; mStageMode = 'hero'; renderMobileCardHand(); updateMobileStudioStage(); }
         };
       });
       slotsEl.querySelectorAll('[data-mslot-rm]').forEach(btn => {
@@ -7379,11 +7378,11 @@
   };
   document.getElementById('btn-m-hand-prev').onclick = () => {
     mFocusedIdx = (mFocusedIdx - 1 + ALL_ROSTER_IDS.length) % ALL_ROSTER_IDS.length;
-    sound.select(); renderMobileCardHand(); updateMobileStudioStage();
+    renderMobileCardHand(); updateMobileStudioStage();
   };
   document.getElementById('btn-m-hand-next').onclick = () => {
     mFocusedIdx = (mFocusedIdx + 1) % ALL_ROSTER_IDS.length;
-    sound.select(); renderMobileCardHand(); updateMobileStudioStage();
+    renderMobileCardHand(); updateMobileStudioStage();
   };
 
   // Tactile horizontal swipe & live scrubbing across the Mobile card hand and spotlight card!
@@ -7446,7 +7445,6 @@
       mHandDragPx = Math.max(-stepPx, Math.min(stepPx, accumX));
       if (stepped) {
         mStageMode = 'hero';
-        sound.select();
         renderMobileCardHand();
         updateMobileStudioStage();
       } else {
@@ -7472,7 +7470,6 @@
           const count = ALL_ROSTER_IDS.length;
           mFocusedIdx = totalDx < 0 ? (mFocusedIdx + 1) % count : (mFocusedIdx - 1 + count) % count;
           mStageMode = 'hero';
-          sound.select();
           renderMobileCardHand();
           updateMobileStudioStage();
         } else {

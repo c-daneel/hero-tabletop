@@ -1538,7 +1538,6 @@ function renderHeroCardModal(): void {
   hcModalRosterTabs.querySelectorAll<HTMLButtonElement>('[data-modal-fig]').forEach((btn) => {
     btn.onclick = () => {
       heroCardModalFigId = btn.dataset.modalFig!;
-      sound.playUiSelect();
       renderHeroCardModal();
     };
   });
@@ -2093,7 +2092,6 @@ function renderCardHand(): void {
   cardHandFan.querySelectorAll<HTMLButtonElement>('[data-hand-idx]').forEach((btn) => {
     btn.onclick = () => {
       setFocusedCardIndex(Number(btn.dataset.handIdx));
-      sound.playUiSelect();
       renderCardHand();
       updateStudio3DStage();
     };
@@ -2202,7 +2200,6 @@ function renderSquadDraft(): void {
         const idx = ALL_ROSTER_IDS.indexOf(id as (typeof ALL_ROSTER_IDS)[number]);
         if (idx >= 0) {
           focusedCardIdx = idx;
-          sound.playUiSelect();
           renderCardHand();
           updateStudio3DStage();
         }
@@ -2495,13 +2492,11 @@ btnAutoRotate.onclick = () => {
 
 btnHandPrev.onclick = () => {
   setFocusedCardIndex(focusedCardIdx - 1);
-  sound.playUiSelect();
   renderCardHand();
   updateStudio3DStage();
 };
 btnHandNext.onclick = () => {
   setFocusedCardIndex(focusedCardIdx + 1);
-  sound.playUiSelect();
   renderCardHand();
   updateStudio3DStage();
 };
