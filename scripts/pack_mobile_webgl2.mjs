@@ -228,10 +228,28 @@ for (const m of prepared) {
 
 const gzBuf = zlib.gzipSync(buf, { level: 9 });
 const b64 = gzBuf.toString('base64');
+
+// Pack compact 784px Mobile Diorama Board JPEGs for WebGL2 floor/lava texture parity!
+const DIORAMA_TEX_IDS = ['diorama_savage_land', 'diorama_sakaar', 'diorama_raft'];
+const dioramaTexMap = {};
+let dioramaTexBytes = 0;
+for (const did of DIORAMA_TEX_IDS) {
+  const jp = path.join(MOBILE_DIR, `${did}_mob.jpg`);
+  if (fs.existsSync(jp)) {
+    const jb = fs.readFileSync(jp);
+    dioramaTexBytes += jb.length;
+    dioramaTexMap[did] = `data:image/jpeg;base64,${jb.toString('base64')}`;
+  }
+}
+
 const tpl = fs.readFileSync(TEMPLATE_PATH, 'utf8');
 const token = '"__BAKED_MESHES_B64__"';
 if (!tpl.includes(token)) throw new Error('Placeholder token not found in template!');
-const packed = tpl.replace(token, JSON.stringify(b64));
+let packed = tpl.replace(token, JSON.stringify(b64));
+const texToken = '"__DIORAMA_TEX_MAP__"';
+if (packed.includes(texToken)) {
+  packed = packed.replace(texToken, JSON.stringify(dioramaTexMap));
+}
 fs.writeFileSync(OUT_PATH, packed, 'utf8');
 
 // Verify syntax of packed inline JS
@@ -240,6 +258,6 @@ if (!scriptMatch) throw new Error('Inline script tag missing!');
 new Function(scriptMatch[1]);
 
 console.log(
-  `PACK_OK (MTH2+GZIP): ${prepared.length} real Blender meshes | raw=${(totalBytes / 1024).toFixed(1)} KB | ` +
-  `gzip=${(gzBuf.length / 1024).toFixed(1)} KB | b64=${(b64.length / 1024).toFixed(1)} KB | finalHTML=${(Buffer.byteLength(packed) / 1024).toFixed(1)} KB`,
+  `PACK_OK (MTH2+GZIP): ${prepared.length} real Blender meshes + ${Object.keys(dioramaTexMap).length} diorama textures (${(dioramaTexBytes / 1024).toFixed(1)} KB) | ` +
+  `raw=${(totalBytes / 1024).toFixed(1)} KB | gzip=${(gzBuf.length / 1024).toFixed(1)} KB | finalHTML=${(Buffer.byteLength(packed) / 1024).toFixed(1)} KB`,
 );

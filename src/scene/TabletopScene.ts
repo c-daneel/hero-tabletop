@@ -417,20 +417,34 @@ export class TabletopScene {
     const envMap = this.studioEnvMap;
     const converted = new Map<THREE.Material, THREE.Material>();
 
+    const maxAniso = Math.min(16, this.renderer.capabilities.getMaxAnisotropy());
+    const boostTex = (tex: THREE.Texture | null | undefined) => {
+      if (!tex) return;
+      tex.anisotropy = maxAniso;
+    };
+
     const upgradeMat = (m: THREE.Material): THREE.Material => {
       const hit = converted.get(m);
       if (hit) return hit;
       const std = m as THREE.MeshStandardMaterial;
       if (!('metalness' in std)) return m;
 
+      boostTex(std.map);
+      boostTex(std.normalMap);
+      boostTex(std.roughnessMap);
+      boostTex(std.metalnessMap);
+      boostTex(std.emissiveMap);
+
       const phys = m as THREE.MeshPhysicalMaterial;
       const hasCoat = typeof phys.clearcoat === 'number' && phys.clearcoat > 0.08;
       const isMetallic = std.metalness >= 0.25;
-      const hasPbrMaps = Boolean(std.normalMap || std.bumpMap || std.roughnessMap || std.metalnessMap);
+      const hasPbrMaps = Boolean(
+        std.normalMap || std.bumpMap || std.roughnessMap || std.metalnessMap || std.emissiveMap,
+      );
 
       if (isMetallic || hasCoat || hasPbrMaps) {
         std.envMap = envMap;
-        std.envMapIntensity = 0.85;
+        std.envMapIntensity = isTerrain && !isMetallic ? 0.55 : 0.85;
         converted.set(m, std);
         return std;
       }
@@ -706,10 +720,10 @@ export class TabletopScene {
       }
 
       // Subtle translucent deployment-zone strip indicators on North/South start rows
-      const zoneGeo = new THREE.PlaneGeometry(state.width - 0.14, 0.08);
+      const zoneGeo = new THREE.PlaneGeometry(state.width - 0.24, 0.055);
       zoneGeo.rotateX(-Math.PI / 2);
-      const heroZoneMat = new THREE.MeshBasicMaterial({ color: '#3b82f6', transparent: true, opacity: 0.42, depthWrite: false });
-      const vilZoneMat = new THREE.MeshBasicMaterial({ color: '#ef4444', transparent: true, opacity: 0.42, depthWrite: false });
+      const heroZoneMat = new THREE.MeshBasicMaterial({ color: '#3b82f6', transparent: true, opacity: 0.34, depthWrite: false });
+      const vilZoneMat = new THREE.MeshBasicMaterial({ color: '#ef4444', transparent: true, opacity: 0.34, depthWrite: false });
       this.boardOwnedGeos.push(zoneGeo);
       this.boardOwnedMats.push(heroZoneMat, vilZoneMat);
       const hz = new THREE.Mesh(zoneGeo, heroZoneMat);

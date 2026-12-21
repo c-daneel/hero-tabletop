@@ -1,33 +1,36 @@
 """
 HERO-TABLETOP — Full-3D Sculpted Tabletop Diorama Board:
-THE RAFT: SUPER-PRISON (14x10)
+THE RAFT: SUPER-PRISON (14x10) — High-Resolution PBR Textured Edition
 
 Museum-grade industrial cutaway super-prison diorama built strictly to the
-diorama_core.py 14x10 tactical square grid contract (TILE_SIZE=1.0, ELEV_H=0.45):
-  - Weathered brushed-steel carved industrial prison floor with riveted panel
-    grooves, warm rust/patina variation, crimson cell-door floor bounce, and
-    crisp diagonal hazard-yellow & charcoal perimeter security walkways.
+diorama_core.py 14x10 tactical square grid contract (TILE_SIZE=1.0, ELEV_H=0.45)
+with full packed PBR Albedo + Normal + Roughness + Emissive textures:
+  - Carved brushed-steel riveted prison floor & elevated decks textured via
+    `raft_board_albedo/normal/rough/emissive` (exact top-down board UVs!) with
+    raised diamond-tread walkways, worn yellow/black hazard corridors, scorch
+    marks under riot vans & breach doorways, watchtower tactical stencils, and
+    vivid glowing ruby-crimson laser light spill outside all 8 containment cells!
+  - Heavy riveted armored steel walls, octagonal watchtower hull, flanking
+    catwalk skirts, cutaway blast bulkheads, riot barricades, containment cell
+    walls, and chamfered diorama frame textured via `raft_steel_albedo/normal/rough`
+    with seamless world-space triplanar box UVs (`apply_box_uv(..., 1.4)`)!
   - Central Elevated Octagonal Armored Guard Watchtower (2x2 elev=1 at
-    (6,4),(7,4),(6,5),(7,5)) with flat walkable top deck (z=0.442), armored
-    octagonal bunker core, glowing observation slits, cantilevered octagonal
-    steel catwalk railings, corner floodlight turret pods, and North/South
-    grated steel staircases with handrails.
+    (6,4),(7,4),(6,5),(7,5)) with flat walkable top deck (z=0.442), glowing
+    observation slits, cantilevered catwalk railings, corner floodlight pods,
+    and North/South grated steel staircases with handrails.
   - West & East Elevated Security Catwalk Overlooks (elev=1 at (1,4),(1,5)
-    and (12,4),(12,5)) with steel truss understructures, safety railings,
-    guard security lamps, and inward grated steel staircases with handrails.
+    and (12,4),(12,5)) with steel trusses, railings, lamps, and inward stairs.
   - Contiguous North & South Interior Cutaway Steel Bulkhead Walls
     ((4,2)-(5,2), (8,2)-(9,2), (4,7)-(5,7), (8,7)-(9,7)) forming a breached
-    central prison wing with battle-scarred torn-steel doorway jambs, recessed
-    X-braced armored vault doors, flanking corner blast bulkheads ((3,3),(10,6)),
-    and 2 hero-scale overturned SWAT armored security riot vans ((3,5),(10,4)).
+    central prison wing, flanking corner blast bulkheads ((3,3),(10,6)), and
+    2 hero-scale overturned SWAT armored security riot vans ((3,5),(10,4)).
   - 10 Hindering Tactical Cover tiles ((5,4),(8,5),(5,5),(8,4),(2,2),(11,7),
-    (2,7),(11,2),(6,1),(7,8)) with rim-clustered chunky angled riot-shield
-    barricades and stacked hazard containment crates (z <= 0.32, center clear).
-  - Heavy chamfered gunmetal armored diorama slab with alternating electric-cyan
-    and alert-red perimeter LED bars, yellow/black diagonal hazard accents,
-    and 8 cutaway supervillain containment cells along the West (bx < -7.02)
-    and East (bx > +7.02) perimeter rims with vivid glowing translucent crimson
-    laser force-field doors revealing detailed crimson-lit interiors inside!
+    (2,7),(11,2),(6,1),(7,8)) with rim-clustered angled riot-shield barricades
+    and stacked hazard containment crates (z <= 0.32, tile center clear).
+  - 8 Cutaway Supervillain Containment Cells along West (bx < -7.02) and East
+    (bx > +7.02) rims aligned pixel-for-pixel with the floor crimson light spill
+    (`by = ±1.35, ±3.65`), with translucent double-sided ruby-crimson laser
+    force-field doors, glowing emitter rails, interior vents & steel bunks!
 """
 
 import math
@@ -53,15 +56,16 @@ from diorama_core import (
     ELEV_H,
     SLAB_BOT_Z,
     WALK_EPS,
+    apply_board_planar_uv,
+    apply_box_uv,
     build_carved_board_surface,
     build_sculpted_staircase,
     elev_z,
     export_diorama_dual,
     hex_vary,
     make_diorama_mat,
-    make_vcol_mat,
+    make_textured_pbr_mat,
     render_diorama_audit_sheet,
-    srgb_to_lin_rgb,
     tile_xy,
 )
 
@@ -70,6 +74,8 @@ from diorama_core import (
 # ---------------------------------------------------------------------------
 W = 14
 H = 10
+
+TEX_DIR = os.path.join(SCRIPT_DIR, "diorama_tex")
 
 WATCHTOWER_TILES = [(6, 4), (7, 4), (6, 5), (7, 5)]
 WEST_OVERLOOK_TILES = [(1, 4), (1, 5)]
@@ -102,19 +108,11 @@ assert not (BLOCKING_TILES & set(HINDERING_TILES))
 
 
 # ---------------------------------------------------------------------------
-# Clean Low-Poly Architectural BMesh Builders (Crisp, Zero Bloat, Zero Plastic)
+# Clean Low-Poly Architectural BMesh Builders (Crisp, Zero Bloat, UV-Ready)
 # ---------------------------------------------------------------------------
 
-def _lin_col(srgb):
-    return (*srgb_to_lin_rgb(srgb[0], srgb[1], srgb[2]), 1.0)
-
-
-def _hex_lin(h, delta=0.0, warm=0.0):
-    return _lin_col(hex_vary(h, delta=delta, warm_shift=warm))
-
-
-def bm_append_box(bm, center, size, rot_mat3=None, bevel=0.0, col_layer=None, top_rgba=None, side_rgba=None, bot_rgba=None):
-    """Add an exact transformed box (optionally 1-segment chamfered) with vertical AO vertex colors."""
+def bm_append_box(bm, center, size, rot_mat3=None, bevel=0.0):
+    """Add an exact transformed box (optionally 1-segment chamfered) into an existing BMesh."""
     tmp = bmesh.new()
     bmesh.ops.create_cube(tmp, size=1.0)
     bmesh.ops.scale(tmp, vec=Vector(size), verts=tmp.verts)
@@ -126,34 +124,13 @@ def bm_append_box(bm, center, size, rot_mat3=None, bevel=0.0, col_layer=None, to
     bmesh.ops.recalc_face_normals(tmp, faces=tmp.faces)
 
     vmap = [bm.verts.new(v.co) for v in tmp.verts]
-    z_min = min(v.co.z for v in tmp.verts)
-    z_max = max(v.co.z for v in tmp.verts)
-    z_span = max(1e-4, z_max - z_min)
-
     for f in tmp.faces:
-        nf = bm.faces.new([vmap[v.index] for v in f.verts])
-        if col_layer is not None:
-            fn = f.normal
-            for l in nf.loops:
-                if top_rgba is not None and fn.z > 0.65:
-                    l[col_layer] = top_rgba
-                elif bot_rgba is not None and side_rgba is not None:
-                    t = max(0.0, min(1.0, (l.vert.co.z - z_min) / z_span))
-                    l[col_layer] = (
-                        bot_rgba[0] + (side_rgba[0] - bot_rgba[0]) * t,
-                        bot_rgba[1] + (side_rgba[1] - bot_rgba[1]) * t,
-                        bot_rgba[2] + (side_rgba[2] - bot_rgba[2]) * t,
-                        1.0,
-                    )
-                elif side_rgba is not None:
-                    l[col_layer] = side_rgba
-                elif top_rgba is not None:
-                    l[col_layer] = top_rgba
+        bm.faces.new([vmap[v.index] for v in f.verts])
     tmp.free()
 
 
-def bm_append_prism(bm, pts_2d, z_bot, z_top, rot_mat3=None, offset=(0, 0, 0), bevel=0.0, col_layer=None, top_rgba=None, side_rgba=None, bot_rgba=None):
-    """Extrude a 2D polygon [(x,y), ...] from z_bot..z_top with optional chamfer & vertical vcol AO."""
+def bm_append_prism(bm, pts_2d, z_bot, z_top, rot_mat3=None, offset=(0, 0, 0), bevel=0.0):
+    """Extrude a 2D polygon [(x,y), ...] from z_bot..z_top with optional architectural chamfer."""
     tmp = bmesh.new()
     bv = [tmp.verts.new(Vector((px, py, z_bot))) for px, py in pts_2d]
     tv = [tmp.verts.new(Vector((px, py, z_top))) for px, py in pts_2d]
@@ -172,32 +149,12 @@ def bm_append_prism(bm, pts_2d, z_bot, z_top, rot_mat3=None, offset=(0, 0, 0), b
     bmesh.ops.recalc_face_normals(tmp, faces=tmp.faces)
 
     vmap = [bm.verts.new(v.co) for v in tmp.verts]
-    z_min = min(v.co.z for v in tmp.verts)
-    z_max = max(v.co.z for v in tmp.verts)
-    z_span = max(1e-4, z_max - z_min)
     for f in tmp.faces:
-        nf = bm.faces.new([vmap[v.index] for v in f.verts])
-        if col_layer is not None:
-            fn = f.normal
-            for l in nf.loops:
-                if top_rgba is not None and fn.z > 0.65:
-                    l[col_layer] = top_rgba
-                elif bot_rgba is not None and side_rgba is not None:
-                    t = max(0.0, min(1.0, (l.vert.co.z - z_min) / z_span))
-                    l[col_layer] = (
-                        bot_rgba[0] + (side_rgba[0] - bot_rgba[0]) * t,
-                        bot_rgba[1] + (side_rgba[1] - bot_rgba[1]) * t,
-                        bot_rgba[2] + (side_rgba[2] - bot_rgba[2]) * t,
-                        1.0,
-                    )
-                elif side_rgba is not None:
-                    l[col_layer] = side_rgba
-                elif top_rgba is not None:
-                    l[col_layer] = top_rgba
+        bm.faces.new([vmap[v.index] for v in f.verts])
     tmp.free()
 
 
-def bm_append_cyl(bm, center, r1, r2, depth, rot_mat3=None, segs=12, col_layer=None, rgba=None):
+def bm_append_cyl(bm, center, r1, r2, depth, rot_mat3=None, segs=12):
     """Add a clean faceted cylinder/cone into an existing BMesh."""
     tmp = bmesh.new()
     bmesh.ops.create_cone(tmp, cap_ends=True, cap_tris=False, segments=segs, radius1=r1, radius2=r2, depth=depth)
@@ -206,10 +163,7 @@ def bm_append_cyl(bm, center, r1, r2, depth, rot_mat3=None, segs=12, col_layer=N
     bmesh.ops.recalc_face_normals(tmp, faces=tmp.faces)
     vmap = [bm.verts.new(v.co) for v in tmp.verts]
     for f in tmp.faces:
-        nf = bm.faces.new([vmap[v.index] for v in f.verts])
-        if col_layer is not None and rgba is not None:
-            for l in nf.loops:
-                l[col_layer] = rgba
+        bm.faces.new([vmap[v.index] for v in f.verts])
     tmp.free()
 
 
@@ -219,7 +173,7 @@ def bm_append_quad(bm, p0, p1, p2, p3):
     bm.faces.new(vs)
 
 
-def bm_to_obj(bm, name, mat, smooth=False):
+def bm_to_obj(bm, name, mat, smooth=False, box_uv_scale=None):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     mesh = bpy.data.meshes.new(name)
     bm.to_mesh(mesh)
@@ -229,6 +183,8 @@ def bm_to_obj(bm, name, mat, smooth=False):
     obj.data.materials.append(mat)
     if smooth:
         set_smooth(obj)
+    if box_uv_scale is not None:
+        apply_box_uv(obj, scale=box_uv_scale)
     return obj
 
 
@@ -243,42 +199,78 @@ def chamfer_rect_pts(hx, hy, ch):
 
 
 # ---------------------------------------------------------------------------
-# Materials Palette — Authentic Weathered Brushed Gunmetal + Vivid Sci-Fi Glow
+# Studio-Grade PBR Textured Materials + Crisp Sci-Fi Accent Materials
 # ---------------------------------------------------------------------------
 
 def build_materials():
     mats = {}
-    # Weathered brushed industrial steel floor (calibrated diffuse value so steel panels read rich, NOT charcoal!)
-    mats["floor_vcol"] = make_vcol_mat("Raft_FloorSteel", roughness=0.72, metallic=0.10, mobile_mat_type=0)
-    # Heavy architectural weathered gunmetal steel (frame, walls, watchtower, containment cells)
-    mats["armor_vcol"] = make_vcol_mat("Raft_ArmorSteel", roughness=0.58, metallic=0.20, mobile_mat_type=1)
-    # Recessed dark steel mortar backing
-    mats["mortar"] = make_diorama_mat("Raft_Mortar", "#252b33", roughness=0.88, metallic=0.08, mobile_mat_type=0)
-    # Crisp architectural brushed & machined steel trims
-    mats["steel_mid"] = make_diorama_mat("Raft_SteelMid", "#8b96a3", roughness=0.50, metallic=0.34, mobile_mat_type=1)
-    mats["steel_light"] = make_diorama_mat("Raft_SteelLight", "#b0bac6", roughness=0.40, metallic=0.48, mobile_mat_type=1)
-    mats["dark_iron"] = make_diorama_mat("Raft_DarkIron", "#343c47", roughness=0.68, metallic=0.28, mobile_mat_type=1)
-    # Matte concrete / riot barricade & tactical containment crates (zero plastic shine!)
-    mats["concrete"] = make_diorama_mat("Raft_Concrete", "#9198a0", roughness=0.84, metallic=0.04, mobile_mat_type=0)
-    mats["crate_steel"] = make_diorama_mat("Raft_CrateSteel", "#687584", roughness=0.72, metallic=0.16, mobile_mat_type=0)
-    # Overturned SWAT armored riot van materials (readable medium tactical slate + bright steel undercarriage!)
-    mats["van_hull"] = make_diorama_mat("Raft_VanHull", "#6a7786", roughness=0.54, metallic=0.30, mobile_mat_type=1)
-    mats["van_glass"] = make_diorama_mat("Raft_VanGlass", "#1c2734", roughness=0.34, metallic=0.18, mobile_mat_type=0)
-    mats["rubber"] = make_diorama_mat("Raft_Rubber", "#22262b", roughness=0.88, metallic=0.0, mobile_mat_type=0)
-    # Hazard stripe paints (crisp matte industrial safety paint)
+
+    # 1. Full high-res PBR textured board floor & elevated decks (Albedo + Normal + Roughness + Emissive!)
+    mats["board"] = make_textured_pbr_mat(
+        "Raft_BoardPBR",
+        albedo_path=os.path.join(TEX_DIR, "raft_board_albedo.jpg"),
+        normal_path=os.path.join(TEX_DIR, "raft_board_normal.png"),
+        rough_path=os.path.join(TEX_DIR, "raft_board_rough.jpg"),
+        emissive_path=os.path.join(TEX_DIR, "raft_board_emissive.jpg"),
+        metallic=0.26,
+        roughness=0.58,
+        normal_strength=1.0,
+        emission_strength=1.15,
+        mobile_mat_type=5,
+        mobile_hex="#4f5b6b",
+    )
+
+    # 2. Full high-res PBR riveted armored steel wall texture (triplanar box UVs, scale=1.4!)
+    mats["steel_wall"] = make_textured_pbr_mat(
+        "Raft_SteelWallPBR",
+        albedo_path=os.path.join(TEX_DIR, "raft_steel_albedo.jpg"),
+        normal_path=os.path.join(TEX_DIR, "raft_steel_normal.png"),
+        rough_path=os.path.join(TEX_DIR, "raft_steel_rough.jpg"),
+        metallic=0.45,
+        roughness=0.52,
+        normal_strength=1.05,
+        emission_strength=0.0,
+        mobile_mat_type=7,
+        mobile_hex="#4c5868",
+    )
+
+    # Recessed dark steel mortar backing underneath board seam grooves
+    mats["mortar"] = make_diorama_mat("Raft_Mortar", "#1d232b", roughness=0.88, metallic=0.10, mobile_mat_type=0)
+
+    # Crisp machined & structural steel trims (high-contrast bright rails, copings, staircases & grilles!)
+    mats["steel_mid"] = make_diorama_mat("Raft_SteelMid", "#7f8b99", roughness=0.48, metallic=0.38, mobile_mat_type=1)
+    mats["steel_light"] = make_diorama_mat("Raft_SteelLight", "#aab5c2", roughness=0.38, metallic=0.54, mobile_mat_type=1)
+    mats["dark_iron"] = make_diorama_mat("Raft_DarkIron", "#2b323c", roughness=0.68, metallic=0.32, mobile_mat_type=1)
+
+    # Containment cell crimson-lit interior floor liner (pops warmly behind translucent laser doors!)
+    mats["cell_floor_red"] = make_diorama_mat(
+        "Raft_CellFloorRed",
+        "#8f464e",
+        roughness=0.70,
+        metallic=0.16,
+        emission_hex="#991b2b",
+        emission_strength=0.22,
+        mobile_mat_type=0,
+    )
+
+    # Tactical containment crates & riot van materials (matte-satin SWAT armor, zero shiny plastic!)
+    mats["crate_steel"] = make_diorama_mat("Raft_CrateSteel", "#5f6d7d", roughness=0.72, metallic=0.18, mobile_mat_type=0)
+    mats["van_hull"] = make_diorama_mat("Raft_VanHull", "#637080", roughness=0.52, metallic=0.34, mobile_mat_type=1)
+    mats["van_glass"] = make_diorama_mat("Raft_VanGlass", "#192330", roughness=0.32, metallic=0.20, mobile_mat_type=0)
+    mats["rubber"] = make_diorama_mat("Raft_Rubber", "#202429", roughness=0.88, metallic=0.0, mobile_mat_type=0)
+
+    # Industrial hazard stripe paints (crisp matte safety paint)
     mats["haz_yellow"] = make_diorama_mat("Raft_HazYellow", "#eab520", roughness=0.72, metallic=0.04, mobile_mat_type=0)
-    mats["haz_black"] = make_diorama_mat("Raft_HazBlack", "#1d2229", roughness=0.84, metallic=0.04, mobile_mat_type=0)
-    # Vivid emissive LEDs & lamps
+    mats["haz_black"] = make_diorama_mat("Raft_HazBlack", "#1c2128", roughness=0.84, metallic=0.04, mobile_mat_type=0)
+
+    # Vivid emissive LEDs, floodlights & security beacons
     mats["glow_cyan"] = make_diorama_mat("Raft_GlowCyan", "#38bdf8", roughness=0.22, emission_hex="#38bdf8", emission_strength=3.6, mobile_mat_type=3)
     mats["glow_red"] = make_diorama_mat("Raft_GlowRed", "#ef4444", roughness=0.22, emission_hex="#ff2e2e", emission_strength=4.0, mobile_mat_type=3)
     mats["glow_blue"] = make_diorama_mat("Raft_GlowBlue", "#3b82f6", roughness=0.22, emission_hex="#3b82f6", emission_strength=4.6, mobile_mat_type=3)
     mats["glow_white"] = make_diorama_mat("Raft_GlowWhite", "#f0f9ff", roughness=0.18, emission_hex="#e0f4ff", emission_strength=5.2, mobile_mat_type=3)
     mats["glow_amber"] = make_diorama_mat("Raft_GlowAmber", "#f59e0b", roughness=0.22, emission_hex="#fbbf24", emission_strength=3.2, mobile_mat_type=3)
 
-    # Translucent glowing crimson laser force-field doors!
-    # IMPORTANT PBR PHYSICS: In glTF/EEVEE BLEND mode, emission adds directly over background without
-    # multiplying by alpha. Keeping emission_strength=0.32 with alpha=0.46 + double-sided single quad
-    # gives genuine transparent ruby-crimson laser glass where interior cell bunks/vents shine clearly through!
+    # Translucent glowing double-sided ruby-crimson laser force-field doors!
     mats["laser_field"] = make_diorama_mat(
         "Raft_LaserField",
         "#ef4444",
@@ -291,7 +283,6 @@ def build_materials():
     )
     mats["laser_field"].use_backface_culling = False
 
-    # Brighter translucent inner border aura right next to the crimson emitter jambs!
     mats["laser_edge"] = make_diorama_mat(
         "Raft_LaserEdge",
         "#ff3b4a",
@@ -307,7 +298,7 @@ def build_materials():
 
 
 # ---------------------------------------------------------------------------
-# 1. Carved Brushed-Steel Prison Floor + Elevated Decks (14x10 Exact Grid)
+# 1. Carved PBR Brushed-Steel Prison Floor + Elevated Decks (14x10 Exact Grid)
 # ---------------------------------------------------------------------------
 
 def build_prison_floor(mats):
@@ -319,59 +310,36 @@ def build_prison_floor(mats):
             is_elev = (gx, gy) in ELEV_TILES
             is_watch = (gx, gy) in WATCHTOWER_TILES
             is_overlook = (gx, gy) in (WEST_OVERLOOK_TILES + EAST_OVERLOOK_TILES)
-            is_outer_corridor = (gy in (0, H - 1)) or (gx in (0, W - 1))
             is_cell_corridor = (gx in (0, W - 1))
-            is_inner_yard = (3 <= gx <= 10 and 3 <= gy <= 6)
-            is_near_van = (gx, gy) in ((3, 5), (4, 5), (3, 4), (10, 4), (9, 4), (10, 5))
-            is_breach = (gx, gy) in ((6, 2), (7, 2), (6, 7), (7, 7))
+            is_near_van = (gx, gy) in ((3, 5), (10, 4))
 
+            # Vertex colors still feed Mobile WebGL2 smoothly alongside mobile_mat_type=5/7,
+            # while Desktop GLB renders full high-res raft_board_* + raft_steel_* PBR maps!
             if is_watch:
-                # Central Watchtower top deck: crisp lighter brushed gunmetal tactical deck!
-                base_hex = "#a0aab6"
-                delta = rng.uniform(-0.02, 0.025)
-                warm = rng.uniform(-0.01, 0.018)
-                top_srgb = hex_vary(base_hex, delta=delta, warm_shift=warm)
-                side_srgb = hex_vary("#646f7c", delta=delta * 0.5)
+                base_hex = "#617082"
+                delta = rng.uniform(-0.015, 0.020)
+                top_srgb = hex_vary(base_hex, delta=delta)
+                side_srgb = hex_vary("#4c5868", delta=delta * 0.5)
                 zt = elev_z(1)
                 zb = -0.02
             elif is_overlook:
-                # Flanking West/East security catwalk overlooks
-                base_hex = "#98a3b0"
-                delta = rng.uniform(-0.02, 0.02)
-                top_srgb = hex_vary(base_hex, delta=delta, warm_shift=-0.012)
-                side_srgb = hex_vary("#5f6a77", delta=delta * 0.5)
+                base_hex = "#5a6879"
+                delta = rng.uniform(-0.015, 0.020)
+                top_srgb = hex_vary(base_hex, delta=delta)
+                side_srgb = hex_vary("#4c5868", delta=delta * 0.5)
                 zt = elev_z(1)
                 zb = -0.02
             else:
-                # Weathered brushed-steel prison deck matching concept art's sunlit industrial palette!
                 if is_cell_corridor and (1 <= gy <= 8):
-                    # Crisp subtle crimson-steel laser reflection bounce (pure ruby tint, NOT brownish!)
-                    base_hex = "#9a828b"
-                    warm = 0.0
-                elif is_cell_corridor:
-                    # Cool cyan corner glow bounce at NW/SW/NE/SE corridor corners
-                    base_hex = "#879bb0"
-                    warm = -0.024
-                elif is_outer_corridor:
-                    # Lighter brushed steel perimeter security walkway
-                    base_hex = "#97a0ab"
-                    warm = rng.uniform(-0.010, 0.014)
-                elif is_near_van or is_breach:
-                    # Subtle weathered oil/rust patina around overturned vans & breached doorways
-                    base_hex = "#8c8986"
-                    warm = rng.uniform(0.014, 0.032)
-                elif is_inner_yard:
-                    # Weathered riot courtyard steel panels with subtle rust/grime patina
-                    base_hex = "#9199a3"
-                    warm = rng.uniform(0.0, 0.024)
+                    base_hex = "#6a525b"
+                elif is_near_van:
+                    base_hex = "#48515c"
                 else:
-                    base_hex = "#8f98a2"
-                    warm = rng.uniform(-0.012, 0.018)
-
-                checker = 0.026 if ((gx + gy) % 2 == 0) else -0.022
-                delta = checker + rng.uniform(-0.030, 0.030)
-                top_srgb = hex_vary(base_hex, delta=delta, warm_shift=warm)
-                side_srgb = hex_vary("#56606b", delta=delta * 0.4)
+                    base_hex = "#525f70"
+                checker = 0.020 if ((gx + gy) % 2 == 0) else -0.018
+                delta = checker + rng.uniform(-0.020, 0.020)
+                top_srgb = hex_vary(base_hex, delta=delta)
+                side_srgb = hex_vary("#465261", delta=delta * 0.4)
                 zt = elev_z(0)
                 zb = -0.055
 
@@ -380,16 +348,25 @@ def build_prison_floor(mats):
                 "z_bot": zb,
                 "top_srgb": top_srgb,
                 "side_srgb": side_srgb,
-                "bevel_xy": 0.034 if not is_elev else 0.028,
-                "bevel_z": 0.020,
-                "shrink": 0.013,
+                "bevel_xy": 0.030 if not is_elev else 0.024,
+                "bevel_z": 0.018,
+                "shrink": 0.010,
             }
 
     objs = []
-    floor_obj = build_carved_board_surface("Floor_SteelGrid", W, H, tile_specs, mats["floor_vcol"])
+    # Slot 0 = mats["board"] (planar board UVs!), Slot 1 = mats["steel_wall"] (triplanar box UVs scale=1.4!)
+    floor_obj = build_carved_board_surface(
+        "Floor_SteelGrid",
+        W,
+        H,
+        tile_specs,
+        mat=mats["board"],
+        wall_mat=mats["steel_wall"],
+        wall_uv_scale=1.4,
+    )
     objs.append(floor_obj)
 
-    # Solid dark steel mortar under-deck so panel seam grooves read crisp & dark
+    # Solid dark steel mortar under-deck so panel seam grooves stay crisp & sealed
     bm_m = bmesh.new()
     bm_append_box(bm_m, (0.0, 0.0, -0.045), (W + 0.06, H + 0.06, 0.055))
     objs.append(bm_to_obj(bm_m, "Floor_MortarBack", mats["mortar"]))
@@ -397,17 +374,14 @@ def build_prison_floor(mats):
 
 
 # ---------------------------------------------------------------------------
-# 2. Museum-Grade Armored Diorama Slab Frame + Cyan/Red LEDs + Hazard Stripes
+# 2. Museum-Grade Chamfered Armored Diorama Frame + Cyan/Red LEDs + Hazard Trim
 # ---------------------------------------------------------------------------
 
 def build_armored_frame(mats):
     """
-    Chamfered octagonal-corner gunmetal armored diorama slab surrounding 14x10:
-      - West & East cellblock wing rim: |x| = 7.00 .. 7.96 (rim_w_ew = 0.96)
-      - North & South walkway rim:      |y| = 5.00 .. 5.44 (rim_w_ns = 0.44)
-      - Crisp diagonal yellow/black hazard walkway borders along North & South corridors
-        plus diagonal hazard accents on outer side bevels
-      - Alternating electric-cyan & alert-red recessed LED bars along all 4 outer rims
+    Chamfered octagonal-corner armored steel diorama slab (`mat_steel_wall` with
+    box UVs scale=1.4!) surrounding the 14x10 board, accented with alternating
+    electric-cyan & alert-red recessed LED bars and yellow/black diagonal hazard trim.
     """
     objs = []
     hw = W * 0.5  # 7.0
@@ -419,72 +393,34 @@ def build_armored_frame(mats):
     ch = 0.52
 
     bm_armor = bmesh.new()
-    col_a = bm_armor.loops.layers.color.new("Col")
-    c_top = _hex_lin("#8c96a2")
-    c_side = _hex_lin("#727d8a")
-    c_bot = _hex_lin("#49525e")
-    c_trim = _hex_lin("#9da7b4")
-    c_rust_trim = _hex_lin("#8f7e75")
 
-    # Main chamfered monolithic armored plinth base (z = -0.38 .. -0.06)
+    # Main chamfered monolithic armored plinth base (z = -0.38 .. -0.065)
     pts_outer = chamfer_rect_pts(ox, oy, ch)
-    bm_append_prism(
-        bm_armor, pts_outer, SLAB_BOT_Z, -0.065,
-        bevel=0.020, col_layer=col_a, top_rgba=c_side, side_rgba=c_side, bot_rgba=c_bot,
-    )
+    bm_append_prism(bm_armor, pts_outer, SLAB_BOT_Z, -0.065, bevel=0.020)
 
-    # Raised upper beveled perimeter armor deck surrounding the 14x10 playable floor
-    bm_append_box(
-        bm_armor, (0.0, hh + rim_ns * 0.48, -0.03),
-        (2.0 * (ox - ch * 0.62), rim_ns * 0.96, 0.11),
-        bevel=0.016, col_layer=col_a, top_rgba=c_top, side_rgba=c_side, bot_rgba=c_bot,
-    )
-    bm_append_box(
-        bm_armor, (0.0, -(hh + rim_ns * 0.48), -0.03),
-        (2.0 * (ox - ch * 0.62), rim_ns * 0.96, 0.11),
-        bevel=0.016, col_layer=col_a, top_rgba=c_top, side_rgba=c_side, bot_rgba=c_bot,
-    )
-    bm_append_box(
-        bm_armor, (-(hw + rim_ew * 0.49), 0.0, -0.03),
-        (rim_ew * 0.98, 2.0 * (oy - ch * 0.62), 0.11),
-        bevel=0.016, col_layer=col_a, top_rgba=c_top, side_rgba=c_side, bot_rgba=c_bot,
-    )
-    bm_append_box(
-        bm_armor, (hw + rim_ew * 0.49, 0.0, -0.03),
-        (rim_ew * 0.98, 2.0 * (oy - ch * 0.62), 0.11),
-        bevel=0.016, col_layer=col_a, top_rgba=c_top, side_rgba=c_side, bot_rgba=c_bot,
-    )
+    # Raised upper beveled perimeter armor decks surrounding the 14x10 playable floor
+    bm_append_box(bm_armor, (0.0, hh + rim_ns * 0.48, -0.03), (2.0 * (ox - ch * 0.62), rim_ns * 0.96, 0.11), bevel=0.016)
+    bm_append_box(bm_armor, (0.0, -(hh + rim_ns * 0.48), -0.03), (2.0 * (ox - ch * 0.62), rim_ns * 0.96, 0.11), bevel=0.016)
+    bm_append_box(bm_armor, (-(hw + rim_ew * 0.49), 0.0, -0.03), (rim_ew * 0.98, 2.0 * (oy - ch * 0.62), 0.11), bevel=0.016)
+    bm_append_box(bm_armor, (hw + rim_ew * 0.49, 0.0, -0.03), (rim_ew * 0.98, 2.0 * (oy - ch * 0.62), 0.11), bevel=0.016)
 
-    # 4 heavy chamfered armored corner bolsters with weathered rust-steel patina!
+    # 4 heavy chamfered armored corner bolsters
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
             cx = sx * (ox - ch * 0.60)
             cy = sy * (oy - ch * 0.60)
             yaw = 45.0 if (sx * sy < 0) else -45.0
-            bm_append_box(
-                bm_armor, (cx, cy, -0.022),
-                (0.72, 0.40, 0.145),
-                rot_deg(yaw=yaw), bevel=0.018,
-                col_layer=col_a, top_rgba=c_trim, side_rgba=c_rust_trim, bot_rgba=c_bot,
-            )
+            bm_append_box(bm_armor, (cx, cy, -0.022), (0.72, 0.40, 0.145), rot_deg(yaw=yaw), bevel=0.018)
 
     # Structural armor bolster ribs along all 4 outer frame rails
     for side_y in (-1.0, 1.0):
         for rx in (-5.0, -2.75, 0.0, 2.75, 5.0):
-            bm_append_box(
-                bm_armor, (rx, side_y * (oy - 0.14), 0.018),
-                (0.15, 0.25, 0.056), bevel=0.008,
-                col_layer=col_a, top_rgba=c_trim, side_rgba=c_side, bot_rgba=c_bot,
-            )
+            bm_append_box(bm_armor, (rx, side_y * (oy - 0.14), 0.018), (0.15, 0.25, 0.056), bevel=0.008)
     for side_x in (-1.0, 1.0):
-        for ry in (-3.6, -1.2, 1.2, 3.6):
-            bm_append_box(
-                bm_armor, (side_x * (ox - 0.14), ry, 0.018),
-                (0.25, 0.15, 0.056), bevel=0.008,
-                col_layer=col_a, top_rgba=c_trim, side_rgba=c_side, bot_rgba=c_bot,
-            )
+        for ry in (-3.65, -1.35, 1.35, 3.65):
+            bm_append_box(bm_armor, (side_x * (ox - 0.14), ry, 0.018), (0.25, 0.15, 0.056), bevel=0.008)
 
-    objs.append(bm_to_obj(bm_armor, "Frame_ArmorSlab", mats["armor_vcol"]))
+    objs.append(bm_to_obj(bm_armor, "Frame_ArmorSlab", mats["steel_wall"], box_uv_scale=1.4))
 
     # --- Recessed Dark LED Channels + Alternating Electric-Cyan & Alert-Red LED Bars ---
     bm_chan = bmesh.new()
@@ -536,7 +472,7 @@ def build_armored_frame(mats):
     objs.append(bm_to_obj(bm_cyan, "Frame_LedCyan", mats["glow_cyan"]))
     objs.append(bm_to_obj(bm_red, "Frame_LedRed", mats["glow_red"]))
 
-    # --- Crisp Yellow & Black Diagonal Hazard Walkway Stripes ---
+    # --- Crisp Yellow & Black Diagonal Hazard Outer Rim Stripes ---
     bm_hy = bmesh.new()
     bm_hb = bmesh.new()
 
@@ -578,24 +514,23 @@ def build_armored_frame(mats):
 
 
 # ---------------------------------------------------------------------------
-# 3. 8 Cutaway Supervillain Containment Cells (West & East Perimeter Rims)
+# 3. 8 Cutaway Supervillain Containment Cells (Aligned to Board Laser Spill!)
 # ---------------------------------------------------------------------------
 
 def build_containment_cells(mats):
     """
     4 cutaway supervillain containment cells along West rim (bx < -7.02) and
-    4 along East rim (bx > +7.02):
-      - Weathered gunmetal steel exterior with cool steel-blue cyan-lit end walls
-        and bright warm crimson-bounce interior walls so you see clearly INSIDE!
-      - Detailed cell interiors: recessed steel ventilation grates, wall pipe
-        conduits, cantilevered steel prison bunks, and interior floor panels.
-      - Genuine double-sided translucent glowing ruby-crimson laser force-field
-        doors framed by bright glowing crimson emitter rails + horizontal laser
-        scanlines so cell bunks & vents shine vividly through the red energy glass!
+    4 along East rim (bx > +7.02), centered at by = [-3.65, -1.35, +1.35, +3.65]
+    to align PIXEL-FOR-PIXEL with the glowing ruby-crimson light spill in
+    `raft_board_albedo.jpg` & `raft_board_emissive.jpg`!
+      - Riveted PBR armored steel walls & dividers (`mat_steel_wall`, box UVs 1.4)
+      - Warm crimson-lit interior floor liners + louvered wall vents + steel bunks
+      - Double-sided translucent ruby-crimson laser force-field doors framed by
+        bright glowing crimson emitter rails & horizontal laser filaments!
     """
     objs = []
     bm_wall = bmesh.new()
-    col_w = bm_wall.loops.layers.color.new("Col")
+    bm_cfloor = bmesh.new()
     bm_light = bmesh.new()
     bm_dark = bmesh.new()
     bm_emit = bmesh.new()
@@ -608,8 +543,16 @@ def build_containment_cells(mats):
     h_wall = z_top - z_base
     z_mid = (z_base + z_top) * 0.5
 
-    div_ys = [-4.80, -2.40, 0.00, 2.40, 4.80]
-    cell_ys = [-3.60, -1.20, 1.20, 3.60]
+    # Exact cell doorway centers matching diorama_textures.py cell_y_centers=[1.35,3.65,6.35,8.65] -> by=±3.65, ±1.35!
+    # 4 equal 2.30-wide cell bays separated by a central heavy armored security pier at by=0.0 (-0.20..+0.20)!
+    cell_ys = [-3.65, -1.35, 1.35, 3.65]
+    div_specs = [
+        (-4.80, 0.16),
+        (-2.50, 0.16),
+        ( 0.00, 0.40),  # central armored wing pier between South 2 cells & North 2 cells!
+        ( 2.50, 0.16),
+        ( 4.80, 0.16),
+    ]
 
     for side_sign in (-1.0, 1.0):
         # Strictly outside playable |x| = 7.00 (innermost trim/keypad stays >= 7.035!)
@@ -619,114 +562,87 @@ def build_containment_cells(mats):
         x_mid = (x_front + x_back) * 0.5
         cell_depth = abs(x_back - x_front)  # 0.57
 
-        c_ext_top = _hex_lin("#9ca6b2")
-        c_ext_side = _hex_lin("#808b98")
-        c_ext_bot = _hex_lin("#525b66")
-        c_cool_side = _hex_lin("#7496b4")    # cool cyan bounce at outer end walls (like concept art!)
-        c_cool_bot = _hex_lin("#4c647c")
-        c_red_in_side = _hex_lin("#b86b70")  # rich warm crimson bounce on interior cell walls!
-        c_red_in_bot = _hex_lin("#7a4248")
-
-        # Continuous armored back wall spanning all 4 cells
-        bm_append_box(
-            bm_wall, (x_back, 0.0, z_mid),
-            (0.13, 9.76, h_wall), bevel=0.012,
-            col_layer=col_w, top_rgba=c_ext_top, side_rgba=c_red_in_side, bot_rgba=c_red_in_bot,
-        )
+        # Continuous PBR riveted armored back wall spanning all 4 cells
+        bm_append_box(bm_wall, (x_back, 0.0, z_mid), (0.13, 9.76, h_wall), bevel=0.012)
         bm_append_box(bm_light, (x_back, 0.0, z_top + 0.022), (0.175, 9.80, 0.048), bevel=0.008)
 
         # Exterior vertical structural armor ribs along back wall
-        for ry in [-4.80, -3.60, -2.40, -1.20, 0.0, 1.20, 2.40, 3.60, 4.80]:
-            bm_append_box(
-                bm_wall, (x_back + side_sign * 0.072, ry, z_mid),
-                (0.06, 0.14, h_wall - 0.02), bevel=0.008,
-                col_layer=col_w, top_rgba=c_ext_top, side_rgba=c_ext_side, bot_rgba=c_ext_bot,
-            )
+        for ry in [-4.80, -3.65, -2.50, -1.35, 0.0, 1.35, 2.50, 3.65, 4.80]:
+            bm_append_box(bm_wall, (x_back + side_sign * 0.072, ry, z_mid), (0.06, 0.14, h_wall - 0.02), bevel=0.008)
 
-        # 5 Divider bulkheads (outermost 2 tinted cool steel-blue like concept art!)
-        for di, dy in enumerate(div_ys):
-            is_end = (di == 0 or di == len(div_ys) - 1)
-            s_col = c_cool_side if is_end else c_red_in_side
-            b_col = c_cool_bot if is_end else c_red_in_bot
-            bm_append_box(
-                bm_wall, (x_mid, dy, z_mid),
-                (cell_depth + 0.11, 0.155, h_wall), bevel=0.012,
-                col_layer=col_w, top_rgba=c_ext_top, side_rgba=s_col, bot_rgba=b_col,
-            )
-            bm_append_box(bm_light, (x_mid, dy, z_top + 0.022), (cell_depth + 0.13, 0.195, 0.048), bevel=0.008)
+        # Divider bulkheads + central security pier
+        for di, (dy, dt) in enumerate(div_specs):
+            is_end = (di == 0 or di == len(div_specs) - 1)
+            bm_append_box(bm_wall, (x_mid, dy, z_mid), (cell_depth + 0.11, dt, h_wall), bevel=0.012)
+            bm_append_box(bm_light, (x_mid, dy, z_top + 0.022), (cell_depth + 0.13, dt + 0.04, 0.048), bevel=0.008)
             if is_end:
                 end_dir = -1.0 if di == 0 else 1.0
-                bm_append_box(
-                    bm_wall, (x_mid, dy + end_dir * 0.082, z_mid),
-                    (0.14, 0.055, h_wall - 0.04), bevel=0.006,
-                    col_layer=col_w, top_rgba=c_ext_top, side_rgba=c_cool_side, bot_rgba=c_cool_bot,
-                )
+                bm_append_box(bm_wall, (x_mid, dy + end_dir * (dt * 0.5 + 0.015), z_mid), (0.14, 0.055, h_wall - 0.04), bevel=0.006)
+            if abs(dy) < 0.01:
+                # Central security pier vertical control console & glowing cyan status bar facing arena
+                bm_append_box(bm_dark, (x_front - side_sign * 0.052, 0.0, 0.52), (0.028, 0.24, 0.34))
+                bm_append_box(bm_cyan_dot, (x_front - side_sign * 0.066, 0.0, 0.60), (0.012, 0.16, 0.065))
+                bm_append_box(bm_emit, (x_front - side_sign * 0.066, 0.0, 0.45), (0.012, 0.16, 0.045))
 
         # 4 Individual Containment Cells
         for cy in cell_ys:
-            # Crimson-lit interior cell floor slab
-            bm_append_box(
-                bm_wall, (x_mid, cy, z_base + 0.016),
-                (cell_depth - 0.06, 2.24, 0.032),
-                col_layer=col_w, top_rgba=c_red_in_side, side_rgba=c_red_in_bot, bot_rgba=c_red_in_bot,
-            )
-            # Recessed interior back wall vent grille with bright steel louvers (visible right through laser glass!)
-            x_in_back = x_back - side_sign * 0.072
-            bm_append_box(bm_dark, (x_in_back, cy, z_base + 0.20), (0.036, 1.12, 0.26))
-            for sl in (-0.38, -0.19, 0.0, 0.19, 0.38):
-                bm_append_box(bm_light, (x_in_back - side_sign * 0.015, cy + sl, z_base + 0.20), (0.020, 0.038, 0.22))
-            # Interior structural wall rail & power conduit pipe
-            bm_append_box(bm_light, (x_in_back - side_sign * 0.012, cy, z_base + 0.58), (0.034, 2.18, 0.06))
-            # Cantilevered brushed-steel prison bench along North divider inside cell
-            bm_append_box(bm_light, (x_mid + side_sign * 0.04, cy + 0.88, z_base + 0.26), (0.38, 0.30, 0.06), bevel=0.006)
-            bm_append_box(bm_dark, (x_mid + side_sign * 0.04, cy + 0.92, z_base + 0.13), (0.28, 0.11, 0.20))
+            # Crimson-lit interior cell floor liner so interior depth shines vividly behind the laser door
+            bm_append_box(bm_cfloor, (x_mid, cy, z_base + 0.016), (cell_depth - 0.06, 2.12, 0.032))
 
-            # Front inward-facing armored doorway pilasters (leaving 1.48-wide laser portal!)
+            # Recessed interior back wall vent grille with bright steel louvers
+            x_in_back = x_back - side_sign * 0.072
+            bm_append_box(bm_dark, (x_in_back, cy, z_base + 0.20), (0.036, 1.06, 0.26))
+            for sl in (-0.36, -0.18, 0.0, 0.18, 0.36):
+                bm_append_box(bm_light, (x_in_back - side_sign * 0.015, cy + sl, z_base + 0.20), (0.020, 0.038, 0.22))
+            bm_append_box(bm_light, (x_in_back - side_sign * 0.012, cy, z_base + 0.58), (0.034, 2.08, 0.06))
+
+            # Cantilevered brushed-steel prison bench along North divider inside cell
+            bm_append_box(bm_light, (x_mid + side_sign * 0.04, cy + 0.84, z_base + 0.26), (0.38, 0.28, 0.06), bevel=0.006)
+            bm_append_box(bm_dark, (x_mid + side_sign * 0.04, cy + 0.88, z_base + 0.13), (0.28, 0.11, 0.20))
+
+            # Front inward-facing armored doorway pilasters (leaving 1.44-wide laser portal centered at cy!)
             for py_sign in (-1.0, 1.0):
-                py = cy + py_sign * 0.93
-                bm_append_box(
-                    bm_wall, (x_front, py, z_mid),
-                    (0.10, 0.36, h_wall), bevel=0.010,
-                    col_layer=col_w, top_rgba=c_ext_top, side_rgba=c_ext_side, bot_rgba=c_ext_bot,
-                )
-                bm_append_box(bm_light, (x_front, py, z_top + 0.022), (0.135, 0.39, 0.048), bevel=0.006)
-                ey = cy + py_sign * 0.742
+                py = cy + py_sign * 0.90
+                bm_append_box(bm_wall, (x_front, py, z_mid), (0.10, 0.34, h_wall), bevel=0.010)
+                bm_append_box(bm_light, (x_front, py, z_top + 0.022), (0.135, 0.37, 0.048), bevel=0.006)
+                ey = cy + py_sign * 0.722
                 bm_append_box(bm_dark, (x_laser, ey, z_mid), (0.052, 0.044, h_wall - 0.04))
                 bm_append_box(bm_emit, (x_laser - side_sign * 0.010, ey - py_sign * 0.020, z_mid), (0.024, 0.024, h_wall - 0.06))
 
             # Glowing security lock keypad panel on South pilaster facing into arena
-            bm_append_box(bm_dark, (x_front - side_sign * 0.054, cy - 0.93, 0.56), (0.024, 0.13, 0.22))
-            bm_append_box(bm_emit, (x_front - side_sign * 0.065, cy - 0.93, 0.62), (0.012, 0.075, 0.045))
-            bm_append_box(bm_cyan_dot, (x_front - side_sign * 0.065, cy - 0.93, 0.51), (0.012, 0.075, 0.060))
+            bm_append_box(bm_dark, (x_front - side_sign * 0.054, cy - 0.90, 0.56), (0.024, 0.13, 0.22))
+            bm_append_box(bm_emit, (x_front - side_sign * 0.065, cy - 0.90, 0.62), (0.012, 0.075, 0.045))
+            bm_append_box(bm_cyan_dot, (x_front - side_sign * 0.065, cy - 0.90, 0.51), (0.012, 0.075, 0.060))
 
-            # Bottom threshold emitter bar + top glowing crimson laser beam
-            bm_append_box(bm_dark, (x_laser, cy, z_base + 0.025), (0.065, 1.50, 0.045))
-            bm_append_box(bm_emit, (x_laser, cy, z_base + 0.054), (0.026, 1.46, 0.024))
-            bm_append_box(bm_emit, (x_laser, cy, z_top - 0.024), (0.024, 1.46, 0.026))
+            # Bottom threshold emitter bar + top glowing crimson laser header beam
+            bm_append_box(bm_dark, (x_laser, cy, z_base + 0.025), (0.065, 1.46, 0.045))
+            bm_append_box(bm_emit, (x_laser, cy, z_base + 0.054), (0.026, 1.42, 0.024))
+            bm_append_box(bm_emit, (x_laser, cy, z_top - 0.024), (0.024, 1.42, 0.026))
 
-            # 3 crisp fine horizontal crimson laser filaments inside the translucent force-field
+            # 3 fine horizontal crimson laser scanlines inside the translucent energy glass
             for lz in (0.28, 0.52, 0.76):
-                bm_append_box(bm_emit, (x_laser, cy, lz), (0.007, 1.44, 0.007))
+                bm_append_box(bm_emit, (x_laser, cy, lz), (0.007, 1.40, 0.007))
 
-            # Translucent double-sided ruby-crimson laser glass sheet (interiors shine clearly through!)
-            y0, y1 = cy - 0.73, cy + 0.73
+            # Translucent double-sided ruby-crimson laser force-field pane
+            y0, y1 = cy - 0.71, cy + 0.71
             z0, z1 = z_base + 0.06, z_top - 0.03
             if side_sign < 0:
                 bm_append_quad(bm_laser, (x_laser, y0, z0), (x_laser, y1, z0), (x_laser, y1, z1), (x_laser, y0, z1))
             else:
                 bm_append_quad(bm_laser, (x_laser, y1, z0), (x_laser, y0, z0), (x_laser, y0, z1), (x_laser, y1, z1))
 
-            # Translucent glowing energy halo rim strips along vertical emitter edges & threshold!
+            # Translucent glowing energy halo rim strips along emitter jambs & threshold
             x_h = x_laser - side_sign * 0.006
             for ey_s in (-1.0, 1.0):
-                ya = cy + ey_s * 0.67
-                yb = cy + ey_s * 0.73
+                ya = cy + ey_s * 0.65
+                yb = cy + ey_s * 0.71
                 if ya > yb:
                     ya, yb = yb, ya
                 bm_append_quad(bm_ledge, (x_h, ya, z0), (x_h, yb, z0), (x_h, yb, z1), (x_h, ya, z1))
             bm_append_quad(bm_ledge, (x_h, y0, z0), (x_h, y1, z0), (x_h, y1, z0 + 0.075), (x_h, y0, z0 + 0.075))
 
-    objs.append(bm_to_obj(bm_wall, "Cells_ArmorWalls", mats["armor_vcol"]))
+    objs.append(bm_to_obj(bm_wall, "Cells_ArmorWalls", mats["steel_wall"], box_uv_scale=1.4))
+    objs.append(bm_to_obj(bm_cfloor, "Cells_InteriorFloors", mats["cell_floor_red"]))
     objs.append(bm_to_obj(bm_light, "Cells_SteelCoping", mats["steel_light"]))
     objs.append(bm_to_obj(bm_dark, "Cells_DarkDetails", mats["dark_iron"]))
     objs.append(bm_to_obj(bm_emit, "Cells_CrimsonEmitters", mats["glow_red"]))
@@ -743,20 +659,20 @@ def build_containment_cells(mats):
 def build_watchtower_and_overlooks(mats):
     """
     - Central Elevated Octagonal Guard Watchtower (2x2 elev=1: (6,4),(7,4),(6,5),(7,5)):
-        * Completely flat unobstructed walkable top deck at z = 0.442!
-        * Heavily sculpted octagonal armored bunker core with 8 beveled ribs,
-          glowing cyan & amber control-room slits, angled corner buttresses & struts
-        * Crisp octagonal riveted catwalk railings + twin-head corner floodlights
+        * Completely flat walkable PBR-textured top deck at z = 0.442 displaying the
+          diamond-tread deck + tactical circular crosshair stencil!
+        * Riveted PBR steel octagonal armored bunker hull (`mat_steel_wall`, box UVs 1.4)
+          with corner buttresses, glowing cyan/amber observation slits & cantilever struts
+        * Crisp octagonal riveted catwalk railings + 4 glowing cool-white corner floodlights
         * North & South steel grated staircases with inclined handrails
     - West & East Elevated Security Catwalk Overlooks ((1,4),(1,5) & (12,4),(12,5)):
-        * Steel I-beam trusses, hazard skirtings, safety railings, guard beacons & stairs
+        * Riveted PBR steel skirts, I-beam corner posts, safety railings, guard lamps & stairs
     """
     objs = []
     z_deck = elev_z(1)     # 0.442
     z_gnd = elev_z(0)      # -0.008
 
     bm_armor = bmesh.new()
-    col_a = bm_armor.loops.layers.color.new("Col")
     bm_rail = bmesh.new()
     bm_light = bmesh.new()
     bm_dark = bmesh.new()
@@ -765,19 +681,15 @@ def build_watchtower_and_overlooks(mats):
     bm_amber = bmesh.new()
     bm_hy = bmesh.new()
 
-    c_top = _hex_lin("#9ca6b2")
-    c_side = _hex_lin("#808a96")
-    c_bot = _hex_lin("#505964")
-
     # ---- A. CENTRAL OCTAGONAL WATCHTOWER UNDERSTRUCTURE ----
     oct_base = chamfer_rect_pts(1.04, 1.04, 0.28)
     oct_core = chamfer_rect_pts(0.97, 0.97, 0.25)
-    bm_append_prism(bm_armor, oct_base, z_gnd, 0.11, bevel=0.012, col_layer=col_a, top_rgba=c_top, side_rgba=c_side, bot_rgba=c_bot)
-    bm_append_prism(bm_armor, oct_core, 0.09, z_deck - 0.04, bevel=0.010, col_layer=col_a, top_rgba=c_top, side_rgba=c_side, bot_rgba=c_bot)
+    bm_append_prism(bm_armor, oct_base, z_gnd, 0.11, bevel=0.012)
+    bm_append_prism(bm_armor, oct_core, 0.09, z_deck - 0.04, bevel=0.010)
 
-    # Cantilevered octagonal upper deck fascia collar (strictly flush below z_deck = 0.442!)
+    # Cantilevered octagonal upper deck fascia collar (flush below z_deck = 0.442!)
     oct_lip = chamfer_rect_pts(1.055, 1.055, 0.27)
-    bm_append_prism(bm_armor, oct_lip, z_deck - 0.072, z_deck - 0.006, bevel=0.010, col_layer=col_a, top_rgba=c_top, side_rgba=c_top, bot_rgba=c_side)
+    bm_append_prism(bm_armor, oct_lip, z_deck - 0.072, z_deck - 0.006, bevel=0.010)
     oct_trim = chamfer_rect_pts(1.070, 1.070, 0.275)
     bm_append_prism(bm_light, oct_trim, z_deck - 0.032, z_deck - 0.008)
 
@@ -787,11 +699,7 @@ def build_watchtower_and_overlooks(mats):
             bx_c = sx * 0.89
             by_c = sy * 0.89
             yaw = 45.0 if (sx * sy < 0) else -45.0
-            bm_append_box(
-                bm_armor, (bx_c, by_c, 0.20),
-                (0.35, 0.155, 0.42), rot_deg(yaw=yaw), bevel=0.010,
-                col_layer=col_a, top_rgba=c_top, side_rgba=c_side, bot_rgba=c_bot,
-            )
+            bm_append_box(bm_armor, (bx_c, by_c, 0.20), (0.35, 0.155, 0.42), rot_deg(yaw=yaw), bevel=0.010)
             bm_append_box(bm_light, (sx * 0.935, sy * 0.935, 0.34), (0.085, 0.17, 0.13), rot_deg(pitch=28.0 * sy, yaw=yaw))
 
     # Recessed horizontal armored observation slit windows + bright steel bunker ribs
@@ -846,7 +754,7 @@ def build_watchtower_and_overlooks(mats):
     for p0, p1 in wt_rails:
         add_rail_segment(p0, p1, z0=z_deck, h=0.23)
 
-    # 4 Armored Corner Floodlight Turret Pods on the octagonal chamfers (vivid cool-white spotlights!)
+    # 4 Armored Corner Floodlight Turret Pods on the octagonal chamfers
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
             fx = sx * 0.915
@@ -866,7 +774,6 @@ def build_watchtower_and_overlooks(mats):
         width=0.56, mat=mats["steel_light"], steps=5, run=0.40, side_curbs=True, curb_mat=mats["dark_iron"],
     ))
     for sy in (-1.0, 1.0):
-        bm_append_box(bm_hy, (0.0, sy * 0.97, z_deck + 0.004), (0.56, 0.060, 0.008))
         for rx in (-0.315, 0.315):
             bm_append_box(bm_light, (rx, sy * 1.18, 0.34), (0.028, 0.48, 0.028), rot_deg(pitch=-44.0 * sy))
             bm_append_box(bm_dark, (rx, sy * 1.36, 0.10), (0.034, 0.034, 0.22))
@@ -874,11 +781,7 @@ def build_watchtower_and_overlooks(mats):
     # ---- C. WEST & EAST SECURITY CATWALK OVERLOOKS ((1,4)-(1,5) & (12,4)-(12,5)) ----
     for side_label, gx, inward_sign in [("West", 1, 1.0), ("East", 12, -1.0)]:
         bx, _ = tile_xy(gx, 4, W, H)
-        bm_append_box(
-            bm_armor, (bx, 0.0, 0.21),
-            (0.92, 1.92, 0.42), bevel=0.012,
-            col_layer=col_a, top_rgba=c_top, side_rgba=c_side, bot_rgba=c_bot,
-        )
+        bm_append_box(bm_armor, (bx, 0.0, 0.21), (0.92, 1.92, 0.42), bevel=0.012)
         bm_append_box(bm_light, (bx, 0.0, z_deck - 0.022), (0.985, 1.985, 0.034))
         for sx in (-0.465, 0.465):
             for sy in (-0.94, 0.0, 0.94):
@@ -896,7 +799,6 @@ def build_watchtower_and_overlooks(mats):
         add_rail_segment((x_in, 0.28), (x_in, 0.985), z0=z_deck, h=0.21)
         add_rail_segment((x_in, -0.985), (x_in, -0.28), z0=z_deck, h=0.21)
 
-        # Compact corner security floodlights overlooking the cellblock corridor & courtyard
         for sy in (-0.96, 0.96):
             bm_append_box(bm_dark, (x_out, sy, z_deck + 0.26), (0.085, 0.085, 0.09))
             bm_append_box(bm_lamp, (x_out + inward_sign * 0.038, sy, z_deck + 0.26), (0.030, 0.068, 0.056))
@@ -907,12 +809,11 @@ def build_watchtower_and_overlooks(mats):
             f"Overlook_{side_label}_Stairs", stair_x, 0.0, z_gnd, z_deck, stair_dir,
             width=0.46, mat=mats["steel_light"], steps=5, run=0.36, side_curbs=True, curb_mat=mats["dark_iron"],
         ))
-        bm_append_box(bm_hy, (bx + inward_sign * 0.47, 0.0, z_deck + 0.004), (0.055, 0.46, 0.008))
         for ry in (-0.265, 0.265):
             bm_append_box(bm_light, (stair_x, ry, 0.34), (0.44, 0.026, 0.026), rot_deg(roll=46.0 * inward_sign))
             bm_append_box(bm_dark, (bx + inward_sign * 0.83, ry, 0.10), (0.032, 0.032, 0.21))
 
-    objs.append(bm_to_obj(bm_armor, "Watchtower_ArmorCore", mats["armor_vcol"]))
+    objs.append(bm_to_obj(bm_armor, "Watchtower_ArmorCore", mats["steel_wall"], box_uv_scale=1.4))
     objs.append(bm_to_obj(bm_rail, "Watchtower_SteelRails", mats["steel_mid"]))
     objs.append(bm_to_obj(bm_light, "Watchtower_Handrails", mats["steel_light"]))
     objs.append(bm_to_obj(bm_dark, "Watchtower_DarkTruss", mats["dark_iron"]))
@@ -935,10 +836,10 @@ def build_interior_bulkheads(mats):
       and (8,7)-(9,7), matching central doorway at x=6..7!
     - Flanking Blast Bulkheads: heavy L-shaped reinforced steel security corner
       bastions at (3,3) and (10,6)!
+    All primary armored bulkhead slabs textured via `mat_steel_wall` + `apply_box_uv(..., 1.4)`!
     """
     objs = []
     bm_wall = bmesh.new()
-    col_w = bm_wall.loops.layers.color.new("Col")
     bm_trim = bmesh.new()
     bm_light = bmesh.new()
     bm_dark = bmesh.new()
@@ -950,13 +851,6 @@ def build_interior_bulkheads(mats):
     z_top = 0.96
     h_w = z_top - z_gnd
     z_mid = (z_top + z_gnd) * 0.5
-
-    # Weathered bright industrial gunmetal + warm rusted breach patina!
-    c_top = _hex_lin("#9ea8b4")
-    c_side = _hex_lin("#828c98")
-    c_bot = _hex_lin("#525b66")
-    c_rust = _hex_lin("#8e7466")
-    c_rust_bot = _hex_lin("#5c4a42")
 
     wall_spans = [
         ((4, 2), (5, 2), +1.0, "NW"),
@@ -973,30 +867,18 @@ def build_interior_bulkheads(mats):
         beam_len = 1.92
         wall_t = 0.36
 
-        bm_append_box(
-            bm_wall, (cx, cy, z_gnd + 0.085),
-            (beam_len, wall_t + 0.14, 0.17), bevel=0.012,
-            col_layer=col_w, top_rgba=c_top, side_rgba=c_side, bot_rgba=c_bot,
-        )
-        bm_append_box(
-            bm_wall, (cx, cy, z_mid),
-            (beam_len - 0.04, wall_t, h_w - 0.04), bevel=0.012,
-            col_layer=col_w, top_rgba=c_top, side_rgba=c_side, bot_rgba=c_bot,
-        )
+        bm_append_box(bm_wall, (cx, cy, z_gnd + 0.085), (beam_len, wall_t + 0.14, 0.17), bevel=0.012)
+        bm_append_box(bm_wall, (cx, cy, z_mid), (beam_len - 0.04, wall_t, h_w - 0.04), bevel=0.012)
         bm_append_box(bm_light, (cx - breach_sign * 0.08, cy, z_top + 0.018), (beam_len - 0.18, wall_t + 0.09, 0.058), bevel=0.008)
         for sy in (-1.0, 1.0):
             bm_append_box(bm_trim, (cx, cy + sy * (wall_t * 0.5 + 0.012), 0.74), (beam_len - 0.14, 0.032, 0.06))
 
         # Heavy vertical structural I-beam buttresses along both North & South faces
         for rx_off in (-0.86, -0.32, 0.32, 0.86):
-            bm_append_box(
-                bm_wall, (cx + rx_off, cy, z_mid),
-                (0.135, wall_t + 0.155, h_w - 0.01), bevel=0.010,
-                col_layer=col_w, top_rgba=c_top, side_rgba=c_side, bot_rgba=c_bot,
-            )
+            bm_append_box(bm_wall, (cx + rx_off, cy, z_mid), (0.135, wall_t + 0.155, h_w - 0.01), bevel=0.010)
             bm_append_box(bm_light, (cx + rx_off, cy, z_top + 0.024), (0.155, wall_t + 0.175, 0.046), bevel=0.006)
 
-        # Recessed Armored Security Vault Door in outer bay (crisp bright steel X-brace!)
+        # Recessed Armored Security Vault Door in outer bay
         door_x = cx - breach_sign * 0.59
         for sy in (-1.0, 1.0):
             bm_append_box(bm_dark, (door_x, cy + sy * (wall_t * 0.5 + 0.015), 0.42), (0.46, 0.045, 0.68))
@@ -1014,15 +896,10 @@ def build_interior_bulkheads(mats):
                 bm_append_box(bm_light, (inner_x, cy + sy * (wall_t * 0.5 + 0.028), lz), (0.40, 0.018, 0.036))
             bm_append_box(bm_hy, (inner_x, cy + sy * (wall_t * 0.5 + 0.072), 0.068), (0.58, 0.018, 0.054))
 
-        # --- BATTLE-SCARRED BREACHED DOORWAY END (facing central doorway x=6..7) ---
+        # Battle-scarred breached doorway end (facing central doorway x=6..7)
         bx_end = cx + breach_sign * (beam_len * 0.5 - 0.02)
         bm_append_box(bm_dark, (bx_end, cy, 0.45), (0.09, wall_t + 0.16, 0.88))
-        # Blown-out broken upper doorway lintel stub (cinematic jagged silhouette!)
-        bm_append_box(
-            bm_wall, (bx_end + breach_sign * 0.05, cy, 0.87),
-            (0.14, wall_t + 0.08, 0.14), rot_deg(roll=12.0 * breach_sign),
-            col_layer=col_w, top_rgba=c_rust, side_rgba=c_rust, bot_rgba=c_rust_bot,
-        )
+        bm_append_box(bm_wall, (bx_end + breach_sign * 0.05, cy, 0.87), (0.14, wall_t + 0.08, 0.14), rot_deg(roll=12.0 * breach_sign))
         for sy in (-1.0, 1.0):
             bm_append_box(bm_red, (bx_end - breach_sign * 0.10, cy + sy * (wall_t * 0.5 + 0.058), 0.83), (0.080, 0.034, 0.050))
         for dz, dy, pitch_a, yaw_a in [
@@ -1030,17 +907,9 @@ def build_interior_bulkheads(mats):
             (0.48,  0.09, -18.0, -24.0),
             (0.74, -0.06, 12.0, 16.0),
         ]:
-            bm_append_box(
-                bm_wall, (bx_end + breach_sign * 0.04, cy + dy, dz),
-                (0.11, 0.13, 0.17), rot_deg(pitch=pitch_a, yaw=yaw_a * breach_sign),
-                col_layer=col_w, top_rgba=c_rust, side_rgba=c_rust, bot_rgba=c_rust_bot,
-            )
+            bm_append_box(bm_wall, (bx_end + breach_sign * 0.04, cy + dy, dz), (0.11, 0.13, 0.17), rot_deg(pitch=pitch_a, yaw=yaw_a * breach_sign))
         for dx_d, dy_d, sz in [(-0.08, -0.27, 0.10), (-0.18, 0.26, 0.085), (-0.02, 0.23, 0.075), (-0.25, -0.25, 0.07)]:
-            bm_append_box(
-                bm_wall, (bx_end + breach_sign * dx_d, cy + dy_d, z_gnd + sz * 0.45),
-                (sz * 1.25, sz * 0.92, sz * 0.78), rot_deg(yaw=38.0 * (dx_d * 10)),
-                col_layer=col_w, top_rgba=c_rust, side_rgba=c_rust, bot_rgba=c_rust_bot,
-            )
+            bm_append_box(bm_wall, (bx_end + breach_sign * dx_d, cy + dy_d, z_gnd + sz * 0.45), (sz * 1.25, sz * 0.92, sz * 0.78), rot_deg(yaw=38.0 * (dx_d * 10)))
 
     # --- FLANKING BLAST BULKHEADS at (3,3) and (10,6) ---
     flank_defs = [
@@ -1049,28 +918,17 @@ def build_interior_bulkheads(mats):
     ]
     for gx, gy, sx_dir, sy_dir in flank_defs:
         bx, by = tile_xy(gx, gy, W, H)
-        bm_append_box(
-            bm_wall, (bx - sx_dir * 0.15, by, z_mid - 0.02),
-            (0.34, 0.88, h_w - 0.04), bevel=0.012,
-            col_layer=col_w, top_rgba=c_top, side_rgba=c_side, bot_rgba=c_bot,
-        )
-        bm_append_box(
-            bm_wall, (bx + sx_dir * 0.10, by - sy_dir * 0.15, z_mid - 0.02),
-            (0.66, 0.34, h_w - 0.04), bevel=0.012,
-            col_layer=col_w, top_rgba=c_top, side_rgba=c_side, bot_rgba=c_bot,
-        )
+        bm_append_box(bm_wall, (bx - sx_dir * 0.15, by, z_mid - 0.02), (0.34, 0.88, h_w - 0.04), bevel=0.012)
+        bm_append_box(bm_wall, (bx + sx_dir * 0.10, by - sy_dir * 0.15, z_mid - 0.02), (0.66, 0.34, h_w - 0.04), bevel=0.012)
         bm_append_box(bm_light, (bx - sx_dir * 0.15, by, z_top - 0.006), (0.39, 0.92, 0.056), bevel=0.008)
         bm_append_box(bm_light, (bx + sx_dir * 0.10, by - sy_dir * 0.15, z_top - 0.006), (0.70, 0.39, 0.056), bevel=0.008)
-        bm_append_box(
-            bm_wall, (bx - sx_dir * 0.15, by - sy_dir * 0.15, z_mid - 0.02),
-            (0.45, 0.45, h_w - 0.02), bevel=0.014,
-            col_layer=col_w, top_rgba=c_top, side_rgba=c_side, bot_rgba=c_bot,
-        )
+        bm_append_box(bm_wall, (bx - sx_dir * 0.15, by - sy_dir * 0.15, z_mid - 0.02), (0.45, 0.45, h_w - 0.02), bevel=0.014)
+
         bm_append_box(bm_dark, (bx - sx_dir * 0.33, by + sy_dir * 0.10, 0.44), (0.042, 0.38, 0.46))
         for lz in (0.30, 0.44, 0.58):
             bm_append_box(bm_light, (bx - sx_dir * 0.345, by + sy_dir * 0.10, lz), (0.018, 0.34, 0.042))
         bm_append_box(bm_red, (bx - sx_dir * 0.345, by + sy_dir * 0.10, 0.79), (0.028, 0.25, 0.046))
-        # Matching armored shutter vent + vertical steel ribs + amber lock light on the orthogonal outer face!
+
         bm_append_box(bm_dark, (bx + sx_dir * 0.14, by - sy_dir * 0.33, 0.44), (0.36, 0.042, 0.44))
         for lz in (0.31, 0.44, 0.57):
             bm_append_box(bm_light, (bx + sx_dir * 0.14, by - sy_dir * 0.345, lz), (0.32, 0.018, 0.040))
@@ -1080,7 +938,7 @@ def build_interior_bulkheads(mats):
         bm_append_box(bm_hy, (bx - sx_dir * 0.335, by, 0.068), (0.024, 0.80, 0.056))
         bm_append_box(bm_hy, (bx + sx_dir * 0.10, by - sy_dir * 0.335, 0.068), (0.60, 0.024, 0.056))
 
-    objs.append(bm_to_obj(bm_wall, "Bulkheads_ArmorWalls", mats["armor_vcol"]))
+    objs.append(bm_to_obj(bm_wall, "Bulkheads_ArmorWalls", mats["steel_wall"], box_uv_scale=1.4))
     objs.append(bm_to_obj(bm_trim, "Bulkheads_SteelTrim", mats["steel_mid"]))
     objs.append(bm_to_obj(bm_light, "Bulkheads_SteelCoping", mats["steel_light"]))
     objs.append(bm_to_obj(bm_dark, "Bulkheads_DarkDetails", mats["dark_iron"]))
@@ -1097,11 +955,9 @@ def build_interior_bulkheads(mats):
 def build_overturned_riot_vans(mats):
     """
     2 hero-scale chunky overturned SWAT armored prison transport vans on
-    blocking tiles (3,5) (tipped dramatically onto its side) and (10,4)
-    (flipped onto its roof with 4 massive rubber tires & bright steel chassis
-    rails/axles/differential facing skyward!).
-    Centered cleanly around their own centroid BEFORE rotation so zero
-    accidental shrink occurs — bold, massive silhouette filling each 1x1 tile!
+    blocking tiles (3,5) (tipped onto its side) and (10,4) (flipped upside down
+    onto its roof showing chunky rubber tires, bright steel chassis rails,
+    axles, differential, caged windshields & glowing red/blue police lightbars!).
     """
     objs = []
     bm_hull = bmesh.new()
@@ -1116,12 +972,8 @@ def build_overturned_riot_vans(mats):
 
     z_gnd = elev_z(0)
 
-    # Remember rot_deg(pitch, roll, yaw): pitch rotates around +X (van's lengthwise axis -> rolls van onto side/roof!),
-    # roll rotates around +Y (nose up/down tilt), yaw rotates around +Z (compass heading in XY plane)!
     van_configs = [
-        # West van at (3,5): rolled 82 deg onto its side around lengthwise X, yawed 14 deg (concept art left van!)
         (3, 5,   14.0,  82.0,  4.0),
-        # East van at (10,4): flipped 168 deg upside-down onto roof around lengthwise X, yawed -76 deg (concept art right van!)
         (10, 4, -76.0, 168.0, -5.0),
     ]
 
@@ -1142,12 +994,10 @@ def build_overturned_riot_vans(mats):
         ]
         lhull, ldark, lglass, lsteel, ltire, lred, lblue, lwhite, lhy = [p[1] for p in local_parts]
 
-        # Massive armored SWAT prison transport body (length 0.92, width 0.48, height 0.52)
         bm_append_box(lhull, (-0.11, 0.0, 0.315), (0.64, 0.46, 0.36), bevel=0.022)
         bm_append_box(lhull, (0.24, 0.0, 0.325), (0.20, 0.44, 0.32), bevel=0.018)
         bm_append_box(lhull, (0.37, 0.0, 0.242), (0.19, 0.42, 0.19), bevel=0.015)
 
-        # Side armor rub-rails, roof tactical rails & armored fender flares
         for sy in (-1.0, 1.0):
             bm_append_box(ldark, (-0.06, sy * 0.238, 0.225), (0.76, 0.030, 0.058))
             bm_append_box(lsteel, (-0.10, sy * 0.242, 0.455), (0.58, 0.024, 0.030))
@@ -1156,32 +1006,27 @@ def build_overturned_riot_vans(mats):
         bm_append_box(ldark, (-0.18, 0.0, 0.500), (0.26, 0.26, 0.034))
         bm_append_box(lsteel, (-0.18, 0.0, 0.520), (0.21, 0.21, 0.020))
 
-        # Heavy bright-steel front bullbar bumper + hazard stripe + radiator grille + headlights
         bm_append_box(lsteel, (0.475, 0.0, 0.18), (0.056, 0.45, 0.090), bevel=0.008)
         bm_append_box(lhy, (0.502, 0.0, 0.18), (0.018, 0.35, 0.042))
         bm_append_box(ldark, (0.468, 0.0, 0.265), (0.034, 0.26, 0.088))
         for sy in (-0.15, 0.15):
             bm_append_box(lwhite, (0.468, sy, 0.265), (0.026, 0.066, 0.050))
 
-        # Recessed armored windshield + steel cage bars
         bm_append_box(lglass, (0.315, 0.0, 0.392), (0.055, 0.36, 0.13), rot_deg(roll=18.0))
         for wy in (-0.11, 0.0, 0.11):
             bm_append_box(lsteel, (0.342, wy, 0.392), (0.018, 0.018, 0.135), rot_deg(roll=18.0))
 
-        # Side armored gun-port slits & cab windows
         for sy in (-1.0, 1.0):
             bm_append_box(lglass, (0.22, sy * 0.224, 0.382), (0.14, 0.024, 0.105))
             for px in (-0.27, -0.05):
                 bm_append_box(lglass, (px, sy * 0.234, 0.388), (0.14, 0.024, 0.068))
                 bm_append_box(lsteel, (px, sy * 0.244, 0.388), (0.14, 0.014, 0.016))
 
-        # Rear double armored doors + heavy lock bar + red tail lights
         bm_append_box(ldark, (-0.435, 0.0, 0.315), (0.028, 0.39, 0.30))
         bm_append_box(lsteel, (-0.448, 0.0, 0.315), (0.018, 0.024, 0.28))
         for sy in (-0.18, 0.18):
             bm_append_box(lred, (-0.444, sy, 0.215), (0.024, 0.054, 0.062))
 
-        # Detailed Bright Steel Underside Chassis Frame (super readable when flipped!)
         for sy in (-0.128, 0.128):
             bm_append_box(lsteel, (0.0, sy, 0.122), (0.84, 0.048, 0.056))
         for cx_bar in (-0.26, 0.0, 0.26):
@@ -1190,7 +1035,6 @@ def build_overturned_riot_vans(mats):
         bm_append_cyl(lsteel, (-0.26, 0.0, 0.118), 0.055, 0.055, 0.095, rot_deg(pitch=90.0), segs=10)
         bm_append_cyl(lsteel, (-0.06, -0.070, 0.104), 0.036, 0.036, 0.27, rot_deg(roll=90.0), segs=8)
 
-        # Front & Rear Steel Axles + 4 HUGE Chunky Rubber SWAT Tires & Bright Steel Rims
         for wx in (-0.26, 0.26):
             bm_append_cyl(lsteel, (wx, 0.0, 0.122), 0.030, 0.030, 0.48, rot_deg(pitch=90.0), segs=8)
             for sy in (-1.0, 1.0):
@@ -1198,13 +1042,10 @@ def build_overturned_riot_vans(mats):
                 bm_append_cyl(ltire, (wx, wy, 0.122), 0.122, 0.122, 0.098, rot_deg(pitch=90.0), segs=14)
                 bm_append_cyl(lsteel, (wx, wy + sy * 0.012, 0.122), 0.066, 0.066, 0.088, rot_deg(pitch=90.0), segs=10)
 
-        # Vivid Emergency Police Roof Lightbar (glowing Red + Blue flashers!)
         bm_append_box(ldark, (0.16, 0.0, 0.510), (0.095, 0.34, 0.040))
         bm_append_box(lred, (0.16, -0.10, 0.538), (0.086, 0.142, 0.044), bevel=0.006)
         bm_append_box(lblue, (0.16, 0.10, 0.538), (0.086, 0.142, 0.044), bevel=0.006)
 
-        # CRITICAL: Center van around its own bounding-box midpoint BEFORE rotating so
-        # flipping onto side/roof keeps it dead-centered with ZERO unwanted shrinking!
         xs = [v.co.x for _, lbm in local_parts for v in lbm.verts]
         ys = [v.co.y for _, lbm in local_parts for v in lbm.verts]
         zs = [v.co.z for _, lbm in local_parts for v in lbm.verts]
@@ -1249,19 +1090,19 @@ def build_overturned_riot_vans(mats):
 
 
 # ---------------------------------------------------------------------------
-# 7. 10 Hindering Cover Tiles (Chunky Rim-Clustered Riot Shields & Crates)
+# 7. 10 Hindering Cover Tiles (PBR Riveted Steel Riot Shields & Crates)
 # ---------------------------------------------------------------------------
 
 def build_hindering_barricades(mats):
     """
     All 10 hindering tiles:
       [(5,4),(8,5),(5,5),(8,4),(2,2),(11,7),(2,7),(11,2),(6,1),(7,8)]
-    Chunky weathered-concrete & steel angled riot-shield barricades + twin
-    stacked hazard-striped containment crates clustered strictly on the outer
-    rim & corners (z <= 0.32 above floor, keeping tile center cleanly open for minis!).
+    Chunky PBR riveted armored steel riot-shield barricades (`mat_steel_wall`,
+    box UVs 1.4) + stacked hazard-striped containment crates clustered strictly
+    on outer rim & corners (z <= 0.32 above floor, leaving tile center clear!).
     """
     objs = []
-    bm_conc = bmesh.new()
+    bm_shield = bmesh.new()
     bm_steel = bmesh.new()
     bm_light = bmesh.new()
     bm_dark = bmesh.new()
@@ -1270,12 +1111,12 @@ def build_hindering_barricades(mats):
 
     z_gnd = elev_z(0)
 
-    def add_riot_barricade(cx, cy, yaw_deg, length=0.66, height=0.31):
-        """Chunky heavy sloped armored riot-shield barricade (local +Y = outward front)."""
+    def add_riot_barricade(cx, cy, yaw_deg, length=0.60, height=0.305):
+        """Heavy sloped riveted-steel armored riot-shield barricade (local +Y = front)."""
         rm = rot_deg(yaw=yaw_deg)
-        bm_append_box(bm_conc, (cx, cy, z_gnd + 0.048), (length, 0.14, 0.095), rm, bevel=0.010)
+        bm_append_box(bm_shield, (cx, cy, z_gnd + 0.048), (length, 0.14, 0.095), rm, bevel=0.010)
         p_mid = Vector((cx, cy, z_gnd + height * 0.56)) + rm @ Vector((0.0, -0.008, 0.0))
-        bm_append_box(bm_conc, p_mid, (length - 0.02, 0.082, height - 0.045), rm @ rot_deg(pitch=-14.0), bevel=0.010)
+        bm_append_box(bm_shield, p_mid, (length - 0.02, 0.082, height - 0.045), rm @ rot_deg(pitch=-14.0), bevel=0.010)
         p_top = Vector((cx, cy, z_gnd + height)) + rm @ Vector((0.0, -0.034, 0.0))
         bm_append_box(bm_light, p_top, (length - 0.01, 0.086, 0.034), rm, bevel=0.006)
         p_slit = Vector((cx, cy, z_gnd + height * 0.72)) + rm @ Vector((0.0, 0.016, 0.0))
@@ -1299,17 +1140,14 @@ def build_hindering_barricades(mats):
             bm_append_box(bm_hy, (cx, cy, z_gnd + sz + 0.068), (0.128, 0.042, 0.022), rm2)
 
     hind_layouts = [
-        # Inner watchtower defensive barricade ring
         (5, 4, -0.435, -0.04,  90.0, -0.38,  0.38,  16.0, True),
         (5, 5, -0.435,  0.04,  90.0, -0.38, -0.38, -14.0, True),
         (8, 4,  0.435, -0.04, -90.0,  0.38,  0.38, -16.0, True),
         (8, 5,  0.435,  0.04, -90.0,  0.38, -0.38,  14.0, True),
-        # Outer corridor tactical cover positions
         (2, 2, -0.435,  0.02,  90.0,  0.38,  0.38,  24.0, True),
         (11, 2, 0.435,  0.02, -90.0, -0.38,  0.38, -24.0, True),
         (2, 7, -0.435, -0.02,  90.0,  0.38, -0.38, -22.0, True),
         (11, 7, 0.435, -0.02, -90.0, -0.38, -0.38,  22.0, True),
-        # North & South central doorway approach cover
         (6, 1,  0.02,  0.435,   0.0, -0.38, -0.38,  12.0, True),
         (7, 8, -0.02, -0.435, 180.0,  0.38,  0.38, -12.0, True),
     ]
@@ -1319,7 +1157,6 @@ def build_hindering_barricades(mats):
         add_riot_barricade(bx + bdx, by + bdy, byaw, length=0.60, height=0.305)
         add_hazard_crate_cluster(bx + cdx, by + cdy, cyaw, stacked=stacked)
 
-    # Secondary angled wing shields curving neatly along the North/South outer edges of the watchtower ring!
     corner_wings = [
         (5, 4,  0.24,  0.440,  14.0),
         (5, 5,  0.24, -0.440, 166.0),
@@ -1330,7 +1167,7 @@ def build_hindering_barricades(mats):
         bx, by = tile_xy(gx, gy, W, H)
         add_riot_barricade(bx + wx, by + wy, wyaw, length=0.34, height=0.285)
 
-    objs.append(bm_to_obj(bm_conc, "Cover_RiotBarricades", mats["concrete"]))
+    objs.append(bm_to_obj(bm_shield, "Cover_RiotBarricades", mats["steel_wall"], box_uv_scale=1.4))
     objs.append(bm_to_obj(bm_steel, "Cover_BarricadeRibs", mats["steel_mid"]))
     objs.append(bm_to_obj(bm_light, "Cover_BarricadeCaps", mats["steel_light"]))
     objs.append(bm_to_obj(bm_dark, "Cover_BarricadeDark", mats["dark_iron"]))

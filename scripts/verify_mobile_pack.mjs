@@ -39,10 +39,10 @@ for (let i = 0; i < n; i++) {
   const ic = opCount + trCount;
   if (iOff + ic * 2 > buf.length) throw new Error(`Index buffer OOB in ${name}`);
 
-  const matCounts = [0, 0, 0, 0, 0];
+  const matCounts = [0, 0, 0, 0, 0, 0, 0, 0];
   for (let v = 0; v < vc; v++) {
     const mt = dv.getUint8(vOff + v * 16 + 15);
-    if (mt <= 4) matCounts[mt]++;
+    if (mt <= 7) matCounts[mt]++;
   }
   for (let k = 0; k < ic; k++) {
     const idx = dv.getUint16(iOff + k * 2, true);

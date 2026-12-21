@@ -126,6 +126,127 @@ def make_diorama_mat(name, hex_color, roughness=0.76, metallic=0.0, emission_hex
     )
 
 
+def make_textured_pbr_mat(
+    name,
+    albedo_path,
+    normal_path=None,
+    rough_path=None,
+    emissive_path=None,
+    metallic=0.0,
+    roughness=0.78,
+    normal_strength=0.90,
+    emission_strength=0.0,
+    mobile_mat_type=5,
+    mobile_hex="#9a9588",
+):
+    """
+    Create a true PBR image-textured material (packed Albedo + Normal + Roughness + Emissive)
+    that exports natively into glTF/GLB AND tags `mobile_mat_type` (5=board floor, 6=lava, 7=walls)
+    for Mobile WebGL2 texture/triplanar rendering!
+    """
+    mat = bpy.data.materials.new(name=name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.inputs["Metallic"].default_value = metallic
+    bsdf.inputs["Roughness"].default_value = roughness
+    bsdf.inputs["Specular IOR Level"].default_value = 0.28 if metallic < 0.25 else 0.55
+
+    def _load_img(path, colorspace):
+        img = bpy.data.images.load(os.path.abspath(path), check_existing=True)
+        try:
+            img.colorspace_settings.name = colorspace
+        except Exception:
+            pass
+        try:
+            img.pack()
+        except Exception:
+            pass
+        return img
+
+    tex_alb = nt.nodes.new("ShaderNodeTexImage")
+    tex_alb.image = _load_img(albedo_path, "sRGB")
+    nt.links.new(tex_alb.outputs["Color"], bsdf.inputs["Base Color"])
+
+    if normal_path and os.path.exists(normal_path):
+        tex_nrm = nt.nodes.new("ShaderNodeTexImage")
+        tex_nrm.image = _load_img(normal_path, "Non-Color")
+        nrm_node = nt.nodes.new("ShaderNodeNormalMap")
+        nrm_node.inputs["Strength"].default_value = normal_strength
+        nt.links.new(tex_nrm.outputs["Color"], nrm_node.inputs["Color"])
+        nt.links.new(nrm_node.outputs["Normal"], bsdf.inputs["Normal"])
+
+    if rough_path and os.path.exists(rough_path):
+        tex_rgh = nt.nodes.new("ShaderNodeTexImage")
+        tex_rgh.image = _load_img(rough_path, "Non-Color")
+        nt.links.new(tex_rgh.outputs["Color"], bsdf.inputs["Roughness"])
+
+    if emissive_path and os.path.exists(emissive_path) and emission_strength > 0.0:
+        tex_em = nt.nodes.new("ShaderNodeTexImage")
+        tex_em.image = _load_img(emissive_path, "sRGB")
+        bsdf.inputs["Emission Strength"].default_value = emission_strength
+        nt.links.new(tex_em.outputs["Color"], bsdf.inputs["Emission Color"])
+
+    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    mat["mobile_mat_type"] = int(mobile_mat_type)
+    mat["mobile_hex"] = mobile_hex
+    return mat
+
+
+def apply_board_planar_uv(obj, W, H, uv_name="UVMap"):
+    """Assign exact world-space top-down board UVs: u=(bx+W/2)/W, v=(by+H/2)/H."""
+    if obj is None or obj.type != "MESH":
+        return obj
+    me = obj.data
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    uv_layer = bm.loops.layers.uv.get(uv_name) or bm.loops.layers.uv.new(uv_name)
+    mw = obj.matrix_world
+    hw = W * 0.5
+    hh = H * 0.5
+    for f in bm.faces:
+        for loop in f.loops:
+            wp = mw @ loop.vert.co
+            u = (wp.x + hw) / W
+            v = (wp.y + hh) / H
+            loop[uv_layer].uv = (u, v)
+    bm.to_mesh(me)
+    bm.free()
+    me.update()
+    return obj
+
+
+def apply_box_uv(obj, scale=1.6, uv_name="UVMap"):
+    """Assign seamless triplanar box-projected UVs in world space so walls/arches/stairs never stretch!"""
+    if obj is None or obj.type != "MESH":
+        return obj
+    me = obj.data
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    uv_layer = bm.loops.layers.uv.get(uv_name) or bm.loops.layers.uv.new(uv_name)
+    mw = obj.matrix_world
+    rot3 = mw.to_3x3()
+    inv_s = 1.0 / max(0.05, float(scale))
+    for f in bm.faces:
+        wn = (rot3 @ f.normal).normalized()
+        ax, ay, az = abs(wn.x), abs(wn.y), abs(wn.z)
+        for loop in f.loops:
+            wp = mw @ loop.vert.co
+            if az >= ax and az >= ay:
+                loop[uv_layer].uv = (wp.x * inv_s, wp.y * inv_s)
+            elif ay >= ax:
+                loop[uv_layer].uv = (wp.x * inv_s, wp.z * inv_s)
+            else:
+                loop[uv_layer].uv = (wp.y * inv_s, wp.z * inv_s)
+    bm.to_mesh(me)
+    bm.free()
+    me.update()
+    return obj
+
+
 def _bm_add_vcol_quad(bm, col_layer, p0, p1, p2, p3, lin_rgba):
     v0 = bm.verts.new(Vector(p0))
     v1 = bm.verts.new(Vector(p1))
@@ -200,23 +321,26 @@ def _bm_add_vcol_box_top_bevel(bm, col_layer, cx, cy, z_bot, z_top, sx, sy, top_
                 l[col_layer] = side_bot_c if l.vert in (va, vb) else side_top_c
 
 
-def build_carved_board_surface(name, W, H, tile_specs, mat, mortar_mat=None, slab_bot_z=SLAB_BOT_Z):
+def build_carved_board_surface(
+    name,
+    W,
+    H,
+    tile_specs,
+    mat,
+    mortar_mat=None,
+    slab_bot_z=SLAB_BOT_Z,
+    wall_mat=None,
+    wall_uv_scale=1.6,
+):
     """
     Build a unified, physically carved 3D tile-grid terrain mesh for an entire W x H board!
-    tile_specs[(gx, gy)] = {
-      'z_top': float,      # walkable top Z (None to omit slab, e.g. deep lava/chasm!)
-      'z_bot': float,      # bottom skirt Z (defaults to slab_bot_z)
-      'top_srgb': (r,g,b),
-      'side_srgb': (r,g,b),
-      'bevel_xy': 0.032,
-      'bevel_z': 0.022,
-      'shrink': 0.010,     # small gap between tiles for crisp dark mortar grid
-    }
-    Also creates a subtle recessed dark mortar floor backing underneath non-chasm tiles
-    so zero holes ever peek through mortar grooves!
+    When `wall_mat` is provided, top & chamfer faces use Slot 0 (`mat`) with exact top-down
+    board planar UVs ((bx+W/2)/W, (by+H/2)/H) while exposed vertical riser walls use Slot 1
+    (`wall_mat`) with crisp triplanar box UVs so stone/steel risers never stretch!
     """
     bm = bmesh.new()
     col_layer = bm.loops.layers.color.new("Col")
+    uv_layer = bm.loops.layers.uv.new("UVMap")
 
     def get_z(gx, gy):
         sp = tile_specs.get((gx, gy))
@@ -233,13 +357,10 @@ def build_carved_board_surface(name, W, H, tile_specs, mat, mortar_mat=None, sla
             sh = sp.get('shrink', 0.008)
             bxy = sp.get('bevel_xy', 0.030)
             bz = sp.get('bevel_z', 0.020)
-            # Determine which neighbors are lower so we emit full vertical risers + cliffs!
-            # Remember: +X is gx+1, -X is gx-1, +Y is gy-1 (North), -Y is gy+1 (South)
             inc_px = get_z(gx + 1, gy) < zt - 0.01
             inc_nx = get_z(gx - 1, gy) < zt - 0.01
             inc_py = get_z(gx, gy - 1) < zt - 0.01
             inc_ny = get_z(gx, gy + 1) < zt - 0.01
-            # For same-level neighbors, still emit shallow 0.035m mortar skirt so groove stays solid
             low_zb = zb if (inc_px or inc_nx or inc_py or inc_ny) else max(zb, zt - 0.045)
             _bm_add_vcol_box_top_bevel(
                 bm,
@@ -258,12 +379,37 @@ def build_carved_board_surface(name, W, H, tile_specs, mat, mortar_mat=None, sla
             )
 
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+
+    # Assign crisp planar UVs to top/bevel faces and seamless box UVs (+ Slot 1) to vertical risers!
+    hw = W * 0.5
+    hh = H * 0.5
+    inv_ws = 1.0 / max(0.05, float(wall_uv_scale))
+    has_wall = wall_mat is not None
+    for f in bm.faces:
+        n = f.normal
+        if n.z > 0.32:
+            f.material_index = 0
+            for loop in f.loops:
+                p = loop.vert.co
+                loop[uv_layer].uv = ((p.x + hw) / W, (p.y + hh) / H)
+        else:
+            f.material_index = 1 if has_wall else 0
+            ax, ay = abs(n.x), abs(n.y)
+            for loop in f.loops:
+                p = loop.vert.co
+                if ay >= ax:
+                    loop[uv_layer].uv = (p.x * inv_ws, p.z * inv_ws)
+                else:
+                    loop[uv_layer].uv = (p.y * inv_ws, p.z * inv_ws)
+
     mesh = bpy.data.meshes.new(name)
     bm.to_mesh(mesh)
     bm.free()
     obj = bpy.data.objects.new(name, mesh)
     link_obj(obj)
     obj.data.materials.append(mat)
+    if has_wall:
+        obj.data.materials.append(wall_mat)
     return obj
 
 
@@ -422,6 +568,7 @@ def export_diorama_dual(diorama_id, objs, models_dir, mobile_dir, mobile_keep_ex
         export_format='GLB',
         export_yup=True,
         export_materials='EXPORT',
+        export_image_format='AUTO',
         export_vertex_color='MATERIAL',
         export_all_vertex_colors=False,
         export_normals=True,
@@ -470,22 +617,24 @@ def export_diorama_dual(diorama_id, objs, models_dir, mobile_dir, mobile_keep_ex
         bm.free()
         dup.data.update()
 
-        mat = dup.data.materials[0] if dup.data.materials else None
-        mat_type = int(mat.get("mobile_mat_type", 0)) if mat else 0
-        fallback_hex = str(mat.get("mobile_hex", "#cccccc")) if mat else "#cccccc"
-        fb_r, fb_g, fb_b = hex_to_srgb(fallback_hex)
+        mats_list = list(dup.data.materials)
+        def _mat_info(midx):
+            m = mats_list[midx] if (0 <= midx < len(mats_list)) else (mats_list[0] if mats_list else None)
+            mt = int(m.get("mobile_mat_type", 0)) if m else 0
+            fh = str(m.get("mobile_hex", "#cccccc")) if m else "#cccccc"
+            return mt, hex_to_srgb(fh)
 
         col_attr = dup.data.color_attributes.get("Col")
-        n_verts = len(dup.data.vertices)
         mw = dup.matrix_world
         rot3 = mw.to_3x3().inverted_safe().transposed()
 
         if col_attr is not None and col_attr.domain == 'CORNER':
-            # Preserve razor-sharp per-face color seams (tile bevels/mortar/lava) via unique (vert, quantColor) split!
+            # Preserve razor-sharp per-face color & material seams via unique (vert, quantColor, matType) split!
             vert_map = {}
             for poly in dup.data.polygons:
                 if len(poly.vertices) != 3:
                     continue
+                p_mat_type, _ = _mat_info(poly.material_index)
                 tri_i = []
                 for li in poly.loop_indices:
                     vi = dup.data.loops[li].vertex_index
@@ -493,8 +642,7 @@ def export_diorama_dual(diorama_id, objs, models_dir, mobile_dir, mobile_keep_ex
                     cr = max(0, min(255, int(round(_lin_to_srgb(rgba[0]) * 255))))
                     cg = max(0, min(255, int(round(_lin_to_srgb(rgba[1]) * 255))))
                     cb = max(0, min(255, int(round(_lin_to_srgb(rgba[2]) * 255))))
-                    # Quantize key to 4-step color buckets so shared-color vertices stay welded!
-                    key = (vi, cr >> 2, cg >> 2, cb >> 2)
+                    key = (vi, cr >> 2, cg >> 2, cb >> 2, p_mat_type)
                     out_vi = vert_map.get(key)
                     if out_vi is None:
                         out_vi = len(positions) // 3
@@ -511,10 +659,43 @@ def export_diorama_dual(diorama_id, objs, models_dir, mobile_dir, mobile_keep_ex
                             max(-127, min(127, int(round(wn.z * 127)))),
                             max(-127, min(127, int(round(-wn.y * 127)))),
                         ))
-                        colors.extend((cr, cg, cb, mat_type))
+                        colors.extend((cr, cg, cb, p_mat_type))
+                    tri_i.append(out_vi)
+                indices.extend(tri_i)
+        elif len(mats_list) > 1:
+            vert_map = {}
+            for poly in dup.data.polygons:
+                if len(poly.vertices) != 3:
+                    continue
+                p_mat_type, (fbr, fbg, fbb) = _mat_info(poly.material_index)
+                cr_fb = max(0, min(255, int(round(fbr * 255))))
+                cg_fb = max(0, min(255, int(round(fbg * 255))))
+                cb_fb = max(0, min(255, int(round(fbb * 255))))
+                tri_i = []
+                for vi in poly.vertices:
+                    key = (vi, poly.material_index)
+                    out_vi = vert_map.get(key)
+                    if out_vi is None:
+                        out_vi = len(positions) // 3
+                        vert_map[key] = out_vi
+                        v = dup.data.vertices[vi]
+                        wp = mw @ v.co
+                        wn = (rot3 @ v.normal).normalized()
+                        positions.extend((
+                            max(-32767, min(32767, int(round(wp.x * 1000)))),
+                            max(-32767, min(32767, int(round(wp.z * 1000)))),
+                            max(-32767, min(32767, int(round(-wp.y * 1000)))),
+                        ))
+                        normals.extend((
+                            max(-127, min(127, int(round(wn.x * 127)))),
+                            max(-127, min(127, int(round(wn.z * 127)))),
+                            max(-127, min(127, int(round(-wn.y * 127)))),
+                        ))
+                        colors.extend((cr_fb, cg_fb, cb_fb, p_mat_type))
                     tri_i.append(out_vi)
                 indices.extend(tri_i)
         else:
+            mat_type, (fb_r, fb_g, fb_b) = _mat_info(0)
             base_idx = len(positions) // 3
             cr_fb = max(0, min(255, int(round(fb_r * 255))))
             cg_fb = max(0, min(255, int(round(fb_g * 255))))

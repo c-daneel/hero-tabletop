@@ -47,15 +47,16 @@ from diorama_core import (
     CHASM_Z,
     ELEV_H,
     SLAB_BOT_Z,
+    apply_board_planar_uv,
+    apply_box_uv,
     build_carved_board_surface,
     build_sculpted_staircase,
     elev_z,
     export_diorama_dual,
     hex_vary,
     make_diorama_mat,
-    make_vcol_mat,
+    make_textured_pbr_mat,
     render_diorama_audit_sheet,
-    srgb_to_lin_rgb,
     tile_xy,
 )
 
@@ -107,8 +108,9 @@ assert not (BLOCKING_TILES & HINDERING_TILES)
 # Lean Reusable BMesh Sculpting Primitives
 # ---------------------------------------------------------------------------
 
-def _new_obj_from_bm(name, bm, mat, smooth=False):
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+def _new_obj_from_bm(name, bm, mat, smooth=False, recalc=True):
+    if recalc:
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     mesh = bpy.data.meshes.new(name)
     bm.to_mesh(mesh)
     bm.free()
@@ -444,7 +446,14 @@ def build_terrain_surface(mats):
                 }
 
     board_obj = build_carved_board_surface(
-        "Board_Surface", W, H, tile_specs, mats["vcol_stone"], slab_bot_z=SLAB_BOT_Z
+        "Board_Surface",
+        W,
+        H,
+        tile_specs,
+        mats["board_pbr"],
+        slab_bot_z=SLAB_BOT_Z,
+        wall_mat=mats["stone_wall_pbr"],
+        wall_uv_scale=1.5,
     )
 
     # Dark soil/moss mortar sub-floor backing under solid banks (never under lava/bridges!)
@@ -455,229 +464,143 @@ def build_terrain_surface(mats):
     _bm_add_box(bm_m, (bx25, by25, -0.055), (0.98, 0.98, 0.05))
     mortar_obj = _new_obj_from_bm("Board_MortarBack", bm_m, mats["mortar"])
 
-    # Subtle ultra-flat (z <= 0.014) scattered corner moss tufts & flagstone chips strictly outside r > 0.45!
+    # Subtle ultra-flat (z <= 0.012) scattered corner moss tufts on jungle tiles strictly outside r > 0.45!
     bm_tuft = bmesh.new()
-    bm_chip = bmesh.new()
     rng_sc = random.Random(7731)
     for gy in range(H):
         for gx in range(W):
-            if (gx, gy) in (LAVA_TILES | BRIDGE_TILES | TEMPLE_TILES | BLOCKING_TILES | HINDERING_TILES):
+            if (gx, gy) in (LAVA_TILES | BRIDGE_TILES | TEMPLE_TILES | BLOCKING_TILES | HINDERING_TILES | causeway):
                 continue
-            if rng_sc.random() > 0.42:
+            if rng_sc.random() > 0.36:
                 continue
             bx, by = tile_xy(gx, gy, W, H)
             sx = rng_sc.choice((-1.0, 1.0))
             sy = rng_sc.choice((-1.0, 1.0))
-            # Corner offset (±0.44, ±0.44) -> radius 0.62m from tile center, ultra-flat z <= 0.013!
             cx = bx + sx * rng_sc.uniform(0.41, 0.46)
             cy = by + sy * rng_sc.uniform(0.41, 0.46)
-            if (gx, gy) in causeway and rng_sc.random() < 0.55:
-                _bm_add_box(
-                    bm_chip,
-                    (cx, cy, -0.002),
-                    (rng_sc.uniform(0.08, 0.13), rng_sc.uniform(0.06, 0.10), 0.016),
-                    rot_deg(0, 0, rng_sc.uniform(0, 90)),
-                    top_scale=0.88,
-                )
-            else:
-                _bm_add_rock(
-                    bm_tuft,
-                    (cx, cy, -0.003),
-                    (rng_sc.uniform(0.07, 0.11), rng_sc.uniform(0.06, 0.10), 0.016),
-                    seed=rng_sc.randint(1, 9999),
-                    subdivs=1,
-                    z_floor=-0.012,
-                    flat_top=0.013,
-                )
+            _bm_add_rock(
+                bm_tuft,
+                (cx, cy, -0.004),
+                (rng_sc.uniform(0.065, 0.10), rng_sc.uniform(0.055, 0.095), 0.014),
+                seed=rng_sc.randint(1, 9999),
+                subdivs=1,
+                z_floor=-0.012,
+                flat_top=0.012,
+            )
 
     tuft_obj = _new_obj_from_bm("Board_CornerMoss", bm_tuft, mats["moss"])
-    chip_obj = _new_obj_from_bm("Board_CornerChips", bm_chip, mats["temple_light"])
-    return [board_obj, mortar_obj, tuft_obj, chip_obj]
+    return [board_obj, mortar_obj, tuft_obj]
 
 
 # ---------------------------------------------------------------------------
-# 2. Organic Volcanic Molten Lava Chasm, Narrow Golden Veins & Jagged Basalt Crags
+# 2. PBR Textured Molten Lava Riverbed + Glowing Cutaways & Craggy Basalt Gorge
 # ---------------------------------------------------------------------------
 
 def build_lava_gorge(mats):
     """
-    4-tier fiery volcanic magma system calibrated to concept_02_savage_land:
-      1. Deep smoldering volcanic dark-red crust bed (0.48, 0.06, 0.01)
-      2. Dominant fiery molten orange-red main lava river (0.95, 0.24, 0.03)
-      3. Bright molten tangerine braided sub-currents
-      4. Narrow, sinuous incandescent golden-yellow magma fissures/veins (ZERO big yellow blotches!)
-      + Irregular jagged overhanging dark basalt canyon crags & ledges strictly inside the chasm cavity!
+    Clean undulating recessed molten lava riverbed (z = -0.255..-0.235) mapped with
+    high-resolution swirling volcanic magma plasma & cooling obsidian crust PBR textures
+    (apply_board_planar_uv on riverbed + apply_box_uv on vertical West/East glowing cutaway faces),
+    framed by jagged overhanging craggy canyon basalt ledges textured with mat_cliff!
     """
     objs = []
     hw = W * 0.5
     rim_w = 0.52
     x0, x1 = -(hw + rim_w - 0.01), (hw + rim_w - 0.01)
     y0, y1 = -1.03, 1.03
-    cx_lim = (x0 + 0.002, x1 - 0.002)
-    cy_lim = (y0 + 0.02, y1 - 0.02)
 
-    def meander_y(px):
-        m = 0.30 * math.sin(px * 0.64 + 0.5) + 0.14 * math.cos(px * 1.32)
-        if -5.7 < px < -3.3:
-            m += 0.42 * math.exp(-((px + 4.5) ** 2) / 0.62)
-        return max(-0.56, min(0.56, m))
-
-    # 2A. Base Smoldering Dark-Red Magma Crust Bed + Glowing Cutaway Cliff Faces at West/East!
-    bm_dark_lava = bmesh.new()
-    nx, ny = 36, 6
+    # 2A. Clean Undulating Molten Lava Riverbed Mesh (z = -0.255 .. -0.235)
+    bm_lava = bmesh.new()
+    nx, ny = 48, 8
     grid = []
     for iy in range(ny + 1):
         py = y0 + (y1 - y0) * (iy / ny)
         row = []
         for ix in range(nx + 1):
             px = x0 + (x1 - x0) * (ix / nx)
-            pz = CHASM_Z + 0.008 * math.sin(px * 1.5 + py * 2.4)
+            # Gentle fluid molten swell strictly inside [-0.255, -0.235]
+            swell = 0.009 * math.sin(px * 1.35 + py * 2.1) * math.cos(px * 0.75 - py * 1.4)
+            pz = -0.245 + swell
+            # Tuck cleanly beneath solid promontory tile (2,5) (bx in [-5,-4], by in [-1,0]) so zero overlap
             if -5.02 < px < -3.98 and py < 0.02:
-                pz -= 0.07
-            row.append(bm_dark_lava.verts.new(Vector((px, py, pz))))
+                pz = -0.325
+            row.append(bm_lava.verts.new(Vector((px, py, pz))))
         grid.append(row)
     for iy in range(ny):
         for ix in range(nx):
-            bm_dark_lava.faces.new((grid[iy][ix], grid[iy][ix + 1], grid[iy + 1][ix + 1], grid[iy + 1][ix]))
+            bm_lava.faces.new((grid[iy][ix], grid[iy][ix + 1], grid[iy + 1][ix + 1], grid[iy + 1][ix]))
+    bm_lava.normal_update()
+    for f in bm_lava.faces:
+        if f.normal.z < 0.0:
+            f.normal_flip()
 
+    lava_obj = _new_obj_from_bm("Board_LavaSurface", bm_lava, mats["lava_pbr"], smooth=True, recalc=False)
+    apply_board_planar_uv(lava_obj, W, H)
+    objs.append(lava_obj)
+
+    # 2B. Separate Glowing Molten Lava Cutaway Cliff Faces on West (x0) and East (x1) Slab Edges!
+    bm_cut = bmesh.new()
     z_bot_cut = SLAB_BOT_Z + 0.012
-    for end_ix, flip in ((0, True), (nx, False)):
-        bot_vs = [bm_dark_lava.verts.new(Vector((grid[iy][end_ix].co.x, grid[iy][end_ix].co.y, z_bot_cut))) for iy in range(ny + 1)]
+    for end_x, flip in ((x0, True), (x1, False)):
+        top_vs = []
+        bot_vs = []
+        for iy in range(ny + 1):
+            py = y0 + (y1 - y0) * (iy / ny)
+            swell = 0.009 * math.sin(end_x * 1.35 + py * 2.1) * math.cos(end_x * 0.75 - py * 1.4)
+            top_vs.append(bm_cut.verts.new(Vector((end_x, py, -0.245 + swell))))
+            bot_vs.append(bm_cut.verts.new(Vector((end_x, py, z_bot_cut))))
         for iy in range(ny):
             if flip:
-                bm_dark_lava.faces.new((grid[iy][end_ix], grid[iy + 1][end_ix], bot_vs[iy + 1], bot_vs[iy]))
+                bm_cut.faces.new((top_vs[iy], top_vs[iy + 1], bot_vs[iy + 1], bot_vs[iy]))
             else:
-                bm_dark_lava.faces.new((bot_vs[iy], bot_vs[iy + 1], grid[iy + 1][end_ix], grid[iy][end_ix]))
+                bm_cut.faces.new((bot_vs[iy], bot_vs[iy + 1], top_vs[iy + 1], top_vs[iy]))
+    bm_cut.normal_update()
+    for f in bm_cut.faces:
+        if f.normal.x * f.calc_center_median().x < 0.0:
+            f.normal_flip()
 
-    objs.append(_new_obj_from_bm("Board_LavaDarkBed", bm_dark_lava, mats["lava_dark"], smooth=True))
+    cut_obj = _new_obj_from_bm("Board_LavaCutaway", bm_cut, mats["lava_pbr"], smooth=False, recalc=False)
+    apply_box_uv(cut_obj, scale=2.2)
+    objs.append(cut_obj)
 
-    # 2B. Dominant Fiery Molten Orange-Red River Flow (0.95, 0.24, 0.03) + Braided Eddies!
-    bm_orangered = bmesh.new()
-    n_pts = 64
-    main_pts, main_w = [], []
-    sec_pts, sec_w = [], []
-    for i in range(n_pts):
-        px = x0 + (x1 - x0) * (i / (n_pts - 1))
-        my = meander_y(px)
-        main_pts.append(Vector((px, my, 0.0)))
-        main_w.append(0.42 + 0.14 * math.sin(px * 1.45 + 0.3))
-        sy = my - 0.38 * math.sin(px * 1.08 - 0.7)
-        if -5.18 < px < -3.82:
-            sy = max(0.32, sy)
-        sec_pts.append(Vector((px, max(-0.68, min(0.68, sy)), 0.0)))
-        sec_w.append(0.24 + 0.08 * math.cos(px * 1.9))
-
-    _bm_add_ribbon_strip(bm_orangered, main_pts, main_w, CHASM_Z + 0.010, clamp_x=cx_lim, clamp_y=cy_lim)
-    _bm_add_ribbon_strip(bm_orangered, sec_pts, sec_w, CHASM_Z + 0.008, clamp_x=cx_lim, clamp_y=cy_lim)
-    for ei, (ex, ey, erx, ery) in enumerate([
-        (-6.20, 0.06, 0.62, 0.48), (-5.05, 0.44, 0.48, 0.36),
-        (-1.05, -0.06, 0.74, 0.56), (0.05, 0.10, 0.78, 0.58), (1.12, -0.08, 0.68, 0.52),
-        (5.05, -0.08, 0.66, 0.50), (6.25, 0.10, 0.70, 0.54),
-    ]):
-        _bm_add_magma_pool(bm_orangered, ex, ey, erx, ery, CHASM_Z + 0.011, seed=600 + ei * 17, clamp_x=cx_lim, clamp_y=cy_lim)
-    for sx in (-1.0, 1.0):
-        px_c = sx * (hw + rim_w - 0.003)
-        ym = meander_y(px_c)
-        _bm_add_box(bm_orangered, (px_c, ym, (CHASM_Z + z_bot_cut) * 0.5), (0.014, 0.92, CHASM_Z - z_bot_cut))
-    objs.append(_new_obj_from_bm("Board_LavaOrangeRed", bm_orangered, mats["lava_orangered"], smooth=True))
-
-    # 2C. Glowing Bright Molten Tangerine-Orange Core Streams (narrower inner fiery swirl!)
-    bm_orange = bmesh.new()
-    mid_pts, mid_w = [], []
-    mid2_pts, mid2_w = [], []
-    for i in range(n_pts):
-        px = x0 + (x1 - x0) * (i / (n_pts - 1))
-        my = meander_y(px) + 0.10 * math.sin(px * 2.2 + 0.4)
-        mid_pts.append(Vector((px, max(-0.58, min(0.58, my)), 0.0)))
-        mid_w.append(0.18 + 0.07 * math.cos(px * 2.1 + 0.5))
-        sy = meander_y(px) - 0.28 * math.sin(px * 1.65 + 1.0)
-        if -5.18 < px < -3.82:
-            sy = max(0.36, sy)
-        mid2_pts.append(Vector((px, max(-0.62, min(0.62, sy)), 0.0)))
-        mid2_w.append(0.095 + 0.04 * math.sin(px * 2.7))
-    _bm_add_ribbon_strip(bm_orange, mid_pts, mid_w, CHASM_Z + 0.017, clamp_x=cx_lim, clamp_y=cy_lim)
-    _bm_add_ribbon_strip(bm_orange, mid2_pts, mid2_w, CHASM_Z + 0.016, clamp_x=cx_lim, clamp_y=cy_lim)
-    for sx in (-1.0, 1.0):
-        px_c = sx * (hw + rim_w + 0.001)
-        ym = meander_y(px_c)
-        _bm_add_box(bm_orange, (px_c, ym, (CHASM_Z + z_bot_cut) * 0.5 + 0.015), (0.012, 0.46, (CHASM_Z - z_bot_cut) * 0.72))
-    objs.append(_new_obj_from_bm("Board_LavaOrange", bm_orange, mats["lava_orange"], smooth=True))
-
-    # 2D. Narrow, Sinuous Incandescent Golden-Yellow Hot Magma Fissures (lightning-fine glowing veins!)
-    bm_yellow = bmesh.new()
-    hot_pts, hot_w = [], []
-    hot2_pts, hot2_w = [], []
-    for i in range(n_pts):
-        px = x0 + (x1 - x0) * (i / (n_pts - 1))
-        my = meander_y(px) + 0.14 * math.sin(px * 2.6 + 0.6) + 0.05 * math.cos(px * 4.7)
-        hot_pts.append(Vector((px, max(-0.56, min(0.56, my)), 0.0)))
-        hot_w.append(0.046 + 0.022 * math.cos(px * 3.1 + 0.8))
-        sy = meander_y(px) - 0.24 * math.sin(px * 2.05 + 1.4) + 0.04 * math.sin(px * 5.2)
-        if -5.18 < px < -3.82:
-            sy = max(0.38, sy)
-        hot2_pts.append(Vector((px, max(-0.58, min(0.58, sy)), 0.0)))
-        hot2_w.append(0.026 + 0.014 * math.sin(px * 3.8))
-    _bm_add_ribbon_strip(bm_yellow, hot_pts, hot_w, CHASM_Z + 0.023, clamp_x=cx_lim, clamp_y=cy_lim)
-    _bm_add_ribbon_strip(bm_yellow, hot2_pts, hot2_w, CHASM_Z + 0.022, clamp_x=cx_lim, clamp_y=cy_lim)
-    for sx in (-1.0, 1.0):
-        px_c = sx * (hw + rim_w + 0.003)
-        ym = meander_y(px_c)
-        _bm_add_box(bm_yellow, (px_c, ym, CHASM_Z - 0.022), (0.010, 0.22, 0.028))
-    objs.append(_new_obj_from_bm("Board_LavaYellow", bm_yellow, mats["lava_yellow"], smooth=True))
-
-    # 2E. Dramatic Irregular Overhanging Volcanic Basalt Canyon Crags & Stepped Ledges!
-    # Strictly contained inside the lava chasm cavity (by in [-1.0, +1.0], z <= -0.014) so adjacent walkable
-    # tiles remain 100.0% flat & unobstructed, while shattering the ruler-straight trench silhouette!
-    bm_basalt = bmesh.new()
-    bm_basalt_lip = bmesh.new()
+    # 2C. Dramatic Irregular Overhanging Canyon Basalt Crags & Stepped Ledges (textured with mat_cliff!)
+    # Strictly inside the lava chasm cavity (by in [-1.0, +1.0], z <= -0.015) so walkable tiles stay 100% flat!
+    bm_canyon = bmesh.new()
     rng = random.Random(9011)
 
     def add_organic_canyon_wall(x_start, x_end, y_edge, dir_in_y, count, phase=0.0):
         for i in range(count):
             t = (i + 0.5) / count
             px = x_start + (x_end - x_start) * t + rng.uniform(-0.07, 0.07)
-            # Natural meandering headland spurs pinching & opening the volcanic gorge!
-            spur = max(0.0, math.sin(px * 1.15 + phase)) * 0.24
-            protrude = 0.08 + spur + rng.uniform(0.0, 0.11)
+            spur = max(0.0, math.sin(px * 1.15 + phase)) * 0.22
+            protrude = 0.08 + spur + rng.uniform(0.0, 0.10)
             py = y_edge + dir_in_y * protrude * 0.72
             rx = rng.uniform(0.24, 0.42)
-            ry = rng.uniform(0.15, 0.26) + spur * 0.45
+            ry = rng.uniform(0.14, 0.24) + spur * 0.42
             rz = rng.uniform(0.20, 0.26)
             sd = rng.randint(1, 99999)
-            # Main dark basalt cliff body plunging into magma
             _bm_add_rock(
-                bm_basalt,
+                bm_canyon,
                 (px, py, -0.175),
                 (rx, ry, rz),
                 seed=sd,
                 subdivs=1,
                 z_floor=SLAB_BOT_Z + 0.02,
-                flat_top=-0.022,
+                flat_top=-0.016,
             )
-            # Stepped lower volcanic boulder shelf jutting further into the glowing magma at z = -0.22!
+            # Lower stepped basalt boulder shelf jutting further into the glowing magma at bank base
             if spur > 0.09 or (i % 3 == 0):
                 _bm_add_rock(
-                    bm_basalt,
-                    (px + rng.uniform(-0.08, 0.08), y_edge + dir_in_y * (protrude + 0.13), -0.215),
-                    (rx * 0.85, ry * 0.78, 0.115),
+                    bm_canyon,
+                    (px + rng.uniform(-0.08, 0.08), y_edge + dir_in_y * (protrude + 0.13), -0.210),
+                    (rx * 0.82, ry * 0.74, 0.110),
                     seed=sd + 7,
                     subdivs=1,
                     z_floor=SLAB_BOT_Z + 0.02,
                     flat_top=-0.105,
                 )
-            # Sun-kissed scorched basalt upper rim crag right below deck level (z = -0.055..-0.015)
-            if i % 2 == 0:
-                _bm_add_rock(
-                    bm_basalt_lip,
-                    (px, y_edge + dir_in_y * (protrude * 0.48), -0.048),
-                    (rx * 0.74, ry * 0.56, 0.055),
-                    seed=sd + 19,
-                    subdivs=1,
-                    z_floor=-0.12,
-                    flat_top=-0.015,
-                )
 
-    # North banks along all 3 lava pools (varied phases so North & South curves weave organically!)
+    # North banks along all 3 lava pools
     add_organic_canyon_wall(-7.42, -4.06,  0.995, -1.0, 14, phase=0.3)
     add_organic_canyon_wall(-1.94,  1.94,  0.995, -1.0, 15, phase=1.4)
     add_organic_canyon_wall( 4.06,  7.42,  0.995, -1.0, 14, phase=2.5)
@@ -689,38 +612,20 @@ def build_lava_gorge(mats):
     add_organic_canyon_wall(-4.96, -4.06,  0.005,  1.0, 6, phase=0.8)
     for k in range(4):
         py_k = -0.86 + k * 0.28
-        _bm_add_rock(bm_basalt, (-5.10, py_k, -0.175), (0.20, 0.22, 0.22), seed=310 + k, subdivs=1, z_floor=SLAB_BOT_Z + 0.02, flat_top=-0.018)
-        _bm_add_rock(bm_basalt_lip, (-5.05, py_k, -0.048), (0.14, 0.16, 0.05), seed=340 + k, subdivs=1, z_floor=-0.12, flat_top=-0.015)
+        _bm_add_rock(bm_canyon, (-5.10, py_k, -0.175), (0.20, 0.22, 0.22), seed=310 + k, subdivs=1, z_floor=SLAB_BOT_Z + 0.02, flat_top=-0.016)
 
-    # 2F. Irregular Fractured Cooled Obsidian Crust Plates floating in the fiery river!
-    crust_spots = [
-        # West lava gorge
-        (-6.58,  0.42, 0.40, 0.17), (-5.72, -0.44, 0.44, 0.22), (-5.14,  0.56, 0.28, 0.14),
-        (-4.42,  0.54, 0.30, 0.16), (-6.98, -0.26, 0.28, 0.16), (-6.02,  0.58, 0.22, 0.12),
-        (-6.28, -0.18, 0.22, 0.11),
-        # Central molten caldera (sculpted cooling plates splitting fiery orange braids!)
-        (-1.38,  0.44, 0.42, 0.21), (-0.74, -0.48, 0.48, 0.22), (-0.02,  0.22, 0.44, 0.19),
-        ( 0.68, -0.34, 0.44, 0.21), ( 1.24,  0.48, 0.38, 0.18), ( 1.44, -0.52, 0.30, 0.16),
-        (-0.50,  0.66, 0.28, 0.15), ( 0.22, -0.68, 0.34, 0.16), (-1.45, -0.42, 0.24, 0.14),
-        ( 0.96,  0.08, 0.24, 0.13), (-0.32, -0.16, 0.24, 0.12), ( 0.44,  0.46, 0.24, 0.13),
-        # East lava gorge
-        ( 4.65,  0.50, 0.40, 0.19), ( 5.38, -0.42, 0.46, 0.22), ( 6.04,  0.26, 0.40, 0.19),
-        ( 6.72, -0.40, 0.36, 0.17), ( 6.96,  0.46, 0.28, 0.15), ( 4.86, -0.46, 0.24, 0.13),
-        ( 5.64,  0.04, 0.22, 0.11),
-    ]
-    for ci, (cx, cy, rx, ry) in enumerate(crust_spots):
-        _bm_add_rock(
-            bm_basalt,
-            (cx, cy, CHASM_Z + 0.026),
-            (rx, ry, 0.070),
-            seed=700 + ci * 13,
-            subdivs=1,
-            z_floor=CHASM_Z - 0.04,
-            flat_top=CHASM_Z + 0.060,
-        )
+    # Handful of dramatic jagged dark volcanic rock spires rising strictly along river shoulders
+    # (leaves central magma river wide open so savage_lava_albedo.jpg swirling plasma shines cleanly!)
+    for bi, (bx_r, by_r, rx, ry, rz) in enumerate([
+        (-6.25,  0.62, 0.24, 0.16, 0.11), (-5.55, -0.58, 0.26, 0.17, 0.12),
+        (-1.25,  0.58, 0.26, 0.17, 0.12), ( 0.85, -0.56, 0.28, 0.18, 0.12),
+        ( 4.85,  0.60, 0.25, 0.17, 0.11), ( 6.35, -0.58, 0.26, 0.17, 0.12),
+    ]):
+        _bm_add_rock(bm_canyon, (bx_r, by_r, -0.225), (rx, ry, rz), seed=740 + bi * 11, subdivs=1, z_floor=SLAB_BOT_Z + 0.02, flat_top=-0.125)
 
-    objs.append(_new_obj_from_bm("Board_LavaBasalt", bm_basalt, mats["basalt"]))
-    objs.append(_new_obj_from_bm("Board_LavaBasaltLip", bm_basalt_lip, mats["basalt_edge"]))
+    canyon_obj = _new_obj_from_bm("Board_LavaCanyonRock", bm_canyon, mats["cliff_pbr"])
+    apply_box_uv(canyon_obj, scale=1.8)
+    objs.append(canyon_obj)
     return objs
 
 
@@ -823,9 +728,12 @@ def build_arched_bridge(name, cx, mats):
         for ky in (-0.64, -0.22, 0.24, 0.64):
             _bm_add_rock(bm_moss, (cx + sx * 1.012, ky, 0.185 - 0.04 * abs(ky)), (0.056, 0.125, 0.040), seed=int((cx + 10) * 31 + ky * 20 + sx * 7), subdivs=1)
 
-    objs.append(_new_obj_from_bm(f"Bridge_{name}_Arch", bm_stone, mats["temple_stone"]))
-    objs.append(_new_obj_from_bm(f"Bridge_{name}_Curbs", bm_trim, mats["temple_trim"]))
-    objs.append(_new_obj_from_bm(f"Bridge_{name}_Keystones", bm_light, mats["temple_light"]))
+    o_arch = _new_obj_from_bm(f"Bridge_{name}_Arch", bm_stone, mats["stone_wall_pbr"])
+    o_curbs = _new_obj_from_bm(f"Bridge_{name}_Curbs", bm_trim, mats["stone_wall_pbr"])
+    o_keys = _new_obj_from_bm(f"Bridge_{name}_Keystones", bm_light, mats["stone_wall_pbr"])
+    for o in (o_arch, o_curbs, o_keys):
+        apply_box_uv(o, scale=1.45)
+        objs.append(o)
     objs.append(_new_obj_from_bm(f"Bridge_{name}_Moss", bm_moss, mats["moss"]))
     return objs
 
@@ -949,15 +857,18 @@ def build_mayan_temple(name, cx, cy, stair_defs, mats):
             rad = (0.052, rng.uniform(0.11, 0.22), rng.uniform(0.04, 0.075))
         _bm_add_rock(bm_moss, pt, rad, seed=rng.randint(1, 9999), subdivs=1, flat_top=top_z + 0.018)
 
-    objs.append(_new_obj_from_bm(f"Temple_{name}_Tiers", bm_stone, mats["temple_stone"]))
-    objs.append(_new_obj_from_bm(f"Temple_{name}_Trim", bm_trim, mats["temple_trim"]))
-    objs.append(_new_obj_from_bm(f"Temple_{name}_Light", bm_light, mats["temple_light"]))
+    o_tiers = _new_obj_from_bm(f"Temple_{name}_Tiers", bm_stone, mats["stone_wall_pbr"])
+    o_trim = _new_obj_from_bm(f"Temple_{name}_Trim", bm_trim, mats["stone_wall_pbr"])
+    o_light = _new_obj_from_bm(f"Temple_{name}_Light", bm_light, mats["stone_wall_pbr"])
+    for o in (o_tiers, o_trim, o_light):
+        apply_box_uv(o, scale=1.45)
+        objs.append(o)
     objs.append(_new_obj_from_bm(f"Temple_{name}_Moss", bm_moss, mats["moss"]))
     objs.append(_new_obj_from_bm(f"Temple_{name}_Embers", bm_ember, mats["ember_glow"]))
 
-    # 4E. Two Grand Sculpted Mayan Staircases with crisp tread nosing highlights!
+    # 4E. Two Grand Sculpted Mayan Staircases textured with carved mossy stone PBR!
     for face_tag, sbx, sby, climb_dir in stair_defs:
-        objs.extend(build_sculpted_staircase(
+        stair_objs = build_sculpted_staircase(
             f"Temple_{name}_Stair_{face_tag}",
             sbx,
             sby,
@@ -965,13 +876,16 @@ def build_mayan_temple(name, cx, cy, stair_defs, mats):
             top_z,
             climb_dir,
             width=1.12,
-            mat=mats["temple_light"],
+            mat=mats["stone_wall_pbr"],
             steps=5,
             run=0.44,
             side_curbs=True,
-            curb_mat=mats["temple_trim"],
-        ))
-        # Subtle dark weathered step-riser accent strips so every step reads sharply even in direct sunlight!
+            curb_mat=mats["stone_wall_pbr"],
+        )
+        for so in stair_objs:
+            apply_box_uv(so, scale=1.45)
+        objs.extend(stair_objs)
+        # Subtle recessed weathered shadow nosing along step risers so every step reads sharply!
         bm_tread = bmesh.new()
         steps = 5
         run = 0.44
@@ -982,14 +896,15 @@ def build_mayan_temple(name, cx, cy, stair_defs, mats):
             z_top_s = elev_z(0) + (si + 1) * step_h
             z_mid = z_top_s - step_h * 0.5
             if climb_dir == '+Y':
-                _bm_add_box(bm_tread, (sbx, sby + u_front - 0.005, z_mid), (1.11, 0.016, step_h * 0.82))
+                _bm_add_box(bm_tread, (sbx, sby + u_front - 0.005, z_mid), (1.11, 0.014, step_h * 0.78))
             elif climb_dir == '-Y':
-                _bm_add_box(bm_tread, (sbx, sby - u_front + 0.005, z_mid), (1.11, 0.016, step_h * 0.82))
+                _bm_add_box(bm_tread, (sbx, sby - u_front + 0.005, z_mid), (1.11, 0.014, step_h * 0.78))
             elif climb_dir == '+X':
-                _bm_add_box(bm_tread, (sbx + u_front - 0.005, sby, z_mid), (0.016, 1.11, step_h * 0.82))
+                _bm_add_box(bm_tread, (sbx + u_front - 0.005, sby, z_mid), (0.014, 1.11, step_h * 0.78))
             else:
-                _bm_add_box(bm_tread, (sbx - u_front + 0.005, sby, z_mid), (0.016, 1.11, step_h * 0.82))
-        objs.append(_new_obj_from_bm(f"Temple_{name}_StairRisers_{face_tag}", bm_tread, mats["temple_trim"]))
+                _bm_add_box(bm_tread, (sbx - u_front + 0.005, sby, z_mid), (0.014, 1.11, step_h * 0.78))
+        o_riser = _new_obj_from_bm(f"Temple_{name}_StairRisers_{face_tag}", bm_tread, mats["temple_trim"])
+        objs.append(o_riser)
 
     return objs
 
@@ -1357,9 +1272,12 @@ def build_temple_megalith(name, gx, gy, variant, mats):
     _bm_add_fern_rosette(bm_fern_d, bm_fern_b, (bx - 0.28, by - 0.26, 0.0), scale=0.72, n_fronds=6, seed=820 + variant, max_h=0.26)
     _bm_add_fern_rosette(bm_fern_d, bm_fern_b, (bx + 0.26, by + 0.25, 0.0), scale=0.66, n_fronds=5, seed=830 + variant, max_h=0.24)
 
-    objs.append(_new_obj_from_bm(f"Megalith_{name}_Stone", bm_stone, mats["temple_stone"]))
-    objs.append(_new_obj_from_bm(f"Megalith_{name}_Trim", bm_trim, mats["temple_trim"]))
-    objs.append(_new_obj_from_bm(f"Megalith_{name}_Light", bm_light, mats["temple_light"]))
+    o_st = _new_obj_from_bm(f"Megalith_{name}_Stone", bm_stone, mats["stone_wall_pbr"])
+    o_tr = _new_obj_from_bm(f"Megalith_{name}_Trim", bm_trim, mats["stone_wall_pbr"])
+    o_lt = _new_obj_from_bm(f"Megalith_{name}_Light", bm_light, mats["stone_wall_pbr"])
+    for o in (o_st, o_tr, o_lt):
+        apply_box_uv(o, scale=1.45)
+        objs.append(o)
     objs.append(_new_obj_from_bm(f"Megalith_{name}_Moss", bm_moss, mats["moss"]))
     objs.append(_new_obj_from_bm(f"Megalith_{name}_Rune", bm_rune, mats["jade_rune"]))
     objs.append(_new_obj_from_bm(f"Megalith_{name}_FernD", bm_fern_d, mats["fern_dark"]))
@@ -1548,10 +1466,13 @@ def build_savage_diorama_plinth(mats):
         for sy in (-1.0, 1.0):
             _bm_add_box(bm_cheek, (sx * (hw + rim * 0.5), sy * 1.03, -0.21), (rim + 0.08, 0.09, 0.34))
 
-    objs.append(_new_obj_from_bm("Plinth_StrataLow", bm_strata_lo, mats["strata_dark"]))
-    objs.append(_new_obj_from_bm("Plinth_StrataMid", bm_strata_mid, mats["strata_ochre"]))
-    objs.append(_new_obj_from_bm("Plinth_StrataHigh", bm_strata_hi, mats["strata_warm"]))
-    objs.append(_new_obj_from_bm("Plinth_LavaCheeks", bm_cheek, mats["basalt"]))
+    o_slo = _new_obj_from_bm("Plinth_StrataLow", bm_strata_lo, mats["cliff_pbr"])
+    o_smid = _new_obj_from_bm("Plinth_StrataMid", bm_strata_mid, mats["cliff_pbr"])
+    o_shi = _new_obj_from_bm("Plinth_StrataHigh", bm_strata_hi, mats["cliff_pbr"])
+    o_chk = _new_obj_from_bm("Plinth_LavaCheeks", bm_cheek, mats["cliff_pbr"])
+    for o in (o_slo, o_smid, o_shi, o_chk):
+        apply_box_uv(o, scale=1.8)
+        objs.append(o)
 
     # 9D. Dark Bronze Shadow Channel + Continuous Warm Glowing Amber Perimeter LED Inlay!
     # Raised cleanly to z = -0.068 directly beneath the sunlit grass edge so the thick rocky cliff shines below!
@@ -1683,23 +1604,68 @@ def build_perimeter_jungle(mats):
 def build_savage_land_diorama():
     clear_scene()
 
-    # Realistic Sunlit Matte PBR + Vivid Calibrated Emissive + Translucent Materials!
+    tex_dir = os.path.join(SCRIPT_DIR, "diorama_tex")
+
+    def tx(fname):
+        return os.path.join(tex_dir, fname)
+
+    # Full High-Resolution Studio PBR Textured Materials + Accents!
     mats = {
-        "vcol_stone":     make_vcol_mat("Mat_BoardSurface", roughness=0.84, metallic=0.0, mobile_mat_type=0),
-        "mortar":         make_diorama_mat("Mat_Mortar", "#332e21", roughness=0.92),
+        "board_pbr": make_textured_pbr_mat(
+            "Mat_SavageBoardPBR",
+            tx("savage_board_albedo.jpg"),
+            normal_path=tx("savage_board_normal.png"),
+            rough_path=tx("savage_board_rough.jpg"),
+            emissive_path=tx("savage_board_emissive.jpg"),
+            metallic=0.0,
+            roughness=0.82,
+            normal_strength=1.0,
+            emission_strength=0.65,
+            mobile_mat_type=5,
+            mobile_hex="#687a42",
+        ),
+        "stone_wall_pbr": make_textured_pbr_mat(
+            "Mat_SavageStoneWallPBR",
+            tx("savage_stone_albedo.jpg"),
+            normal_path=tx("savage_stone_normal.png"),
+            rough_path=tx("savage_stone_rough.jpg"),
+            metallic=0.0,
+            roughness=0.84,
+            normal_strength=1.05,
+            mobile_mat_type=7,
+            mobile_hex="#a59a7a",
+        ),
+        "cliff_pbr": make_textured_pbr_mat(
+            "Mat_SavageCliffPBR",
+            tx("savage_cliff_albedo.jpg"),
+            normal_path=tx("savage_cliff_normal.png"),
+            rough_path=tx("savage_cliff_rough.jpg"),
+            metallic=0.0,
+            roughness=0.88,
+            normal_strength=1.15,
+            mobile_mat_type=7,
+            mobile_hex="#6e573e",
+        ),
+        "lava_pbr": make_textured_pbr_mat(
+            "Mat_SavageLavaPBR",
+            tx("savage_lava_albedo.jpg"),
+            normal_path=tx("savage_lava_normal.png"),
+            emissive_path=tx("savage_lava_emissive.jpg"),
+            metallic=0.0,
+            roughness=0.35,
+            normal_strength=0.90,
+            emission_strength=2.4,
+            mobile_mat_type=6,
+            mobile_hex="#f24508",
+        ),
+        "mortar":         make_diorama_mat("Mat_Mortar", "#2b281c", roughness=0.92),
         "basalt":         make_diorama_mat("Mat_Basalt", "#241e1a", roughness=0.88),
-        "basalt_edge":    make_diorama_mat("Mat_BasaltEdge", "#42372f", roughness=0.88),
-        "volcanic_rock":  make_diorama_mat("Mat_VolcanicRock", "#605a4f", roughness=0.86),
+        "volcanic_rock":  make_diorama_mat("Mat_VolcanicRock", "#5c574d", roughness=0.86),
         "travertine":     make_diorama_mat("Mat_Travertine", "#b0a88b", roughness=0.84),
-        "temple_stone":   make_diorama_mat("Mat_TempleStone", "#a19a7b", roughness=0.84),
-        "temple_trim":    make_diorama_mat("Mat_TempleTrim", "#7c785c", roughness=0.82),
-        "temple_light":   make_diorama_mat("Mat_TempleLight", "#bfb594", roughness=0.82),
-        "moss":           make_diorama_mat("Mat_JungleMoss", "#628d3b", roughness=0.88),
-        "rim_turf":       make_diorama_mat("Mat_RimTurf", "#739147", roughness=0.88),
-        "strata_dark":    make_diorama_mat("Mat_StrataDark", "#594432", roughness=0.90),
-        "strata_ochre":   make_diorama_mat("Mat_StrataOchre", "#a68864", roughness=0.86),
-        "strata_warm":    make_diorama_mat("Mat_StrataWarm", "#8a6e4f", roughness=0.88),
-        "earth_mound":    make_diorama_mat("Mat_EarthMound", "#8c7452", roughness=0.90),
+        "temple_trim":    make_diorama_mat("Mat_TempleTrim", "#64614a", roughness=0.84),
+        "moss":           make_diorama_mat("Mat_JungleMoss", "#547c32", roughness=0.88),
+        "rim_turf":       make_diorama_mat("Mat_RimTurf", "#567232", roughness=0.88),
+        "earth_mound":    make_diorama_mat("Mat_EarthMound", "#7c6748", roughness=0.90),
         "fossil_bone":    make_diorama_mat("Mat_FossilBone", "#e4dac0", roughness=0.78),
         "fossil_ivory":   make_diorama_mat("Mat_FossilIvory", "#f5eed9", roughness=0.70),
         "skull_shadow":   make_diorama_mat("Mat_SkullShadow", "#261f18", roughness=0.92),
@@ -1707,11 +1673,6 @@ def build_savage_land_diorama():
         "fern_bright":    make_diorama_mat("Mat_FernBright", "#6eb446", roughness=0.74),
         "palm_trunk":     make_diorama_mat("Mat_PalmTrunk", "#7b5b3d", roughness=0.88),
         "fallen_log":     make_diorama_mat("Mat_FallenLog", "#8d6741", roughness=0.86),
-        # 4-Tier Volcanic Molten Magma: Dark Crust Red -> Fiery Orange-Red Dominant -> Tangerine -> Fine Yellow Veins!
-        "lava_dark":      make_diorama_mat("Mat_LavaDark", "#7a1004", roughness=0.48, emission_hex="#8c1505", emission_strength=0.68, mobile_mat_type=3),
-        "lava_orangered": make_diorama_mat("Mat_LavaOrangeRed", "#f23d08", roughness=0.38, emission_hex="#f23d08", emission_strength=1.35, mobile_mat_type=3),
-        "lava_orange":    make_diorama_mat("Mat_LavaOrange", "#f97316", roughness=0.32, emission_hex="#fb923c", emission_strength=1.65, mobile_mat_type=3),
-        "lava_yellow":    make_diorama_mat("Mat_LavaYellow", "#fde047", roughness=0.25, emission_hex="#fef08a", emission_strength=1.95, mobile_mat_type=3),
         # Warm Glowing Amber LED Channel & Temple Braziers
         "amber_led":      make_diorama_mat("Mat_AmberLED", "#fb923c", roughness=0.32, emission_hex="#f97316", emission_strength=2.6, mobile_mat_type=3),
         "ember_glow":     make_diorama_mat("Mat_TempleEmber", "#fb923c", roughness=0.40, emission_hex="#f97316", emission_strength=2.2, mobile_mat_type=3),

@@ -11,6 +11,7 @@ coverage/
 
 # Python / Blender caches, downloaded CC0 base meshes & temp files
 blender/base_meshes/
+blender/diorama_tex/
 **/__pycache__/
 *.pyc
 *.pyo
