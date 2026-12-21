@@ -137,12 +137,12 @@
       <!-- Bottom Interactive Draft Dock: Cards FIRST, Squad Bar BELOW Cards at the Bottom! -->
       <div id="m-hero-dock" class="pointer-events-auto shrink-0 bg-[var(--card)]/97 border-t border-[var(--border)] px-2.5 pt-2 pb-2 space-y-1.5 max-h-[66dvh] overflow-y-auto no-scrollbar">
         <!-- Center Spotlight Hero-Tabletop Character Card (Stats + Full Abilities & Descriptions!) -->
-        <div id="m-spotlight-card" class="rounded-xl border-2 border-[var(--warning)] bg-[var(--background)] overflow-hidden shadow-xl"></div>
+        <div id="m-spotlight-card" class="rounded-xl border-2 border-[var(--warning)] bg-[var(--background)] overflow-hidden shadow-xl" style="touch-action:pan-y;"></div>
 
-        <!-- Fanned Hand of Collectible Hero-Tabletop Cards -->
+        <!-- Fanned Hand of Collectible Hero-Tabletop Cards (Drag/Swipe Left or Right to scrub!) -->
         <div id="m-card-hand-wrap" class="flex items-center gap-1">
           <button id="btn-m-hand-prev" class="shrink-0 w-7 h-16 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-xs font-black active:scale-95">◀</button>
-          <div id="m-card-hand" class="flex-1 flex items-end justify-center overflow-hidden h-[76px] relative"></div>
+          <div id="m-card-hand" class="flex-1 flex items-end justify-center overflow-hidden h-[76px] relative cursor-grab active:cursor-grabbing" style="touch-action:pan-y;"></div>
           <button id="btn-m-hand-next" class="shrink-0 w-7 h-16 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-xs font-black active:scale-95">▶</button>
         </div>
 
@@ -6241,6 +6241,25 @@
     if (mStageMode === 'arena') updateMobileStudioStage();
   }
 
+  let mHandDragPx = 0;
+  let mHandIsDragging = false;
+  let mHandSuppressClickUntil = 0;
+
+  function applyMobileCardHandOffsets(dragPx = 0, animate = true) {
+    const fanEl = document.getElementById('m-card-hand');
+    if (!fanEl) return;
+    const shiftFrac = dragPx / 66;
+    fanEl.querySelectorAll('[data-mhand-off]').forEach(btn => {
+      const off = Number(btn.dataset.mhandOff);
+      const effOff = off + shiftFrac;
+      const tx = effOff * 66;
+      const ty = Math.abs(effOff) * 7 + (Math.abs(effOff) < 0.5 ? -4 * (1 - Math.abs(effOff) * 2) + 2 * Math.abs(effOff) * 2 : 2);
+      const rot = effOff * 6.5;
+      btn.style.transition = animate ? 'transform 160ms cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+      btn.style.transform = `translateX(${tx.toFixed(1)}px) translateY(${ty.toFixed(1)}px) rotate(${rot.toFixed(2)}deg)`;
+    });
+  }
+
   function renderMobileCardHand() {
     const count = ALL_ROSTER_IDS.length;
     const bpId = ALL_ROSTER_IDS[mFocusedIdx];
@@ -6300,28 +6319,34 @@
         <button id="btn-m-card-draft" data-card-id="${bpId}" ${canAfford ? '' : 'disabled'} class="w-full py-1.5 px-2 rounded-lg border text-xs font-black active:scale-95 transition ${draftBtnCls}">${draftBtnTxt}</button>
       </div>
     `;
-    document.getElementById('btn-m-card-draft').onclick = () => toggleMobileDraftCard(bpId);
+    document.getElementById('btn-m-card-draft').onclick = () => {
+      if (performance.now() < mHandSuppressClickUntil) return;
+      toggleMobileDraftCard(bpId);
+    };
 
-    // Fanned hand of collectible Hero-Tabletop mini-cards (-2..+2 visible fan curve around center)
+    // Fanned hand of collectible Hero-Tabletop mini-cards (-3..+3 so edges stay filled while swiping!)
     const fanEl = document.getElementById('m-card-hand');
     const fanCards = [];
-    for (let off = -2; off <= 2; off++) {
+    const shiftFrac = mHandDragPx / 66;
+    for (let off = -3; off <= 3; off++) {
       const idx = (mFocusedIdx + off + count) % count;
       const cid = ALL_ROSTER_IDS[idx];
       const cbp = ROSTER[cid];
       const isCenter = off === 0;
-      const tx = off * 66;
-      const ty = Math.abs(off) * 7 + (isCenter ? -4 : 2);
-      const rot = off * 6.5;
-      const z = 20 - Math.abs(off) * 3;
+      const effOff = off + shiftFrac;
+      const tx = effOff * 66;
+      const ty = Math.abs(effOff) * 7 + (isCenter ? -4 : 2);
+      const rot = effOff * 6.5;
+      const z = 24 - Math.abs(off) * 3;
       const onP1 = selectedHeroes.includes(cid);
       const onP2 = !aiDynamicEnemy && selectedVillains.includes(cid);
       const tag = onP1 ? `<span class="px-1 rounded bg-[#2563eb] text-white text-xs font-black leading-none">YOU</span>`
         : onP2 ? `<span class="px-1 rounded bg-[#dc2626] text-white text-xs font-black leading-none">FOE</span>`
         : `<span class="text-xs font-mono text-[var(--muted-foreground)] leading-none">${cbp.points}</span>`;
+      const transCss = mHandIsDragging ? 'transition:none;' : 'transition:transform 160ms cubic-bezier(0.22, 1, 0.36, 1);';
       fanCards.push(`
-        <button data-mhand="${idx}" data-card-id="${cid}" class="absolute bottom-1 w-[74px] h-[64px] rounded-xl border p-1.5 flex flex-col justify-between text-left shadow-lg transition-transform active:scale-95 ${isCenter ? 'border-[var(--warning)] bg-[var(--secondary)]' : 'border-[var(--border)] bg-[var(--background)] opacity-90'}"
-          style="transform:translateX(${tx}px) translateY(${ty}px) rotate(${rot}deg);z-index:${z};border-top:3px solid ${cbp.ring}">
+        <button data-mhand="${idx}" data-mhand-off="${off}" data-card-id="${cid}" class="absolute bottom-1 w-[74px] h-[64px] rounded-xl border p-1.5 flex flex-col justify-between text-left shadow-lg active:scale-95 ${isCenter ? 'border-[var(--warning)] bg-[var(--secondary)]' : 'border-[var(--border)] bg-[var(--background)] opacity-90'}"
+          style="${transCss}transform:translateX(${tx.toFixed(1)}px) translateY(${ty.toFixed(1)}px) rotate(${rot.toFixed(2)}deg);z-index:${z};border-top:3px solid ${cbp.ring}">
           <div class="text-xs font-black leading-tight truncate text-[var(--foreground)]">${cbp.shortName}</div>
           <div class="flex items-center justify-between">${tag}</div>
         </button>
@@ -6330,6 +6355,7 @@
     fanEl.innerHTML = fanCards.join('');
     fanEl.querySelectorAll('[data-mhand]').forEach(btn => {
       btn.onclick = () => {
+        if (performance.now() < mHandSuppressClickUntil) return;
         mFocusedIdx = Number(btn.dataset.mhand);
         mStageMode = 'hero';
         sound.select();
@@ -6630,6 +6656,107 @@
     mFocusedIdx = (mFocusedIdx + 1) % ALL_ROSTER_IDS.length;
     sound.select(); renderMobileCardHand(); updateMobileStudioStage();
   };
+
+  // Tactile horizontal swipe & live scrubbing across the Mobile card hand and spotlight card!
+  function bindCardDeckSwipe(el, stepPx = 54) {
+    if (!el) return;
+    let pid = null;
+    let startX = 0, startY = 0, startTs = 0;
+    let lastX = 0, accumX = 0;
+    let lock = null; // null | 'h' | 'v'
+    let movedSteps = 0;
+
+    el.addEventListener('pointerdown', (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
+      pid = e.pointerId;
+      startX = lastX = e.clientX;
+      startY = e.clientY;
+      startTs = performance.now();
+      accumX = 0;
+      lock = null;
+      movedSteps = 0;
+    });
+
+    el.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== pid) return;
+      const totalDx = e.clientX - startX;
+      const totalDy = e.clientY - startY;
+      if (!lock) {
+        if (Math.hypot(totalDx, totalDy) < 9) return;
+        if (Math.abs(totalDx) >= Math.abs(totalDy) * 1.15) {
+          lock = 'h';
+          mHandIsDragging = true;
+          try { el.setPointerCapture(e.pointerId); } catch (_) {}
+        } else {
+          lock = 'v';
+          return;
+        }
+      }
+      if (lock !== 'h') return;
+
+      const dx = e.clientX - lastX;
+      lastX = e.clientX;
+      accumX += dx;
+
+      // Scrub continuously as the finger drags across the deck (drag left -> next card, drag right -> prev card)
+      let stepped = false;
+      const count = ALL_ROSTER_IDS.length;
+      while (accumX <= -stepPx) {
+        accumX += stepPx;
+        mFocusedIdx = (mFocusedIdx + 1) % count;
+        movedSteps++;
+        stepped = true;
+      }
+      while (accumX >= stepPx) {
+        accumX -= stepPx;
+        mFocusedIdx = (mFocusedIdx - 1 + count) % count;
+        movedSteps++;
+        stepped = true;
+      }
+
+      mHandDragPx = Math.max(-stepPx, Math.min(stepPx, accumX));
+      if (stepped) {
+        mStageMode = 'hero';
+        sound.select();
+        renderMobileCardHand();
+        updateMobileStudioStage();
+      } else {
+        applyMobileCardHandOffsets(mHandDragPx, false);
+      }
+    });
+
+    const finishSwipe = (e) => {
+      if (e.pointerId !== pid) return;
+      const totalDx = e.clientX - startX;
+      const elapsedMs = Math.max(1, performance.now() - startTs);
+      const velocity = Math.abs(totalDx) / elapsedMs;
+      const wasHorizontal = lock === 'h';
+      pid = null;
+      lock = null;
+      mHandIsDragging = false;
+      mHandDragPx = 0;
+
+      if (wasHorizontal) {
+        mHandSuppressClickUntil = performance.now() + 180;
+        // Quick single flick/swipe (< stepPx) still flips 1 card cleanly!
+        if (movedSteps === 0 && (Math.abs(totalDx) >= 24 || (Math.abs(totalDx) >= 14 && velocity > 0.35))) {
+          const count = ALL_ROSTER_IDS.length;
+          mFocusedIdx = totalDx < 0 ? (mFocusedIdx + 1) % count : (mFocusedIdx - 1 + count) % count;
+          mStageMode = 'hero';
+          sound.select();
+          renderMobileCardHand();
+          updateMobileStudioStage();
+        } else {
+          applyMobileCardHandOffsets(0, true);
+        }
+      }
+    };
+
+    el.addEventListener('pointerup', finishSwipe);
+    el.addEventListener('pointercancel', finishSwipe);
+  }
+  bindCardDeckSwipe(document.getElementById('m-card-hand'), 54);
+  bindCardDeckSwipe(document.getElementById('m-spotlight-card'), 64);
   // Free full-3D orbit (yaw + pitch + 2-finger pinch / wheel zoom!) on BOTH Hero Stage & Arena Preview Stage!
   function bindFree3DStage(stageEl, stageKind) {
     const ptrs = new Map();
