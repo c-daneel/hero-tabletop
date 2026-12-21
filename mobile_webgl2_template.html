@@ -7552,6 +7552,13 @@
       cam.targetPitch = 0.86;
       cam.targetTx = 0; cam.targetTy = 0.25; cam.targetTz = 0;
       document.getElementById('m-arena-stage-pill').textContent = `${showcaseAutoRotate ? '⟳' : '✋'} ${MAPS[selectedMapId].shortName}`;
+      // Quietly pre-decode adjacent arena diorama textures so tapping down the list is instant!
+      const mIdx = MAP_LIST.findIndex(m => m.id === selectedMapId);
+      if (mIdx >= 0) {
+        for (const nMap of [MAP_LIST[mIdx + 1], MAP_LIST[mIdx + 2], MAP_LIST[mIdx - 1]]) {
+          if (nMap && nMap.dioramaModel) getDioramaTex(nMap.dioramaModel);
+        }
+      }
     }
     syncCanvasSize();
     syncStageLayoutCache();
@@ -8495,6 +8502,29 @@
     if (!started && showcaseAutoRotate && mStageMode === 'arena') cam.targetYaw += dt * 0.28;
     renderFrame(dt, now * 0.001);
   }
+  function scheduleMobileArenaPrewarm() {
+    // Staggered idle pre-warming on Screen 1 so tapping "Arena" renders on the very first frame!
+    const runIdle = (fn, ms) => {
+      if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(fn, { timeout: ms + 160 });
+      else window.setTimeout(fn, ms);
+    };
+    runIdle(() => {
+      ensureBoardShaders();
+      loadMapGpuAssets(selectedMapId);
+      const md = MAPS[selectedMapId];
+      if (md && md.dioramaModel) {
+        getDioramaTex(md.dioramaModel);
+        if (hasMesh(md.dioramaModel)) getMesh(md.dioramaModel);
+      }
+      runIdle(() => {
+        const ids = Array.from(new Set([...selectedHeroes, ...selectedVillains]));
+        for (const id of ids) {
+          if (hasMesh(id)) getMesh(id);
+          getBaseDialTexture(id, 0, false);
+        }
+      }, 180);
+    }, 180);
+  }
   initBakedPayloadAsync(BAKED_MESHES_B64).then(() => {
     bakedReady = true;
     syncStageLayoutCache();
@@ -8502,6 +8532,7 @@
     lastTs = performance.now();
     renderFrame(0, lastTs * 0.001);
     requestAnimationFrame(loop);
+    scheduleMobileArenaPrewarm();
   });
 })();
 </script>

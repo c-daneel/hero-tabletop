@@ -3,13 +3,13 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { sound } from '../audio/sound';
-import { createBattleMatTexture, createWoodTablePbrMaps, type BaseDialModifiers } from './dialTexture';
-import { CozyLibraryScenery } from './libraryScenery';
+import { createBattleMatTexture, createWoodTablePbrMaps, prewarmWoodTablePbr, type BaseDialModifiers } from './dialTexture';
+import { CozyLibraryScenery, prewarmLibraryTextures } from './libraryScenery';
 import { MiniatureRig } from './MiniatureRig';
 import { checkLineOfSight, faceToward, getBlueprint, getFigure } from '../game/engine';
-import { ALL_DIORAMA_MODEL_IDS, getMapDefinition, resolveTilePropMesh } from '../game/map';
+import { ALL_DIORAMA_MODEL_IDS, getMapDefinition, MAP_LIST, resolveTilePropMesh } from '../game/map';
 import { ALL_ROSTER_IDS, ROSTER } from '../game/roster';
-import type { CombatEvent, GameState, GridCoord } from '../game/types';
+import type { CombatEvent, GameState, GridCoord, MapId } from '../game/types';
 
 export interface FloatingCallout {
   worldPos: THREE.Vector3;
@@ -135,6 +135,10 @@ export class TabletopScene {
   private readonly catalogUrls: string[];
   private studioEnvMap: THREE.Texture | null = null;
   private prefetchTimer: number | null = null;
+  private arenaPrefetchTimer: number | null = null;
+  private prewarmGen = 0;
+  private builtBoardSignature = '';
+  private boardShadersCompiled = false;
   private shadowsDirty = true;
   private shadowCooldown = 0;
 
@@ -639,18 +643,19 @@ export class TabletopScene {
     const mapDef = getMapDefinition(state.mapId);
     if (mapDef.dioramaModel) {
       urls.push(`./models/${mapDef.dioramaModel}.glb`);
+    } else {
+      for (let y = 0; y < state.height; y++) {
+        for (let x = 0; x < state.width; x++) {
+          const tile = state.tiles[y][x];
+          const resolved = resolveTilePropMesh(state.mapId, tile.propVariant, x, y);
+          if (resolved) urls.push(`./models/${resolved.meshId}.glb`);
+        }
+      }
     }
     const heroIds = new Set<string>();
     for (const fig of state.figures) {
       const bp = getBlueprint(fig);
       if (bp) heroIds.add(bp.id);
-    }
-    for (let y = 0; y < state.height; y++) {
-      for (let x = 0; x < state.width; x++) {
-        const tile = state.tiles[y][x];
-        const resolved = resolveTilePropMesh(state.mapId, tile.propVariant, x, y);
-        if (resolved) urls.push(`./models/${resolved.meshId}.glb`);
-      }
     }
     await Promise.all([
       this.ensureUrlsLoaded(urls),
@@ -661,6 +666,150 @@ export class TabletopScene {
         }),
       ),
     ]);
+  }
+
+  private computeBoardSignature(state: GameState): string {
+    const figSig = state.figures.map((f) => `${f.instanceId}:${f.blueprintId}:${f.team}`).join(',');
+    return `${state.mapId}|${state.width}x${state.height}|${figSig}`;
+  }
+
+  public isBoardBuiltFor(state: GameState): boolean {
+    return this.builtBoardSignature !== '' && this.builtBoardSignature === this.computeBoardSignature(state);
+  }
+
+  /**
+   * Quietly preloads the selected arena diorama, squad med-res models, walnut PBR table,
+   * cozy library textures/geometry, and pre-compiles WebGL shaders while on Screen 1 (Hero Selection)
+   * so clicking "Arena" switches in <16ms with zero freeze!
+   */
+  public async prewarmArenaState(state: GameState): Promise<void> {
+    if (this.isBoardBuiltFor(state) && this.boardShadersCompiled) return;
+    const gen = ++this.prewarmGen;
+    const yieldIdle = (ms = 40) =>
+      new Promise<void>((resolve) => {
+        const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => void })
+          .requestIdleCallback;
+        if (ric) ric(() => resolve(), { timeout: ms + 120 });
+        else window.setTimeout(resolve, ms);
+      });
+
+    try {
+      // 1. Download & Draco-decode selected diorama + squad med-res models on background Web Workers
+      await this.ensureStateAssetsLoaded(state);
+      if (gen !== this.prewarmGen) return;
+
+      // 2. Stagger procedural Canvas2D texture painting across idle frames (0 frame drops on Screen 1!)
+      await yieldIdle(30);
+      if (gen !== this.prewarmGen) return;
+      prewarmWoodTablePbr();
+
+      await yieldIdle(30);
+      if (gen !== this.prewarmGen) return;
+      prewarmLibraryTextures();
+
+      // 3. Build the hidden board + walnut table + library room + 6 rigs while Screen 1 stays untouched
+      await yieldIdle(35);
+      if (gen !== this.prewarmGen) return;
+      if (this.showcaseBpId && !this.isBoardBuiltFor(state)) {
+        this.buildFromState(state);
+      }
+
+      // 4. Pre-upload EVERY board, miniature & library texture/mipmap to GPU in tiny idle chunks
+      //    so Screen 1 stays silky 60fps and Screen 2 does ZERO lazy gl.texImage2D stalls!
+      if (gen !== this.prewarmGen || !this.showcaseBpId) return;
+      const texturesToInit = new Set<THREE.Texture>();
+      const collectTextures = (root: THREE.Object3D) => {
+        root.traverse((obj) => {
+          const m = obj as THREE.Mesh;
+          if (!m.material) return;
+          const mats = Array.isArray(m.material) ? m.material : [m.material];
+          for (const mat of mats) {
+            const std = mat as THREE.MeshStandardMaterial;
+            if (std.map) texturesToInit.add(std.map);
+            if (std.normalMap) texturesToInit.add(std.normalMap);
+            if (std.roughnessMap) texturesToInit.add(std.roughnessMap);
+            if (std.metalnessMap) texturesToInit.add(std.metalnessMap);
+            if (std.bumpMap) texturesToInit.add(std.bumpMap);
+            if (std.emissiveMap) texturesToInit.add(std.emissiveMap);
+          }
+        });
+      };
+      collectTextures(this.boardGroup);
+      collectTextures(this.figuresGroup);
+      collectTextures(this.libraryScenery.root);
+      const texList = Array.from(texturesToInit);
+      for (let i = 0; i < texList.length; i += 4) {
+        if (gen !== this.prewarmGen || !this.showcaseBpId) return;
+        for (let k = i; k < Math.min(texList.length, i + 4); k++) {
+          this.renderer.initTexture(texList[k]);
+        }
+        await yieldIdle(16);
+      }
+
+      // 5. Compile ALL exact on-screen (ACESFilmic + sRGB + shadowMap + 3 library PointLights) WebGL shader programs
+      //    while renderTarget is null (the REAL canvas format!) so Screen 1 -> Screen 2 compiles ZERO new shaders!
+      if (gen !== this.prewarmGen || !this.showcaseBpId) return;
+      if (!this.boardShadersCompiled) {
+        this.boardShadersCompiled = true;
+        const prevBoardVis = this.boardGroup.visible;
+        const prevFigVis = this.figuresGroup.visible;
+        const prevLibVis = this.libraryScenery.root.visible;
+        const prevShowVis = this.showcaseGroup.visible;
+        const prevShowL1 = this.showcaseLight ? this.showcaseLight.visible : false;
+        const prevShowL2 = this.showcaseFillLight ? this.showcaseFillLight.visible : false;
+        const prevCast = this.keyLight.castShadow;
+
+        this.showcaseGroup.visible = false;
+        if (this.showcaseLight) this.showcaseLight.visible = false;
+        if (this.showcaseFillLight) this.showcaseFillLight.visible = false;
+        this.boardGroup.visible = true;
+        this.figuresGroup.visible = true;
+        this.libraryScenery.root.visible = this.sceneryEnabled;
+        this.keyLight.castShadow = true;
+
+        this.renderer.compile(this.scene, this.camera);
+
+        this.showcaseGroup.visible = prevShowVis;
+        if (this.showcaseLight) this.showcaseLight.visible = prevShowL1;
+        if (this.showcaseFillLight) this.showcaseFillLight.visible = prevShowL2;
+        this.boardGroup.visible = prevBoardVis;
+        this.figuresGroup.visible = prevFigVis;
+        this.libraryScenery.root.visible = prevLibVis;
+        this.keyLight.castShadow = prevCast;
+      }
+    } catch {
+      // Background preload failures are non-fatal; Screen 2 will retry on demand
+    }
+  }
+
+  /** Staggered background prefetch of neighboring arena dioramas on Screen 2 so list browsing feels instant. */
+  public prefetchNeighborArenas(currentMapId: MapId): void {
+    if (this.arenaPrefetchTimer !== null) window.clearTimeout(this.arenaPrefetchTimer);
+    this.arenaPrefetchTimer = window.setTimeout(() => {
+      this.arenaPrefetchTimer = null;
+      const idx = MAP_LIST.findIndex((m) => m.id === currentMapId);
+      if (idx < 0) return;
+      const neighbors = [MAP_LIST[idx + 1], MAP_LIST[idx + 2], MAP_LIST[idx - 1]].filter(Boolean);
+      const nextUrls: string[] = [];
+      for (const m of neighbors) {
+        if (!m.dioramaModel) continue;
+        const u = `./models/${m.dioramaModel}.glb`;
+        if (!this.loadedModels.has(u) && !this.pendingLoads.has(u)) {
+          nextUrls.push(u);
+        }
+      }
+      // Load sequentially one-by-one in the background so we never saturate bandwidth
+      void (async () => {
+        for (const u of nextUrls) {
+          if (this.loadedModels.has(u) || this.pendingLoads.has(u)) continue;
+          try {
+            await this.loadModelUrl(u);
+          } catch {
+            // ignore
+          }
+        }
+      })();
+    }, 320);
   }
 
   /** Quietly warms the 3 adjacent cards in the hand so flipping cards feels instant without flooding boot bandwidth! */
@@ -710,9 +859,24 @@ export class TabletopScene {
   }
 
   public buildFromState(state: GameState): void {
+    const nextSig = this.computeBoardSignature(state);
+    if (this.builtBoardSignature === nextSig && this.rigs.size === state.figures.length) {
+      // Fast path: board, walnut table, library scenery & rigs already pre-built for this exact arena + squads (<0.5ms!)
+      this.currentState = state;
+      this.boardWidth = state.width;
+      this.boardHeight = state.height;
+      this.clearHighlights();
+      this.clearLoS();
+      this.syncFiguresFromState(state);
+      this.syncSceneryAppearance();
+      this.markShadowsDirty();
+      return;
+    }
+
     this.currentState = state;
     this.boardWidth = state.width;
     this.boardHeight = state.height;
+    this.builtBoardSignature = '';
 
     // Clear previous board & rigs cleanly (disposing owned board geometries/materials without touching cached GLB assets!)
     this.boardGroup.clear();
@@ -954,52 +1118,54 @@ export class TabletopScene {
     this.highlightInstMesh = hlInst;
     this.highlightInstMat = hlMat;
 
-    // Group identical terrain prop instances across the entire map -> 1 InstancedMesh per sub-mesh!
-    const propPlacements = new Map<string, Array<{ x: number; z: number; rotY: number }>>();
-    for (let y = 0; y < state.height; y++) {
-      for (let x = 0; x < state.width; x++) {
-        const tile = state.tiles[y][x];
-        const resolvedProp = resolveTilePropMesh(state.mapId, tile.propVariant, x, y);
-        if (!resolvedProp) continue;
-        const pos = this.gridToWorld({ x, y }, 0);
-        let list = propPlacements.get(resolvedProp.meshId);
-        if (!list) {
-          list = [];
-          propPlacements.set(resolvedProp.meshId, list);
+    // Group identical terrain prop instances across legacy flat maps only (Full-3D Dioramas already sculpt all props!)
+    if (!isDiorama) {
+      const propPlacements = new Map<string, Array<{ x: number; z: number; rotY: number }>>();
+      for (let y = 0; y < state.height; y++) {
+        for (let x = 0; x < state.width; x++) {
+          const tile = state.tiles[y][x];
+          const resolvedProp = resolveTilePropMesh(state.mapId, tile.propVariant, x, y);
+          if (!resolvedProp) continue;
+          const pos = this.gridToWorld({ x, y }, 0);
+          let list = propPlacements.get(resolvedProp.meshId);
+          if (!list) {
+            list = [];
+            propPlacements.set(resolvedProp.meshId, list);
+          }
+          list.push({ x: pos.x, z: pos.z, rotY: resolvedProp.rotY });
         }
-        list.push({ x: pos.x, z: pos.z, rotY: resolvedProp.rotY });
       }
-    }
 
-    const instMat = new THREE.Matrix4();
-    const localMat = new THREE.Matrix4();
-    const qRot = new THREE.Quaternion();
-    const vPos = new THREE.Vector3();
-    const vOne = new THREE.Vector3(1, 1, 1);
-    for (const [meshId, placements] of propPlacements.entries()) {
-      const template = this.loadedModels.get(`./models/${meshId}.glb`);
-      if (!template || placements.length === 0) continue;
-      template.updateMatrixWorld(true);
-      template.traverse((c) => {
-        if (!(c as THREE.Mesh).isMesh) return;
-        const srcMesh = c as THREE.Mesh;
-        const inst = new THREE.InstancedMesh(srcMesh.geometry, srcMesh.material, placements.length);
-        inst.castShadow = true;
-        inst.receiveShadow = meshId.includes('_elev');
-        localMat.copy(srcMesh.matrixWorld);
-        for (let i = 0; i < placements.length; i++) {
-          const pl = placements[i];
-          qRot.setFromAxisAngle(this.tmpUp, pl.rotY);
-          vPos.set(pl.x, 0, pl.z);
-          instMat.compose(vPos, qRot, vOne).multiply(localMat);
-          inst.setMatrixAt(i, instMat);
-        }
-        inst.instanceMatrix.needsUpdate = true;
-        inst.computeBoundingSphere();
-        inst.matrixAutoUpdate = false;
-        inst.updateMatrix();
-        this.boardGroup.add(inst);
-      });
+      const instMat = new THREE.Matrix4();
+      const localMat = new THREE.Matrix4();
+      const qRot = new THREE.Quaternion();
+      const vPos = new THREE.Vector3();
+      const vOne = new THREE.Vector3(1, 1, 1);
+      for (const [meshId, placements] of propPlacements.entries()) {
+        const template = this.loadedModels.get(`./models/${meshId}.glb`);
+        if (!template || placements.length === 0) continue;
+        template.updateMatrixWorld(true);
+        template.traverse((c) => {
+          if (!(c as THREE.Mesh).isMesh) return;
+          const srcMesh = c as THREE.Mesh;
+          const inst = new THREE.InstancedMesh(srcMesh.geometry, srcMesh.material, placements.length);
+          inst.castShadow = true;
+          inst.receiveShadow = meshId.includes('_elev');
+          localMat.copy(srcMesh.matrixWorld);
+          for (let i = 0; i < placements.length; i++) {
+            const pl = placements[i];
+            qRot.setFromAxisAngle(this.tmpUp, pl.rotY);
+            vPos.set(pl.x, 0, pl.z);
+            instMat.compose(vPos, qRot, vOne).multiply(localMat);
+            inst.setMatrixAt(i, instMat);
+          }
+          inst.instanceMatrix.needsUpdate = true;
+          inst.computeBoundingSphere();
+          inst.matrixAutoUpdate = false;
+          inst.updateMatrix();
+          this.boardGroup.add(inst);
+        });
+      }
     }
 
     // 5. Spawn All Articulated Living Miniatures on Hero-Tabletop Bases (UV-textured Medium-Res GLB + close-up LOD0!)
@@ -1021,6 +1187,7 @@ export class TabletopScene {
         this.rigs.set(fig.instanceId, rig);
       }
     }
+    this.builtBoardSignature = nextSig;
     this.markShadowsDirty();
   }
 

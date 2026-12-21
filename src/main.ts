@@ -1824,6 +1824,8 @@ function setTeamPointLimit(team: 'heroes' | 'villains', nextLimit: number): void
   if (studioStep === 'arena') {
     renderArenaMatchupSummary();
     refreshPreviewDiorama();
+  } else {
+    scheduleBackgroundArenaPrewarm(380);
   }
 }
 
@@ -1964,6 +1966,23 @@ function updateStudio3DStage(resetArenaDist = false): void {
   }
 }
 
+let arenaPrewarmTimer: number | null = null;
+function scheduleBackgroundArenaPrewarm(delayMs = 220): void {
+  if (!assetsLoaded || studioStep !== 'heroes' || startOverlay.classList.contains('hidden')) return;
+  if (arenaPrewarmTimer !== null) window.clearTimeout(arenaPrewarmTimer);
+  arenaPrewarmTimer = window.setTimeout(() => {
+    arenaPrewarmTimer = null;
+    if (!assetsLoaded || studioStep !== 'heroes' || startOverlay.classList.contains('hidden')) return;
+    const p1 = selectedHeroes.length >= 1 ? selectedHeroes : [...HERO_SQUAD_IDS];
+    const p2 = selectedVillains.length >= 1 ? selectedVillains : [...VILLAIN_SQUAD_IDS];
+    const previewState = createInitialGameState(state.mode, selectedMapId, p1, p2, {
+      heroPointLimit,
+      villainPointLimit,
+    });
+    void tabletop.prewarmArenaState(previewState);
+  }, delayMs);
+}
+
 async function refreshPreviewDiorama(reqId?: number, resetArenaDist = false): Promise<void> {
   if (!assetsLoaded) return;
   const p1 = selectedHeroes.length >= 1 ? selectedHeroes : [...HERO_SQUAD_IDS];
@@ -1972,6 +1991,18 @@ async function refreshPreviewDiorama(reqId?: number, resetArenaDist = false): Pr
     heroPointLimit,
     villainPointLimit,
   });
+  // Synchronous 0ms fast path when Screen 1 already preloaded & built this exact arena + squads!
+  if (tabletop.isBoardBuiltFor(nextState)) {
+    state = nextState;
+    tabletop.buildFromState(state);
+    if (studioStep === 'arena') {
+      syncStudioViewportFraming(resetArenaDist);
+      tabletop.prefetchNeighborArenas(selectedMapId);
+    } else {
+      tabletop.resetCamera();
+    }
+    return;
+  }
   await tabletop.ensureStateAssetsLoaded(nextState);
   if (reqId !== undefined && reqId !== studioStageReqSeq) return;
   if (startOverlay.classList.contains('hidden')) return;
@@ -1979,6 +2010,7 @@ async function refreshPreviewDiorama(reqId?: number, resetArenaDist = false): Pr
   tabletop.buildFromState(state);
   if (studioStep === 'arena') {
     syncStudioViewportFraming(resetArenaDist);
+    tabletop.prefetchNeighborArenas(selectedMapId);
   } else {
     tabletop.resetCamera();
   }
@@ -2009,6 +2041,8 @@ function toggleCardInEditingSquad(bpId: string): void {
   if (studioStep === 'arena') {
     renderArenaMatchupSummary();
     refreshPreviewDiorama();
+  } else {
+    scheduleBackgroundArenaPrewarm(380);
   }
 }
 
@@ -2312,6 +2346,7 @@ function renderSquadDraft(): void {
   renderArenaMatchupSummary();
   if (studioStep === 'heroes') {
     requestAnimationFrame(() => syncStudioViewportFraming(false));
+    scheduleBackgroundArenaPrewarm(420);
   }
 }
 
@@ -2985,6 +3020,7 @@ renderSquadDraft();
     loadingStatus.style.color = '';
     renderSquadDraft();
     setStudioStep('heroes');
+    scheduleBackgroundArenaPrewarm(160);
   } catch (err) {
     loadingStatus.textContent = `Asset load error: ${String(err)}`;
     loadingStatus.style.color = '#f87171';

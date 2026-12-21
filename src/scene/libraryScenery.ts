@@ -547,6 +547,11 @@ function getSharedLibraryTextures(): SharedLibraryTextures {
   return cachedLibTex;
 }
 
+/** Pre-warms all procedural library textures during idle time on Screen 1. */
+export function prewarmLibraryTextures(): void {
+  getSharedLibraryTextures();
+}
+
 interface FlickerFlame {
   mesh: THREE.Mesh;
   halo: THREE.Sprite;
