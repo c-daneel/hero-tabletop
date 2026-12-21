@@ -52,25 +52,24 @@ body,
   right: 14px;
   border-radius: 14px;
   padding: 8px 14px;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
   z-index: 20;
 }
 
 .team-strip {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  flex: 1;
+  align-content: center;
+  gap: 6px;
   min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 
-.team-strip::-webkit-scrollbar {
-  display: none;
+.team-strip.heroes {
+  justify-content: flex-start;
 }
 
 .top-right-group {
@@ -78,12 +77,47 @@ body,
   align-items: center;
   justify-content: flex-end;
   gap: 10px;
-  flex: 1;
   min-width: 0;
 }
 
 .top-right-group .team-strip {
+  flex: 1 1 auto;
   justify-content: flex-end;
+}
+
+.team-strip.compact {
+  gap: 4px 5px;
+}
+
+.team-strip.compact .squad-pill {
+  padding: 3px 7px;
+  gap: 5px;
+  border-radius: 8px;
+}
+
+.team-strip.compact .pill-dot {
+  width: 8px;
+  height: 8px;
+}
+
+.team-strip.compact .pill-name {
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.team-strip.compact .pill-pips {
+  gap: 1.5px;
+  margin-top: 2px;
+}
+
+.team-strip.compact .hp-pip {
+  width: 6px;
+  height: 3px;
+}
+
+.team-strip.compact .mini-tok {
+  width: 6px;
+  height: 6px;
 }
 
 .squad-pill {
@@ -182,6 +216,7 @@ body,
   flex-direction: column;
   align-items: center;
   gap: 4px;
+  flex-shrink: 0;
 }
 
 .turn-title {
@@ -229,6 +264,7 @@ body,
 .util-buttons {
   display: flex;
   gap: 6px;
+  flex-shrink: 0;
 }
 
 /* ---------- BUTTONS ---------- */
@@ -287,7 +323,7 @@ body,
 /* ---------- MODE TOAST & DICE BANNER ---------- */
 #mode-banner {
   position: fixed;
-  top: 76px;
+  top: calc(var(--top-bar-bottom, 66px) + 10px);
   left: 50%;
   transform: translateX(-50%);
   background: rgba(15, 23, 42, 0.92);
@@ -304,7 +340,7 @@ body,
 
 #dice-banner {
   position: fixed;
-  top: 118px;
+  top: calc(var(--top-bar-bottom, 66px) + 52px);
   left: 50%;
   transform: translateX(-50%);
   background: rgba(12, 17, 29, 0.95);

@@ -47,8 +47,8 @@
       </div>
     </div>
 
-    <!-- SQUAD ROSTER STRIP (Horizontally scrollable on narrow phones) -->
-    <div id="squad-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+    <!-- SQUAD ROSTER STRIP (Two sides — Your Squad left, Rival Squad right — each wraps cleanly on its own side!) -->
+    <div id="squad-bar" class="grid grid-cols-2 gap-1.5 items-start max-h-[144px] overflow-y-auto no-scrollbar pb-0.5"></div>
   </header>
 
   <!-- MAIN 3D HARDWARE WEBGL2 TABLETOP VIEWPORT -->
@@ -6359,23 +6359,32 @@
     btnEnd.disabled = animating || isAiTurn || !!state.winner || isComboLocked();
     btnEnd.style.opacity = btnEnd.disabled ? '0.4' : '1';
 
-    // Squad Roster Pills
+    // Squad Roster Pills (Left: Your Squad wrapping left-aligned | Right: Enemy Squad wrapping right-aligned)
     const sb = document.getElementById('squad-bar');
     sb.innerHTML = '';
-    for (const f of state.figures) {
+    const leftSide = document.createElement('div');
+    leftSide.className = 'flex flex-wrap items-center justify-start gap-1 min-w-0';
+    const rightSide = document.createElement('div');
+    rightSide.className = 'flex flex-wrap items-center justify-end gap-1 min-w-0 border-l border-[var(--border)]/60 pl-1.5';
+    const compactM = state.figures.length > 8;
+    const makePill = (f) => {
       const bp = ROSTER[f.bpId];
       const rem = f.ko ? 0 : bp.dial.length - f.click;
       const b = document.createElement('button');
-      b.className = `shrink-0 px-2 py-1 rounded-lg border text-xs flex items-center gap-1.5 ${f.id === selectedId ? 'border-[var(--warning)] bg-[var(--secondary)]' : 'border-[var(--border)] bg-[var(--background)]'} ${f.ko ? 'opacity-35 grayscale' : ''}`;
+      b.className = `shrink-0 ${compactM ? 'px-1.5 py-0.5 text-[10px]' : 'px-1.5 py-0.5 text-[11px]'} rounded-lg border flex items-center gap-1 leading-tight ${f.id === selectedId ? 'border-[var(--warning)] bg-[var(--secondary)]' : 'border-[var(--border)] bg-[var(--background)]'} ${f.ko ? 'opacity-35 grayscale' : ''}`;
       b.onclick = () => { if (!animating && !isComboLocked()) selectUnit(f.id); };
       b.innerHTML = `
-        <span class="w-2 h-2 rounded-full shrink-0" style="background:${bp.ring}"></span>
+        <span class="${compactM ? 'w-1.5 h-1.5' : 'w-2 h-2'} rounded-full shrink-0" style="background:${bp.ring}"></span>
         <span class="font-bold whitespace-nowrap">${bp.shortName}</span>
         <span class="font-mono text-[var(--muted-foreground)]">${rem}/${bp.dial.length}</span>
-        ${f.tokens ? `<span class="w-2 h-2 rounded-full" style="background:${f.tokens>=2?'#ef4444':'#f59e0b'}"></span>` : ''}
+        ${f.tokens ? `<span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${f.tokens>=2?'#ef4444':'#f59e0b'}"></span>` : ''}
       `;
-      sb.appendChild(b);
-    }
+      return b;
+    };
+    for (const f of state.figures.filter(u => u.team === 'heroes')) leftSide.appendChild(makePill(f));
+    for (const f of state.figures.filter(u => u.team === 'villains')) rightSide.appendChild(makePill(f));
+    sb.appendChild(leftSide);
+    sb.appendChild(rightSide);
 
     // Floating 3D Inspector Banner vs Mode Hint Pill
     const inspectBanner = document.getElementById('inspect-banner');

@@ -737,6 +737,8 @@ tabletop.onFigureClick = async (clickedId) => {
 
 function renderSquadStrip(container: HTMLElement, team: 'heroes' | 'villains'): void {
   const figs = state.figures.filter((f) => f.team === team);
+  const compact = figs.length > 5;
+  container.classList.toggle('compact', compact);
   container.innerHTML = '';
 
   for (const fig of figs) {
@@ -750,10 +752,11 @@ function renderSquadStrip(container: HTMLElement, team: 'heroes' | 'villains'): 
       if (!isAnimating && !isComboLocked()) selectFigure(fig.instanceId);
     };
 
+    const pipWidthStyle = totalClicks > 8 ? (compact ? ' style="width:4px"' : ' style="width:5px"') : '';
     const pipsHtml = Array.from({ length: totalClicks }, (_, idx) => {
       const active = idx < remaining;
       const cls = !active ? 'spent' : remaining <= 1 ? 'crit' : remaining <= 2 ? 'warn' : '';
-      return `<span class="hp-pip ${cls}"${totalClicks > 8 ? ' style="width:5px"' : ''}></span>`;
+      return `<span class="hp-pip ${cls}"${pipWidthStyle}></span>`;
     }).join('');
 
     const tokensHtml = Array.from({ length: fig.actionTokens }, (_, idx) => {
@@ -1411,11 +1414,24 @@ function renderModeBanner(): void {
   }
 }
 
+function syncTopBarOffset(): void {
+  if (topBar.classList.contains('hidden')) return;
+  const rect = topBar.getBoundingClientRect();
+  if (rect.height > 0) {
+    document.documentElement.style.setProperty('--top-bar-bottom', `${Math.ceil(rect.bottom)}px`);
+  }
+}
+
+if (typeof ResizeObserver !== 'undefined') {
+  new ResizeObserver(() => syncTopBarOffset()).observe(topBar);
+}
+
 function renderHud(): void {
   if (!matchStarted) return;
 
   renderSquadStrip(heroesStrip, 'heroes');
   renderSquadStrip(villainsStrip, 'villains');
+  syncTopBarOffset();
 
   const teamLabel =
     state.mode === 'hotseat'
