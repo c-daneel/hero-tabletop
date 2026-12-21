@@ -1,6 +1,6 @@
 # HERO TABLETOP
 
-A living 3D superhero tabletop skirmish game inspired by animated wizard's-chess miniature battles—featuring 12 procedurally sculpted Blender superheroes & supervillains mounted on rotating click-dial bases, a two-screen Hand-of-Cards draft studio and Arena selector with free-3D inspection, 10 tactical 3D arenas (from compact `8×6` alleys up to colossal `24×16` grand battlefields), and full tabletop combat rules.
+A living 3D superhero tabletop skirmish game inspired by animated wizard's-chess miniature battles—featuring procedurally sculpted Blender superheroes & supervillains mounted on rotating click-dial bases, a two-screen Hand-of-Cards draft studio and Arena selector with free-3D inspection, tactical 3D arenas and sculpted dioramas, and complete tabletop combat rules.
 
 ---
 
@@ -17,10 +17,10 @@ HERO TABLETOP deploys automatically to GitHub Pages on every push to `main` via 
 
 ## Key Features
 
-- **12 Sculpted 3D Superheroes & Supervillains**: Thor, Iron Man, Spider-Man, Captain America, Wolverine, Hulk, Doctor Doom, Magneto, Venom, Loki, Green Goblin, and Thanos—sculpted in Blender and animated with character-specific poses, projectiles, sky-lightning, repulsor beams, vibranium shield ricochets, web-lines, adamantium claw slashes, pumpkin bombs, Infinity Gauntlet beams, physical dial-click twists, and shatter-and-topple KOs.
+- **Sculpted 3D Superheroes & Supervillains**: Procedurally sculpted in Blender and animated with character-specific poses, projectiles, energy beams, melee strikes, physical dial-click twists, and shatter-and-topple KOs.
 - **Two-Screen Draft Studio & Arena Selector**:
-  - **Screen 1 (Choose Squad)**: Browse collectible character cards fanned in a hand with full stats and ability descriptions, inspect the selected miniature in full free-3D (360° yaw + vertical pitch + zoom; drag auto-pauses spin with a top **Auto** toggle beside **3D**), and manage your 3-hero squad + dynamic AI rival in the bottom squad bar directly below the cards.
-  - **Screen 2 (Choose Arena)**: Browse all **10 custom 3D arenas** in a vertical list on the left while inspecting a large live interactive 3D preview and overhead tactical layout blueprint of the selected map on the right, then launch **Battle vs AI** (dynamic AI drafts a fresh, balanced rival squad every match without repeating the previous trio) or **2P Hotseat**.
+  - **Screen 1 (Squad)**: Browse collectible character cards fanned in a hand with full stats and ability descriptions, inspect the selected miniature in full free-3D (360° yaw + vertical pitch + pan + zoom; drag auto-pauses spin with a top **Auto** toggle beside **3D**), and build custom point-budget squads (`100pt`–`1000pt`) in the bottom squad bar directly below the cards.
+  - **Screen 2 (Arena)**: Browse custom 3D arenas in a vertical list on the left while inspecting a live interactive 3D preview and overhead tactical layout blueprint of the selected battlefield on the right, then launch **Battle vs AI** (dynamic AI drafts a fresh, balanced rival squad within budget) or **2P Hotseat**.
 - **In-Game Character Card Viewer**: Open the full character card for any friendly or enemy miniature at any time during a match to review stats and power descriptions (enemy hidden dial clicks remain masked while friendly clicks support read-only peek preview).
 - **Wizard's Chess Clash Camera & Auto-End Turn**: Dynamic clash camera zooms in on combat exchanges (toggleable in the HUD), and turns automatically advance once all remaining costed actions are spent.
 
@@ -53,9 +53,9 @@ HERO TABLETOP deploys automatically to GitHub Pages on every push to `main` via 
 ## Complete Game Rules
 
 ### 1. Squad Building & Victory
-- Each side fields **3 miniatures** (mix and match freely from all 12 heroes and villains).
-- In **Battle vs AI** with **AI Picks** enabled, the AI evaluates every 3-character combination from the remaining pool to match your squad's point total, balance front-line brawlers, ranged blasters, and support powers (`Outwit`/`Perplex`), and avoid repeating the prior match's trio—labeling its pick by archetype (*Heavy Brawler Blitz*, *Long-Range Barrage*, *Mastermind Tacticians*, *Cosmic Heavyweights*, or *Balanced Strike Force*).
-- **Victory Condition**: Knock out (KO) all 3 opposing miniatures.
+- Each side drafts a variable-size squad within its configured **point budget** (`100pt`–`1000pt`, default `300pt`).
+- In **Battle vs AI** with **AI Picks** enabled, the AI drafts a balanced rival squad fitting its point budget—mixing front-line brawlers, ranged blasters, and support powers (`Outwit`/`Perplex`) while avoiding repeating the previous match's lineup.
+- **Victory Condition**: Knock out (KO) all opposing miniatures.
 
 ### 2. Rotating Click-Dials & Stats
 Every miniature sits on a rotating combat dial with **5 to 7 health clicks** (Click 1 at full strength, shifting stats and powers as damage clicks turn the dial):
@@ -162,42 +162,6 @@ Every miniature sits on a rotating combat dial with **5 to 7 health clicks** (Cl
 | `RCE` | **Ranged Combat Expert** | On standard Ranged Attacks, allocate `+2` between Attack and Damage (`+1/+1`, `+2 ATK`, or `+2 DMG`). |
 | `CCE` | **Close Combat Expert** | On Close Attacks, allocate `+2` between Attack and Damage (`+1/+1`, `+2 ATK`, or `+2 DMG`). |
 | `OUT` | **Outwit** | FREE action (Range 6, LoS): choose and shut down any active power on an opposing miniature until your next turn. |
-
----
-
-## Full Character Roster (12 Sculpted Miniatures)
-
-| # | Character | Alignment | Pts | RNG | Clicks | Click 1 (`SPD / ATK / DEF / DMG`) | Signature Powers Across Dial |
-| :-: | :--- | :--- | :-: | :-: | :-: | :-: | :--- |
-| 01 | **Thor** — *God of Thunder* | Hero | 115 | 4 | 6 | `9 / 11 / 18 / 3` | Charge, Running Shot, Super Strength, Quake, Impervious, Invulnerability, Toughness, Close Combat Expert |
-| 02 | **Iron Man** — *Armored Avenger* | Hero | 100 | 6 | 6 | `9 / 11 / 17 / 3` | Running Shot, Energy Explosion, Impervious, Invulnerability, Toughness, Energy Shield, Ranged Combat Expert, Outwit |
-| 03 | **Spider-Man** — *Friendly Neighborhood Web-Slinger* | Hero | 85 | 4 | 5 | `10 / 11 / 18 / 2` | Leap/Climb, Super Senses, Combat Reflexes, Perplex, Outwit |
-| 04 | **Captain America** — *Sentinel of Liberty* | Hero | 95 | 5 | 6 | `9 / 11 / 18 / 3` | Charge, Running Shot, Energy Explosion, Energy Shield, Combat Reflexes, Toughness, Perplex, Close Combat Expert |
-| 05 | **Wolverine** — *Adamantium Berserker* | Hero | 90 | 0 | 6 | `9 / 11 / 17 / 3` | Charge, Stealth, Leap/Climb, Blades/Claws/Fangs, Toughness, Super Senses, Combat Reflexes, Exploit Weakness, Close Combat Expert |
-| 06 | **Hulk** — *Incredible Gamma Titan* | Hero | 125 | 0 | 7 | `9 / 11 / 18 / 4` | Charge, Leap/Climb, Super Strength, Quake, Impervious, Invulnerability, Toughness, Close Combat Expert |
-| 07 | **Doctor Doom** — *Monarch of Latveria* | Villain | 110 | 6 | 6 | `8 / 11 / 18 / 3` | Running Shot, Psychic Blast, Invulnerability, Impervious, Toughness, Outwit, Perplex |
-| 08 | **Magneto** — *Master of Magnetism* | Villain | 100 | 6 | 6 | `9 / 11 / 17 / 3` | Phasing/Teleport, Energy Explosion, Psychic Blast, Super Strength, Energy Shield, Toughness, Perplex |
-| 09 | **Venom** — *Lethal Symbiote* | Villain | 90 | 4 | 6 | `9 / 11 / 17 / 3` | Charge, Stealth, Leap/Climb, Blades/Claws/Fangs, Poison, Toughness, Super Senses |
-| 10 | **Loki** — *God of Mischief* | Villain | 95 | 6 | 6 | `9 / 10 / 18 / 3` | Phasing/Teleport, Stealth, Psychic Blast, Super Senses, Energy Shield, Toughness, Outwit, Perplex |
-| 11 | **Green Goblin** — *Cackling Glider Menace* | Villain | 95 | 6 | 6 | `10 / 11 / 17 / 3` | Running Shot, Leap/Climb, Energy Explosion, Poison, Super Senses, Toughness, Combat Reflexes, Ranged Combat Expert, Outwit |
-| 12 | **Thanos** — *Mad Titan of the Infinity Gauntlet* | Villain | 125 | 6 | 7 | `9 / 12 / 18 / 4` | Running Shot, Charge, Psychic Blast, Super Strength, Energy Explosion, Quake, Impervious, Invulnerability, Toughness, Outwit, Perplex |
-
----
-
-## Custom 3D Arenas (10 Boards — Small to Colossal)
-
-| Arena | Size | Tiles | Tier | Terrain (Elev / Block / Hind) | Tactical Layout |
-| :--- | :-: | :-: | :-: | :-: | :--- |
-| **Alleyway Ambush** | `8×6` | 48 | Small | 4 / 2 / 6 | Tight Hell's Kitchen brawl with fire-escape ledges and instant Turn-1 clashes. |
-| **Downtown Manhattan** | `10×8` | 80 | Standard | 4 / 4 / 8 | Classic Midtown intersection with flanking rooftops, central van cover, and rubble alleys. |
-| **Helicarrier Deck** | `12×8` | 96 | Wide | 6 / 4 / 8 | S.H.I.E.L.D. flight runway with twin elevated command bridges and wide sniper lanes. |
-| **Castle Doom** | `12×10` | 120 | Large | 8 / 4 / 10 | King-of-the-Hill Latverian courtyard centered on a contested `2×2` Arcane Dais. |
-| **Grand Sanctum Nexus** | `14×10` | 140 | X-Large | 8 / 6 / 12 | Multiverse sanctum arena with twin sky-bridges and six central arcane spires. |
-| **Stark Tower Plaza** | `16×12` | 192 | Huge | 14 / 8 / 16 | Midtown Avengers plaza with a glowing central Arc Reactor terrace, twin helipads, and armored convoy vans. |
-| **Asgard Bifrost Bridge** | `18×12` | 216 | Huge | 16 / 10 / 16 | Radiant Rainbow Bridge spanning the cosmos with four gatehouse towers, central bastions, and sweeping lanes. |
-| **Wakanda Citadel Basin** | `20×14` | 280 | Massive | 20 / 12 / 22 | Vibranium-veined royal courtyard anchored by a 6-tile Warrior's Mesa between twin 7-tile terraced ridges. |
-| **X-Mansion Danger Grounds** | `22×14` | 308 | Massive | 24 / 14 / 24 | Holographic combat simulator featuring long elevated catwalk bridges, corner overlook towers, and sentinel kill-zones. |
-| **Titan Wasteland** | `24×16` | 384 | Colossal | 32 / 18 / 28 | Grand 384-tile alien crater with an 8-tile shattered citadel plateau, four inner fortress ridges, and twin canyon mesas. |
 
 ---
 
