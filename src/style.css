@@ -1545,19 +1545,12 @@ body,
   background: rgba(11, 16, 28, 0.84);
   border: 1px solid rgba(148, 163, 184, 0.28);
   border-radius: 12px;
-  padding: 7px 9px;
+  padding: 8px 9px 7px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   flex-shrink: 0;
-}
-
-.arena-blueprint-label {
-  font-size: 9px;
-  font-weight: 900;
-  letter-spacing: 0.1em;
-  color: #94a3b8;
 }
 
 #arena-blueprint-canvas {
