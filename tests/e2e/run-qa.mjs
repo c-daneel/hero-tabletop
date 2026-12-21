@@ -399,19 +399,19 @@ async function runMobileSuite(browser, baseUrl) {
     await page.locator('#action-row button', { hasText: 'Move' }).click();
     await waitFrames(page, 5);
     const stBefore = await page.evaluate(() => window.__CLIX_QA__.getState());
-    assert(stBefore.reachable.includes('1,4'), 'Expected elevated rooftop (1,4) reachable by Iron Man');
+    assert(stBefore.reachable.includes('1,6'), 'Expected elevated rooftop (1,6) reachable by Iron Man');
 
-    // Physically click the FRONT WALL of raised tile (1,4) (the exact bug reported on phone!)
-    const pt = await page.evaluate(() => window.__CLIX_QA__.tileToClient(1, 4, 'frontWall'));
-    assert(pt, 'Could not project elevated front wall of (1,4)');
+    // Physically click the FRONT WALL of raised tile (1,6) (the exact bug reported on phone!)
+    const pt = await page.evaluate(() => window.__CLIX_QA__.tileToClient(1, 6, 'frontWall'));
+    assert(pt, 'Could not project elevated front wall of (1,6)');
     await page.mouse.click(pt.clientX, pt.clientY);
     await waitForIdle(page);
     await waitFrames(page, 5);
 
     const stAfter = await page.evaluate(() => window.__CLIX_QA__.getState());
     const im = stAfter.figures.find((f) => f.id === 'hero_ironman_1');
-    assert(im.x === 1 && im.y === 4, `Clicking front wall of raised (1,4) moved Iron Man to (${im.x},${im.y}) instead of (1,4)!`);
-    const shot = await capture(page, '04_mobile_elevated_rooftop.png', 'Iron Man Perched on Raised Rooftop (1,4)');
+    assert(im.x === 1 && im.y === 6, `Clicking front wall of raised (1,6) moved Iron Man to (${im.x},${im.y}) instead of (1,6)!`);
+    const shot = await capture(page, '04_mobile_elevated_rooftop.png', 'Iron Man Perched on Raised Rooftop (1,6)');
     return { movedTo: `(${im.x},${im.y})`, ...shot };
   });
 
@@ -879,18 +879,18 @@ async function runDesktopSuite(browser, baseUrl) {
     await page.locator('#action-dock button', { hasText: 'Move' }).first().click();
     await waitFrames(page, 5);
     const stBefore = await page.evaluate(() => window.__CLIX_QA__.getState());
-    assert(stBefore.reachable.includes('1,4'), 'Expected elevated (1,4) reachable on desktop');
+    assert(stBefore.reachable.includes('1,6'), 'Expected elevated (1,6) reachable on desktop');
 
-    // Physically click front wall of raised rooftop (1,4)
-    const pt = await page.evaluate(() => window.__CLIX_QA__.tileToClient(1, 4, 'frontWall'));
-    assert(pt, 'Could not project desktop (1,4) front wall');
+    // Physically click front wall of raised rooftop (1,6)
+    const pt = await page.evaluate(() => window.__CLIX_QA__.tileToClient(1, 6, 'frontWall'));
+    assert(pt, 'Could not project desktop (1,6) front wall');
     await page.mouse.click(pt.clientX, pt.clientY);
     await waitForIdle(page);
     await waitFrames(page, 6);
 
     const stAfter = await page.evaluate(() => window.__CLIX_QA__.getState());
     const im = stAfter.figures.find((f) => f.bpId === 'hero_ironman');
-    assert(im && im.x === 1 && im.y === 4, `Desktop front-wall click moved Iron Man to (${im?.x},${im?.y}) instead of (1,4)!`);
+    assert(im && im.x === 1 && im.y === 6, `Desktop front-wall click moved Iron Man to (${im?.x},${im?.y}) instead of (1,6)!`);
 
     // Select first dynamically drafted enemy via villain squad strip and verify read-only locked dial!
     await page.locator('#villains-strip .squad-pill').first().click();

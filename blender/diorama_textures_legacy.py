@@ -206,58 +206,87 @@ def generate_manhattan_textures(out_dir=TEX_DIR, mobile_dir=MOBILE_DIR):
     n_fine = tileable_fbm(img_h, img_w, 84, 100, octaves=3, seed=2203)
     grit = np.random.default_rng(2204).random((img_h, img_w), dtype=np.float32)
 
-    # Classic weathered dark-charcoal Midtown NYC asphalt roadway!
-    albedo = lerp_rgb(rgb_from_hex("#2a2e35"), rgb_from_hex("#3e434c"), np.clip(n_macro * 0.55 + n_med * 0.45, 0.0, 1.0))
+    # Classic weathered warm-charcoal Midtown NYC asphalt roadway (4-way cross-street: NS x=4..6, EW y=3..5)
+    albedo = lerp_rgb(rgb_from_hex("#353940"), rgb_from_hex("#4b5058"), np.clip(n_macro * 0.55 + n_med * 0.45, 0.0, 1.0))
     albedo *= (0.88 + 0.16 * n_fine + 0.08 * (grit - 0.5))[..., None]
-    height = 0.44 + (n_fine - 0.5) * 0.10 + (grit - 0.5) * 0.05
+    # Subtle road tire wear & hairline asphalt cracks
+    crack = np.clip((0.032 - np.abs(n_med - 0.5)) / 0.032, 0.0, 1.0) * (n_macro > 0.45).astype(np.float32)
+    albedo = lerp_rgb(albedo, rgb_from_hex("#22252a"), crack * 0.48)
+    height = 0.44 + (n_fine - 0.5) * 0.10 + (grit - 0.5) * 0.05 - crack * 0.08
     rough = 0.80 + (n_med - 0.5) * 0.12
 
-    # 4 Corner Midtown Weathered Concrete Sidewalks (warm stone patina — NOT sterile chalk white!)
-    sw_mask = (((gx_f < 3.0) | (gx_f > 7.0)) & ((gy_f < 2.0) | (gy_f > 6.0))).astype(np.float32)
-    elev_mask = make_tile_mask(W, H, PPT, {(1, 3), (1, 4), (8, 3), (8, 4)}, blur_px=1.0)
-    side_walk = ((gx_f < 2.15) | (gx_f > 7.85)).astype(np.float32)
-    sw_all = np.clip(sw_mask + side_walk, 0.0, 1.0)
-    sh, sm, sid = ashlar_flagstones(img_h, img_w, H * 2, W * 2, warp_amt=0.012, mortar_w=0.036, seed=2205)
-    sw_col = lerp_rgb(rgb_from_hex("#7b756b"), rgb_from_hex("#9b9487"), np.clip(sid * 0.45 + n_macro * 0.55, 0.0, 1.0))
-    sw_col *= (0.88 + 0.18 * n_fine)[..., None]
-    sw_col = lerp_rgb(sw_col, rgb_from_hex("#454038"), sm * 0.78)
-    albedo = lerp_rgb(albedo, sw_col, sw_all * (1.0 - elev_mask))
-    height = height * (1.0 - sw_all) + (0.58 + sh * 0.18) * sw_all
-    rough = rough * (1.0 - sw_all) + (0.78 + sm * 0.12) * sw_all
+    # 4 Rounded-Corner Midtown Concrete Sidewalk Quadrants:
+    # NW (x<4, y<3), NE (x>6, y<3), SW (x<4, y>5), SE (x>6, y>5) with rounded curb radius r=0.32!
+    r_curb = 0.32
+    def _rounded_quad(cond_x, cond_y, cx, cy, sx, sy):
+        # sx, sy are +1 if corner is at +x/+y side of quadrant, -1 otherwise
+        dx = np.maximum(0.0, (gx_f - cx) * sx)
+        dy = np.maximum(0.0, (gy_f - cy) * sy)
+        dist = np.sqrt(dx * dx + dy * dy)
+        in_box = cond_x & cond_y
+        return (in_box & (dist <= r_curb)).astype(np.float32)
 
-    # Weathered tar-and-gravel Midtown brownstone rooftops on elevated tiles (1,3..4) & (8,3..4)
-    roof_col = lerp_rgb(rgb_from_hex("#4e423b"), rgb_from_hex("#695a50"), np.clip(n_med * 0.6 + n_fine * 0.4, 0.0, 1.0))
+    sw_nw = _rounded_quad(gx_f < 4.0, gy_f < 3.0, 4.0 - r_curb, 3.0 - r_curb, +1.0, +1.0)
+    sw_ne = _rounded_quad(gx_f > 6.0, gy_f < 3.0, 6.0 + r_curb, 3.0 - r_curb, -1.0, +1.0)
+    sw_sw = _rounded_quad(gx_f < 4.0, gy_f > 5.0, 4.0 - r_curb, 5.0 + r_curb, +1.0, -1.0)
+    sw_se = _rounded_quad(gx_f > 6.0, gy_f > 5.0, 6.0 + r_curb, 5.0 + r_curb, -1.0, -1.0)
+    sw_all = np.clip(sw_nw + sw_ne + sw_sw + sw_se, 0.0, 1.0)
+
+    # Curb edge highlight band just inside sidewalk perimeter
+    sw_eroded = blur_2d(sw_all, 4)
+    curb_lip = np.clip((sw_all - sw_eroded) * 3.0, 0.0, 1.0) * sw_all
+
+    # 2x2 Elevated Brownstone Rooftops FLUSH at SW (0..1, 6..7) and NE (8..9, 0..1)
+    elev_mask = make_tile_mask(W, H, PPT, {(0, 6), (1, 6), (0, 7), (1, 7), (8, 0), (9, 0), (8, 1), (9, 1)}, blur_px=1.0)
+
+    sh, sm, sid = ashlar_flagstones(img_h, img_w, H * 2, W * 2, warp_amt=0.008, mortar_w=0.032, seed=2205)
+    sw_col = lerp_rgb(rgb_from_hex("#958f83"), rgb_from_hex("#b5aea1"), np.clip(sid * 0.42 + n_macro * 0.58, 0.0, 1.0))
+    sw_col *= (0.90 + 0.16 * n_fine)[..., None]
+    sw_col = lerp_rgb(sw_col, rgb_from_hex("#57524a"), sm * 0.72)
+    sw_col = lerp_rgb(sw_col, rgb_from_hex("#c7c0b3"), curb_lip * 0.45)
+    albedo = lerp_rgb(albedo, sw_col, sw_all * (1.0 - elev_mask))
+    height = height * (1.0 - sw_all) + (0.60 + sh * 0.15 + curb_lip * 0.08) * sw_all
+    rough = rough * (1.0 - sw_all) + (0.76 + sm * 0.12) * sw_all
+
+    # Weathered warm grey-taupe tar-and-gravel brownstone roof decks on SW & NE corners
+    roof_col = lerp_rgb(rgb_from_hex("#776e64"), rgb_from_hex("#91877b"), np.clip(n_med * 0.55 + n_fine * 0.45, 0.0, 1.0))
+    roof_col = lerp_rgb(roof_col, rgb_from_hex("#4e4740"), sm * 0.50)
     albedo = lerp_rgb(albedo, roof_col, elev_mask)
 
-    # Crisp NYC Double-Yellow Centerlines (vertical x=5.0 outside intersection & horizontal y=4.0 outside intersection)
+    # Crisp NYC Double-Yellow Centerlines on all 4 road approaches (strictly outside crosswalks!)
     road_only = 1.0 - sw_all
-    in_center_box = ((gx_f > 3.15) & (gx_f < 6.85) & (gy_f > 2.15) & (gy_f < 5.85)).astype(np.float32)
-    dy_v = ((np.abs(gx_f - 4.92) < 0.045) | (np.abs(gx_f - 5.08) < 0.045)).astype(np.float32) * (1.0 - in_center_box) * road_only
-    dy_h = ((np.abs(gy_f - 3.92) < 0.045) | (np.abs(gy_f - 4.08) < 0.045)).astype(np.float32) * (1.0 - in_center_box) * road_only
-    albedo = lerp_rgb(albedo, rgb_from_hex("#e8b82e"), np.clip(dy_v + dy_h, 0.0, 1.0) * 0.88)
+    dy_n = ((np.abs(gx_f - 4.93) < 0.042) | (np.abs(gx_f - 5.07) < 0.042)).astype(np.float32) * (gy_f < 2.02).astype(np.float32) * road_only
+    dy_s = ((np.abs(gx_f - 4.93) < 0.042) | (np.abs(gx_f - 5.07) < 0.042)).astype(np.float32) * (gy_f > 5.98).astype(np.float32) * road_only
+    dy_w = ((np.abs(gy_f - 3.93) < 0.042) | (np.abs(gy_f - 4.07) < 0.042)).astype(np.float32) * (gx_f < 3.02).astype(np.float32) * road_only
+    dy_e = ((np.abs(gy_f - 3.93) < 0.042) | (np.abs(gy_f - 4.07) < 0.042)).astype(np.float32) * (gx_f > 6.98).astype(np.float32) * road_only
+    albedo = lerp_rgb(albedo, rgb_from_hex("#e4b434"), np.clip(dy_n + dy_s + dy_w + dy_e, 0.0, 1.0) * 0.88)
 
-    # Iconic White Zebra Pedestrian Crosswalks framing the central intersection!
-    stripe_x = ((gx_f * 3.0) % 1.0 < 0.52).astype(np.float32)
-    stripe_y = ((gy_f * 3.0) % 1.0 < 0.52).astype(np.float32)
-    cw_n = ((gy_f > 2.18) & (gy_f < 2.86) & (gx_f > 3.18) & (gx_f < 6.82)).astype(np.float32) * stripe_x
-    cw_s = ((gy_f > 5.14) & (gy_f < 5.82) & (gx_f > 3.18) & (gx_f < 6.82)).astype(np.float32) * stripe_x
-    cw_w = ((gx_f > 3.08) & (gx_f < 3.74) & (gy_f > 2.25) & (gy_f < 5.75)).astype(np.float32) * stripe_y
-    cw_e = ((gx_f > 6.26) & (gx_f < 6.92) & (gy_f > 2.25) & (gy_f < 5.75)).astype(np.float32) * stripe_y
+    # 4 Iconic Crisp White Zebra Pedestrian Crosswalks framing the central 2x2 intersection (x=4..6, y=3..5)!
+    stripe_x = (((gx_f - 4.0) * 3.0) % 1.0 < 0.54).astype(np.float32)
+    stripe_y = (((gy_f - 3.0) * 3.0) % 1.0 < 0.54).astype(np.float32)
+    cw_n = ((gy_f > 2.14) & (gy_f < 2.86) & (gx_f > 4.06) & (gx_f < 5.94)).astype(np.float32) * stripe_x
+    cw_s = ((gy_f > 5.14) & (gy_f < 5.86) & (gx_f > 4.06) & (gx_f < 5.94)).astype(np.float32) * stripe_x
+    cw_w = ((gx_f > 3.14) & (gx_f < 3.86) & (gy_f > 3.06) & (gy_f < 4.94)).astype(np.float32) * stripe_y
+    cw_e = ((gx_f > 6.14) & (gx_f < 6.86) & (gy_f > 3.06) & (gy_f < 4.94)).astype(np.float32) * stripe_y
     cw = np.clip(cw_n + cw_s + cw_w + cw_e, 0.0, 1.0) * road_only
-    albedo = lerp_rgb(albedo, rgb_from_hex("#e4e6ea"), cw * (0.76 + 0.14 * n_med))
+    albedo = lerp_rgb(albedo, rgb_from_hex("#e6e4de"), cw * (0.78 + 0.14 * n_med))
 
-    # Central intersection manhole cover
-    dm = np.sqrt((gx_f - 5.0) ** 2 + (gy_f - 4.0) ** 2)
-    mc = np.clip((0.24 - dm) / 0.02, 0.0, 1.0)
-    albedo = lerp_rgb(albedo, rgb_from_hex("#5e564e"), mc * 0.85)
+    # Central intersection manhole cover (5.0, 4.0) + East lane manhole cover (7.55, 4.45)
+    for mx, my in ((5.0, 4.0), (7.55, 4.45)):
+        dm = np.sqrt((gx_f - mx) ** 2 + (gy_f - my) ** 2)
+        mc = np.clip((0.22 - dm) / 0.02, 0.0, 1.0)
+        mr = np.exp(-((dm - 0.19) ** 2) / 0.0004)
+        albedo = lerp_rgb(albedo, rgb_from_hex("#61534a"), mc * 0.86)
+        albedo = lerp_rgb(albedo, rgb_from_hex("#87786d"), mr * 0.55)
+        height = height * (1.0 - mc) + (0.48 + mr * 0.06) * mc
 
-    # Crisp tactical grid seams + subtle contact AO under Yellow Cab (4,3)
-    seam = _grid_seam(fx, fy, 0.011, 0.020)
-    albedo = lerp_rgb(albedo, rgb_from_hex("#1e2126"), seam * 0.52)
-    height -= seam * 0.18
+    # Crisp tactical square grid seams + subtle contact AO under Yellow Cab (2,4) & newsstands
+    seam = _grid_seam(fx, fy, 0.010, 0.018)
+    albedo = lerp_rgb(albedo, rgb_from_hex("#23262b"), seam * 0.44)
+    height -= seam * 0.15
     ao = np.zeros((img_h, img_w), dtype=np.float32)
-    add_radial_stamp(ao, gx_f, gy_f, 4.5, 3.5, 0.62, 0.55, 0.30)
-    albedo *= (1.0 - np.clip(ao, 0.0, 0.35))[..., None]
+    add_radial_stamp(ao, gx_f, gy_f, 2.5, 4.5, 0.62, 0.42, 0.30)
+    albedo *= (1.0 - np.clip(ao, 0.0, 0.34))[..., None]
 
     save_rgb_jpg(albedo, os.path.join(out_dir, "manhattan_board_albedo.jpg"), 91)
     save_normal_png(height_to_normal(height, 3.0), os.path.join(out_dir, "manhattan_board_normal.png"))
@@ -448,61 +477,96 @@ def generate_nexus_textures(out_dir=TEX_DIR, mobile_dir=MOBILE_DIR):
 
     n_macro = tileable_fbm(img_h, img_w, 6, 8, octaves=4, seed=2501)
     n_med = tileable_fbm(img_h, img_w, 22, 28, octaves=4, seed=2502)
-    grain = directional_brushed_noise(img_h, img_w, horiz=True, seed=2503)
+    grain_h = directional_brushed_noise(img_h, img_w, horiz=True, seed=2503)
+    grain_v = directional_brushed_noise(img_h, img_w, horiz=False, seed=2504)
 
-    # Rich warm candlelit mahogany herringbone parquet wood base
-    planks = ((gy_f * 4.0) % 1.0 < 0.055).astype(np.float32)
-    albedo = lerp_rgb(rgb_from_hex("#3a2012"), rgb_from_hex("#5f3720"), np.clip(grain * 0.65 + n_macro * 0.35, 0.0, 1.0))
-    albedo = lerp_rgb(albedo, rgb_from_hex("#1e1008"), planks * 0.72)
-    height = 0.48 - planks * 0.10 + (grain - 0.5) * 0.08
-    rough = 0.46 + (n_med - 0.5) * 0.14
+    # Rich warm candlelit honey-walnut herringbone/basketweave parquet wood (matching concept art!)
+    cell_parity = ((np.floor(gx_f).astype(np.int32) + np.floor(gy_f).astype(np.int32)) % 2).astype(np.float32)
+    grain = grain_h * (1.0 - cell_parity) + grain_v * cell_parity
+    planks_h = ((gy_f * 5.0) % 1.0 < 0.055).astype(np.float32)
+    planks_v = ((gx_f * 5.0) % 1.0 < 0.055).astype(np.float32)
+    planks = planks_h * (1.0 - cell_parity) + planks_v * cell_parity
+    albedo = lerp_rgb(rgb_from_hex("#54311b"), rgb_from_hex("#7b4a2b"), np.clip(grain * 0.62 + n_macro * 0.38, 0.0, 1.0))
+    albedo = lerp_rgb(albedo, rgb_from_hex("#2d180c"), planks * 0.65)
+    height = 0.48 - planks * 0.09 + (grain - 0.5) * 0.08
+    rough = 0.44 + (n_med - 0.5) * 0.14
 
-    # Alternating Aged-Cream & Veined Obsidian Checkerboard Marble border around outer walkway!
-    border_m = ((gx_f < 3.0) | (gx_f > W - 3.0) | (gy_f < 2.0) | (gy_f > H - 2.0)).astype(np.float32)
-    elev_flank = make_tile_mask(W, H, PPT, {(2, 3), (2, 4), (2, 5), (11, 4), (11, 5), (11, 6)}, blur_px=1.0)
-    elev_mid = make_tile_mask(W, H, PPT, {(6, 4), (7, 5)}, blur_px=1.0)
+    # Concept-exact checkerboard marble accents framing the central parquet hall & wings!
+    # Left & Right wing checkerboard bands + N/S flanking marble squares around the central 4x4 mandala (x=5..9, y=3..7)
+    elev_balc = make_tile_mask(
+        W, H, PPT,
+        {(0, 3), (0, 4), (0, 5), (1, 3), (1, 4), (1, 5),
+         (12, 3), (12, 4), (12, 5), (13, 3), (13, 4), (13, 5)},
+        blur_px=0.5,
+    )
+    elev_dais = make_tile_mask(W, H, PPT, {(6, 2), (7, 2), (6, 7), (7, 7)}, blur_px=0.5)
+    in_mandala_box = ((gx_f >= 5.0) & (gx_f <= 9.0) & (gy_f >= 3.0) & (gy_f <= 7.0)).astype(np.float32)
+    # Wing & corridor marble zones (leaving warm parquet border strips along y<1 and y>9 and central mandala)
+    marble_zone = (
+        (((gx_f >= 2.0) & (gx_f < 5.0)) | ((gx_f >= 9.0) & (gx_f < 12.0)))
+        & (gy_f >= 1.0) & (gy_f < 9.0)
+    ).astype(np.float32)
+    # Also subtle checkerboard frame tiles directly outside the N/S daises (x=5..9, y=1..2 and y=8..9)
+    marble_ns = ((gx_f >= 4.0) & (gx_f < 10.0) & (((gy_f >= 1.0) & (gy_f < 3.0)) | ((gy_f >= 7.0) & (gy_f < 9.0)))).astype(np.float32)
+    marble_all = np.clip(marble_zone + marble_ns, 0.0, 1.0) * (1.0 - in_mandala_box) * (1.0 - elev_balc) * (1.0 - elev_dais)
+
     checker = ((np.floor(gx_f).astype(np.int32) + np.floor(gy_f).astype(np.int32)) % 2).astype(np.float32)
-    vein = np.clip(1.0 - np.abs(n_med - 0.5) * 14.0, 0.0, 1.0)
-    cream = lerp_rgb(rgb_from_hex("#c7baa3"), rgb_from_hex("#998b74"), vein * 0.58)
-    obsid = lerp_rgb(rgb_from_hex("#171a22"), rgb_from_hex("#4d5361"), vein * 0.42)
+    vein = np.clip(1.0 - np.abs(n_med - 0.5) * 15.0, 0.0, 1.0)
+    cream = lerp_rgb(rgb_from_hex("#d8ccb7"), rgb_from_hex("#aa9b82"), vein * 0.56)
+    obsid = lerp_rgb(rgb_from_hex("#1c2028"), rgb_from_hex("#5a544a"), vein * 0.48)
     marble = lerp_rgb(obsid, cream, checker)
-    albedo = lerp_rgb(albedo, marble, border_m * (1.0 - elev_flank))
-    albedo = lerp_rgb(albedo, cream, elev_mid * 0.92)
-    rough = rough * (1.0 - border_m * 0.45) + 0.28 * (border_m * 0.45)
+    # In the concept art, every second tile in the wings alternates marble & parquet — keep crisp cream/charcoal marble + warm honey-oak parquet!
+    albedo = lerp_rgb(albedo, marble, marble_all * 0.94)
+    # Veined cream-white classical marble on the North & South stepped daises!
+    dais_marble = lerp_rgb(rgb_from_hex("#dfd6c6"), rgb_from_hex("#b7aa94"), vein * 0.50)
+    albedo = lerp_rgb(albedo, dais_marble, elev_dais * 0.96)
+    # Warm honey-oak plank finish on the West & East wall-flush balconies!
+    balc_wood = lerp_rgb(rgb_from_hex("#6c4022"), rgb_from_hex("#8d5832"), np.clip(grain_h * 0.65 + n_macro * 0.35, 0.0, 1.0))
+    balc_wood = lerp_rgb(balc_wood, rgb_from_hex("#3a2010"), planks_h * 0.65)
+    albedo = lerp_rgb(albedo, balc_wood, elev_balc * 0.96)
+    rough = rough * (1.0 - marble_all * 0.45) + 0.26 * (marble_all * 0.45)
 
-    # Grand Glowing Golden Seal of the Vishanti Mandala inlaid at center (7.0, 5.0)!
+    # Grand Intricate Glowing Golden Seal of the Vishanti Mandala completely UNOBSTRUCTED at center (7.0, 5.0)!
     emissive = np.zeros((img_h, img_w, 3), dtype=np.float32)
     dx, dy = gx_f - 7.0, gy_f - 5.0
     d = np.sqrt(dx * dx + dy * dy)
     ang = np.arctan2(dy, dx)
-    r1 = np.exp(-((d - 2.55) ** 2) / 0.005)
-    r2 = np.exp(-((d - 2.20) ** 2) / 0.004)
-    r3 = np.exp(-((d - 1.35) ** 2) / 0.004)
-    # 4 sweeping Vishanti crescents + radial brass spokes
-    spokes = ((d > 0.35) & (d < 2.20) & (np.abs(np.sin(ang * 4.0)) < 0.045)).astype(np.float32)
-    arcs = ((d > 0.6) & (d < 2.2) & (np.abs(np.sin(ang * 2.0 + d * 1.3)) < 0.075)).astype(np.float32)
-    seal = np.clip(r1 + r2 + r3 + spokes * 0.8 + arcs * 0.75, 0.0, 1.0) * (1.0 - elev_mid)
-    halo = np.exp(-(d * d) / 6.5) * 0.26 * (1.0 - elev_mid)
+    r_out1 = np.exp(-((d - 1.92) ** 2) / 0.0014)
+    r_out2 = np.exp(-((d - 1.74) ** 2) / 0.0012)
+    r_mid = np.exp(-((d - 1.28) ** 2) / 0.0012)
+    r_in = np.exp(-((d - 0.62) ** 2) / 0.0010)
+    # Outer arcane rune ticks between r=1.74 and r=1.92
+    rune_ticks = ((d > 1.76) & (d < 1.90) & (np.abs(np.sin(ang * 24.0)) > 0.55)).astype(np.float32) * 0.78
+    # Interlocking 8-point & 12-point sacred geometric star lines
+    spokes = ((d > 0.22) & (d < 1.74) & (np.abs(np.sin(ang * 6.0)) < 0.032)).astype(np.float32) * 0.82
+    # Inscribed twin rotated squares / star polygon chords
+    rot45 = (np.abs(dx) + np.abs(dy)) / math.sqrt(2.0)
+    sq1 = np.exp(-((np.maximum(np.abs(dx), np.abs(dy)) - 1.22) ** 2) / 0.0012) * (d < 1.75).astype(np.float32)
+    sq2 = np.exp(-((rot45 - 1.22) ** 2) / 0.0012) * (d < 1.75).astype(np.float32)
+    # Inner Vishanti lotus petals
+    petals = np.exp(-((d - (0.95 + 0.28 * np.cos(ang * 6.0))) ** 2) / 0.0014) * (d < 1.4).astype(np.float32)
+    seal = np.clip(r_out1 + r_out2 + r_mid + r_in + rune_ticks + spokes + sq1 * 0.85 + sq2 * 0.85 + petals * 0.80, 0.0, 1.0) * (1.0 - elev_dais)
+    halo = np.exp(-(d * d) / 4.2) * 0.22 * (1.0 - elev_dais)
 
     c_gold = rgb_from_hex("#f59e0b")
     c_bright = rgb_from_hex("#fef08a")
-    albedo = lerp_rgb(albedo, c_bright, seal * 0.88)
-    emissive = np.clip(emissive + c_gold[None, None, :] * (seal * 0.90 + halo)[..., None], 0.0, 1.0)
+    albedo = lerp_rgb(albedo, c_bright, seal * 0.90)
+    emissive = np.clip(emissive + c_gold[None, None, :] * (seal * 0.92 + halo)[..., None], 0.0, 1.0)
 
-    # Warm sling-ring portal & violet crystal floor bounce around blocking tiles
+    # Warm sling-ring portal & violet crystal floor bounce around the exact blocking tiles
     for px, py, col_h in (
-        (4.5, 2.5, "#f59e0b"), (9.5, 7.5, "#f59e0b"), (6.5, 6.5, "#f59e0b"),
-        (4.5, 7.5, "#a855f7"), (9.5, 2.5, "#a855f7"), (7.5, 3.5, "#a855f7"),
+        (3.5, 2.5, "#f59e0b"), (9.5, 1.5, "#f59e0b"), (10.5, 6.5, "#f59e0b"),
+        (4.5, 3.5, "#a855f7"), (4.5, 7.5, "#a855f7"), (9.5, 3.5, "#a855f7"), (9.5, 6.5, "#a855f7"),
     ):
-        dg = np.exp(-((gx_f - px) ** 2 + (gy_f - py) ** 2) / 0.65)
+        dg = np.exp(-((gx_f - px) ** 2 + (gy_f - py) ** 2) / 0.52)
         cc = rgb_from_hex(col_h)
-        albedo = np.clip(albedo + cc[None, None, :] * (dg * 0.28)[..., None], 0.0, 1.0)
-        emissive = np.clip(emissive + cc[None, None, :] * (dg * 0.32)[..., None], 0.0, 1.0)
+        albedo = np.clip(albedo + cc[None, None, :] * (dg * 0.26)[..., None], 0.0, 1.0)
+        emissive = np.clip(emissive + cc[None, None, :] * (dg * 0.30)[..., None], 0.0, 1.0)
 
     # Inlaid antique brass tactical grid seams
-    seam = _grid_seam(fx, fy, 0.010, 0.018)
-    albedo = lerp_rgb(albedo, rgb_from_hex("#7a5c2e"), seam * 0.62)
-    height -= seam * 0.16
+    seam = _grid_seam(fx, fy, 0.009, 0.017)
+    albedo = lerp_rgb(albedo, rgb_from_hex("#7f5f2e"), seam * 0.58)
+    height -= seam * 0.14
 
     save_rgb_jpg(albedo, os.path.join(out_dir, "nexus_board_albedo.jpg"), 91)
     save_normal_png(height_to_normal(height, 2.8), os.path.join(out_dir, "nexus_board_normal.png"))
@@ -676,42 +740,94 @@ def generate_wakanda_textures(out_dir=TEX_DIR, mobile_dir=MOBILE_DIR):
     n_fine = tileable_fbm(img_h, img_w, 80, 110, octaves=3, seed=2803)
     grit = np.random.default_rng(2804).random((img_h, img_w), dtype=np.float32)
 
-    # Rich sunlit warm golden-ochre African sandstone Wakandan citadel paving (matching concept art!)
-    bh, mort, bhash = ashlar_flagstones(img_h, img_w, H * 2, W * 2, warp_amt=0.028, mortar_w=0.044, seed=2805)
-    albedo = lerp_rgb(rgb_from_hex("#9b7146"), rgb_from_hex("#bf9260"), np.clip(bhash * 0.55 + n_macro * 0.45, 0.0, 1.0))
-    albedo *= (0.88 + 0.18 * n_fine + 0.08 * (grit - 0.5))[..., None]
-    albedo = lerp_rgb(albedo, rgb_from_hex("#4d341f"), mort * 0.80)
-    height = 0.44 + bh * 0.36 + (n_fine - 0.5) * 0.08
+    # Sunlit warm golden-ochre African carved sandstone tiles (matching concept art!)
+    bh, mort, bhash = ashlar_flagstones(img_h, img_w, H * 2, W * 2, warp_amt=0.022, mortar_w=0.042, seed=2805)
+    albedo = lerp_rgb(rgb_from_hex("#b78a59"), rgb_from_hex("#d9af7d"), np.clip(bhash * 0.52 + n_macro * 0.48, 0.0, 1.0))
+    albedo *= (0.90 + 0.16 * n_fine + 0.07 * (grit - 0.5))[..., None]
+    albedo = lerp_rgb(albedo, rgb_from_hex("#6a4a2c"), mort * 0.72)
+    height = 0.44 + bh * 0.34 + (n_fine - 0.5) * 0.08
     rough = 0.78 + mort * 0.14 - bhash * 0.06
 
-    # Dark charcoal-obsidian royal cross-avenues leading to the central Warrior's Mesa (x=9..11 and y=6..8)
-    ave_ns = ((gx_f > 9.05) & (gx_f < 10.95) & (gy_f > 0.8) & (gy_f < H - 0.8)).astype(np.float32)
-    ave_ew = ((gy_f > 6.05) & (gy_f < 7.95) & (gx_f > 2.0) & (gx_f < W - 2.0)).astype(np.float32)
-    ave = np.clip(ave_ns + ave_ew, 0.0, 1.0)
-    basalt = lerp_rgb(rgb_from_hex("#262730"), rgb_from_hex("#3a3c48"), n_med)
-    albedo = lerp_rgb(albedo, basalt, ave * 0.90)
+    # 4 Diamond-Pointed Dark-Slate & Gold-Inlaid Vibranium Floor Runners radiating N, S, E, W from the central mesa!
+    # (Matching the sleek tapered arrowhead runners in the concept art — NOT full-width black subway roads!)
+    def _diamond_runner_v(y_start, y_end, tip_dir):
+        # Tapered width from 0.62 half-width to 0.0 over the outer 0.85 tiles
+        hw = 0.62
+        if tip_dir < 0:  # pointing North (smaller y)
+            in_y = (gy_f >= y_start) & (gy_f <= y_end)
+            tip_t = np.clip((gy_f - y_start) / 0.85, 0.0, 1.0)
+        else:  # pointing South (larger y)
+            in_y = (gy_f >= y_start) & (gy_f <= y_end)
+            tip_t = np.clip((y_end - gy_f) / 0.85, 0.0, 1.0)
+        dx = np.abs(gx_f - 10.0)
+        w_here = hw * tip_t
+        fill = (in_y & (dx <= w_here)).astype(np.float32)
+        border = (in_y & (dx <= w_here) & (dx >= np.maximum(0.0, w_here - 0.09))).astype(np.float32)
+        center = (in_y & (dx < 0.055) & (tip_t > 0.12)).astype(np.float32)
+        return fill, border, center
 
-    # Geometric gold border trim & glowing violet Vibranium conduits down the royal avenues!
-    emissive = np.zeros((img_h, img_w, 3), dtype=np.float32)
+    def _diamond_runner_h(x_start, x_end, tip_dir):
+        hw = 0.62
+        if tip_dir < 0:  # pointing West
+            in_x = (gx_f >= x_start) & (gx_f <= x_end)
+            tip_t = np.clip((gx_f - x_start) / 0.85, 0.0, 1.0)
+        else:  # pointing East
+            in_x = (gx_f >= x_start) & (gx_f <= x_end)
+            tip_t = np.clip((x_end - gx_f) / 0.85, 0.0, 1.0)
+        dy = np.abs(gy_f - 7.0)
+        w_here = hw * tip_t
+        fill = (in_x & (dy <= w_here)).astype(np.float32)
+        border = (in_x & (dy <= w_here) & (dy >= np.maximum(0.0, w_here - 0.09))).astype(np.float32)
+        center = (in_x & (dy < 0.055) & (tip_t > 0.12)).astype(np.float32)
+        return fill, border, center
+
+    fn, bn, cn = _diamond_runner_v(1.25, 4.95, -1)
+    fs, bs, cs = _diamond_runner_v(9.05, 12.75, +1)
+    fw, bw, cw = _diamond_runner_h(3.25, 7.95, -1)
+    fe, be, ce = _diamond_runner_h(12.05, 16.75, +1)
+
+    ave_fill = np.clip(fn + fs + fw + fe, 0.0, 1.0)
+    ave_gold = np.clip(bn + bs + bw + be, 0.0, 1.0)
+    ave_vib = np.clip(cn + cs + cw + ce, 0.0, 1.0)
+
+    slate = lerp_rgb(rgb_from_hex("#3a3d48"), rgb_from_hex("#515564"), n_med)
+    albedo = lerp_rgb(albedo, slate, ave_fill * 0.90)
+    c_gold = rgb_from_hex("#dfb048")
     c_vib = rgb_from_hex("#a855f7")
-    c_gold = rgb_from_hex("#d9a438")
-    v_ns = np.clip((0.065 - np.abs(gx_f - 10.0)) / 0.02, 0.0, 1.0) * ave_ns
-    v_ew = np.clip((0.065 - np.abs(gy_f - 7.0)) / 0.02, 0.0, 1.0) * ave_ew
-    g_ns = ((np.abs(gx_f - 9.15) < 0.055) | (np.abs(gx_f - 10.85) < 0.055)).astype(np.float32) * ave_ns
-    g_ew = ((np.abs(gy_f - 6.15) < 0.055) | (np.abs(gy_f - 7.85) < 0.055)).astype(np.float32) * ave_ew
-    albedo = lerp_rgb(albedo, c_gold, np.clip(g_ns + g_ew, 0.0, 1.0) * 0.85)
-    vib_line = np.clip(v_ns + v_ew, 0.0, 1.0)
-    albedo = lerp_rgb(albedo, rgb_from_hex("#e9d5ff"), vib_line * 0.90)
-    emissive = np.clip(emissive + c_vib[None, None, :] * (vib_line * 0.95)[..., None], 0.0, 1.0)
+    albedo = lerp_rgb(albedo, c_gold, ave_gold * 0.88)
 
-    # Subtle savanna grass tufts near flank cliffs (x < 3 or x > 17)
-    flank_m = ((gx_f < 3.0) | (gx_f > W - 3.0)).astype(np.float32)
-    grass = np.clip((n_med - 0.56) * 3.0, 0.0, 0.65) * flank_m
-    albedo = lerp_rgb(albedo, rgb_from_hex("#55783a"), grass)
+    emissive = np.zeros((img_h, img_w, 3), dtype=np.float32)
+    albedo = lerp_rgb(albedo, rgb_from_hex("#e9d5ff"), ave_vib * 0.88)
+    emissive = np.clip(emissive + c_vib[None, None, :] * (ave_vib * 0.90)[..., None], 0.0, 1.0)
+
+    # Royal Talon dark metallic landing pads at (6,2) and (13,11) + glowing violet repulsor halo!
+    for tx, ty in ((6.5, 2.5), (13.5, 11.5)):
+        pad_box = ((np.abs(gx_f - tx) < 0.68) & (np.abs(gy_f - ty) < 0.68)).astype(np.float32)
+        pad_rim = (pad_box > 0.5) & ((np.abs(gx_f - tx) > 0.60) | (np.abs(gy_f - ty) > 0.60))
+        albedo = lerp_rgb(albedo, rgb_from_hex("#2d303a"), pad_box * 0.90)
+        albedo = lerp_rgb(albedo, c_gold, pad_rim.astype(np.float32) * 0.85)
+        dr = np.sqrt((gx_f - tx) ** 2 + (gy_f - ty) ** 2)
+        vring = np.exp(-((dr - 0.36) ** 2) / 0.004)
+        emissive = np.clip(emissive + c_vib[None, None, :] * (vring * 0.85)[..., None], 0.0, 1.0)
+
+    # Central Tier-2 Summit Golden-Slate Medallion at (10.0, 7.0)
+    dc = np.sqrt((gx_f - 10.0) ** 2 + (gy_f - 7.0) ** 2)
+    med_disk = np.clip((0.72 - dc) / 0.04, 0.0, 1.0)
+    med_ring = np.exp(-((dc - 0.66) ** 2) / 0.0025)
+    albedo = lerp_rgb(albedo, rgb_from_hex("#3b3d46"), med_disk * 0.85)
+    albedo = lerp_rgb(albedo, c_gold, med_ring * 0.92)
+
+    # Subtle savanna moss & grass near cliff edges (x < 3.4 or x > 16.6) & amethyst crystal clusters (4,9), (15,4)
+    flank_m = np.broadcast_to(((gx_f < 3.4) | (gx_f > W - 3.4)).astype(np.float32), (img_h, img_w))
+    cryst_m = np.zeros((img_h, img_w), dtype=np.float32)
+    add_radial_stamp(cryst_m, gx_f, gy_f, 4.5, 9.5, 0.95, 0.95, 1.0)
+    add_radial_stamp(cryst_m, gx_f, gy_f, 15.5, 4.5, 0.95, 0.95, 1.0)
+    grass = np.clip((n_med - 0.52) * 2.8, 0.0, 0.68) * np.clip(flank_m + cryst_m, 0.0, 1.0)
+    albedo = lerp_rgb(albedo, rgb_from_hex("#5a7c3a"), grass)
 
     seam = _grid_seam(fx, fy, 0.011, 0.020)
-    albedo = lerp_rgb(albedo, rgb_from_hex("#4f3824"), seam * 0.56)
-    height -= seam * 0.18
+    albedo = lerp_rgb(albedo, rgb_from_hex("#694a2d"), seam * 0.52)
+    height -= seam * 0.16
 
     save_rgb_jpg(albedo, os.path.join(out_dir, "wakanda_board_albedo.jpg"), 91)
     save_normal_png(height_to_normal(height, 3.2), os.path.join(out_dir, "wakanda_board_normal.png"))

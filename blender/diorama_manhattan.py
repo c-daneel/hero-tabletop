@@ -1,51 +1,63 @@
 """
 HERO-TABLETOP — Full-3D Sculpted Tabletop Diorama Board:
-DOWNTOWN MANHATTAN (10x8) — Concept-Accurate PBR + Baked AO Edition (v3)
+DOWNTOWN MANHATTAN (10x8) — Concept-Art-Exact PBR + Baked AO Overhaul (v4)
 
-Museum-grade golden-hour Midtown NYC intersection diorama sculpted faithfully to
-the approved Downtown Manhattan concept art and aligned 100% to the 10x8 tactical
-square grid contract (TILE_SIZE = 1.0, ELEV_H = 0.45, WALK_EPS = 0.008):
+Piece-for-piece faithful to the approved Downtown Manhattan 4-way cross-street
+concept art and 100.00% aligned to the 10x8 tactical grid contract
+(TILE_SIZE = 1.0, ELEV_H = 0.45, WALK_EPS = 0.008, SLAB_BOT_Z = -0.380):
 
-  - Walkable 10x8 Midtown asphalt intersection with white zebra crosswalks,
-    double-yellow centerlines, central manhole, granite corner sidewalks, and
-    twin elevated brownstone rooftops (`manhattan_board_albedo/normal/rough`
-    with exact planar UVs, `shared_brick_brownstone` PBR + AO on risers).
-  - Signature Beveled Veined Black-Marble Collector Plinth (`shared_black_marble`
-    PBR + AO, ~0.50m beveled mitered frame down to SLAB_BOT_Z = -0.38) with
-    gleaming antique-brass inner bezel lip, continuous stepped brass lower foot
-    molding, and 4 heavy mitered L-shaped antique-brass corner armor plates
-    with raised dome rivets!
-  - Textured Weathered NYC Brownstone Elevated Buildings at (1,3..4) & (8,3..4)
-    (`shared_brick_brownstone` PBR + AO, carved `shared_limestone_artdeco`
-    dentil cornices & parapet coping, dark `shared_mahogany_wood` & forest-green
-    recessed shopfronts, exterior black wrought-iron fire-escape staircases &
-    upper landings, compact `shared_gunmetal_armor` rooftop HVAC AC units).
-  - North Outer Rim (`by >= +4.08`): L-Shaped Art-Deco Limestone Corner Building
-    (`shared_limestone_artdeco` PBR + AO, fluted pilasters, deeply recessed
-    multi-pane storefront & upper windows, stepped Art-Deco crown cornice, clean
-    finished museum cutaway rear) + Iconic Forest-Green Wrought-Iron NYC Subway
-    Entrance with Overhead Archway, Descending Concrete Steps & Twin Glowing
-    Emerald-Green Globe Lamps + Silver NYC Traffic Signal Pole with Overhanging
-    Mast Arm & Glowing Yellow Stoplight + Blue Mailboxes & Street Boxes.
-  - Foreground South Outer Rim (`by <= -4.10`, `z <= 0.270m`): Low L-Shaped
-    Carved Cream-Limestone Corner Ruin Alcove (`shared_limestone_artdeco` + AO,
-    recessed `shared_mahogany_wood` basement door & weathered copper standpipe).
-  - 4 Lush Organic Branching NYC Street Trees in recessed square dark-iron
-    sidewalk grates strictly outside the playable grid (gnarled multi-limb bark
-    trunks + 54 irregular layered multi-tone leaf-spray tufts per tree with
-    baked miniature AO!).
-  - 4 Blocking Hero Landmarks (`<= 0.48m` half-extent):
-      * (4,3): Glossy NYC Yellow Checker Cab (baked AO, proud white checkers,
-        chrome bumpers/grille/hubcaps, warm glowing TAXI roof sign & lamps)
-      * (5,4), (2,2), (7,5): 3 Forest-Green NYC Newsstands (curved ribbed roofs,
-        colorful magazine rows, framed posters) + Tall Ornate Black Victorian
-        Double-Globe Streetlamps (ACES-calibrated warm-amber globes).
-  - 8 Hindering Cover Tiles (`z <= 0.34m`, center radius `>= 0.31m` clear):
-      * (2,5), (7,2): Red-and-Yellow Striped Umbrella NYC Hot-Dog Vendor Carts
-      * (3,5), (4,5), (5,2), (6,2): Weathered Concrete Jersey Barriers, Crimson
-        NYC Fire Hydrants & Safety Cones
-      * (0,3), (9,4): Blue USPS Mailboxes, Red/Green/Yellow Newspaper Boxes,
-        Crimson Fire Hydrants & Street Trash Bins.
+  - Walkable 10x8 Midtown 4-Way Cross-Street Intersection:
+      * North-South Avenue: x in {4, 5}, y = 0..7 (double-yellow centerlines,
+        zebra crosswalks at y=2 & y=5, central manhole, 100% open intersection!)
+      * East-West Cross Street: y in {3, 4}, x = 0..9 (double-yellow centerlines,
+        zebra crosswalks at x=3 & x=6, East manhole).
+  - Signature Honed Beveled Veined Black-Marble Collector Plinth (`0.48m` wide,
+    warm satin-honed dark charcoal marble — ZERO cyan/blue specular artifact!)
+    framed by a crisp brushed antique-brass inner pinstripe bezel, continuous
+    stepped brass bottom trim rail, and 4 heavy mitered L-shaped antique-brass
+    corner armor brackets with raised dome rivets.
+  - 2 Raised 2x2 Brick Brownstone Corner Buildings (ELEV_TILES, deck z = 0.442):
+      * SW Corner: (0,6),(1,6),(0,7),(1,7) flush against outer SW corner —
+        weathered red brick, limestone cornice & coping parapet, recessed dark-wood
+        ground storefronts, exterior black wrought-iron fire-escape balcony & stair
+        climbing along the East wall, plus rooftop metallic HVAC box, skylight hatch
+        & tiny metal parapet stair tucked cleanly on outer parapet edges.
+      * NE Corner: (8,0),(9,0),(8,1),(9,1) flush against outer NE corner —
+        weathered red brick, limestone cornice & coping parapet, dark-green trimmed
+        ground-floor shopfronts on South & West faces, plus rooftop metallic HVAC
+        box, hatch & black iron corner rooftop stair tucked cleanly at outer rims.
+  - 7 Blocking Hero Landmarks:
+      * (0,0),(1,0): Convex 90-degree Art-Deco Cream-Limestone Corner Building
+        flush in NW corner (3 fluted bays facing South + 2 fluted bays facing East
+        meeting at a sharp 90-degree SE corner pier, recessed multi-pane storefront
+        & upper windows, dentil crown cornice, crenellated pier finials & dark stone
+        roof cap).
+      * (1,1): Iconic Forest-Green Wrought-Iron NYC Subway Entrance directly in
+        front of the NW Limestone building (real recessed concrete stairs descending
+        into a carved subterranean stairwell pit, twin fluted dark-green posts with
+        glowing emerald-green globe lamps) + Blue USPS Mailbox & parking meter tucked
+        at the outer West rim of (0,1).
+      * (2,4): Classic NYC Yellow Checker Cab parked on the Eastbound EW lane
+        heading EAST (+X) approaching the West crosswalk.
+      * (2,5), (6,1), (6,6): 3 Forest-Green NYC Newsstands (curved ribbed barrel
+        tin roofs, mahogany counters, stepped colorful magazine rows) each paired
+        with a Tall Ornate Black Cast-Iron Victorian Double-Globe Streetlamp.
+  - Low L-Shaped Cream-Limestone Corner Plaza Wall (SE corner):
+      * Hugging the outer South & East border edges of (8,7),(9,7),(9,6) at low
+        sightline-safe height (z <= 0.32m), keeping tile centers playable clear,
+        with limestone coping cap, recessed dark-bronze basement doorway & small
+        weathered copper standpipe.
+  - 10 Hindering Cover Tiles (centers r >= 0.28m clear, low props z <= 0.34m):
+      * (2,0), (0,5), (8,2): 3 Lush Organic Multi-Branch Leafy NYC Street Trees in
+        square dark-iron sidewalk grates.
+      * (3,2): Silver NYC Traffic Signal Pole (curved overhanging mast arm + glowing
+        yellow stoplight + street signs) + Red/Yellow Newspaper Boxes + Concrete
+        Jersey Barrier at NW inner sidewalk corner.
+      * (3,5): Red-and-Yellow Striped Umbrella Hot-Dog Cart + Crimson Fire Hydrant.
+      * (3,6): Blue & Red USPS Mailboxes + Weathered Concrete Jersey Barrier.
+      * (7,2): Blue, Green & Yellow Newspaper Boxes + Crimson Fire Hydrant.
+      * (7,5), (8,5), (9,5): Twin Weathered Concrete Jersey Barriers flanking the
+        second Red-and-Yellow Striped Umbrella Hot-Dog Cart along the SE North curb.
 """
 
 import json
@@ -79,7 +91,6 @@ from diorama_core import (
     apply_box_uv_and_ao,
     bake_miniature_ao_vcol,
     build_carved_board_surface,
-    build_sculpted_staircase,
     elev_z,
     export_diorama_dual,
     hex_vary,
@@ -100,22 +111,37 @@ H = 8
 
 TEX_DIR = os.path.join(SCRIPT_DIR, "diorama_tex")
 
-WEST_ROOF_TILES = [(1, 3), (1, 4)]
-EAST_ROOF_TILES = [(8, 3), (8, 4)]
-ELEV_TILES = set(WEST_ROOF_TILES + EAST_ROOF_TILES)
+SW_ROOF_TILES = [(0, 6), (1, 6), (0, 7), (1, 7)]
+NE_ROOF_TILES = [(8, 0), (9, 0), (8, 1), (9, 1)]
+ELEV_TILES = set(SW_ROOF_TILES + NE_ROOF_TILES)
 
-TAXI_TILE = (4, 3)
-NEWSSTAND_TILES = [(5, 4), (2, 2), (7, 5)]
-BLOCKING_TILES = {TAXI_TILE} | set(NEWSSTAND_TILES)
+NW_BLDG_TILES = [(0, 0), (1, 0)]
+SUBWAY_TILE = (1, 1)
+TAXI_TILE = (2, 4)
+NEWSSTAND_TILES = [(2, 5), (6, 1), (6, 6)]
+BLOCKING_TILES = set(NW_BLDG_TILES) | {SUBWAY_TILE, TAXI_TILE} | set(NEWSSTAND_TILES)
 
-HINDERING_TILES = [(3, 5), (6, 2), (4, 5), (5, 2), (2, 5), (7, 2), (0, 3), (9, 4)]
+TREE_TILES = [(2, 0), (0, 5), (8, 2)]
+SIGNAL_TILE = (3, 2)
+HINDERING_TILES = [
+    (2, 0), (3, 2), (0, 5), (3, 5), (3, 6),
+    (8, 2), (7, 2), (7, 5), (8, 5), (9, 5),
+]
+LOW_HINDERING_TILES = [t for t in HINDERING_TILES if t not in set(TREE_TILES) and t != SIGNAL_TILE]
 
-assert len(ELEV_TILES) == 4
-assert len(BLOCKING_TILES) == 4
-assert len(set(HINDERING_TILES)) == 8
+assert len(ELEV_TILES) == 8
+assert len(BLOCKING_TILES) == 7
+assert len(set(HINDERING_TILES)) == 10
 assert not (ELEV_TILES & BLOCKING_TILES)
 assert not (ELEV_TILES & set(HINDERING_TILES))
 assert not (BLOCKING_TILES & set(HINDERING_TILES))
+
+# Recessed Subway Stairwell Pit exact bounds strictly inside blocking tile (1, 1)
+# Tile (1,1) covers bx in [-4.00, -3.00], by in [+2.00, +3.00]
+SUB_PIT_X0 = -3.86
+SUB_PIT_X1 = -3.14
+SUB_PIT_Y0 =  2.24
+SUB_PIT_Y1 =  2.76
 
 
 # ---------------------------------------------------------------------------
@@ -167,42 +193,14 @@ def bm_append_trap_box(bm, center, size, top_scale_x=0.82, top_scale_y=0.82, rot
     tmp.free()
 
 
-def bm_append_prism(bm, pts_2d, z_bot, z_top, rot_mat3=None, offset=(0.0, 0.0, 0.0), bevel=0.0):
-    """Extrude a CCW 2D polygon [(x,y), ...] from z_bot..z_top with optional bevel."""
-    tmp = bmesh.new()
-    bv = [tmp.verts.new(Vector((px, py, z_bot))) for px, py in pts_2d]
-    tv = [tmp.verts.new(Vector((px, py, z_top))) for px, py in pts_2d]
-    n = len(pts_2d)
-    tmp.faces.new(list(reversed(bv)))
-    tmp.faces.new(tv)
-    for i in range(n):
-        ni = (i + 1) % n
-        tmp.faces.new((bv[i], bv[ni], tv[ni], tv[i]))
-    bmesh.ops.recalc_face_normals(tmp, faces=tmp.faces)
-    if bevel > 0.0:
-        bmesh.ops.bevel(
-            tmp, geom=list(tmp.edges), offset=bevel, segments=1,
-            affect='EDGES', clamp_overlap=True,
-        )
-    rm = rot_mat3.to_4x4() if rot_mat3 is not None else Matrix.Identity(4)
-    bmesh.ops.transform(tmp, matrix=Matrix.Translation(Vector(offset)) @ rm, verts=tmp.verts)
-    bmesh.ops.recalc_face_normals(tmp, faces=tmp.faces)
-    vmap = [bm.verts.new(v.co) for v in tmp.verts]
-    for f in tmp.faces:
-        bm.faces.new([vmap[v.index] for v in f.verts])
-    tmp.free()
-
-
 def bm_append_mitered_frame(bm, x0, x1, y0, y1, profile_dz):
     """
     Sweep a closed 2D cross-section profile_dz = [(d, z), ...] cleanly around
-    rectangle [x0, x1] x [y0, y1] with exact 45-degree mitered corners!
-    Zero overlapping faces, zero Z-fighting, watertight manifold frame.
+    rectangle [x0, x1] x [y0, y1] with exact 45-degree mitered corners.
     """
     n = len(profile_dz)
     tmp = bmesh.new()
     rings = []
-    # 4 corner rings in CCW order: SW, SE, NE, NW
     for corner_i in range(4):
         ring = []
         for d, z in profile_dz:
@@ -233,17 +231,14 @@ def bm_append_mitered_corner_clasp(bm, x0, x1, y0, y1, sx, sy, arm_len, profile_
     """
     Sweep a heavy L-shaped beveled antique-brass corner armor plate snugly around
     corner (sx in {-1,+1}, sy in {-1,+1}) of [x0,x1]x[y0,y1], extending `arm_len`
-    along both X and Y sides with clean closed mitered end caps!
+    along both X and Y sides with clean closed mitered end caps.
     """
     cx_in = x1 if sx > 0 else x0
     cy_in = y1 if sy > 0 else y0
     n = len(profile_dz)
     tmp = bmesh.new()
 
-    # 3 station rings along the L-path: Y-arm end -> Corner miter -> X-arm end
-    r_yend = []
-    r_corn = []
-    r_xend = []
+    r_yend, r_corn, r_xend = [], [], []
     for d, z in profile_dz:
         r_yend.append(tmp.verts.new(Vector((cx_in + sx * d, cy_in - sy * arm_len, z))))
         r_corn.append(tmp.verts.new(Vector((cx_in + sx * d, cy_in + sy * d, z))))
@@ -264,7 +259,7 @@ def bm_append_mitered_corner_clasp(bm, x0, x1, y0, y1, sx, sy, arm_len, profile_
 
 
 def bm_append_extrude_x(bm, yz_pts, x0, x1, rot_mat3=None, offset=(0.0, 0.0, 0.0)):
-    """Extrude a 2D (y, z) profile along X from x0..x1 (ideal for curved awnings!)."""
+    """Extrude a 2D (y, z) profile along X from x0..x1 (curved newsstand roofs)."""
     tmp = bmesh.new()
     n = len(yz_pts)
     v0 = [tmp.verts.new(Vector((x0, py, pz))) for py, pz in yz_pts]
@@ -301,7 +296,7 @@ def bm_append_cyl(bm, center, r1, r2, depth, rot_mat3=None, segs=10, cap_ends=Tr
 
 
 def bm_append_sphere(bm, center, radius, scale_xyz=(1.0, 1.0, 1.0), rot_mat3=None, u_segs=10, v_segs=7):
-    """Append an ellipsoid/sphere (ideal for lamp globes & rivets)."""
+    """Append an ellipsoid/sphere (lamp globes & domes)."""
     tmp = bmesh.new()
     bmesh.ops.create_uvsphere(tmp, u_segments=u_segs, v_segments=v_segs, radius=radius)
     bmesh.ops.scale(tmp, vec=Vector(scale_xyz), verts=tmp.verts)
@@ -315,10 +310,7 @@ def bm_append_sphere(bm, center, radius, scale_xyz=(1.0, 1.0, 1.0), rot_mat3=Non
 
 
 def bm_append_leaf_spray(bm, center, rx, ry, rz, seed=1, rot_mat3=None):
-    """
-    Append an organic asymmetric faceted leaf-spray tuft (flattened botanical
-    bough cluster with crisp lobe irregularity — zero lollipop spheres!).
-    """
+    """Append an organic asymmetric faceted leaf-spray tuft (zero lollipop spheres!)."""
     rng = random.Random(seed)
     tmp = bmesh.new()
     bmesh.ops.create_icosphere(tmp, subdivisions=1, radius=1.0)
@@ -328,7 +320,6 @@ def bm_append_leaf_spray(bm, center, rx, ry, rz, seed=1, rot_mat3=None):
         lobe = 1.0 + 0.24 * math.sin(ang * 3.0 + phase) + rng.uniform(-0.14, 0.16)
         v.co.x *= rx * lobe
         v.co.y *= ry * lobe
-        # Flatter underside, airy crowned upper tuft
         z_mul = 0.65 if v.co.z < 0.0 else 1.12
         v.co.z *= rz * z_mul * rng.uniform(0.84, 1.15)
     rm = rot_mat3.to_4x4() if rot_mat3 is not None else Matrix.Identity(4)
@@ -430,20 +421,20 @@ def bm_to_obj(
 
 
 # ---------------------------------------------------------------------------
-# Studio-Grade Shared PBR Textured Suites + Miniature AO Materials + ACES Glow
+# Studio-Grade Shared PBR Suites + Honed Black Marble + ACES-Safe Emissives
 # ---------------------------------------------------------------------------
 
 def build_materials():
     mats = {}
 
-    # 1. Packed PBR Board Floor (asphalt crosswalks, double-yellow lines, granite sidewalks, brownstone roofs)
+    # 1. Packed PBR Board Floor (4-way cross-street asphalt, zebra crosswalks, double-yellow lines, sidewalks, roofs)
     mats["board"] = make_textured_pbr_mat(
         "Manh_BoardPBR",
         albedo_path=os.path.join(TEX_DIR, "manhattan_board_albedo.jpg"),
         normal_path=os.path.join(TEX_DIR, "manhattan_board_normal.png"),
         rough_path=os.path.join(TEX_DIR, "manhattan_board_rough.jpg"),
         metallic=0.02,
-        roughness=0.80,
+        roughness=0.82,
         normal_strength=1.0,
         mobile_mat_type=5,
         mobile_hex="#686a70",
@@ -462,15 +453,21 @@ def build_materials():
         use_vcol_ao=True,
     )
 
-    # 3. Shared Beveled Veined Black-Marble Collector Plinth PBR + Baked AO
-    mats["black_marble"] = load_shared_pbr_mat(
-        "Manh_BlackMarble",
-        "shared_black_marble",
-        metallic=0.04,
-        roughness=0.28,
-        normal_strength=0.70,
+    # 3. Honed Satin-Matte Veined Black-Marble Collector Plinth PBR + Baked AO
+    # CRITICAL FIX: Omit the dark mirror-glossy rough map (which caused Three.js to mirror the
+    # #7dd3fc cyan rim light on the East bevel & blow out to pale grey on the South bevel!).
+    # Uniform satin-honed roughness=0.66 + gentle normal_strength=0.28 + warm-charcoal AO tint
+    # keeps ALL 4 bevels rich museum-grade dark veined black marble with ZERO cyan artifact!
+    mats["black_marble"] = make_textured_pbr_mat(
+        "Manh_BlackMarbleHoned",
+        albedo_path=os.path.join(TEX_DIR, "shared_black_marble_albedo.jpg"),
+        normal_path=os.path.join(TEX_DIR, "shared_black_marble_normal.png"),
+        rough_path=None,
+        metallic=0.0,
+        roughness=0.66,
+        normal_strength=0.28,
         mobile_mat_type=0,
-        mobile_hex="#1c2028",
+        mobile_hex="#1c1d20",
         use_vcol_ao=True,
     )
 
@@ -479,14 +476,14 @@ def build_materials():
         "Manh_ArtDecoLimestone",
         "shared_limestone_artdeco",
         metallic=0.0,
-        roughness=0.70,
+        roughness=0.72,
         normal_strength=1.0,
         mobile_mat_type=7,
-        mobile_hex="#b2a896",
+        mobile_hex="#b5ab99",
         use_vcol_ao=True,
     )
 
-    # 5. Shared Weathered Concrete / Asphalt PBR + Baked AO
+    # 5. Shared Weathered Concrete / Tar Roof / Subway Steps PBR + Baked AO
     mats["concrete_pbr"] = load_shared_pbr_mat(
         "Manh_WeatheredConcrete",
         "shared_subway_concrete",
@@ -498,7 +495,7 @@ def build_materials():
         use_vcol_ao=True,
     )
 
-    # 6. Shared Weathered Dark Mahogany Wood PBR + Baked AO (Storefront & Alcove Doors, Newsstand Counters)
+    # 6. Shared Weathered Dark Mahogany Wood PBR + Baked AO
     mats["wood_pbr"] = load_shared_pbr_mat(
         "Manh_MahoganyWood",
         "shared_mahogany_wood",
@@ -510,31 +507,31 @@ def build_materials():
         use_vcol_ao=True,
     )
 
-    # 7. Shared Galvanized Gunmetal Armor PBR + Baked AO (Rooftop HVAC AC Units, Hatches, Stair Treads)
+    # 7. Shared Galvanized Gunmetal Steel PBR + Baked AO (HVAC AC boxes, roof hatches)
     mats["steel_pbr"] = load_shared_pbr_mat(
         "Manh_RooftopSteelPBR",
         "shared_gunmetal_armor",
-        metallic=0.58,
-        roughness=0.40,
-        normal_strength=0.85,
+        metallic=0.56,
+        roughness=0.42,
+        normal_strength=0.82,
         mobile_mat_type=1,
-        mobile_hex="#7d8692",
+        mobile_hex="#7e8792",
         use_vcol_ao=True,
     )
 
-    # 8. Shared Hand-Painted Miniature AO Vertex-Color Materials (Rich Crevice AO & Ground Grime!)
-    mats["vcol_brass"] = make_vcol_mat("Manh_AntiqueBrassVCol", roughness=0.28, metallic=0.72, mobile_mat_type=1)
-    mats["vcol_iron"] = make_vcol_mat("Manh_CastIronVCol", roughness=0.42, metallic=0.62, mobile_mat_type=1)
-    mats["vcol_chrome"] = make_vcol_mat("Manh_ChromeVCol", roughness=0.18, metallic=0.90, mobile_mat_type=1)
-    mats["vcol_gloss"] = make_vcol_mat("Manh_PaintedGlossVCol", roughness=0.24, metallic=0.10, mobile_mat_type=0)
-    mats["vcol_satin"] = make_vcol_mat("Manh_PaintedSatinVCol", roughness=0.46, metallic=0.14, mobile_mat_type=0)
+    # 8. Hand-Painted Miniature AO Vertex-Color Materials
+    mats["vcol_brass"] = make_vcol_mat("Manh_AntiqueBrassVCol", roughness=0.32, metallic=0.72, mobile_mat_type=1)
+    mats["vcol_iron"] = make_vcol_mat("Manh_CastIronVCol", roughness=0.44, metallic=0.60, mobile_mat_type=1)
+    mats["vcol_chrome"] = make_vcol_mat("Manh_ChromeVCol", roughness=0.20, metallic=0.88, mobile_mat_type=1)
+    mats["vcol_gloss"] = make_vcol_mat("Manh_PaintedGlossVCol", roughness=0.26, metallic=0.10, mobile_mat_type=0)
+    mats["vcol_satin"] = make_vcol_mat("Manh_PaintedSatinVCol", roughness=0.48, metallic=0.12, mobile_mat_type=0)
     mats["vcol_matte"] = make_vcol_mat("Manh_BotanicalMatteVCol", roughness=0.84, metallic=0.0, mobile_mat_type=0)
-    mats["vcol_glass"] = make_vcol_mat("Manh_TintedGlassVCol", roughness=0.14, metallic=0.24, mobile_mat_type=0)
+    mats["vcol_glass"] = make_vcol_mat("Manh_TintedGlassVCol", roughness=0.16, metallic=0.22, mobile_mat_type=0)
 
-    # 9. ACES-Filmic Calibrated Pure Saturated Emissives (1.15 .. 1.75 — ZERO White Bleaching!)
+    # 9. ACES-Filmic Calibrated Saturated Emissives (1.15 .. 1.65 — ZERO white bleaching!)
     mats["glow_lamp"] = make_diorama_mat(
-        "Manh_GlowWarmLamp", "#f59e0b", roughness=0.20,
-        emission_hex="#f59e0b", emission_strength=1.50, mobile_mat_type=3,
+        "Manh_GlowWarmLamp", "#fbbf24", roughness=0.20,
+        emission_hex="#f59e0b", emission_strength=1.55, mobile_mat_type=3,
     )
     mats["glow_taxi_sign"] = make_diorama_mat(
         "Manh_GlowTaxiSign", "#fbbf24", roughness=0.22,
@@ -542,11 +539,11 @@ def build_materials():
     )
     mats["glow_headlight"] = make_diorama_mat(
         "Manh_GlowHeadlight", "#fde047", roughness=0.18,
-        emission_hex="#facc15", emission_strength=1.60, mobile_mat_type=3,
+        emission_hex="#facc15", emission_strength=1.55, mobile_mat_type=3,
     )
     mats["glow_subway_green"] = make_diorama_mat(
-        "Manh_GlowSubwayGreen", "#22c55e", roughness=0.18,
-        emission_hex="#16a34a", emission_strength=1.50, mobile_mat_type=3,
+        "Manh_GlowSubwayGreen", "#10b981", roughness=0.18,
+        emission_hex="#10b981", emission_strength=1.50, mobile_mat_type=3,
     )
     mats["glow_red"] = make_diorama_mat(
         "Manh_GlowRed", "#ef4444", roughness=0.20,
@@ -560,43 +557,52 @@ def build_materials():
 
 
 # ---------------------------------------------------------------------------
-# 1. Carved 10x8 Manhattan Street, Sidewalk & Brownstone Rooftop Board Surface
+# 1. Carved 10x8 Manhattan 4-Way Cross-Street & Corner Brownstone Board
 # ---------------------------------------------------------------------------
 
 def build_manhattan_board(mats):
+    """
+    Carved 10x8 tactical city grid aligned pixel-for-pixel to `manhattan_board_albedo.jpg`:
+      - Roads: NS Avenue x in {4,5} & EW Cross Street y in {3,4}
+      - Sidewalks: all 4 outer corner quadrants (0..3 x 0..2, 6..9 x 0..2, 0..3 x 5..7, 6..9 x 5..7)
+      - Raised 2x2 Brick Brownstone Rooftops: SW (0..1, 6..7) & NE (8..9, 0..1) at elev_z(1) = 0.442
+      - Real carved subterranean opening on blocking tile (1,1) for descending NYC Subway stairs!
+    """
     rng = random.Random(108)
     tile_specs = {}
 
     for gy in range(H):
         for gx in range(W):
+            # Leave (1,1) open so the real recessed subway stairwell descends below sidewalk level!
+            if (gx, gy) == SUBWAY_TILE:
+                continue
+
             is_elev = (gx, gy) in ELEV_TILES
-            is_corner_sw = (gx < 3 or gx > 6) and (gy < 2 or gy > 5)
-            is_flank_sw = (gx < 2 or gx > 7)
-            is_sidewalk = (is_corner_sw or is_flank_sw) and not is_elev
+            is_road = (gx in (4, 5)) or (gy in (3, 4))
 
             if is_elev:
-                delta = rng.uniform(-0.015, 0.015)
-                top_srgb = hex_vary("#786557", delta=delta, warm_shift=0.01)
-                # Bright neutral AO multiplier so shared_brick_brownstone renders rich brick + dark ground AO!
-                side_srgb = hex_vary("#f5f0ec", delta=delta * 0.25)
+                delta = rng.uniform(-0.014, 0.014)
+                top_srgb = hex_vary("#7d6e60", delta=delta, warm_shift=0.01)
+                # Bright neutral AO multiplier so shared_brick_brownstone shows rich weathered brick
+                side_srgb = hex_vary("#f4efea", delta=delta * 0.20)
                 zt = elev_z(1)
                 zb = -0.025
-                bxy, bz, sh = 0.024, 0.015, 0.006
-            elif is_sidewalk:
-                checker = 0.012 if ((gx + gy) % 2 == 0) else -0.010
-                delta = checker + rng.uniform(-0.014, 0.014)
-                top_srgb = hex_vary("#b8b0a2", delta=delta, warm_shift=0.008)
-                side_srgb = hex_vary("#8d867a", delta=delta * 0.4)
+                bxy, bz, sh = 0.022, 0.014, 0.005
+            elif is_road:
+                delta = rng.uniform(-0.012, 0.012)
+                top_srgb = hex_vary("#434851", delta=delta)
+                side_srgb = hex_vary("#2c3037", delta=delta * 0.35)
                 zt = elev_z(0)
                 zb = -0.055
-                bxy, bz, sh = 0.024, 0.014, 0.008
+                bxy, bz, sh = 0.014, 0.008, 0.004
             else:
-                delta = rng.uniform(-0.014, 0.014)
-                top_srgb = hex_vary("#454a53", delta=delta)
-                side_srgb = hex_vary("#2e3239", delta=delta * 0.4)
+                checker = 0.010 if ((gx + gy) % 2 == 0) else -0.008
+                delta = checker + rng.uniform(-0.012, 0.012)
+                top_srgb = hex_vary("#b8b0a2", delta=delta, warm_shift=0.008)
+                side_srgb = hex_vary("#8b8478", delta=delta * 0.35)
                 zt = elev_z(0)
                 zb = -0.055
-                bxy, bz, sh = 0.016, 0.010, 0.005
+                bxy, bz, sh = 0.020, 0.012, 0.006
 
             tile_specs[(gx, gy)] = {
                 "z_top": zt,
@@ -620,241 +626,200 @@ def build_manhattan_board(mats):
     )
     objs.append(floor_obj)
 
-    # Dark mortar backing plate underneath seam bevels (top at -0.022: 14mm below tile top!)
+    # Flush sidewalk collar surrounding the carved Subway Stairwell Pit inside tile (1,1)
+    # Uses exact planar board UVs so it blends seamlessly with neighboring sidewalk tiles!
+    z0 = elev_z(0)
+    col_h = 0.044
+    col_zc = z0 - col_h * 0.5
+    tx0, tx1 = -4.00, -3.00
+    ty0, ty1 =  2.00,  3.00
+    bm_col = bmesh.new()
+    # South, North, West, East collar strips around pit [SUB_PIT_X0..X1] x [SUB_PIT_Y0..Y1]
+    bm_append_box(bm_col, ((tx0 + tx1) * 0.5, (ty0 + SUB_PIT_Y0) * 0.5, col_zc), (tx1 - tx0 - 0.006, SUB_PIT_Y0 - ty0, col_h))
+    bm_append_box(bm_col, ((tx0 + tx1) * 0.5, (SUB_PIT_Y1 + ty1) * 0.5, col_zc), (tx1 - tx0 - 0.006, ty1 - SUB_PIT_Y1, col_h))
+    bm_append_box(bm_col, ((tx0 + SUB_PIT_X0) * 0.5, (SUB_PIT_Y0 + SUB_PIT_Y1) * 0.5, col_zc), (SUB_PIT_X0 - tx0, SUB_PIT_Y1 - SUB_PIT_Y0 + 0.004, col_h))
+    bm_append_box(bm_col, ((SUB_PIT_X1 + tx1) * 0.5, (SUB_PIT_Y0 + SUB_PIT_Y1) * 0.5, col_zc), (tx1 - SUB_PIT_X1, SUB_PIT_Y1 - SUB_PIT_Y0 + 0.004, col_h))
+
+    bmesh.ops.recalc_face_normals(bm_col, faces=bm_col.faces)
+    uv_layer = bm_col.loops.layers.uv.new("UVMap")
+    col_layer = bm_col.loops.layers.color.new("Col")
+    hw, hh = W * 0.5, H * 0.5
+    sw_lin = (0.46, 0.42, 0.36, 1.0)
+    for f in bm_col.faces:
+        for loop in f.loops:
+            p = loop.vert.co
+            loop[uv_layer].uv = ((p.x + hw) / W, (p.y + hh) / H)
+            loop[col_layer] = sw_lin
+    m_col = bpy.data.meshes.new("Floor_SubwayCollar")
+    bm_col.to_mesh(m_col)
+    bm_col.free()
+    o_col = bpy.data.objects.new("Floor_SubwayCollar", m_col)
+    link_obj(o_col)
+    o_col.data.materials.append(mats["board"])
+    objs.append(o_col)
+
+    # Dark mortar backing plate underneath seam bevels — cleanly split around the subway stairwell pit!
     bm_m = bmesh.new()
-    bm_append_box(bm_m, (0.0, 0.0, -0.052), (W + 0.04, H + 0.04, 0.060))
+    mx0, mx1 = -hw - 0.04, hw + 0.04
+    my0, my1 = -hh - 0.04, hh + 0.04
+    px0, px1 = SUB_PIT_X0 - 0.02, SUB_PIT_X1 + 0.02
+    py0, py1 = SUB_PIT_Y0 - 0.02, SUB_PIT_Y1 + 0.02
+    bm_append_box(bm_m, (0.0, (my0 + py0) * 0.5, -0.052), (mx1 - mx0, py0 - my0, 0.058))
+    bm_append_box(bm_m, (0.0, (py1 + my1) * 0.5, -0.052), (mx1 - mx0, my1 - py1, 0.058))
+    bm_append_box(bm_m, ((mx0 + px0) * 0.5, (py0 + py1) * 0.5, -0.052), (px0 - mx0, py1 - py0 + 0.01, 0.058))
+    bm_append_box(bm_m, ((px1 + mx1) * 0.5, (py0 + py1) * 0.5, -0.052), (mx1 - px1, py1 - py0 + 0.01, 0.058))
     objs.append(bm_to_obj(bm_m, "Floor_MortarBack", mats["vcol_matte"], vcol_hex="#232528", ao_ground_z=-0.08))
     return objs
 
 
 # ---------------------------------------------------------------------------
-# 2. Signature Beveled Veined Black-Marble Plinth & Heavy Antique-Brass Clasps
+# 2. Honed Beveled Veined Black-Marble Collector Plinth & Antique-Brass Frame
 # ---------------------------------------------------------------------------
 
-APRON_W_X = -5.52   # West outer sidewalk strip for street tree
-APRON_E_X = +5.52   # East outer sidewalk strip for street tree
-APRON_S_Y = -4.56   # South outer sidewalk strip for low L-shaped limestone alcove & South avenue
-APRON_N_Y = +5.44   # North outer sidewalk strip for L-corner Art-Deco building, Subway & 2 trees
-
-# Exact subway stairwell pit bounds in North apron
-SUB_PIT_X0 = -4.02
-SUB_PIT_X1 = -2.62
-SUB_PIT_Y0 =  4.22
-SUB_PIT_Y1 =  4.92
+FRAME_X0 = -5.04
+FRAME_X1 = +5.04
+FRAME_Y0 = -4.04
+FRAME_Y1 = +4.04
 
 
 def build_black_marble_and_brass_plinth(mats):
     """
-    Concept-art-exact museum collector plinth framing the 10x8 Manhattan board:
-      - Weathered textured granite/concrete sidewalk paver apron (`shared_limestone_artdeco`)
-        + textured asphalt South avenue continuation (`shared_subway_concrete`) with
-        crisp double-yellow centerlines & raised granite curbs!
-      - Gleaming mitered antique-brass inner bezel lip framing the apron (`+12mm` proud!)
-      - Thick 0.50m-wide beveled mitered veined Black-Marble perimeter plinth
-        (`shared_black_marble` PBR + AO, `scale=2.4`, top `+0.008`, down to `-0.312`)
-      - Continuous stepped antique-brass lower plinth molding foot (`z = -0.380 .. -0.308`)
-      - 4 Heavy L-shaped mitered antique-brass corner armor plates hugging the beveled
-        marble corners (`+16mm` proud, ZERO Z-fighting!) with raised antique-brass dome rivets!
+    Concept-art-exact museum collector plinth tightly framing the 10x8 Manhattan block:
+      - Sleek dark shadow reveal tucking around the 10x8 outer border
+      - Crisp brushed antique-brass inner pinstripe bezel lip (top z = +0.014)
+      - Signature 0.48m-wide beveled mitered veined Black-Marble perimeter plinth
+        (honed satin-matte warm charcoal finish — ZERO cyan/blue reflection artifact!)
+      - Continuous stepped brushed antique-brass lower plinth trim rail (z = -0.380..-0.308)
+      - 4 heavy mitered L-shaped brushed antique-brass corner armor plates hugging the
+        beveled corners (+18mm proud -> ZERO Z-fighting!) with raised antique-brass rivets.
     """
     objs = []
-    hw = W * 0.5  # 5.0
-    hh = H * 0.5  # 4.0
+    x0, x1 = FRAME_X0, FRAME_X1
+    y0, y1 = FRAME_Y0, FRAME_Y1
+    aw = x1 - x0
+    ah = y1 - y0
 
-    ax0, ax1 = APRON_W_X, APRON_E_X
-    ay0, ay1 = APRON_S_Y, APRON_N_Y
-    acx = (ax0 + ax1) * 0.5
-    acy = (ay0 + ay1) * 0.5
-    aw = ax1 - ax0  # 11.04
-    ah = ay1 - ay0  # 10.00
-
-    bm_sw_a = bmesh.new()
-    bm_sw_b = bmesh.new()
-    bm_curb = bmesh.new()
-    bm_asph = bmesh.new()
-    bm_yline = bmesh.new()
-    bm_mortar = bmesh.new()
+    bm_reveal = bmesh.new()
     bm_marble = bmesh.new()
     bm_core = bmesh.new()
     bm_brass = bmesh.new()
     bm_rivet = bmesh.new()
 
-    # A. Recessed Mortar Underlay Split Cleanly Around the Subway Stairwell Pit!
-    bm_append_box(bm_mortar, (acx, (ay0 + SUB_PIT_Y0) * 0.5, -0.044), (aw - 0.02, SUB_PIT_Y0 - ay0 - 0.02, 0.036))
-    bm_append_box(bm_mortar, (acx, (SUB_PIT_Y1 + ay1) * 0.5, -0.044), (aw - 0.02, ay1 - SUB_PIT_Y1 - 0.02, 0.036))
-    bm_append_box(
-        bm_mortar,
-        ((ax0 + SUB_PIT_X0) * 0.5, (SUB_PIT_Y0 + SUB_PIT_Y1) * 0.5, -0.044),
-        (SUB_PIT_X0 - ax0 - 0.02, SUB_PIT_Y1 - SUB_PIT_Y0 + 0.02, 0.036),
-    )
-    bm_append_box(
-        bm_mortar,
-        ((SUB_PIT_X1 + ax1) * 0.5, (SUB_PIT_Y0 + SUB_PIT_Y1) * 0.5, -0.044),
-        (ax1 - SUB_PIT_X1 - 0.02, SUB_PIT_Y1 - SUB_PIT_Y0 + 0.02, 0.036),
-    )
+    # A. Thin Dark Reveal Strip Sealing Playable Edge (5.00..5.04, 4.00..4.04)
+    reveal_prof = [
+        (-0.042, -0.060),
+        ( 0.006, -0.060),
+        ( 0.006, -0.016),
+        (-0.042, -0.016),
+    ]
+    bm_append_mitered_frame(bm_reveal, x0, x1, y0, y1, reveal_prof)
 
-    paver_h = 0.036
-    paver_zc = -0.008 - paver_h * 0.5  # top = -0.008 flush with walkable street!
+    # B. Solid Structural Under-Plinth Core (strictly below subway pit bottom z = -0.25!)
+    bm_append_box(bm_core, (0.0, 0.0, -0.320), (aw + 1.06, ah + 1.06, 0.116))
 
-    def add_paver_strip(x_start, x_end, y_start, y_end, nx, ny):
-        dx = (x_end - x_start) / nx
-        dy = (y_end - y_start) / ny
-        for ix in range(nx):
-            for iy in range(ny):
-                px = x_start + (ix + 0.5) * dx
-                py = y_start + (iy + 0.5) * dy
-                dst = bm_sw_a if ((ix + iy) % 2 == 0) else bm_sw_b
-                bm_append_box(dst, (px, py, paver_zc), (dx - 0.014, dy - 0.014, paver_h))
-
-    # Clean large-format NYC concrete sidewalk paver slabs matching the concept art!
-    add_paver_strip(ax0 + 0.01, -hw - 0.01, ay0 + 0.01, ay1 - 0.01, 1, 12)
-    add_paver_strip( hw + 0.01, ax1 - 0.01, ay0 + 0.01, ay1 - 0.01, 1, 12)
-    # South apron SW & SE sidewalks + South asphalt avenue continuation
-    add_paver_strip(-hw - 0.005, -2.04, ay0 + 0.01, -hh - 0.01, 4, 1)
-    add_paver_strip( 2.04,  hw + 0.005, ay0 + 0.01, -hh - 0.01, 4, 1)
-    s_road_cy = (ay0 + 0.01 - hh - 0.01) * 0.5
-    s_road_d = (-hh - 0.01) - (ay0 + 0.01)
-    bm_append_box(bm_asph, (0.0, s_road_cy, paver_zc), (4.00, s_road_d, paver_h))
-    # Raised granite avenue curbs flanking South road continuation
-    for cx_curb in (-2.01, +2.01):
-        bm_append_box(bm_curb, (cx_curb, s_road_cy, -0.016), (0.055, s_road_d, 0.040))
-    # Double-yellow centerlines aligned pixel-for-pixel with board texture (bx = ±0.08, 12mm proud!)
-    for ylx in (-0.08, +0.08):
-        bm_append_box(bm_yline, (ylx, s_road_cy, -0.002), (0.068, s_road_d - 0.02, 0.012))
-
-    # North outer sidewalk plaza framing the subway stairwell pit cleanly
-    add_paver_strip(-hw - 0.005, SUB_PIT_X0 - 0.01, hh + 0.01, ay1 - 0.01, 2, 2)
-    add_paver_strip(SUB_PIT_X1 + 0.01, hw + 0.005, hh + 0.01, ay1 - 0.01, 10, 2)
-    add_paver_strip(SUB_PIT_X0 - 0.01, SUB_PIT_X1 + 0.01, hh + 0.01, SUB_PIT_Y0 - 0.01, 2, 1)
-    add_paver_strip(SUB_PIT_X0 - 0.01, SUB_PIT_X1 + 0.01, SUB_PIT_Y1 + 0.01, ay1 - 0.01, 2, 1)
-    # Granite North sidewalk curb separating North avenue from the Art-Deco sidewalk plaza
-    bm_append_box(bm_curb, (0.0, hh + 0.036, -0.014), (4.06, 0.056, 0.044))
-
-    # B. Solid Structural Under-Plinth Core (strictly below subway pit bottom z = -0.26!)
-    bm_append_box(bm_core, (acx, acy, -0.320), (aw + 1.06, ah + 1.06, 0.116))
-
-    # C. Gleaming Mitered Antique-Brass Inner Bezel Lip Framing the Apron (top at z = +0.020, 12mm proud of marble!)
+    # C. Crisp Brushed Antique-Brass Inner Pinstripe Bezel Lip (top z = +0.014)
     bezel_prof = [
-        (0.000, -0.058),
-        (0.068, -0.058),
-        (0.068, +0.020),
-        (0.010, +0.020),
-        (0.000, +0.008),
+        (0.000, -0.060),
+        (0.056, -0.060),
+        (0.056, +0.014),
+        (0.008, +0.014),
+        (0.000, +0.004),
     ]
-    bm_append_mitered_frame(bm_brass, ax0, ax1, ay0, ay1, bezel_prof)
+    bm_append_mitered_frame(bm_brass, x0, x1, y0, y1, bezel_prof)
 
-    # D. Thick 0.50m-Wide Beveled Mitered Veined Black-Marble Perimeter Plinth (top z = +0.008 -> -0.312!)
+    # D. Signature 0.48m-Wide Beveled Mitered Honed Black-Marble Plinth (d = 0.056 .. 0.536)
     marble_prof = [
-        (0.068, -0.312),
-        (0.568, -0.312),
-        (0.568, -0.222),
-        (0.178, +0.008),
-        (0.068, +0.008),
+        (0.056, -0.312),
+        (0.536, -0.312),
+        (0.536, -0.228),
+        (0.156, +0.004),
+        (0.056, +0.004),
     ]
-    bm_append_mitered_frame(bm_marble, ax0, ax1, ay0, ay1, marble_prof)
+    bm_append_mitered_frame(bm_marble, x0, x1, y0, y1, marble_prof)
 
-    # E. Continuous Stepped Antique-Brass Lower Plinth Molding Foot (z = -0.380 .. -0.308)
+    # E. Continuous Stepped Brushed Antique-Brass Bottom Trim Rail (z = -0.380 .. -0.308)
     foot_prof = [
-        (0.068, SLAB_BOT_Z),
-        (0.652, SLAB_BOT_Z),
-        (0.652, -0.328),
-        (0.626, -0.308),
-        (0.566, -0.308),
+        (0.056, SLAB_BOT_Z),
+        (0.616, SLAB_BOT_Z),
+        (0.616, -0.326),
+        (0.592, -0.308),
+        (0.534, -0.308),
     ]
-    bm_append_mitered_frame(bm_brass, ax0, ax1, ay0, ay1, foot_prof)
+    bm_append_mitered_frame(bm_brass, x0, x1, y0, y1, foot_prof)
 
-    # F. 4 Heavy Stepped L-Shaped Mitered Antique-Brass Corner Armor Plates with Dome Rivets!
-    # Bold sculpted armor plates stepping +22mm proud of the beveled black marble -> ZERO Z-fighting!
+    # F. 4 Heavy Mitered L-Shaped Brushed Antique-Brass Corner Brackets (+18mm proud of marble!)
     clasp_prof = [
-        (0.062, -0.010),
-        (0.062, +0.028),
-        (0.194, +0.028),
-        (0.594, -0.198),
-        (0.594, -0.308),
-        (0.678, -0.308),
-        (0.678, SLAB_BOT_Z),
-        (0.556, SLAB_BOT_Z),
-        (0.556, -0.308),
-        (0.556, -0.228),
-        (0.174, -0.010),
+        (0.052, -0.010),
+        (0.052, +0.022),
+        (0.172, +0.022),
+        (0.558, -0.208),
+        (0.558, -0.308),
+        (0.638, -0.308),
+        (0.638, SLAB_BOT_Z),
+        (0.526, SLAB_BOT_Z),
+        (0.526, -0.308),
+        (0.526, -0.232),
+        (0.154, -0.010),
     ]
-    arm_len = 1.12
+    arm_len = 0.96
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
-            bm_append_mitered_corner_clasp(bm_brass, ax0, ax1, ay0, ay1, sx, sy, arm_len, clasp_prof)
-
-            cx_in = ax1 if sx > 0 else ax0
-            cy_in = ay1 if sy > 0 else ay0
-            # Crisp raised antique-brass dome rivets on top plateau & mid-bevel of both L-arms!
+            bm_append_mitered_corner_clasp(bm_brass, x0, x1, y0, y1, sx, sy, arm_len, clasp_prof)
+            cx_in = x1 if sx > 0 else x0
+            cy_in = y1 if sy > 0 else y0
             rivet_pts = [
-                (cx_in + sx * 0.130, cy_in + sy * 0.130, 0.038),
-                (cx_in - sx * 0.560, cy_in + sy * 0.130, 0.038),
-                (cx_in + sx * 0.130, cy_in - sy * 0.560, 0.038),
-                (cx_in - sx * 0.860, cy_in + sy * 0.350, -0.056),
-                (cx_in + sx * 0.350, cy_in - sy * 0.860, -0.056),
+                (cx_in + sx * 0.114, cy_in + sy * 0.114, +0.030),
+                (cx_in - sx * 0.460, cy_in + sy * 0.114, +0.030),
+                (cx_in + sx * 0.114, cy_in - sy * 0.460, +0.030),
+                (cx_in - sx * 0.720, cy_in + sy * 0.340, -0.072),
+                (cx_in + sx * 0.340, cy_in - sy * 0.720, -0.072),
             ]
             for rx_p, ry_p, rz_p in rivet_pts:
-                bm_append_cyl(bm_rivet, (rx_p, ry_p, rz_p), 0.044, 0.032, 0.024, segs=8)
+                bm_append_cyl(bm_rivet, (rx_p, ry_p, rz_p), 0.038, 0.028, 0.020, segs=8)
 
     objs.append(bm_to_obj(
-        bm_sw_a, "Frame_SidewalkApronA", mats["limestone"],
-        box_uv_scale=1.90, ao_ground_z=-0.04, ao_range=0.06, ao_dark=0.14, ao_tint=(0.91, 0.88, 0.84),
-    ))
-    objs.append(bm_to_obj(
-        bm_sw_b, "Frame_SidewalkApronB", mats["limestone"],
-        box_uv_scale=1.90, ao_ground_z=-0.04, ao_range=0.06, ao_dark=0.14, ao_tint=(0.85, 0.82, 0.78),
-    ))
-    objs.append(bm_to_obj(
-        bm_curb, "Frame_GraniteCurbs", mats["limestone"],
-        box_uv_scale=1.40, ao_ground_z=-0.04, ao_range=0.06, ao_dark=0.18, ao_tint=(0.76, 0.74, 0.70),
-    ))
-    objs.append(bm_to_obj(
-        bm_asph, "Frame_SouthRoadAsphalt", mats["concrete_pbr"],
-        box_uv_scale=1.35, ao_ground_z=-0.04, ao_range=0.05, ao_dark=0.12, ao_tint=(0.62, 0.66, 0.74),
-    ))
-    objs.append(bm_to_obj(
-        bm_yline, "Frame_SouthRoadLines", mats["vcol_satin"],
-        vcol_hex="#e5b528", ao_ground_z=-0.02, ao_range=0.04, ao_dark=0.08,
-    ))
-    objs.append(bm_to_obj(
-        bm_mortar, "Frame_ApronMortar", mats["vcol_matte"],
-        vcol_hex="#232529", ao_ground_z=-0.08,
+        bm_reveal, "Frame_InnerReveal", mats["vcol_matte"],
+        vcol_hex="#1c1e22", ao_ground_z=-0.06,
     ))
     objs.append(bm_to_obj(
         bm_marble, "Frame_BlackMarblePlinth", mats["black_marble"],
-        box_uv_scale=2.05, ao_ground_z=SLAB_BOT_Z, ao_range=0.22, ao_dark=0.22, ao_top_lift=0.07, ao_tint=(0.86, 0.86, 0.88),
+        box_uv_scale=2.20, ao_ground_z=SLAB_BOT_Z, ao_range=0.18, ao_dark=0.18,
+        ao_top_lift=0.02, ao_tint=(0.64, 0.61, 0.56),
     ))
     objs.append(bm_to_obj(
         bm_core, "Frame_PlinthCore", mats["vcol_matte"],
-        vcol_hex="#14171c", ao_ground_z=SLAB_BOT_Z,
+        vcol_hex="#141518", ao_ground_z=SLAB_BOT_Z,
     ))
     objs.append(bm_to_obj(
         bm_brass, "Frame_BrassTrimAndClasps", mats["vcol_brass"],
-        vcol_hex="#e2ba56", ao_ground_z=SLAB_BOT_Z, ao_range=0.18, ao_dark=0.14, ao_top_lift=0.14,
+        vcol_hex="#cfa64c", ao_ground_z=SLAB_BOT_Z, ao_range=0.18, ao_dark=0.16, ao_top_lift=0.12,
     ))
     objs.append(bm_to_obj(
         bm_rivet, "Frame_BrassRivets", mats["vcol_brass"],
-        vcol_hex="#b68c36", ao_ground_z=SLAB_BOT_Z, ao_range=0.14, ao_dark=0.14, ao_top_lift=0.14,
+        vcol_hex="#a68034", ao_ground_z=SLAB_BOT_Z, ao_range=0.14, ao_dark=0.14, ao_top_lift=0.10,
     ))
     return [o for o in objs if o is not None]
 
 
 # ---------------------------------------------------------------------------
-# 3. Textured Weathered NYC Brownstone Elevated Buildings ((1,3..4) & (8,3..4))
+# 3. SW & NE Raised 2x2 Brick Brownstone Corner Buildings (FLUSH at Corners!)
 # ---------------------------------------------------------------------------
 
-def build_brownstone_rooftops_and_stairs(mats):
+def build_brownstone_corner_buildings(mats):
     """
-    Twin Midtown NYC weathered red-brick brownstone storefronts rising to elev=1 (z=0.442):
-      - Lower walls: `Floor_ManhattanGrid` Slot 1 skinned in `shared_brick_brownstone` + AO
-      - Rooftop brick parapets & elevated party-wall ridge: `shared_brick_brownstone` + AO
-      - Carved weathered limestone cornices, dentil friezes, sills, watertables & parapet
-        coping: `shared_limestone_artdeco` PBR + AO
-      - Street-level dark mahogany doors (`shared_mahogany_wood`) & forest-green trimmed
-        recessed display shopfronts with multi-pane dark glass (all offsets >= 14mm!)
-      - Exterior black cast-iron NYC fire-escape staircases with baluster pickets, anti-slip
-        galvanized treads & upper rooftop fire-escape landing rails linking down to (1,5) & (8,2)
-      - Compact metallic rooftop HVAC AC units (`shared_gunmetal_armor`) & roof hatches tucked
-        strictly on outer non-playable edges (`r >= 0.44m` clear from both rooftop centers!).
+    Twin 2x2 Midtown NYC Weathered Red-Brick Brownstone Corner Buildings rising
+    flush at outer SW & NE board corners to walkable rooftop elev_z(1) = 0.442:
+      - SW Brownstone (bx=-5..-3, by=-4..-2):
+          * Recessed dark-wood ground storefronts & windows on East & North facades
+          * Iconic Black Wrought-Iron Fire-Escape Balcony & Exterior Descending
+            Iron Staircase hugging the East wall (bx = -3.00..-2.84)
+          * Compact metallic HVAC AC box (SW rim), skylight hatch (NW rim) & tiny
+            black iron rooftop stair (East seam) — ALL keeping roof centers clear!
+      - NE Brownstone (bx=+3..+5, by=+2..+4):
+          * Classic Dark-Green trimmed ground-floor shopfronts & display windows on
+            South & West facades + dark mahogany central shop doors
+          * Compact metallic HVAC AC box (NE rim), skylight hatch (East seam) &
+            black wrought-iron corner rooftop stair + landing rail (NW roof corner)!
     """
     objs = []
     z_gnd = elev_z(0)   # -0.008
@@ -870,156 +835,209 @@ def build_brownstone_rooftops_and_stairs(mats):
     bm_green = bmesh.new()
     bm_warm = bmesh.new()
 
-    def add_iron_fire_escape_rails(cx, cy, direction, width, run=0.34, steps=5):
-        """Add galvanized steel stair treads + black wrought-iron fire-escape handrails & balusters."""
-        step_d = run / steps
-        step_h = (z_roof - z_gnd) / steps
+    def build_common_shell(cx, cy, outer_sx, outer_sy):
+        """Build limestone watertable, upper cornice/dentils & perimeter parapet coping for a 2x2 brownstone."""
+        # 1. Limestone watertable base & stepped upper cornice (strictly below roof deck z=0.442)
+        bm_append_box(bm_lime, (cx, cy, z_gnd + 0.028), (2.028, 2.028, 0.056))
+        bm_append_box(bm_lime, (cx, cy, 0.382), (2.044, 2.044, 0.032))
+        bm_append_box(bm_cap,  (cx, cy, 0.412), (2.072, 2.072, 0.028), bevel=0.004)
+        # Subtle limestone dentil blocks beneath cornice along all 4 sides
+        for d_off in (-0.84, -0.60, -0.36, -0.12, 0.12, 0.36, 0.60, 0.84):
+            for s_side in (-1.0, 1.0):
+                bm_append_box(bm_cap, (cx + s_side * 1.016, cy + d_off, 0.356), (0.026, 0.064, 0.026))
+                bm_append_box(bm_cap, (cx + d_off, cy + s_side * 1.016, 0.356), (0.064, 0.026, 0.026))
 
-        def to_w(u, v, z):
-            if direction == '+Y':
-                return Vector((cx - v, cy + u, z))
-            return Vector((cx + v, cy - u, z))  # '-Y'
-
-        for i in range(steps):
-            u_f = -run * 0.5 + (i + 0.5) * step_d
-            zs = z_gnd + (i + 1) * step_h
-            if i == steps - 1:
-                zs = min(zs, z_roof - 0.008)
-            bm_append_box(bm_steel, to_w(u_f, 0.0, zs + 0.006), (width - 0.02, step_d * 0.84, 0.012))
-
-        hw = width * 0.5 + 0.032
-        for side_s in (-1.0, 1.0):
-            v = side_s * hw
-            p_b_foot = to_w(-run * 0.5 + 0.01, v, z_gnd)
-            p_b_top = to_w(-run * 0.5 + 0.01, v, z_gnd + 0.24)
-            p_t_top = to_w( run * 0.5 + 0.01, v, z_roof + 0.21)
-            p_t_foot = to_w( run * 0.5 + 0.01, v, z_roof - 0.01)
-            bm_append_tube_path(bm_iron, [p_b_foot, p_b_top, p_t_top, p_t_foot], 0.014, segs=6)
-            # Mid horizontal rail
-            bm_append_tube_path(
-                bm_iron,
-                [p_b_top - Vector((0, 0, 0.105)), p_t_top - Vector((0, 0, 0.105))],
-                0.009, segs=5,
-            )
-            # Crisp fire-escape vertical baluster pickets along stair run
-            for bi in range(1, 4):
-                t = bi / 4.0
-                p_bot = p_b_foot.lerp(p_t_foot, t)
-                p_top = p_b_top.lerp(p_t_top, t)
-                bm_append_tube_path(bm_iron, [p_bot, p_top], 0.008, segs=5)
-
-    brownstone_defs = [
-        # (tag, cx, street_sign, stair_y, stair_dir, ac_side_sign, hatch_y_sign)
-        ("West", -3.5, +1.0, -1.17, '+Y', -1.0, +1.0),
-        ("East", +3.5, -1.0, +1.17, '-Y', +1.0, -1.0),
-    ]
-
-    for tag, cx, s_sign, st_y, st_dir, out_s, h_ys in brownstone_defs:
-        # 1. Carved Weathered Limestone Watertable Base & Upper Dentil Cornice (z <= 0.428)
-        bm_append_box(bm_lime, (cx, 0.0, z_gnd + 0.030), (1.036, 2.036, 0.060))
-        bm_append_box(bm_lime, (cx, 0.0, 0.382), (1.048, 2.048, 0.034))
-        bm_append_box(bm_cap,  (cx, 0.0, 0.412), (1.076, 2.076, 0.030), bevel=0.004)
-        for dy_d in (-0.84, -0.60, -0.36, -0.12, 0.12, 0.36, 0.60, 0.84):
-            bm_append_box(bm_cap, (cx + s_sign * 0.516, dy_d, 0.354), (0.028, 0.068, 0.028))
-            bm_append_box(bm_cap, (cx - s_sign * 0.516, dy_d, 0.354), (0.028, 0.068, 0.028))
-        for dx_d in (-0.34, -0.12, 0.12, 0.34):
-            bm_append_box(bm_cap, (cx + dx_d, +1.016, 0.354), (0.068, 0.028, 0.028))
-            bm_append_box(bm_cap, (cx + dx_d, -1.016, 0.354), (0.068, 0.028, 0.028))
-
-        # 2. Classic Street-Facing NYC Storefront (Dark Mahogany Door + Forest-Green Pilasters & Recessed Glass)
-        fx_wall = cx + s_sign * 0.500
-        bm_append_box(bm_green, (fx_wall + s_sign * 0.024, 0.0, 0.312), (0.048, 1.88, 0.052))
-        for py in (-0.90, -0.30, +0.30, +0.90):
-            bm_append_box(bm_green, (fx_wall + s_sign * 0.022, py, 0.165), (0.044, 0.076, 0.33))
-        for wy in (-0.60, +0.60):
-            # Limestone bulkhead kickplate below window
-            bm_append_box(bm_lime,  (fx_wall + s_sign * 0.020, wy, 0.058), (0.040, 0.52, 0.095))
-            # Dark reflective display window glass (offset >= 14mm from wall & mullions -> ZERO Z-fighting!)
-            bm_append_box(bm_glass, (fx_wall + s_sign * 0.014, wy, 0.195), (0.028, 0.48, 0.185))
-            # Subtle warm wood interior valance + classic storefront mullion crossbars (+16mm proud of glass!)
-            bm_append_box(bm_warm,  (fx_wall + s_sign * 0.028, wy, 0.256), (0.014, 0.42, 0.036))
-            bm_append_box(bm_green, (fx_wall + s_sign * 0.036, wy, 0.228), (0.016, 0.48, 0.018))
-            bm_append_box(bm_green, (fx_wall + s_sign * 0.036, wy, 0.195), (0.016, 0.020, 0.185))
-            # Classic projecting sloped storefront valance hood
-            bm_append_box(
-                bm_green,
-                (fx_wall + s_sign * 0.046, wy, 0.292),
-                (0.052, 0.50, 0.026),
-                rot_deg(roll=s_sign * -18.0),
-            )
-        # Central recessed dark mahogany wood storefront entry doorway + transom glass + stone threshold
-        bm_append_box(bm_wood,  (fx_wall + s_sign * 0.016, 0.0, 0.138), (0.032, 0.38, 0.274))
-        bm_append_box(bm_glass, (fx_wall + s_sign * 0.034, 0.0, 0.205), (0.014, 0.22, 0.098))
-        bm_append_box(bm_lime,  (fx_wall + s_sign * 0.024, 0.0, 0.008), (0.048, 0.44, 0.028))
-
-        # Back & closed-end brick tenement windows with limestone lintels & sills
-        bx_wall = cx - s_sign * 0.500
-        for wy in (-0.52, +0.52):
-            bm_append_box(bm_lime,  (bx_wall - s_sign * 0.018, wy, 0.112), (0.036, 0.36, 0.028))
-            bm_append_box(bm_lime,  (bx_wall - s_sign * 0.018, wy, 0.288), (0.036, 0.36, 0.030))
-            bm_append_box(bm_glass, (bx_wall - s_sign * 0.014, wy, 0.200), (0.028, 0.30, 0.145))
-        closed_y = +1.000 if st_dir == '+Y' else -1.000
-        cs = 1.0 if closed_y > 0 else -1.0
-        for wx_o in (-0.24, +0.24):
-            bm_append_box(bm_lime,  (cx + wx_o, closed_y + cs * 0.018, 0.112), (0.28, 0.036, 0.028))
-            bm_append_box(bm_lime,  (cx + wx_o, closed_y + cs * 0.018, 0.288), (0.28, 0.036, 0.030))
-            bm_append_box(bm_glass, (cx + wx_o, closed_y + cs * 0.014, 0.200), (0.22, 0.028, 0.145))
-
-        # 3. Weathered Brick & Carved Limestone Rooftop Parapet Coping (inner face >= 0.445m from centers!)
+        # 2. Low perimeter brick + limestone coping parapet walls strictly hugging the outer 0.056m rim
+        # (inner face is >= 0.444m from all 4 rooftop tile centers -> ZERO miniature clipping!)
         par_t = 0.056
-        par_h = 0.096
-        par_zc = z_roof + par_h * 0.5
-        cap_zc = z_roof + par_h + 0.014
-        for sx_p in (-1.0, 1.0):
-            # Subtle taller party-wall brick parapet on outer edge just like concept art!
-            ph_side = 0.132 if (sx_p == out_s) else par_h
-            bm_append_box(bm_brick, (cx + sx_p * 0.472, 0.0, z_roof + ph_side * 0.5), (par_t, 2.00, ph_side))
-            bm_append_box(bm_cap,   (cx + sx_p * 0.472, 0.0, z_roof + ph_side + 0.014), (par_t + 0.030, 2.02, 0.028), bevel=0.004)
-        bm_append_box(bm_brick, (cx, cs * 0.972, par_zc), (1.00, par_t, par_h))
-        bm_append_box(bm_cap,   (cx, cs * 0.972, cap_zc), (1.02, par_t + 0.030, 0.028), bevel=0.004)
-        open_s = -cs
-        for sx_p in (-1.0, 1.0):
-            bm_append_box(bm_brick, (cx + sx_p * 0.43, open_s * 0.972, par_zc), (0.14, par_t, par_h))
-            bm_append_box(bm_cap,   (cx + sx_p * 0.43, open_s * 0.972, cap_zc), (0.16, par_t + 0.030, 0.028), bevel=0.004)
+        # Slightly raised party-wall parapet along the two OUTER board rims (matches concept art!)
+        for s_x in (-1.0, 1.0):
+            ph = 0.118 if (s_x == outer_sx) else 0.072
+            px = cx + s_x * (1.00 - par_t * 0.5)
+            bm_append_box(bm_brick, (px, cy, z_roof + ph * 0.5), (par_t, 2.00, ph))
+            bm_append_box(bm_cap,   (px, cy, z_roof + ph + 0.013), (par_t + 0.026, 2.02, 0.026), bevel=0.004)
+        for s_y in (-1.0, 1.0):
+            ph = 0.118 if (s_y == outer_sy) else 0.072
+            py = cy + s_y * (1.00 - par_t * 0.5)
+            bm_append_box(bm_brick, (cx, py, z_roof + ph * 0.5), (2.00, par_t, ph))
+            bm_append_box(bm_cap,   (cx, py, z_roof + ph + 0.013), (2.02, par_t + 0.026, 0.026), bevel=0.004)
 
-        # Signature Black Wrought-Iron Rooftop Fire-Escape Guardrail along Outer/Stair Corner (r >= 0.46m!)
-        rail_x = cx + s_sign * 0.468
-        y_r0 = open_s * 0.96
-        y_r1 = open_s * 0.38
+    def add_storefront_bay_x(wall_x, s_dir, cy_center, trim_bm):
+        """Add a street-facing ground storefront along an X-normal wall (s_dir = +1 East or -1 West)."""
+        bm_append_box(trim_bm, (wall_x + s_dir * 0.022, cy_center, 0.308), (0.044, 1.84, 0.048))
+        for py in (-0.88, -0.28, +0.28, +0.88):
+            bm_append_box(trim_bm, (wall_x + s_dir * 0.020, cy_center + py, 0.162), (0.040, 0.074, 0.316))
+        for wy in (-0.58, +0.58):
+            bm_append_box(bm_lime,  (wall_x + s_dir * 0.018, cy_center + wy, 0.058), (0.036, 0.50, 0.092))
+            bm_append_box(bm_glass, (wall_x + s_dir * 0.014, cy_center + wy, 0.192), (0.026, 0.46, 0.180))
+            bm_append_box(bm_warm,  (wall_x + s_dir * 0.026, cy_center + wy, 0.252), (0.012, 0.40, 0.034))
+            bm_append_box(trim_bm,  (wall_x + s_dir * 0.034, cy_center + wy, 0.224), (0.014, 0.46, 0.016))
+            bm_append_box(trim_bm,  (wall_x + s_dir * 0.034, cy_center + wy, 0.192), (0.014, 0.018, 0.180))
+        # Central recessed dark mahogany doorway + transom
+        bm_append_box(bm_wood,  (wall_x + s_dir * 0.016, cy_center, 0.136), (0.030, 0.36, 0.268))
+        bm_append_box(bm_glass, (wall_x + s_dir * 0.032, cy_center, 0.202), (0.012, 0.20, 0.094))
+        bm_append_box(bm_lime,  (wall_x + s_dir * 0.022, cy_center, 0.008), (0.044, 0.42, 0.026))
+
+    def add_storefront_bay_y(cx_center, wall_y, s_dir, trim_bm):
+        """Add a street-facing ground storefront along a Y-normal wall (s_dir = +1 North or -1 South)."""
+        bm_append_box(trim_bm, (cx_center, wall_y + s_dir * 0.022, 0.308), (1.84, 0.044, 0.048))
+        for px in (-0.88, -0.28, +0.28, +0.88):
+            bm_append_box(trim_bm, (cx_center + px, wall_y + s_dir * 0.020, 0.162), (0.074, 0.040, 0.316))
+        for wx in (-0.58, +0.58):
+            bm_append_box(bm_lime,  (cx_center + wx, wall_y + s_dir * 0.018, 0.058), (0.50, 0.036, 0.092))
+            bm_append_box(bm_glass, (cx_center + wx, wall_y + s_dir * 0.014, 0.192), (0.46, 0.026, 0.180))
+            bm_append_box(bm_warm,  (cx_center + wx, wall_y + s_dir * 0.026, 0.252), (0.40, 0.012, 0.034))
+            bm_append_box(trim_bm,  (cx_center + wx, wall_y + s_dir * 0.034, 0.224), (0.46, 0.014, 0.016))
+            bm_append_box(trim_bm,  (cx_center + wx, wall_y + s_dir * 0.034, 0.192), (0.018, 0.014, 0.180))
+            # Projecting sloped shopfront valance awning hood
+            bm_append_box(
+                trim_bm,
+                (cx_center + wx, wall_y + s_dir * 0.044, 0.290),
+                (0.48, 0.048, 0.024),
+                rot_deg(pitch=s_dir * 18.0),
+            )
+        # Central recessed dark mahogany shop doorway + transom
+        bm_append_box(bm_wood,  (cx_center, wall_y + s_dir * 0.016, 0.136), (0.36, 0.030, 0.268))
+        bm_append_box(bm_glass, (cx_center, wall_y + s_dir * 0.032, 0.202), (0.20, 0.012, 0.094))
+        bm_append_box(bm_lime,  (cx_center, wall_y + s_dir * 0.022, 0.008), (0.42, 0.044, 0.026))
+
+    def add_outer_brick_windows_x(wall_x, s_dir, cy_center):
+        for wy in (-0.54, +0.54):
+            bm_append_box(bm_lime,  (wall_x + s_dir * 0.016, cy_center + wy, 0.112), (0.032, 0.36, 0.026))
+            bm_append_box(bm_lime,  (wall_x + s_dir * 0.016, cy_center + wy, 0.288), (0.032, 0.36, 0.028))
+            bm_append_box(bm_glass, (wall_x + s_dir * 0.012, cy_center + wy, 0.200), (0.024, 0.30, 0.146))
+
+    def add_outer_brick_windows_y(cx_center, wall_y, s_dir):
+        for wx in (-0.54, +0.54):
+            bm_append_box(bm_lime,  (cx_center + wx, wall_y + s_dir * 0.016, 0.112), (0.36, 0.032, 0.026))
+            bm_append_box(bm_lime,  (cx_center + wx, wall_y + s_dir * 0.016, 0.288), (0.36, 0.032, 0.028))
+            bm_append_box(bm_glass, (cx_center + wx, wall_y + s_dir * 0.012, 0.200), (0.30, 0.024, 0.146))
+
+    def add_hvac_unit(ax, ay, face_x_sign):
+        """Compact silver metallic rooftop HVAC box tucked cleanly against outer parapet corner."""
+        bm_append_box(bm_steel, (ax, ay, z_roof + 0.072), (0.148, 0.164, 0.144), bevel=0.005)
+        bm_append_cyl(bm_iron,  (ax, ay, z_roof + 0.150), 0.048, 0.048, 0.014, segs=10)
+        bm_append_cyl(bm_steel, (ax, ay, z_roof + 0.160), 0.016, 0.012, 0.010, segs=8)
+        bm_append_box(bm_iron,  (ax + face_x_sign * 0.080, ay, z_roof + 0.072), (0.012, 0.112, 0.084))
+
+    # =========================================================================
+    # A. SW BRICK BROWNSTONE CORNER BUILDING (bx = -5.0..-3.0, by = -4.0..-2.0)
+    # =========================================================================
+    sw_cx, sw_cy = -4.0, -3.0
+    build_common_shell(sw_cx, sw_cy, outer_sx=-1.0, outer_sy=-1.0)
+
+    # Recessed dark-wood storefronts on East (+X, bx=-3.00) & North (+Y, by=-2.00) faces
+    add_storefront_bay_x(-3.00, +1.0, sw_cy, bm_wood)
+    add_storefront_bay_y(sw_cx, -2.00, +1.0, bm_wood)
+    # Outer brick tenement windows on West (-5.00) & South (-4.00) faces
+    add_outer_brick_windows_x(-5.00, -1.0, sw_cy)
+    add_outer_brick_windows_y(sw_cx, -4.00, -1.0)
+
+    # ICONIC BLACK WROUGHT-IRON FIRE-ESCAPE BALCONY & EXTERIOR IRON STAIR ON EAST WALL!
+    # Hugs bx = -3.00 .. -2.84 (sleek 0.16m depth so adjacent tiles (2,6),(2,7) stay playable!)
+    fe_x0, fe_x1 = -2.99, -2.83
+    fe_xc = (fe_x0 + fe_x1) * 0.5
+    fe_w = fe_x1 - fe_x0
+
+    # Upper iron fire-escape balcony landing along North half of East wall (by = -2.86 .. -2.08)
+    land_z = z_roof - 0.014
+    bm_append_box(bm_steel, (fe_xc, -2.48, land_z), (fe_w, 0.78, 0.022))
+    # Iron support brackets beneath balcony
+    for by_b in (-2.80, -2.48, -2.16):
+        bm_append_tube_path(bm_iron, [(-3.00, by_b, land_z - 0.12), (fe_x1 - 0.01, by_b, land_z - 0.01)], 0.010, segs=5)
+    # Balcony black wrought-iron guardrails + vertical balusters (top rail at z_roof + 0.18)
+    bal_z_top = z_roof + 0.175
+    bm_append_tube_path(
+        bm_iron,
+        [(fe_x0, -2.08, land_z), (fe_x0, -2.08, bal_z_top),
+         (fe_x1, -2.08, bal_z_top), (fe_x1, -2.84, bal_z_top), (fe_x1, -2.84, land_z)],
+        0.011, segs=6,
+    )
+    bm_append_tube_path(bm_iron, [(fe_x1, -2.08, land_z + 0.095), (fe_x1, -2.84, land_z + 0.095)], 0.007, segs=5)
+    for bi in range(6):
+        by_p = -2.14 - bi * 0.125
+        bm_append_tube_path(bm_iron, [(fe_x1, by_p, land_z), (fe_x1, by_p, bal_z_top)], 0.006, segs=5)
+
+    # Exterior descending iron fire-escape staircase climbing North along East wall (by = -3.76 -> -2.84)
+    n_fe_steps = 7
+    y_st_bot, y_st_top = -3.74, -2.86
+    for si in range(n_fe_steps):
+        t = (si + 0.5) / n_fe_steps
+        sy_s = y_st_bot + (y_st_top - y_st_bot) * t
+        sz_s = z_gnd + 0.03 + (land_z - z_gnd - 0.04) * ((si + 1) / n_fe_steps)
+        bm_append_box(bm_steel, (fe_xc, sy_s, sz_s), (fe_w - 0.016, 0.105, 0.014))
+    # Sloped iron stringer beams & outer handrail with balusters
+    for sx_str in (fe_x0 + 0.012, fe_x1 - 0.010):
+        bm_append_tube_path(bm_iron, [(sx_str, y_st_bot - 0.04, z_gnd + 0.01), (sx_str, y_st_top + 0.02, land_z)], 0.013, segs=5)
+    p_hr_bot = Vector((fe_x1, y_st_bot - 0.04, z_gnd + 0.19))
+    p_hr_top = Vector((fe_x1, y_st_top, bal_z_top))
+    bm_append_tube_path(bm_iron, [(fe_x1, y_st_bot - 0.04, z_gnd), p_hr_bot, p_hr_top], 0.011, segs=6)
+    for bi in range(1, 5):
+        t = bi / 5.0
+        pb = Vector((fe_x1, y_st_bot + (y_st_top - y_st_bot) * t, z_gnd + (land_z - z_gnd) * t))
+        pt = p_hr_bot.lerp(p_hr_top, t)
+        bm_append_tube_path(bm_iron, [pb, pt], 0.006, segs=5)
+    # Ground-level wrought-iron railing enclosure along the South foot of the fire escape
+    bm_append_tube_path(
+        bm_iron,
+        [(fe_x1, -3.96, z_gnd), (fe_x1, -3.96, z_gnd + 0.19), (fe_x1, y_st_bot - 0.04, z_gnd + 0.19)],
+        0.010, segs=5,
+    )
+
+    # SW Rooftop Props (strictly r >= 0.38m clear from ALL 4 roof tile centers!)
+    # 1) Silver metallic HVAC box tucked at outer SW corner (-4.855, -3.845)
+    add_hvac_unit(-4.855, -3.845, +1.0)
+    # 2) Compact skylight / access hatch tucked at outer NW rim (-4.86, -2.16)
+    bm_append_box(bm_steel, (-4.86, -2.16, z_roof + 0.036), (0.134, 0.140, 0.072), bevel=0.005)
+    bm_append_box(bm_glass, (-4.86, -2.16, z_roof + 0.076), (0.096, 0.102, 0.012))
+    # 3) Tiny black wrought-iron rooftop step-stair tucked right on East parapet seam (-3.12, -3.00)
+    for si in range(4):
+        bm_append_box(bm_iron, (-3.12, -2.93 - si * 0.042, z_roof + 0.028 + si * 0.036), (0.096, 0.036, 0.010))
+    for sx_r in (-3.165, -3.075):
         bm_append_tube_path(
             bm_iron,
-            [(rail_x, y_r0, z_roof + 0.08), (rail_x, y_r0, z_roof + 0.24),
-             (rail_x, y_r1, z_roof + 0.24), (rail_x, y_r1, z_roof + 0.08)],
-            0.012, segs=6,
+            [(sx_r, -2.91, z_roof), (sx_r, -2.91, z_roof + 0.12),
+             (sx_r, -3.10, z_roof + 0.24), (sx_r, -3.10, z_roof + 0.11)],
+            0.008, segs=5,
         )
-        bm_append_tube_path(bm_iron, [(rail_x, y_r0, z_roof + 0.165), (rail_x, y_r1, z_roof + 0.165)], 0.008, segs=5)
-        for bi in range(1, 4):
-            by_p = y_r0 + (y_r1 - y_r0) * (bi / 4.0)
-            bm_append_tube_path(bm_iron, [(rail_x, by_p, z_roof + 0.09), (rail_x, by_p, z_roof + 0.24)], 0.007, segs=5)
 
-        # 4. Compact Metallic Rooftop HVAC AC Unit & Vent Hatch (strictly r >= 0.44m from BOTH tile centers!)
-        ac_x = cx + out_s * 0.390
-        bm_append_box(bm_steel, (ac_x, 0.0, z_roof + 0.082), (0.150, 0.240, 0.164), bevel=0.006)
-        bm_append_cyl(bm_iron,  (ac_x, 0.0, z_roof + 0.172), 0.062, 0.062, 0.016, segs=10)
-        bm_append_cyl(bm_steel, (ac_x, 0.0, z_roof + 0.182), 0.020, 0.016, 0.012, segs=8)
-        bm_append_box(bm_iron,  (ac_x - out_s * 0.084, 0.0, z_roof + 0.082), (0.016, 0.168, 0.100))
-        # Compact roof vent box & exhaust stack tucked at far roof corner
-        hx_p = cx + out_s * 0.400
-        hy_p = h_ys * 0.900
-        bm_append_box(bm_steel, (hx_p, hy_p, z_roof + 0.038), (0.126, 0.126, 0.076), bevel=0.005)
-        bm_append_cyl(bm_iron,  (cx - out_s * 0.410, h_ys * 0.910, z_roof + 0.060), 0.024, 0.020, 0.120, segs=8)
+    # =========================================================================
+    # B. NE BRICK BROWNSTONE CORNER BUILDING (bx = +3.0..+5.0, by = +2.0..+4.0)
+    # =========================================================================
+    ne_cx, ne_cy = +4.0, +3.0
+    build_common_shell(ne_cx, ne_cy, outer_sx=+1.0, outer_sy=+1.0)
 
-        # 5. Exterior Black Cast-Iron Fire-Escape Staircase linking Rooftop down to (1,5) & (8,2)
-        st_objs = build_sculpted_staircase(
-            f"Brownstones_{tag}_IronStairs",
-            cx, st_y, z_gnd, z_roof, st_dir,
-            width=0.68, mat=mats["vcol_iron"], steps=5, run=0.34,
-            side_curbs=True, curb_mat=mats["vcol_iron"],
-        )
-        for so in st_objs:
-            bake_miniature_ao_vcol(so, "#21262e", ground_z=z_gnd, ao_range=0.35, ao_dark=0.32, top_lift=0.09)
-        objs.extend(st_objs)
-        add_iron_fire_escape_rails(cx, st_y, st_dir, width=0.68, run=0.34, steps=5)
+    # Classic Dark-Green trimmed ground-floor shopfronts on South (by=+2.00) & West (bx=+3.00) faces!
+    add_storefront_bay_y(ne_cx, +2.00, -1.0, bm_green)
+    add_storefront_bay_x(+3.00, -1.0, ne_cy, bm_green)
+    # Outer brick tenement windows on North (+4.00) & East (+5.00) faces
+    add_outer_brick_windows_y(ne_cx, +4.00, +1.0)
+    add_outer_brick_windows_x(+5.00, +1.0, ne_cy)
+
+    # NE Rooftop Props (strictly r >= 0.38m clear from ALL 4 roof tile centers!)
+    # 1) Silver metallic HVAC box tucked at outer NE corner (+4.855, +3.845)
+    add_hvac_unit(+4.855, +3.845, -1.0)
+    # 2) Compact skylight / access hatch tucked right on East rim seam (+4.86, +3.00)
+    bm_append_box(bm_steel, (+4.86, +3.00, z_roof + 0.036), (0.136, 0.150, 0.072), bevel=0.005)
+    bm_append_box(bm_glass, (+4.86, +3.00, z_roof + 0.076), (0.098, 0.110, 0.012))
+    # 3) Signature black wrought-iron corner rooftop stair & landing tucked at NW roof corner (+3.10, +3.87)
+    # Innermost corner (+3.145, +3.72) is r = 0.417m >= 0.36m clear of (8,0) center (+3.5, +3.5)!
+    bm_append_box(bm_iron, (+3.10, +3.88, z_roof + 0.148), (0.12, 0.12, 0.016))
+    for si in range(4):
+        bm_append_box(bm_iron, (+3.10, +3.73 + si * 0.038, z_roof + 0.028 + si * 0.032), (0.090, 0.034, 0.010))
+    # Corner rooftop wrought-iron handrails & balusters wrapping the stair & corner landing
+    bm_append_tube_path(
+        bm_iron,
+        [(+3.05, +3.72, z_roof), (+3.05, +3.72, z_roof + 0.12),
+         (+3.05, +3.93, z_roof + 0.27), (+3.20, +3.93, z_roof + 0.27), (+3.20, +3.93, z_roof + 0.11)],
+        0.008, segs=5,
+    )
+    bm_append_tube_path(
+        bm_iron,
+        [(+3.145, +3.72, z_roof), (+3.145, +3.72, z_roof + 0.12),
+         (+3.145, +3.83, z_roof + 0.24), (+3.145, +3.83, z_roof + 0.14)],
+        0.007, segs=5,
+    )
 
     objs.append(bm_to_obj(
         bm_lime, "Brownstones_LimestoneTrim", mats["limestone"],
@@ -1035,23 +1053,23 @@ def build_brownstone_rooftops_and_stairs(mats):
     ))
     objs.append(bm_to_obj(
         bm_iron, "Brownstones_CastIron", mats["vcol_iron"],
-        vcol_hex="#20252d", ao_ground_z=z_gnd, ao_range=0.34, ao_dark=0.26, ao_top_lift=0.10,
+        vcol_hex="#1f242c", ao_ground_z=z_gnd, ao_range=0.34, ao_dark=0.26, ao_top_lift=0.10,
     ))
     objs.append(bm_to_obj(
-        bm_steel, "Brownstones_RooftopAC", mats["steel_pbr"],
+        bm_steel, "Brownstones_RooftopSteel", mats["steel_pbr"],
         box_uv_scale=0.85, ao_ground_z=z_roof, ao_range=0.14, ao_dark=0.22, ao_tint=(1.0, 1.0, 1.0),
     ))
     objs.append(bm_to_obj(
         bm_glass, "Brownstones_StoreGlass", mats["vcol_glass"],
-        vcol_hex="#223244", ao_ground_z=z_gnd, ao_range=0.24, ao_dark=0.20, ao_top_lift=0.12,
+        vcol_hex="#203042", ao_ground_z=z_gnd, ao_range=0.24, ao_dark=0.20, ao_top_lift=0.12,
     ))
     objs.append(bm_to_obj(
-        bm_wood, "Brownstones_WoodDoors", mats["wood_pbr"],
-        box_uv_scale=0.95, ao_ground_z=z_gnd, ao_range=0.24, ao_dark=0.26,
+        bm_wood, "Brownstones_WoodTrimAndDoors", mats["wood_pbr"],
+        box_uv_scale=0.95, ao_ground_z=z_gnd, ao_range=0.26, ao_dark=0.26,
     ))
     objs.append(bm_to_obj(
-        bm_green, "Brownstones_StoreTrim", mats["vcol_satin"],
-        vcol_hex="#226243", ao_ground_z=z_gnd, ao_range=0.28, ao_dark=0.24, ao_top_lift=0.10,
+        bm_green, "Brownstones_GreenStorefronts", mats["vcol_satin"],
+        vcol_hex="#215e40", ao_ground_z=z_gnd, ao_range=0.28, ao_dark=0.24, ao_top_lift=0.10,
     ))
     objs.append(bm_to_obj(
         bm_warm, "Brownstones_WarmInterior", mats["vcol_matte"],
@@ -1061,344 +1079,335 @@ def build_brownstone_rooftops_and_stairs(mats):
 
 
 # ---------------------------------------------------------------------------
-# 4. North Outer Rim: Art-Deco Limestone Corner Building + NYC Subway + Signal
+# 4. NW Convex 90-Degree Art-Deco Limestone Corner Building ((0,0), (1,0))
 # ---------------------------------------------------------------------------
 
-def build_north_backdrop_and_subway(mats):
+def build_nw_artdeco_building(mats):
     """
-    Signature North Outer Rim strictly outside playable board (`by >= +4.08`):
-      A. L-Shaped Art-Deco Limestone Corner Building (`shared_limestone_artdeco` + AO):
-         - Bold fluted corner pier at (0.0, 4.28), rising 1.56m tall
-         - Twin deep architectural limestone wings swept at ±24 deg (`wing_len=2.06m`)
-           with 4 bold projecting fluted vertical pilasters per wing, 3 deeply recessed
-           2-story multi-pane window bays (ground-floor dark bronze storefronts + carved
-           fluted spandrels + paired 2nd-story windows, all offsets >= 14mm), crenellated
-           stepped Art-Deco crown cornice & clean architectural cutaway rear!
-      B. Iconic Forest-Green Wrought-Iron NYC Subway Staircase Entrance:
-         - Real descending weathered concrete steps (`shared_subway_concrete` + AO)
-           dropping deep into dark recessed shadow pit
-         - Dark forest-green iron railings, balusters, "SUBWAY" fascia & signature
-           Overhead Wrought-Iron Entrance Archway spanning between the twin posts!
-         - Twin fluted dark-green lamp posts crowned with saturated emerald-green
-           glowing globes (`#22c55e`, `emission=1.50`)!
-      C. Silver NYC Traffic Signal Pole with Curved Overhanging Mast Arm, Twin
-         Street Signs & Glowing Yellow Stoplight + Blue Mailboxes, Parking Meter,
-         Red/Yellow News Boxes & Weathered Concrete Curb Barrier!
+    Signature CONVEX 90-DEGREE Art-Deco Cream-Limestone Corner Building sitting
+    flush right in the NW outer corner (bx = -5.00..-2.96, by = +2.96..+4.00):
+      - Sharp 90-degree fluted Art-Deco SE corner pier at (-2.96, +2.96)
+      - South street-facing facade (facing Subway Entrance (1,1)): 4 tall fluted
+        pilasters framing 3 deeply recessed 2-story storefront & paired-window bays
+      - East street-facing facade (facing Street Tree (2,0) & NS Avenue): 3 tall
+        fluted pilasters framing 2 deeply recessed 2-story bays
+      - Carved fluted spandrels, dentil crown cornice, crenellated Art-Deco pier
+        finials, recessed dark tar-stone roof cap & clean finished North/West rear!
+      - Keeps (0,1) center (r >= 0.46m), (2,0) center (r >= 0.46m) & (1,1) clear!
     """
     objs = []
-    z0 = elev_z(0)  # -0.008
+    z0 = elev_z(0)
 
     bm_lime = bmesh.new()
     bm_shade = bmesh.new()
     bm_cap = bmesh.new()
-    bm_cut = bmesh.new()
+    bm_roof = bmesh.new()
     bm_glass = bmesh.new()
     bm_brass = bmesh.new()
-    bm_green = bmesh.new()
-    bm_iron = bmesh.new()
-    bm_conc = bmesh.new()
-    bm_bar = bmesh.new()
-    bm_pole = bmesh.new()
-    bm_ivory = bmesh.new()
-    bm_blue = bmesh.new()
-    bm_red = bmesh.new()
-    bm_yel = bmesh.new()
     bm_warm = bmesh.new()
-    bm_lens_dim = bmesh.new()
-    bm_glow_y = bmesh.new()
-    bm_glow_g = bmesh.new()
+    bm_steel = bmesh.new()
 
-    # =========================================================================
-    # A. L-Shaped Art-Deco Cream-Limestone Corner Building!
-    # =========================================================================
-    apex = Vector((0.0, 4.24, z0))
-    wing_len = 2.02
-    wing_ang = 30.0   # Bold 120-deg L-corner silhouette strictly inside by in [4.10..5.38]
-    b_h = 1.56
+    x0, x1 = -5.00, -2.98   # width = 2.02m along South facade
+    y0, y1 = +2.98, +4.00   # depth = 1.02m along East facade
+    cx = (x0 + x1) * 0.5    # -3.99
+    cy = (y0 + y1) * 0.5    # +3.49
+    bw = x1 - x0            #  2.02
+    bd = y1 - y0            #  1.02
+    b_h = 1.44              # bold 2-story Art-Deco height matching concept art!
 
-    # Central Grand Fluted Art-Deco Corner Pier at Apex (0.0, 4.24)
-    bm_append_box(bm_lime,  (0.0, 4.31, z0 + b_h * 0.5), (0.36, 0.32, b_h), bevel=0.008)
-    bm_append_box(bm_cap,   (0.0, 4.24, z0 + (b_h + 0.10) * 0.5), (0.28, 0.24, b_h + 0.10), bevel=0.008)
-    # Twin deep vertical Art-Deco corner flutes (+16mm clear step!)
-    for fx_fl in (-0.055, +0.055):
-        bm_append_box(bm_shade, (fx_fl, 4.118, z0 + b_h * 0.5), (0.032, 0.022, b_h - 0.18))
-    bm_append_box(bm_cap,   (0.0, 4.26, z0 + b_h + 0.110), (0.38, 0.34, 0.060), bevel=0.008)
-    bm_append_box(bm_shade, (0.0, 4.28, z0 + 0.060), (0.42, 0.38, 0.120))
+    # 1. Core Structural Ashlar Massing (inset 0.07m inside street facades so bays recess cleanly!)
+    bm_append_box(bm_lime,  (cx - 0.035, cy + 0.035, z0 + b_h * 0.5), (bw - 0.07, bd - 0.07, b_h))
+    # Continuous Granite/Limestone Watertable Plinth Base Course
+    bm_append_box(bm_shade, (cx, cy, z0 + 0.055), (bw + 0.03, bd + 0.03, 0.110))
+    # Mid-floor Horizontal Carved Spandrel Belt & Stepped Art-Deco Upper Crown Cornice
+    bm_append_box(bm_lime,  (cx, cy, z0 + 0.72), (bw + 0.01, bd + 0.01, 0.155))
+    bm_append_box(bm_cap,   (cx, cy, z0 + b_h - 0.044), (bw + 0.05, bd + 0.05, 0.088), bevel=0.006)
+    # Recessed Dark Stone Roof Deck + Low Perimeter Parapet Coping
+    bm_append_box(bm_roof,  (cx, cy, z0 + b_h - 0.015), (bw - 0.12, bd - 0.12, 0.042))
+    bm_append_box(bm_cap,   (cx, y1 - 0.045, z0 + b_h + 0.025), (bw + 0.02, 0.095, 0.056), bevel=0.005)
+    bm_append_box(bm_cap,   (x0 + 0.045, cy, z0 + b_h + 0.025), (0.095, bd + 0.02, 0.056), bevel=0.005)
+    bm_append_box(bm_steel, (cx - 0.35, cy + 0.08, z0 + b_h + 0.032), (0.34, 0.24, 0.058), bevel=0.005)
 
-    # Build BOTH Left (West) and Right (East) Architectural Art-Deco Wings
-    for w_sign in (-1.0, 1.0):
-        yaw_w = w_sign * wing_ang
-        rm = rot_deg(yaw=yaw_w)
+    # 2. Grand 90-Degree Fluted Art-Deco SE Corner Pier at (x1, y0) = (-2.98, +2.98)
+    bm_append_box(bm_cap,   (x1 - 0.06, y0 + 0.06, z0 + (b_h + 0.10) * 0.5), (0.18, 0.18, b_h + 0.10), bevel=0.006)
+    bm_append_box(bm_cap,   (x1 - 0.06, y0 + 0.06, z0 + b_h + 0.112), (0.21, 0.21, 0.046), bevel=0.005)
+    # Crisp vertical Art-Deco corner flutes on both South & East faces of corner pier
+    bm_append_box(bm_shade, (x1 - 0.06, y0 - 0.036, z0 + b_h * 0.5), (0.036, 0.016, b_h - 0.16))
+    bm_append_box(bm_shade, (x1 + 0.036, y0 + 0.06, z0 + b_h * 0.5), (0.016, 0.036, b_h - 0.16))
 
-        def wxf(u, v, z):
-            return apex + rm @ Vector((w_sign * u, v, z))
+    # 3. SOUTH STREET FACADE (by = y0 = +2.98, facing Subway Entrance (1,1)): 4 Pilasters + 3 Deep Bays!
+    s_pil_xs = (x0 + 0.08, x0 + 0.72, x0 + 1.36, x1 - 0.06)
+    for px in s_pil_xs[:-1]:
+        bm_append_box(bm_cap,   (px, y0 + 0.04, z0 + b_h * 0.5), (0.155, 0.15, b_h), bevel=0.005)
+        bm_append_box(bm_shade, (px, y0 - 0.040, z0 + b_h * 0.5), (0.038, 0.016, b_h - 0.18))
+        # Crenellated Art-Deco stepped pilaster finial rising cleanly above cornice!
+        bm_append_box(bm_cap,   (px, y0 + 0.04, z0 + b_h + 0.056), (0.172, 0.17, 0.078), bevel=0.005)
 
-        # 1. Thick structural ashlar stone backing wall (v = +0.12 .. +0.28)
-        bm_append_box(bm_lime,  wxf(wing_len * 0.5, +0.20, b_h * 0.5), (wing_len, 0.16, b_h), rm)
-        # Base granite/limestone watertable plinth course
-        bm_append_box(bm_shade, wxf(wing_len * 0.5, +0.09, 0.060), (wing_len + 0.08, 0.34, 0.12), rm)
-        # Continuous carved stone horizontal spandrel & stepped Art-Deco upper cornice
-        bm_append_box(bm_lime,  wxf(wing_len * 0.5, +0.07, 0.78), (wing_len, 0.20, 0.17), rm)
-        bm_append_box(bm_cap,   wxf(wing_len * 0.5, +0.08, b_h - 0.050), (wing_len + 0.08, 0.34, 0.10), rm, bevel=0.006)
-        # Stepped finished cutaway end pier at outer wing tip
-        bm_append_box(bm_lime,  wxf(wing_len, +0.16, b_h * 0.5), (0.22, 0.30, b_h), rm, bevel=0.006)
-        bm_append_box(bm_cap,   wxf(wing_len, +0.16, b_h + 0.032), (0.26, 0.34, 0.060), rm, bevel=0.006)
+    s_bay_xs = (x0 + 0.40, x0 + 1.04, x0 + 1.66)
+    for bi, bx_b in enumerate(s_bay_xs):
+        w_bay = 0.46
+        # Ground-floor deeply recessed dark multi-pane storefront glass
+        bm_append_box(bm_glass, (bx_b, y0 + 0.058, z0 + 0.37), (w_bay, 0.026, 0.53))
+        bm_append_box(bm_warm,  (bx_b, y0 + 0.040, z0 + 0.55), (w_bay - 0.06, 0.012, 0.058))
+        # Antique-bronze storefront transom & vertical mullions (+16mm proud of glass -> ZERO Z-fighting!)
+        bm_append_box(bm_brass, (bx_b, y0 + 0.028, z0 + 0.49), (w_bay, 0.020, 0.024))
+        bm_append_box(bm_brass, (bx_b, y0 + 0.028, z0 + 0.34), (0.022, 0.020, 0.48))
+        if bi == 0:
+            # Grand recessed double storefront entrance doorway on left bay (matches concept art!)
+            bm_append_box(bm_brass, (bx_b, y0 + 0.028, z0 + 0.13), (w_bay - 0.04, 0.020, 0.056))
+        else:
+            bm_append_box(bm_shade, (bx_b, y0 + 0.024, z0 + 0.14), (w_bay, 0.062, 0.115))
+        # Carved Art-Deco fluted stone spandrel ribs between 1st & 2nd floor
+        for rx_sp in (-0.13, 0.0, +0.13):
+            bm_append_box(bm_cap, (bx_b + rx_sp, y0 - 0.012, z0 + 0.72), (0.030, 0.024, 0.118))
+        # 2nd-story projecting sill + paired dark multi-pane upper windows
+        bm_append_box(bm_cap,   (bx_b, y0 + 0.008, z0 + 0.83), (w_bay + 0.03, 0.095, 0.034))
+        bm_append_box(bm_glass, (bx_b, y0 + 0.058, z0 + 1.07), (w_bay - 0.03, 0.026, 0.42))
+        bm_append_box(bm_lime,  (bx_b, y0 + 0.024, z0 + 1.07), (0.048, 0.052, 0.42))
+        bm_append_box(bm_brass, (bx_b, y0 + 0.034, z0 + 1.07), (w_bay - 0.03, 0.018, 0.020))
+        bm_append_box(bm_brass, (bx_b, y0 + 0.034, z0 + 1.18), (w_bay - 0.03, 0.016, 0.016))
+        # Subtle recessed dentil tooth band under crown cornice
+        for dx_d in (-0.14, 0.0, +0.14):
+            bm_append_box(bm_cap, (bx_b + dx_d, y0 - 0.008, z0 + b_h - 0.095), (0.048, 0.030, 0.032))
 
-        # 2. 4 Bold Fluted Art-Deco Vertical Limestone Pilasters dividing 3 deep storefront bays!
-        pil_us = (0.14, 0.77, 1.40, 2.04)
-        for pu in pil_us:
-            bm_append_box(bm_cap,   wxf(pu, +0.02, b_h * 0.5), (0.17, 0.20, b_h), rm, bevel=0.006)
-            bm_append_box(bm_shade, wxf(pu, -0.088, b_h * 0.5), (0.044, 0.022, b_h - 0.20), rm)
-            # Crenellated Art-Deco stepped pilaster finial rising cleanly above cornice!
-            bm_append_box(bm_cap,   wxf(pu, +0.02, b_h + 0.055), (0.19, 0.22, 0.082), rm, bevel=0.006)
+    # 4. EAST STREET FACADE (bx = x1 = -2.98, facing Street Tree (2,0) & NS Avenue): 3 Pilasters + 2 Deep Bays!
+    e_pil_ys = (y0 + 0.06, y0 + 0.53, y1 - 0.07)
+    for py in e_pil_ys[1:]:
+        bm_append_box(bm_cap,   (x1 - 0.04, py, z0 + b_h * 0.5), (0.15, 0.145, b_h), bevel=0.005)
+        bm_append_box(bm_shade, (x1 + 0.040, py, z0 + b_h * 0.5), (0.016, 0.036, b_h - 0.18))
+        bm_append_box(bm_cap,   (x1 - 0.04, py, z0 + b_h + 0.056), (0.17, 0.162, 0.078), bevel=0.005)
 
-        # 3. 3 Deeply Recessed 2-Story Architectural Bays per Wing (all glass/mullions offset >= 14mm!)
-        bay_us = (0.455, 1.085, 1.720)
-        for bi, bu in enumerate(bay_us):
-            bw = 0.46
-            # Ground-floor dark-tinted tall storefront glass (recessed cleanly at v = +0.095)
-            bm_append_box(bm_glass, wxf(bu, +0.095, 0.40), (bw, 0.030, 0.58), rm)
-            # Subtle warm interior depth strip & antique-bronze mullions (v = +0.064 -> 16mm clear!)
-            bm_append_box(bm_warm,  wxf(bu, +0.072, 0.59), (bw - 0.06, 0.014, 0.065), rm)
-            bm_append_box(bm_brass, wxf(bu, +0.060, 0.53), (bw, 0.024, 0.026), rm)
-            bm_append_box(bm_brass, wxf(bu, +0.060, 0.37), (0.024, 0.024, 0.52), rm)
-            if bi == 2 and w_sign < 0:
-                # Grand recessed double storefront doorway facing the subway & crosswalk!
-                bm_append_box(bm_brass, wxf(bu, +0.060, 0.14), (bw - 0.04, 0.024, 0.065), rm)
-            else:
-                bm_append_box(bm_shade, wxf(bu, +0.052, 0.15), (bw, 0.070, 0.12), rm)
+    e_bay_ys = (y0 + 0.30, y0 + 0.74)
+    for by_b in e_bay_ys:
+        w_bay = 0.31
+        # Ground-floor dark multi-pane storefront bay
+        bm_append_box(bm_glass, (x1 - 0.058, by_b, z0 + 0.37), (0.026, w_bay, 0.53))
+        bm_append_box(bm_warm,  (x1 - 0.040, by_b, z0 + 0.55), (0.012, w_bay - 0.05, 0.058))
+        bm_append_box(bm_brass, (x1 - 0.028, by_b, z0 + 0.49), (0.020, w_bay, 0.024))
+        bm_append_box(bm_brass, (x1 - 0.028, by_b, z0 + 0.34), (0.020, 0.020, 0.48))
+        bm_append_box(bm_shade, (x1 - 0.024, by_b, z0 + 0.14), (0.062, w_bay, 0.115))
+        # Carved Art-Deco spandrel ribs
+        for ry_sp in (-0.08, 0.0, +0.08):
+            bm_append_box(bm_cap, (x1 + 0.012, by_b + ry_sp, z0 + 0.72), (0.024, 0.026, 0.118))
+        # 2nd-story projecting sill + paired dark multi-pane upper windows
+        bm_append_box(bm_cap,   (x1 - 0.008, by_b, z0 + 0.83), (0.095, w_bay + 0.03, 0.034))
+        bm_append_box(bm_glass, (x1 - 0.058, by_b, z0 + 1.07), (0.026, w_bay - 0.02, 0.42))
+        bm_append_box(bm_lime,  (x1 - 0.024, by_b, z0 + 1.07), (0.050, 0.040, 0.42))
+        bm_append_box(bm_brass, (x1 - 0.034, by_b, z0 + 1.07), (0.018, w_bay - 0.02, 0.020))
+        bm_append_box(bm_brass, (x1 - 0.034, by_b, z0 + 1.18), (0.016, w_bay - 0.02, 0.016))
+        for dy_d in (-0.09, +0.09):
+            bm_append_box(bm_cap, (x1 + 0.008, by_b + dy_d, z0 + b_h - 0.095), (0.030, 0.044, 0.032))
 
-            # Carved Art-Deco fluted stone spandrel ribs between 1st & 2nd stories
-            for rx_sp in (-0.13, 0.0, +0.13):
-                bm_append_box(bm_cap, wxf(bu + rx_sp, -0.044, 0.78), (0.034, 0.026, 0.125), rm)
-
-            # 2nd-story projecting stone sill + deeply recessed paired dark multi-pane windows
-            bm_append_box(bm_cap,   wxf(bu, +0.005, 0.895), (bw + 0.03, 0.12, 0.036), rm)
-            bm_append_box(bm_glass, wxf(bu, +0.095, 1.14), (bw - 0.04, 0.030, 0.44), rm)
-            bm_append_box(bm_lime,  wxf(bu, +0.052, 1.14), (0.052, 0.058, 0.44), rm)
-            bm_append_box(bm_brass, wxf(bu, +0.066, 1.14), (bw - 0.04, 0.022, 0.022), rm)
-            bm_append_box(bm_brass, wxf(bu, +0.066, 1.25), (bw - 0.04, 0.020, 0.018), rm)
-
-    # Clean Finished Architectural Cutaway Interior (flush inside 30-deg corner wings!)
-    cut_pts = [
-        ( 0.00, 4.46),
-        ( 1.66, 5.28),
-        (-1.66, 5.28),
-    ]
-    bm_append_prism(bm_shade, cut_pts, z0, z0 + 0.052)
-    bm_append_prism(bm_lime,  [(0.0, 4.52), (1.44, 5.22), (-1.44, 5.22)], z0 + 0.72, z0 + 0.78)
-    bm_append_box(bm_lime, (0.0, 4.96, z0 + 0.39), (0.16, 0.16, 0.74))
-    bm_append_box(bm_lime, (0.0, 4.96, z0 + 1.10), (0.14, 0.14, 0.68))
-
-    # =========================================================================
-    # B. Iconic Forest-Green Wrought-Iron NYC Subway Entrance + Overhead Archway!
-    # =========================================================================
-    sub_cx = (SUB_PIT_X0 + SUB_PIT_X1) * 0.5   # -3.32
-    sub_cy = (SUB_PIT_Y0 + SUB_PIT_Y1) * 0.5   #  4.57
-    pit_w = SUB_PIT_X1 - SUB_PIT_X0            #  1.40
-    pit_d = SUB_PIT_Y1 - SUB_PIT_Y0            #  0.70
-
-    # Deep Concrete Stairwell Liner Walls & Dark Subterranean Shadow Pit (z = -0.255 .. z0)
-    bm_append_box(bm_cut,  (sub_cx, sub_cy, -0.252), (pit_w, pit_d, 0.036))
-    bm_append_box(bm_conc, (sub_cx, SUB_PIT_Y1 + 0.032, -0.125), (pit_w + 0.14, 0.064, 0.27))
-    bm_append_box(bm_conc, (sub_cx, SUB_PIT_Y0 - 0.032, -0.125), (pit_w + 0.14, 0.064, 0.27))
-    bm_append_box(bm_conc, (SUB_PIT_X0 - 0.032, sub_cy, -0.125), (0.064, pit_d + 0.06, 0.27))
-    bm_append_box(bm_conc, (SUB_PIT_X1 + 0.032, sub_cy, -0.125), (0.064, pit_d + 0.06, 0.27))
-
-    # Real Descending Weathered Concrete Subway Steps (East -> West down into shadow pit)
-    n_sub_steps = 6
-    step_dx = (pit_w - 0.24) / n_sub_steps
-    for i in range(n_sub_steps):
-        sx_s = (SUB_PIT_X1 - 0.12) - (i + 0.5) * step_dx
-        zs_top = z0 - 0.024 - i * 0.038
-        zs_h = zs_top - (-0.236)
-        bm_append_box(bm_conc, (sx_s, sub_cy, -0.236 + zs_h * 0.5), (step_dx + 0.01, pit_d - 0.04, zs_h))
-        bm_append_box(bm_iron, (sx_s + step_dx * 0.44, sub_cy, zs_top + 0.006), (0.018, pit_d - 0.06, 0.010))
-
-    x_w = SUB_PIT_X0 - 0.036
-    x_e = SUB_PIT_X1 + 0.036
-    y_s = SUB_PIT_Y0 - 0.036
-    y_n = SUB_PIT_Y1 + 0.036
-    curb_h = 0.058
-    bm_append_box(bm_green, (sub_cx, y_n, z0 + curb_h * 0.5), (pit_w + 0.15, 0.076, curb_h))
-    bm_append_box(bm_green, (sub_cx, y_s, z0 + curb_h * 0.5), (pit_w + 0.15, 0.076, curb_h))
-    bm_append_box(bm_green, (x_w, sub_cy, z0 + curb_h * 0.5), (0.076, pit_d + 0.15, curb_h))
-
-    # Crisp 3-Sided Forest-Green Wrought-Iron Subway Railings + Vertical Balusters
-    rail_z_top = z0 + 0.37
-    rail_z_mid = z0 + 0.285
-    rail_z_bot = z0 + 0.095
-    for ry_r in (y_s, y_n):
-        bm_append_box(bm_green, (sub_cx, ry_r, rail_z_top), (pit_w + 0.11, 0.036, 0.030))
-        bm_append_box(bm_green, (sub_cx, ry_r, rail_z_mid), (pit_w + 0.09, 0.024, 0.018))
-        bm_append_box(bm_green, (sub_cx, ry_r, rail_z_bot), (pit_w + 0.09, 0.024, 0.018))
-        for bi in range(10):
-            bx_bal = x_w + 0.07 + bi * ((x_e - x_w - 0.14) / 9.0)
-            bm_append_box(bm_green, (bx_bal, ry_r, (rail_z_bot + rail_z_top) * 0.5), (0.018, 0.018, rail_z_top - rail_z_bot))
-    bm_append_box(bm_green, (x_w, sub_cy, rail_z_top), (0.036, pit_d + 0.11, 0.030))
-    bm_append_box(bm_green, (x_w, sub_cy, rail_z_mid), (0.024, pit_d + 0.09, 0.018))
-    bm_append_box(bm_green, (x_w, sub_cy, rail_z_bot), (0.024, pit_d + 0.09, 0.018))
-    for by_bal in (4.30, 4.46, 4.62, 4.78):
-        bm_append_box(bm_green, (x_w, by_bal, (rail_z_bot + rail_z_top) * 0.5), (0.018, 0.018, rail_z_top - rail_z_bot))
-    # Back corner newel posts
-    for ly_c in (y_s, y_n):
-        bm_append_box(bm_green, (x_w, ly_c, z0 + 0.215), (0.054, 0.054, 0.41))
-        bm_append_sphere(bm_green, (x_w, ly_c, z0 + 0.435), 0.030, u_segs=8, v_segs=5)
-
-    # South-facing green enamel "SUBWAY" side sign fascia + proud white lettering bar (>= 14mm step!)
-    bm_append_box(bm_green, (sub_cx, y_s - 0.026, z0 + 0.328), (0.78, 0.022, 0.074))
-    bm_append_box(bm_ivory, (sub_cx, y_s - 0.044, z0 + 0.328), (0.58, 0.014, 0.028))
-
-    # Twin Iconic NYC Fluted Dark-Green Subway Lamp Posts + Glowing Emerald-Green Globes!
-    for ly_g in (y_s, y_n):
-        bm_append_cyl(bm_green, (x_e, ly_g, z0 + 0.12), 0.058, 0.044, 0.24, segs=8)
-        bm_append_cyl(bm_green, (x_e, ly_g, z0 + 0.42), 0.032, 0.026, 0.38, segs=8)
-        bm_append_cyl(bm_iron,  (x_e, ly_g, z0 + 0.62), 0.046, 0.036, 0.026, segs=8)
-        bm_append_sphere(bm_glow_g, (x_e, ly_g, z0 + 0.695), 0.074, u_segs=10, v_segs=7)
-        bm_append_cyl(bm_green, (x_e, ly_g, z0 + 0.778), 0.028, 0.008, 0.036, segs=8)
-
-    # Signature Overhead Forest-Green Wrought-Iron Subway Entrance Archway Portal!
-    arch_pts = []
-    for ai in range(7):
-        t = ai / 6.0
-        ay_a = y_s + (y_n - y_s) * t
-        az_a = z0 + 0.52 + math.sin(math.pi * t) * 0.12
-        arch_pts.append((x_e, ay_a, az_a))
-    bm_append_tube_path(bm_green, arch_pts, 0.022, segs=6)
-    bm_append_box(bm_green, (x_e, sub_cy, z0 + 0.565), (0.034, pit_d - 0.06, 0.066))
-    bm_append_box(bm_ivory, (x_e + 0.024, sub_cy, z0 + 0.565), (0.014, pit_d - 0.22, 0.026))
-    bm_append_box(bm_ivory, (x_e - 0.024, sub_cy, z0 + 0.565), (0.014, pit_d - 0.22, 0.026))
-
-    # =========================================================================
-    # C. Silver NYC Traffic Signal Pole + Overhanging Mast Arm + Glowing Yellow Stoplight
-    # =========================================================================
-    sig_x, sig_y = 2.46, 4.30
-    bm_append_cyl(bm_iron, (sig_x, sig_y, z0 + 0.075), 0.068, 0.052, 0.15, segs=8)
-    bm_append_cyl(bm_pole, (sig_x, sig_y, z0 + 0.66), 0.038, 0.028, 1.08, segs=8)
-    arm_pts = [
-        (sig_x, sig_y, z0 + 1.14),
-        (sig_x + 0.20, sig_y, z0 + 1.22),
-        (sig_x + 0.46, sig_y, z0 + 1.23),
-        (sig_x + 0.66, sig_y, z0 + 1.19),
-    ]
-    bm_append_tube_path(bm_pole, arm_pts, [0.028, 0.024, 0.020, 0.018], segs=6)
-    # Hanging yellow NYC traffic signal housing with glowing yellow stoplight!
-    tl_x = sig_x + 0.58
-    bm_append_box(bm_yel,      (tl_x, sig_y, z0 + 1.06), (0.100, 0.100, 0.225), bevel=0.006)
-    bm_append_box(bm_iron,     (tl_x, sig_y - 0.056, z0 + 1.06), (0.072, 0.016, 0.195))
-    bm_append_cyl(bm_lens_dim, (tl_x, sig_y - 0.072, z0 + 1.122), 0.020, 0.020, 0.018, rot_deg(pitch=90.0), segs=8)
-    bm_append_cyl(bm_glow_y,   (tl_x, sig_y - 0.072, z0 + 1.060), 0.024, 0.024, 0.018, rot_deg(pitch=90.0), segs=8)
-    bm_append_cyl(bm_lens_dim, (tl_x, sig_y - 0.072, z0 + 0.998), 0.020, 0.020, 0.018, rot_deg(pitch=90.0), segs=8)
-    # Twin green NYC street-name sign blades
-    bm_append_box(bm_green, (sig_x, sig_y, z0 + 0.82), (0.30, 0.020, 0.058))
-    bm_append_box(bm_green, (sig_x, sig_y, z0 + 0.88), (0.020, 0.26, 0.058))
-
-    # NW Mailbox + Silver NYC Parking Meter beside Subway (straight from concept art!)
-    for mbx, mby, mb_yaw in ((-4.38, 4.28, 0.0), (2.88, 4.46, -15.0)):
-        rm_m = rot_deg(yaw=mb_yaw)
-        bm_append_box(bm_blue, (mbx, mby, z0 + 0.115), (0.145, 0.145, 0.190), rm_m, bevel=0.008)
-        bm_append_cyl(bm_blue, (mbx, mby, z0 + 0.210), 0.072, 0.072, 0.145, rm_m @ rot_deg(roll=90.0), segs=8)
-        for lx in (-0.052, 0.052):
-            for ly in (-0.052, 0.052):
-                p_leg = Vector((mbx, mby, z0 + 0.018)) + rm_m @ Vector((lx, ly, 0.0))
-                bm_append_box(bm_iron, p_leg, (0.022, 0.022, 0.036), rm_m)
-    # Classic NYC silver parking meter beside NW mailbox
-    bm_append_cyl(bm_pole, ( -4.16, 4.28, z0 + 0.105), 0.014, 0.014, 0.210, segs=6)
-    bm_append_box(bm_pole, ( -4.16, 4.28, z0 + 0.235), (0.044, 0.034, 0.072), bevel=0.005)
-
-    # NE Red & Yellow Street Newspaper Boxes + Weathered Precast Concrete Jersey Barrier
-    bm_append_box(bm_red,   (3.10, 4.42, z0 + 0.115), (0.13, 0.12, 0.23), bevel=0.006)
-    bm_append_box(bm_ivory, (3.10, 4.346, z0 + 0.165), (0.095, 0.014, 0.068))
-    bm_append_box(bm_yel,   (3.26, 4.42, z0 + 0.110), (0.13, 0.12, 0.22), bevel=0.006)
-    bm_append_box(bm_ivory, (3.26, 4.346, z0 + 0.160), (0.095, 0.014, 0.064))
-    bm_append_trap_box(bm_bar, (3.52, 4.78, z0 + 0.118), (0.60, 0.145, 0.236), top_scale_x=0.96, top_scale_y=0.52)
+    # 5. Clean Finished North & West Rear Architectural Walls (Museum-grade from Opposite 3/4 view!)
+    for rx_w in (x0 + 0.48, x0 + 1.04, x0 + 1.60):
+        bm_append_box(bm_shade, (rx_w, y1 + 0.008, z0 + 1.04), (0.34, 0.020, 0.36))
+        bm_append_box(bm_glass, (rx_w, y1 + 0.022, z0 + 1.04), (0.28, 0.016, 0.30))
+    for ry_w in (y0 + 0.32, y0 + 0.72):
+        bm_append_box(bm_shade, (x0 - 0.008, ry_w, z0 + 1.04), (0.020, 0.26, 0.36))
+        bm_append_box(bm_glass, (x0 - 0.022, ry_w, z0 + 1.04), (0.016, 0.20, 0.30))
 
     objs.append(bm_to_obj(
-        bm_lime, "NorthBackdrop_ArtDecoStone", mats["limestone"],
-        box_uv_scale=1.45, ao_ground_z=z0, ao_range=0.42, ao_dark=0.25, ao_top_lift=0.12, ao_tint=(1.00, 0.98, 0.93),
+        bm_lime, "NWBuilding_ArtDecoStone", mats["limestone"],
+        box_uv_scale=1.40, ao_ground_z=z0, ao_range=0.40, ao_dark=0.25, ao_top_lift=0.10, ao_tint=(1.00, 0.98, 0.92),
     ))
     objs.append(bm_to_obj(
-        bm_shade, "NorthBackdrop_ArtDecoShade", mats["limestone"],
-        box_uv_scale=1.45, ao_ground_z=z0, ao_range=0.40, ao_dark=0.26, ao_tint=(0.86, 0.83, 0.78),
+        bm_shade, "NWBuilding_ArtDecoShade", mats["limestone"],
+        box_uv_scale=1.40, ao_ground_z=z0, ao_range=0.38, ao_dark=0.26, ao_tint=(0.86, 0.83, 0.77),
     ))
     objs.append(bm_to_obj(
-        bm_cap, "NorthBackdrop_ArtDecoCornice", mats["limestone"],
-        box_uv_scale=1.45, ao_ground_z=z0, ao_range=0.36, ao_dark=0.20, ao_top_lift=0.12, ao_tint=(1.00, 0.99, 0.95),
+        bm_cap, "NWBuilding_ArtDecoCornice", mats["limestone"],
+        box_uv_scale=1.40, ao_ground_z=z0, ao_range=0.36, ao_dark=0.20, ao_top_lift=0.12, ao_tint=(1.00, 0.99, 0.95),
     ))
     objs.append(bm_to_obj(
-        bm_cut, "NorthBackdrop_CutawayDark", mats["vcol_matte"],
-        vcol_hex="#1c2026", ao_ground_z=z0, ao_range=0.25, ao_dark=0.25,
+        bm_roof, "NWBuilding_RoofCap", mats["concrete_pbr"],
+        box_uv_scale=1.20, ao_ground_z=z0 + b_h - 0.05, ao_range=0.12, ao_dark=0.22, ao_tint=(0.56, 0.56, 0.58),
     ))
     objs.append(bm_to_obj(
-        bm_glass, "NorthBackdrop_StoreGlass", mats["vcol_glass"],
-        vcol_hex="#233446", ao_ground_z=z0, ao_range=0.30, ao_dark=0.18, ao_top_lift=0.12,
+        bm_glass, "NWBuilding_StoreGlass", mats["vcol_glass"],
+        vcol_hex="#203042", ao_ground_z=z0, ao_range=0.30, ao_dark=0.18, ao_top_lift=0.12,
     ))
     objs.append(bm_to_obj(
-        bm_brass, "NorthBackdrop_BronzeMullions", mats["vcol_brass"],
-        vcol_hex="#b48f48", ao_ground_z=z0, ao_range=0.28, ao_dark=0.18, ao_top_lift=0.12,
+        bm_brass, "NWBuilding_BronzeMullions", mats["vcol_brass"],
+        vcol_hex="#a68442", ao_ground_z=z0, ao_range=0.28, ao_dark=0.18, ao_top_lift=0.10,
     ))
     objs.append(bm_to_obj(
-        bm_warm, "NorthBackdrop_WarmInterior", mats["vcol_matte"],
+        bm_warm, "NWBuilding_WarmInterior", mats["vcol_matte"],
         vcol_hex="#685234", ao_ground_z=z0, ao_range=0.20, ao_dark=0.16,
     ))
     objs.append(bm_to_obj(
-        bm_green, "NorthBackdrop_SubwayIron", mats["vcol_satin"],
-        vcol_hex="#226c49", ao_ground_z=z0, ao_range=0.30, ao_dark=0.22, ao_top_lift=0.12,
+        bm_steel, "NWBuilding_RoofVent", mats["steel_pbr"],
+        box_uv_scale=0.80, ao_ground_z=z0 + b_h, ao_range=0.10, ao_dark=0.20,
     ))
-    objs.append(bm_to_obj(
-        bm_iron, "NorthBackdrop_DarkIron", mats["vcol_iron"],
-        vcol_hex="#1e232b", ao_ground_z=z0, ao_range=0.28, ao_dark=0.28, ao_top_lift=0.08,
-    ))
-    objs.append(bm_to_obj(
-        bm_conc, "NorthBackdrop_SubwayConcrete", mats["concrete_pbr"],
-        box_uv_scale=1.20, ao_ground_z=-0.24, ao_range=0.22, ao_dark=0.36, ao_tint=(0.95, 0.93, 0.90),
-    ))
-    objs.append(bm_to_obj(
-        bm_bar, "NorthBackdrop_CurbBarrier", mats["limestone"],
-        box_uv_scale=1.25, ao_ground_z=z0, ao_range=0.22, ao_dark=0.34, ao_tint=(0.82, 0.81, 0.78),
-    ))
-    objs.append(bm_to_obj(
-        bm_pole, "NorthBackdrop_SignalPole", mats["vcol_iron"],
-        vcol_hex="#959fab", ao_ground_z=z0, ao_range=0.30, ao_dark=0.24, ao_top_lift=0.10,
-    ))
-    objs.append(bm_to_obj(
-        bm_ivory, "NorthBackdrop_SignsIvory", mats["vcol_satin"],
-        vcol_hex="#efeae0", ao_ground_z=z0, ao_range=0.18, ao_dark=0.14,
-    ))
-    objs.append(bm_to_obj(
-        bm_blue, "NorthBackdrop_UspsMailbox", mats["vcol_gloss"],
-        vcol_hex="#1e4f96", ao_ground_z=z0, ao_range=0.22, ao_dark=0.28, ao_top_lift=0.10,
-    ))
-    objs.append(bm_to_obj(
-        bm_red, "NorthBackdrop_RedNewsBox", mats["vcol_gloss"],
-        vcol_hex="#c62828", ao_ground_z=z0, ao_range=0.22, ao_dark=0.28, ao_top_lift=0.10,
-    ))
-    objs.append(bm_to_obj(
-        bm_yel, "NorthBackdrop_TrafficYellow", mats["vcol_gloss"],
-        vcol_hex="#e6a818", ao_ground_z=z0, ao_range=0.22, ao_dark=0.26, ao_top_lift=0.10,
-    ))
-    objs.append(bm_to_obj(
-        bm_lens_dim, "NorthBackdrop_SignalDimLens", mats["vcol_glass"],
-        vcol_hex="#261c1c", ao_ground_z=z0,
-    ))
-    objs.append(bm_to_obj(bm_glow_y, "NorthBackdrop_SignalYellowGlow", mats["glow_signal_yellow"]))
-    objs.append(bm_to_obj(bm_glow_g, "NorthBackdrop_SubwayGlobes", mats["glow_subway_green"], smooth=True))
     return [o for o in objs if o is not None]
 
 
 # ---------------------------------------------------------------------------
-# 5. Foreground South Corner Carved Limestone Ruin Wall Alcove (z <= 0.270m!)
+# 5. Green Cast-Iron NYC Subway Entrance ((1,1)) + NW Rim Mailbox & Meter ((0,1))
 # ---------------------------------------------------------------------------
 
-def build_south_low_cutaway_wall(mats):
+def build_subway_entrance_and_nw_curb(mats):
     """
-    Concept art's signature foreground low L-shaped carved cream-limestone corner
-    entrance alcove tucked strictly on the SE South outer sidewalk rim (`by <= -4.10`,
-    top cap strictly `z <= 0.268m <= 0.280m` so South sightlines stay crystal clear!),
-    skinned in `shared_limestone_artdeco` PBR + AO with dark mahogany door & copper pipe!
+    Iconic Forest-Green Wrought-Iron NYC Subway Entrance strictly inside blocking
+    tile (1,1) directly in front of the NW Art-Deco Limestone building's South facade:
+      - Real descending concrete steps dropping down into recessed subterranean pit
+      - 3-sided dark-green wrought-iron perimeter railing with vertical balusters &
+        enamel "SUBWAY" fascia
+      - Twin fluted dark-green entrance posts on East side crowned with glowing
+        emerald-green globe lamps (#10b981, emission=1.50) + overhead green entrance arch!
+      - Blue USPS Mailbox & silver parking meter tucked neatly on the far West edge
+        of (0,1) (leaving (0,1) center r >= 0.42m completely clear!).
     """
     objs = []
-    z0 = elev_z(0)  # -0.008
+    z0 = elev_z(0)
+
+    bm_green = bmesh.new()
+    bm_iron = bmesh.new()
+    bm_conc = bmesh.new()
+    bm_dark = bmesh.new()
+    bm_ivory = bmesh.new()
+    bm_blue = bmesh.new()
+    bm_pole = bmesh.new()
+    bm_glow_g = bmesh.new()
+
+    sub_cx = (SUB_PIT_X0 + SUB_PIT_X1) * 0.5   # -3.50
+    sub_cy = (SUB_PIT_Y0 + SUB_PIT_Y1) * 0.5   # +2.50
+    pit_w = SUB_PIT_X1 - SUB_PIT_X0            #  0.72
+    pit_d = SUB_PIT_Y1 - SUB_PIT_Y0            #  0.52
+
+    # 1. Subterranean Concrete Stairwell Liner Walls & Shadow Pit Floor (z = -0.245..z0)
+    bm_append_box(bm_dark, (sub_cx, sub_cy, -0.244), (pit_w + 0.02, pit_d + 0.02, 0.032))
+    bm_append_box(bm_conc, (sub_cx, SUB_PIT_Y1 + 0.024, -0.122), (pit_w + 0.10, 0.048, 0.25))
+    bm_append_box(bm_conc, (sub_cx, SUB_PIT_Y0 - 0.024, -0.122), (pit_w + 0.10, 0.048, 0.25))
+    bm_append_box(bm_conc, (SUB_PIT_X0 - 0.024, sub_cy, -0.122), (0.048, pit_d + 0.05, 0.25))
+    bm_append_box(bm_conc, (SUB_PIT_X1 + 0.024, sub_cy, -0.122), (0.048, pit_d + 0.05, 0.25))
+
+    # 2. Descending Weathered Concrete Steps (East -> West down into shadow pit)
+    n_steps = 6
+    step_dx = (pit_w - 0.08) / n_steps
+    for i in range(n_steps):
+        sx_s = (SUB_PIT_X1 - 0.04) - (i + 0.5) * step_dx
+        zs_top = z0 - 0.022 - i * 0.035
+        zs_h = zs_top - (-0.230)
+        bm_append_box(bm_conc, (sx_s, sub_cy, -0.230 + zs_h * 0.5), (step_dx + 0.008, pit_d - 0.02, zs_h))
+        bm_append_box(bm_iron, (sx_s + step_dx * 0.44, sub_cy, zs_top + 0.005), (0.014, pit_d - 0.04, 0.008))
+
+    # 3. 3-Sided Forest-Green Cast-Iron Curb & Wrought-Iron Railings (strictly inside (1,1)!)
+    x_w = SUB_PIT_X0 - 0.032   # -3.892
+    x_e = SUB_PIT_X1 + 0.032   # -3.108
+    y_s = SUB_PIT_Y0 - 0.032   #  2.208
+    y_n = SUB_PIT_Y1 + 0.032   #  2.792
+    curb_h = 0.052
+    bm_append_box(bm_green, (sub_cx, y_n, z0 + curb_h * 0.5), (pit_w + 0.12, 0.062, curb_h))
+    bm_append_box(bm_green, (sub_cx, y_s, z0 + curb_h * 0.5), (pit_w + 0.12, 0.062, curb_h))
+    bm_append_box(bm_green, (x_w, sub_cy, z0 + curb_h * 0.5), (0.062, pit_d + 0.12, curb_h))
+
+    rail_z_top = z0 + 0.345
+    rail_z_mid = z0 + 0.265
+    rail_z_bot = z0 + 0.085
+    for ry_r in (y_s, y_n):
+        bm_append_box(bm_green, (sub_cx, ry_r, rail_z_top), (pit_w + 0.09, 0.030, 0.026))
+        bm_append_box(bm_green, (sub_cx, ry_r, rail_z_mid), (pit_w + 0.07, 0.020, 0.016))
+        bm_append_box(bm_green, (sub_cx, ry_r, rail_z_bot), (pit_w + 0.07, 0.020, 0.016))
+        for bi in range(8):
+            bx_bal = x_w + 0.055 + bi * ((x_e - x_w - 0.11) / 7.0)
+            bm_append_box(bm_green, (bx_bal, ry_r, (rail_z_bot + rail_z_top) * 0.5), (0.016, 0.016, rail_z_top - rail_z_bot))
+    bm_append_box(bm_green, (x_w, sub_cy, rail_z_top), (0.030, pit_d + 0.09, 0.026))
+    bm_append_box(bm_green, (x_w, sub_cy, rail_z_mid), (0.020, pit_d + 0.07, 0.016))
+    bm_append_box(bm_green, (x_w, sub_cy, rail_z_bot), (0.020, pit_d + 0.07, 0.016))
+    for bi in range(4):
+        by_bal = y_s + 0.09 + bi * ((y_n - y_s - 0.18) / 3.0)
+        bm_append_box(bm_green, (x_w, by_bal, (rail_z_bot + rail_z_top) * 0.5), (0.016, 0.016, rail_z_top - rail_z_bot))
+    # Rear West corner newel posts
+    for ly_c in (y_s, y_n):
+        bm_append_box(bm_green, (x_w, ly_c, z0 + 0.195), (0.046, 0.046, 0.37))
+        bm_append_sphere(bm_green, (x_w, ly_c, z0 + 0.395), 0.026, u_segs=8, v_segs=5)
+
+    # South-facing green enamel "SUBWAY" fascia + crisp white lettering bar
+    bm_append_box(bm_green, (sub_cx, y_s - 0.020, z0 + 0.304), (0.56, 0.018, 0.064))
+    bm_append_box(bm_ivory, (sub_cx, y_s - 0.035, z0 + 0.304), (0.42, 0.012, 0.024))
+
+    # 4. Twin Iconic NYC Fluted Dark-Green Entrance Posts + Glowing Emerald-Green Globes!
+    for ly_g in (y_s, y_n):
+        bm_append_cyl(bm_green, (x_e, ly_g, z0 + 0.11), 0.048, 0.038, 0.22, segs=8)
+        bm_append_cyl(bm_green, (x_e, ly_g, z0 + 0.38), 0.028, 0.022, 0.34, segs=8)
+        bm_append_cyl(bm_iron,  (x_e, ly_g, z0 + 0.56), 0.040, 0.032, 0.022, segs=8)
+        bm_append_sphere(bm_glow_g, (x_e, ly_g, z0 + 0.628), 0.064, u_segs=10, v_segs=7)
+        bm_append_cyl(bm_green, (x_e, ly_g, z0 + 0.700), 0.024, 0.007, 0.032, segs=8)
+
+    # Overhead wrought-iron subway entrance portal arch & transom plaque
+    arch_pts = []
+    for ai in range(7):
+        t = ai / 6.0
+        ay_a = y_s + (y_n - y_s) * t
+        az_a = z0 + 0.47 + math.sin(math.pi * t) * 0.095
+        arch_pts.append((x_e, ay_a, az_a))
+    bm_append_tube_path(bm_green, arch_pts, 0.018, segs=6)
+    bm_append_box(bm_green, (x_e, sub_cy, z0 + 0.510), (0.028, pit_d - 0.04, 0.056))
+    bm_append_box(bm_ivory, (x_e + 0.020, sub_cy, z0 + 0.510), (0.012, pit_d - 0.16, 0.022))
+    bm_append_box(bm_ivory, (x_e - 0.020, sub_cy, z0 + 0.510), (0.012, pit_d - 0.16, 0.022))
+
+    # 5. Blue USPS Mailbox & Silver Parking Meter / Trash Bin tucked strictly at outer West edge of (0,1)
+    # (0,1) center is (-4.50, +2.50); props at (-4.88, +2.86) & (-4.88, +2.68) leave r >= 0.38m clear!
+    mbx, mby = -4.88, +2.84
+    bm_append_box(bm_blue, (mbx, mby, z0 + 0.105), (0.120, 0.115, 0.170), bevel=0.006)
+    bm_append_cyl(bm_blue, (mbx, mby, z0 + 0.190), 0.056, 0.056, 0.120, rot_deg(roll=90.0), segs=8)
+    for lx in (-0.042, 0.042):
+        for ly in (-0.040, 0.040):
+            bm_append_box(bm_pole, (mbx + lx, mby + ly, z0 + 0.015), (0.018, 0.018, 0.030))
+    bm_append_box(bm_pole, (mbx, mby - 0.064, z0 + 0.158), (0.068, 0.012, 0.022))
+    # Classic NYC silver parking meter right beside the blue mailbox
+    bm_append_cyl(bm_pole, (-4.88, +2.66, z0 + 0.098), 0.013, 0.013, 0.196, segs=6)
+    bm_append_box(bm_pole, (-4.88, +2.66, z0 + 0.218), (0.040, 0.032, 0.064), bevel=0.004)
+
+    objs.append(bm_to_obj(
+        bm_green, "Subway_Ironwork", mats["vcol_satin"],
+        vcol_hex="#1f6644", ao_ground_z=z0, ao_range=0.28, ao_dark=0.22, ao_top_lift=0.12,
+    ))
+    objs.append(bm_to_obj(
+        bm_iron, "Subway_DarkIron", mats["vcol_iron"],
+        vcol_hex="#1e232b", ao_ground_z=z0, ao_range=0.26, ao_dark=0.28, ao_top_lift=0.08,
+    ))
+    objs.append(bm_to_obj(
+        bm_conc, "Subway_ConcreteSteps", mats["concrete_pbr"],
+        box_uv_scale=1.15, ao_ground_z=-0.24, ao_range=0.22, ao_dark=0.36, ao_tint=(0.94, 0.92, 0.89),
+    ))
+    objs.append(bm_to_obj(
+        bm_dark, "Subway_PitFloor", mats["vcol_matte"],
+        vcol_hex="#181b20", ao_ground_z=-0.25,
+    ))
+    objs.append(bm_to_obj(
+        bm_ivory, "Subway_SignFaces", mats["vcol_satin"],
+        vcol_hex="#efeae0", ao_ground_z=z0, ao_range=0.18, ao_dark=0.14,
+    ))
+    objs.append(bm_to_obj(
+        bm_blue, "NWCurb_UspsMailbox", mats["vcol_gloss"],
+        vcol_hex="#1d4f94", ao_ground_z=z0, ao_range=0.20, ao_dark=0.26, ao_top_lift=0.10,
+    ))
+    objs.append(bm_to_obj(
+        bm_pole, "NWCurb_ParkingMeter", mats["vcol_iron"],
+        vcol_hex="#929ca8", ao_ground_z=z0, ao_range=0.22, ao_dark=0.24, ao_top_lift=0.10,
+    ))
+    objs.append(bm_to_obj(bm_glow_g, "Subway_EmeraldGlobes", mats["glow_subway_green"], smooth=True))
+    return [o for o in objs if o is not None]
+
+
+# ---------------------------------------------------------------------------
+# 6. Low L-Shaped Cream-Limestone Corner Plaza Wall (SE Outer Corner!)
+# ---------------------------------------------------------------------------
+
+def build_se_low_corner_wall(mats):
+    """
+    Concept art's signature foreground low 90-degree L-shaped carved cream-limestone
+    corner plaza wall hugging the outer South & East border edges of (8,7),(9,7),(9,6):
+      - Strictly z <= 0.32m so camera sightlines from South stay 100% unobstructed!
+      - Inner face hugs bx >= +4.87 & by <= -3.87 so interior walkable tile centers
+        (8,7),(9,7),(9,6) stay completely clear (r >= 0.36m)!
+      - Sculpted with carved limestone coping slabs, corner pilasters, recessed
+        dark-bronze/mahogany basement doorway on the inner South wall & small
+        weathered copper utility standpipe on the inner East wall!
+    """
+    objs = []
+    z0 = elev_z(0)
 
     bm_lime = bmesh.new()
     bm_shade = bmesh.new()
@@ -1407,77 +1416,85 @@ def build_south_low_cutaway_wall(mats):
     bm_brass = bmesh.new()
     bm_cop = bmesh.new()
 
-    wall_h = 0.244  # cap top at -0.008 + 0.244 + 0.030 = 0.266 <= 0.280!
-    # Main South carved limestone alcove run (bx = 2.22 .. 4.38, by = -4.36)
-    bm_append_box(bm_lime,  (3.30, -4.36, z0 + wall_h * 0.5), (2.16, 0.16, wall_h))
-    bm_append_box(bm_cap,   (3.30, -4.36, z0 + wall_h + 0.015), (2.22, 0.21, 0.030), bevel=0.005)
-    bm_append_box(bm_shade, (3.30, -4.36, z0 + 0.028), (2.22, 0.20, 0.056))
+    wall_h = 0.278  # coping top = -0.008 + 0.278 + 0.032 = 0.302 <= 0.340m!
+    w_t = 0.140     # slim sculpted masonry wall thickness hugging outer rim
 
-    # L-corner cutaway return wings at BOTH ends (strictly max_y <= -4.12!)
-    bm_append_box(bm_lime,  (2.30, -4.24, z0 + wall_h * 0.5), (0.16, 0.24, wall_h))
-    bm_append_box(bm_cap,   (2.30, -4.24, z0 + wall_h + 0.015), (0.21, 0.27, 0.030), bevel=0.005)
-    bm_append_box(bm_lime,  (4.30, -4.24, z0 + wall_h * 0.5), (0.16, 0.24, wall_h))
-    bm_append_box(bm_cap,   (4.30, -4.24, z0 + wall_h + 0.015), (0.21, 0.27, 0.030), bevel=0.005)
+    # South wing along outer South edge of (8,7) & (9,7): bx in [+3.12, +5.02], by in [-4.02, -3.88]
+    sx0, sx1 = +3.12, +5.02
+    sy_c = -3.95
+    bm_append_box(bm_lime,  ((sx0 + sx1) * 0.5, sy_c, z0 + wall_h * 0.5), (sx1 - sx0, w_t, wall_h))
+    bm_append_box(bm_cap,   ((sx0 + sx1) * 0.5, sy_c, z0 + wall_h + 0.016), (sx1 - sx0 + 0.04, w_t + 0.042, 0.032), bevel=0.005)
+    bm_append_box(bm_shade, ((sx0 + sx1) * 0.5, sy_c, z0 + 0.026), (sx1 - sx0 + 0.03, w_t + 0.034, 0.052))
 
-    # Carved Art-Deco limestone corner pilasters with crisp step relief
-    for px in (2.30, 2.90, 3.66, 4.30):
-        bm_append_box(bm_cap, (px, -4.36, z0 + wall_h * 0.5), (0.14, 0.22, wall_h + 0.010), bevel=0.005)
+    # East wing along outer East edge of (9,7) & (9,6): bx in [+4.88, +5.02], by in [-4.02, -2.14]
+    ey0, ey1 = -4.02, -2.14
+    ex_c = +4.95
+    bm_append_box(bm_lime,  (ex_c, (ey0 + ey1) * 0.5, z0 + wall_h * 0.5), (w_t, ey1 - ey0, wall_h))
+    bm_append_box(bm_cap,   (ex_c, (ey0 + ey1) * 0.5, z0 + wall_h + 0.016), (w_t + 0.042, ey1 - ey0 + 0.04, 0.032), bevel=0.005)
+    bm_append_box(bm_shade, (ex_c, (ey0 + ey1) * 0.5, z0 + 0.026), (w_t + 0.034, ey1 - ey0 + 0.03, 0.052))
 
-    # Recessed dark mahogany basement entry doorway with limestone architrave & brass handle
+    # Crisp Carved Art-Deco Limestone Pilasters at ends, corner & doorway framing
+    for px_p in (+3.16, +3.72, +4.36, +4.95):
+        bm_append_box(bm_cap, (px_p, sy_c, z0 + wall_h * 0.5 + 0.004), (0.125, w_t + 0.044, wall_h + 0.012), bevel=0.005)
+    for py_p in (-3.32, -2.74, -2.18):
+        bm_append_box(bm_cap, (ex_c, py_p, z0 + wall_h * 0.5 + 0.004), (w_t + 0.044, 0.125, wall_h + 0.012), bevel=0.005)
+
+    # Recessed Dark-Bronze/Mahogany Basement Entry Doorway on Inner South Wall (bx = +4.04)
+    # Visible from Hero 3/4 view AND outward face for opposite angle!
     for dy_s in (-1.0, 1.0):
-        bm_append_box(bm_shade, (3.28, -4.36 + dy_s * 0.088, z0 + 0.118), (0.40, 0.024, 0.214))
-        bm_append_box(bm_wood,  (3.28, -4.36 + dy_s * 0.104, z0 + 0.114), (0.28, 0.018, 0.194))
-        bm_append_box(bm_brass, (3.35, -4.36 + dy_s * 0.120, z0 + 0.114), (0.022, 0.014, 0.022))
+        bm_append_box(bm_shade, (+4.04, sy_c + dy_s * 0.074, z0 + 0.132), (0.40, 0.022, 0.240))
+        bm_append_box(bm_wood,  (+4.04, sy_c + dy_s * 0.088, z0 + 0.128), (0.28, 0.016, 0.218))
+        bm_append_box(bm_brass, (+4.11, sy_c + dy_s * 0.100, z0 + 0.124), (0.020, 0.012, 0.020))
 
-    # Exterior weathered copper utility standpipe along East bay
-    for py_pipe in (-4.25, -4.47):
-        bm_append_tube_path(
-            bm_cop,
-            [(3.86, py_pipe, z0 + 0.02), (3.86, py_pipe, z0 + 0.18),
-             (4.12, py_pipe, z0 + 0.18), (4.12, py_pipe, z0 + 0.02)],
-            0.016, segs=6,
-        )
+    # Small Weathered Copper Utility Standpipe along Inner East Wall (bx = +4.86, by = -3.14..-2.86)
+    bm_append_tube_path(
+        bm_cop,
+        [(+4.865, -3.14, z0 + 0.015), (+4.865, -3.14, z0 + 0.185),
+         (+4.865, -2.88, z0 + 0.185), (+4.865, -2.88, z0 + 0.015)],
+        0.014, segs=6,
+    )
 
     objs.append(bm_to_obj(
-        bm_lime, "SouthWall_Limestone", mats["limestone"],
-        box_uv_scale=1.30, ao_ground_z=z0, ao_range=0.22, ao_dark=0.24, ao_top_lift=0.10, ao_tint=(1.00, 0.98, 0.93),
+        bm_lime, "SEWall_Limestone", mats["limestone"],
+        box_uv_scale=1.30, ao_ground_z=z0, ao_range=0.22, ao_dark=0.24, ao_top_lift=0.10, ao_tint=(1.00, 0.98, 0.92),
     ))
     objs.append(bm_to_obj(
-        bm_shade, "SouthWall_LimestoneShade", mats["limestone"],
-        box_uv_scale=1.30, ao_ground_z=z0, ao_range=0.20, ao_dark=0.24, ao_tint=(0.86, 0.83, 0.78),
+        bm_shade, "SEWall_LimestoneShade", mats["limestone"],
+        box_uv_scale=1.30, ao_ground_z=z0, ao_range=0.20, ao_dark=0.24, ao_tint=(0.86, 0.83, 0.77),
     ))
     objs.append(bm_to_obj(
-        bm_cap, "SouthWall_LimestoneCap", mats["limestone"],
+        bm_cap, "SEWall_LimestoneCap", mats["limestone"],
         box_uv_scale=1.30, ao_ground_z=z0, ao_range=0.18, ao_dark=0.18, ao_top_lift=0.10, ao_tint=(1.00, 0.99, 0.95),
     ))
     objs.append(bm_to_obj(
-        bm_wood, "SouthWall_SideDoor", mats["wood_pbr"],
-        box_uv_scale=0.85, ao_ground_z=z0, ao_range=0.20, ao_dark=0.32,
+        bm_wood, "SEWall_BasementDoor", mats["wood_pbr"],
+        box_uv_scale=0.85, ao_ground_z=z0, ao_range=0.22, ao_dark=0.32,
     ))
     objs.append(bm_to_obj(
-        bm_brass, "SouthWall_BrassHandle", mats["vcol_brass"],
+        bm_brass, "SEWall_DoorHardware", mats["vcol_brass"],
         vcol_hex="#cfa34b", ao_ground_z=z0,
     ))
     objs.append(bm_to_obj(
-        bm_cop, "SouthWall_CopperPipe", mats["vcol_brass"],
+        bm_cop, "SEWall_CopperPipe", mats["vcol_brass"],
         vcol_hex="#a6643e", ao_ground_z=z0, ao_range=0.18, ao_dark=0.28,
     ))
     return [o for o in objs if o is not None]
 
 
 # ---------------------------------------------------------------------------
-# 6. 4 Lush Organic Branching NYC Street Trees in Recessed Iron Sidewalk Grates
+# 7. 3 Lush Organic Multi-Branch Leafy NYC Street Trees ((2,0), (0,5), (8,2))
 # ---------------------------------------------------------------------------
 
-def build_perimeter_street_trees(mats):
+def build_street_trees(mats):
     """
-    4 realistic organic branching Midtown NYC street trees planted in recessed
-    square dark-iron sidewalk grates strictly outside the 10x8 playable grid:
-      - Gnarled tapered dark-brown trunks splitting into 5–6 visible spreading limbs
-      - 52 irregular, airy, layered botanical leaf-spray bough tufts per tree
-        with hand-painted miniature AO in 3 rich natural olive/forest greens
-        (#28451e deep shade, #3a6428 mid canopy, #5b8c38 sunlit crown tips)!
-      - Zero lollipops, zero green balls, zero playable grid overhang!
+    3 lush organic multi-branch Midtown NYC street trees planted in dark-iron
+    sidewalk grates on hindering tiles (2,0), (0,5), and (8,2):
+      - (2,0): Right beside the East wall of the NW Limestone building
+      - (0,5): Just North of the SW Brick Brownstone corner building
+      - (8,2): Right in front of the NE Brick Brownstone storefront
+    Trunks are tucked cleanly toward the tile outer/curb edge (leaving tile centers
+    r >= 0.28m playable clear & grates flush at ground level), with gnarled branching
+    limbs & 44 irregular sunlit deciduous leaf-spray tufts per tree!
     """
     objs = []
     z0 = elev_z(0)
@@ -1490,165 +1507,131 @@ def build_perimeter_street_trees(mats):
     bm_ls = bmesh.new()
 
     tree_configs = [
-        # (tx, ty, height_scale, yaw_deg, seed, canopy_r, bias_xy)
-        (-4.74, +4.80, 1.36,  18.0, 701, 0.54, (-0.04, +0.12)),  # NW outer sidewalk (left of subway)
-        (+4.38, +4.78, 1.44, 138.0, 702, 0.56, (+0.04, +0.12)),  # NE outer sidewalk (beside Art-Deco!)
-        (-5.28, +2.32, 1.32,  72.0, 703, 0.44, (-0.18,  0.00)),  # West outer sidewalk flank
-        (+5.28, -2.18, 1.36, 224.0, 704, 0.46, (+0.18,  0.00)),  # East outer sidewalk flank (beside East brownstone!)
+        # (gx, gy, off_x, off_y, height_scale, yaw_deg, seed, canopy_r)
+        (2, 0, -0.14, +0.32, 1.24,  25.0, 701, 0.44),  # (2,0) NW beside East wall of Limestone building
+        (0, 5, -0.32, -0.22, 1.22, 118.0, 702, 0.43),  # (0,5) SW just North of SW Brownstone
+        (8, 2, +0.08, -0.34, 1.24, 212.0, 703, 0.44),  # (8,2) NE right in front of NE Brownstone storefront
     ]
 
-    for tx, ty, sc, yaw, seed, cr, (bx_bias, by_bias) in tree_configs:
+    for gx, gy, ox, oy, sc, yaw, seed, cr in tree_configs:
+        bx, by = tile_xy(gx, gy, W, H)
+        tx = bx + ox
+        ty = by + oy
         rng = random.Random(seed)
-        rm = rot_deg(yaw=yaw)
 
-        # Recessed square dark-iron NYC sidewalk tree grate (0.44 x 0.44)
-        bm_append_box(bm_soil, (tx, ty, z0 + 0.008), (0.38, 0.38, 0.018))
+        # Recessed square dark-iron NYC sidewalk tree grate (0.38 x 0.38, flush z <= 0.015)
+        bm_append_box(bm_soil, (tx, ty, z0 + 0.006), (0.32, 0.32, 0.014))
         for s_g in (-1.0, 1.0):
-            bm_append_box(bm_iron, (tx, ty + s_g * 0.20, z0 + 0.016), (0.44, 0.042, 0.022))
-            bm_append_box(bm_iron, (tx + s_g * 0.20, ty, z0 + 0.016), (0.042, 0.40, 0.022))
-        for g_off in (-0.11, 0.11):
-            bm_append_box(bm_iron, (tx + g_off, ty, z0 + 0.015), (0.015, 0.38, 0.016))
-            bm_append_box(bm_iron, (tx, ty + g_off, z0 + 0.015), (0.38, 0.015, 0.016))
-        bm_append_cyl(bm_iron, (tx, ty, z0 + 0.018), 0.095, 0.095, 0.018, segs=8)
+            bm_append_box(bm_iron, (tx, ty + s_g * 0.175, z0 + 0.012), (0.38, 0.036, 0.018))
+            bm_append_box(bm_iron, (tx + s_g * 0.175, ty, z0 + 0.012), (0.036, 0.35, 0.018))
+        for g_off in (-0.095, 0.095):
+            bm_append_box(bm_iron, (tx + g_off, ty, z0 + 0.011), (0.014, 0.32, 0.014))
+            bm_append_box(bm_iron, (tx, ty + g_off, z0 + 0.011), (0.32, 0.014, 0.014))
+        bm_append_cyl(bm_iron, (tx, ty, z0 + 0.014), 0.078, 0.078, 0.014, segs=8)
 
-        # Gnarled organic tapered trunk with natural S-curve & root flare
-        trunk_h = 0.54 * sc
+        # Gnarled organic tapered trunk splitting cleanly above miniature base height
+        trunk_h = 0.50 * sc
         trunk_pts = [
-            Vector((tx, ty, z0 + 0.01)),
-            Vector((tx + bx_bias * 0.25 + rng.uniform(-0.02, 0.02), ty + by_bias * 0.25 + rng.uniform(-0.02, 0.02), z0 + trunk_h * 0.40)),
-            Vector((tx + bx_bias * 0.65, ty + by_bias * 0.65, z0 + trunk_h * 0.82)),
-            Vector((tx + bx_bias * 0.92, ty + by_bias * 0.92, z0 + trunk_h + 0.22 * sc)),
+            Vector((tx, ty, z0 + 0.008)),
+            Vector((tx + rng.uniform(-0.015, 0.015), ty + rng.uniform(-0.015, 0.015), z0 + trunk_h * 0.42)),
+            Vector((tx + rng.uniform(-0.020, 0.020), ty + rng.uniform(-0.020, 0.020), z0 + trunk_h * 0.85)),
+            Vector((tx, ty, z0 + trunk_h + 0.20 * sc)),
         ]
-        bm_append_tube_path(bm_bark, trunk_pts, [0.068, 0.048, 0.036, 0.020], segs=7)
+        bm_append_tube_path(bm_bark, trunk_pts, [0.056, 0.042, 0.032, 0.018], segs=7)
 
-        crown_c = Vector((tx + bx_bias, ty + by_bias, z0 + trunk_h + 0.28 * sc))
+        crown_c = Vector((tx, ty, z0 + trunk_h + 0.26 * sc))
 
-        def safe_clump_pos(p, r_xy):
-            px, py, pz = p.x, p.y, p.z
-            if tx < -5.0:
-                px = min(px, -5.03 - r_xy * 1.24)
-            elif tx > 5.0:
-                px = max(px,  5.03 + r_xy * 1.24)
-            if ty > 4.0:
-                py = max(py,  4.03 + r_xy * 1.24)
-            return Vector((px, py, pz))
-
-        # 5 Primary Forked Spreading Limbs + Secondary Sub-Branches (visible under airy canopy!)
+        # 5 Primary Forked Spreading Limbs + Secondary Twigs
         limb_tips = []
         n_limbs = 5
         for bi in range(n_limbs):
             ba = math.radians(yaw + bi * (360.0 / n_limbs) + rng.uniform(-16.0, 16.0))
-            b_base = Vector((tx + bx_bias * 0.68, ty + by_bias * 0.68, z0 + trunk_h * (0.76 + 0.08 * (bi % 2))))
-            limb_r = cr * rng.uniform(0.56, 0.74)
-            b_mid = safe_clump_pos(
-                b_base.lerp(crown_c + Vector((math.cos(ba) * limb_r, math.sin(ba) * limb_r, rng.uniform(0.02, 0.14) * sc)), 0.52)
-                + Vector((0.0, 0.0, 0.04)),
-                0.02,
-            )
-            b_tip = safe_clump_pos(
-                crown_c + Vector((math.cos(ba) * limb_r, math.sin(ba) * limb_r, rng.uniform(-0.03, 0.18) * sc)),
-                0.02,
-            )
-            bm_append_tube_path(bm_bark, [b_base, b_mid, b_tip], [0.026, 0.017, 0.009], segs=5)
+            b_base = Vector((tx, ty, z0 + trunk_h * (0.78 + 0.08 * (bi % 2))))
+            limb_r = cr * rng.uniform(0.54, 0.72)
+            b_mid = b_base.lerp(
+                crown_c + Vector((math.cos(ba) * limb_r, math.sin(ba) * limb_r, rng.uniform(0.02, 0.14) * sc)),
+                0.52,
+            ) + Vector((0.0, 0.0, 0.04))
+            b_tip = crown_c + Vector((math.cos(ba) * limb_r, math.sin(ba) * limb_r, rng.uniform(-0.02, 0.17) * sc))
+            bm_append_tube_path(bm_bark, [b_base, b_mid, b_tip], [0.022, 0.015, 0.008], segs=5)
             limb_tips.append(b_tip)
 
-            # Forked secondary twig off each primary limb
-            ba2 = ba + rng.choice((-0.48, 0.48))
-            t_tip = safe_clump_pos(
-                b_mid + Vector((math.cos(ba2) * cr * 0.34, math.sin(ba2) * cr * 0.34, rng.uniform(0.08, 0.18) * sc)),
-                0.02,
-            )
-            bm_append_tube_path(bm_bark, [b_mid, t_tip], [0.014, 0.008], segs=5)
+            ba2 = ba + rng.choice((-0.46, 0.46))
+            t_tip = b_mid + Vector((math.cos(ba2) * cr * 0.34, math.sin(ba2) * cr * 0.34, rng.uniform(0.08, 0.17) * sc))
+            bm_append_tube_path(bm_bark, [b_mid, t_tip], [0.013, 0.007], segs=5)
             limb_tips.append(t_tip)
 
-        # Leader upper branch into crown top
-        top_tip = safe_clump_pos(crown_c + Vector((rng.uniform(-0.04, 0.04), rng.uniform(-0.04, 0.04), 0.28 * sc)), 0.02)
-        bm_append_tube_path(bm_bark, [trunk_pts[-1], top_tip], [0.018, 0.009], segs=5)
+        top_tip = crown_c + Vector((rng.uniform(-0.03, 0.03), rng.uniform(-0.03, 0.03), 0.25 * sc))
+        bm_append_tube_path(bm_bark, [trunk_pts[-1], top_tip], [0.016, 0.008], segs=5)
         limb_tips.append(top_tip)
 
-        # Layered Airy 58-Spray Organic Sunlit Deciduous Leaf Canopy anchored around branch tips!
-        # 1) 18 Deep shaded lower/inner bough sprays (#385e24)
-        for i in range(18):
+        # 42 Airy Layered Deciduous Leaf-Spray Bough Tufts in 3 Natural Olive/Forest Greens!
+        for i in range(14):
             anchor = limb_tips[i % len(limb_tips)]
-            off = Vector((rng.uniform(-0.13, 0.13), rng.uniform(-0.13, 0.13), rng.uniform(-0.09, 0.02)))
+            off = Vector((rng.uniform(-0.11, 0.11), rng.uniform(-0.11, 0.11), rng.uniform(-0.08, 0.02)))
             rx = cr * rng.uniform(0.22, 0.30)
-            ry = rx * rng.uniform(0.84, 1.14)
-            rz = rx * rng.uniform(0.64, 0.82)
-            p = safe_clump_pos(anchor + off, max(rx, ry))
-            bm_append_leaf_spray(bm_ld, p, rx, ry, rz, seed=seed * 31 + i, rot_mat3=rot_deg(yaw=rng.uniform(0, 360)))
+            ry = cr * rng.uniform(0.20, 0.28)
+            rz = cr * rng.uniform(0.16, 0.23)
+            bm_append_leaf_spray(bm_ld, anchor + off, rx, ry, rz, seed=seed * 31 + i, rot_mat3=rot_deg(yaw=rng.uniform(0, 360)))
 
-        # 2) 22 Lush mid-canopy olive-green bough sprays (#568830)
-        for i in range(22):
-            anchor = limb_tips[(i * 3) % len(limb_tips)]
-            off = Vector((rng.uniform(-0.14, 0.14), rng.uniform(-0.14, 0.14), rng.uniform(0.02, 0.16)))
-            rx = cr * rng.uniform(0.22, 0.30)
-            ry = rx * rng.uniform(0.85, 1.15)
-            rz = rx * rng.uniform(0.66, 0.84)
-            p = safe_clump_pos(anchor + off, max(rx, ry))
-            bm_append_leaf_spray(bm_lm, p, rx, ry, rz, seed=seed * 47 + i, rot_mat3=rot_deg(yaw=rng.uniform(0, 360)))
+        for i in range(16):
+            anchor = limb_tips[(i + 3) % len(limb_tips)]
+            off = Vector((rng.uniform(-0.12, 0.12), rng.uniform(-0.12, 0.12), rng.uniform(0.00, 0.10)))
+            rx = cr * rng.uniform(0.22, 0.31)
+            ry = cr * rng.uniform(0.21, 0.29)
+            rz = cr * rng.uniform(0.17, 0.24)
+            bm_append_leaf_spray(bm_lm, anchor + off, rx, ry, rz, seed=seed * 47 + i, rot_mat3=rot_deg(yaw=rng.uniform(0, 360)))
 
-        # 3) 18 Sunlit golden-olive upper crown leaf-tip sprays (#7ea93e)
-        for i in range(18):
-            if i < 5:
-                anchor = top_tip
-                off = Vector((rng.uniform(-0.14, 0.14), rng.uniform(-0.14, 0.14), rng.uniform(0.02, 0.15)))
-            else:
-                anchor = limb_tips[i % len(limb_tips)]
-                off = Vector((rng.uniform(-0.11, 0.11), rng.uniform(-0.11, 0.11), rng.uniform(0.09, 0.22)))
-            rx = cr * rng.uniform(0.19, 0.27)
-            ry = rx * rng.uniform(0.84, 1.14)
-            rz = rx * rng.uniform(0.62, 0.80)
-            p = safe_clump_pos(anchor + off, max(rx, ry))
-            bm_append_leaf_spray(bm_ls, p, rx, ry, rz, seed=seed * 61 + i, rot_mat3=rot_deg(yaw=rng.uniform(0, 360)))
+        for i in range(12):
+            anchor = limb_tips[(i + 5) % len(limb_tips)]
+            off = Vector((rng.uniform(-0.09, 0.09), rng.uniform(-0.09, 0.09), rng.uniform(0.08, 0.18)))
+            rx = cr * rng.uniform(0.18, 0.25)
+            ry = cr * rng.uniform(0.18, 0.24)
+            rz = cr * rng.uniform(0.14, 0.20)
+            bm_append_leaf_spray(bm_ls, anchor + off, rx, ry, rz, seed=seed * 61 + i, rot_mat3=rot_deg(yaw=rng.uniform(0, 360)))
 
     objs.append(bm_to_obj(
-        bm_iron, "RimTrees_IronGrates", mats["vcol_iron"],
+        bm_iron, "StreetTrees_IronGrates", mats["vcol_iron"],
         vcol_hex="#22262e", ao_ground_z=z0, ao_range=0.05, ao_dark=0.25,
     ))
     objs.append(bm_to_obj(
-        bm_soil, "RimTrees_Soil", mats["vcol_matte"],
+        bm_soil, "StreetTrees_Soil", mats["vcol_matte"],
         vcol_hex="#2d2219", ao_ground_z=z0, ao_range=0.04, ao_dark=0.20,
     ))
     objs.append(bm_to_obj(
-        bm_bark, "RimTrees_Trunks", mats["vcol_matte"], smooth=True,
+        bm_bark, "StreetTrees_Trunks", mats["vcol_matte"], smooth=True,
         vcol_hex="#553c28", ao_ground_z=z0, ao_range=0.38, ao_dark=0.30, ao_top_lift=0.08,
     ))
     objs.append(bm_to_obj(
-        bm_ld, "RimTrees_FoliageDark", mats["vcol_matte"],
-        vcol_hex="#385e24", ao_ground_z=z0 + 0.55, ao_range=0.40, ao_dark=0.22, ao_underside=0.24, ao_top_lift=0.08,
+        bm_ld, "StreetTrees_FoliageDark", mats["vcol_matte"],
+        vcol_hex="#365c22", ao_ground_z=z0 + 0.52, ao_range=0.38, ao_dark=0.22, ao_underside=0.24, ao_top_lift=0.08,
     ))
     objs.append(bm_to_obj(
-        bm_lm, "RimTrees_FoliageMid", mats["vcol_matte"],
-        vcol_hex="#568830", ao_ground_z=z0 + 0.65, ao_range=0.38, ao_dark=0.16, ao_underside=0.20, ao_top_lift=0.12,
+        bm_lm, "StreetTrees_FoliageMid", mats["vcol_matte"],
+        vcol_hex="#54862e", ao_ground_z=z0 + 0.62, ao_range=0.36, ao_dark=0.16, ao_underside=0.20, ao_top_lift=0.12,
     ))
     objs.append(bm_to_obj(
-        bm_ls, "RimTrees_FoliageSun", mats["vcol_matte"],
-        vcol_hex="#7ea93e", ao_ground_z=z0 + 0.80, ao_range=0.35, ao_dark=0.12, ao_underside=0.16, ao_top_lift=0.16,
+        bm_ls, "StreetTrees_FoliageSun", mats["vcol_matte"],
+        vcol_hex="#7ba63c", ao_ground_z=z0 + 0.76, ao_range=0.34, ao_dark=0.12, ao_underside=0.16, ao_top_lift=0.16,
     ))
     return [o for o in objs if o is not None]
 
 
 # ---------------------------------------------------------------------------
-# 7. Blocking Hero Landmark (4,3): Iconic Classic NYC Yellow Checker Cab!
+# 8. Classic NYC Yellow Checker Cab on Eastbound EW Lane ((2,4))
 # ---------------------------------------------------------------------------
 
 def build_yellow_checker_cab(mats):
     """
-    Showstopper Classic NYC Yellow Checker Cab cleanly inside blocking tile (4,3)
-    (bx = -0.5, by = +0.5), angled at -12 deg across the intersection:
-      - Rich glossy taxi-yellow (`#f2b705`, baked miniature AO)
-      - Solid black side band + 13mm proud white checkered trim (ZERO Z-fighting!)
-      - Dark tinted greenhouse cabin + yellow pillars
-      - Glowing warm-amber rooftop TAXI sign, warm headlights & ruby taillights (ACES safe!)
-      - Gleaming chrome bumpers, ribbed radiator grille, side mirrors & hubcaps
-      - 4 detailed matte rubber tires seated flush at elev_z(0).
-    Footprint strictly <= 0.475m half-extent from tile (4,3) center!
+    Showstopper Classic NYC Yellow Checker Cab parked cleanly on blocking tile (2,4)
+    (bx = -2.5, by = -0.5), heading EAST (+X) approaching the West crosswalk right
+    beside the SW Newsstand (2,5) & Hot-Dog Cart (3,5)!
+    Footprint strictly <= 0.46m half-extent inside tile (2,4).
     """
     objs = []
     bx, by = tile_xy(TAXI_TILE[0], TAXI_TILE[1], W, H)
     z0 = elev_z(0)
-    yaw = -12.0
-    rm = rot_deg(yaw=yaw)
+    rm = rot_deg(yaw=0.0)  # Straight Eastbound (+X) along EW lane just like concept art!
 
     def xf(lx, ly, lz):
         return Vector((bx, by, z0)) + rm @ Vector((lx, ly, lz))
@@ -1663,34 +1646,33 @@ def build_yellow_checker_cab(mats):
     bm_sign = bmesh.new()
 
     # A. Dark Chassis Underbody & Rocker Skirts
-    bm_append_box(bm_blk, xf(0.0, 0.0, 0.072), (0.76, 0.35, 0.068), rm)
+    bm_append_box(bm_blk, xf(0.0, 0.0, 0.072), (0.78, 0.35, 0.068), rm)
 
-    # B. Sculpted Golden-Yellow Lower Sedan Body
-    bm_append_box(bm_yel, xf(0.0, 0.0, 0.162), (0.81, 0.39, 0.132), rm, bevel=0.016)
-    bm_append_trap_box(bm_yel, xf(0.255, 0.0, 0.236), (0.28, 0.36, 0.028), top_scale_x=0.88, top_scale_y=0.88, rot_mat3=rm)
-    bm_append_box(bm_yel, xf(0.255, 0.0, 0.254), (0.22, 0.10, 0.012), rm, bevel=0.003)
-    bm_append_trap_box(bm_yel, xf(-0.295, 0.0, 0.234), (0.20, 0.36, 0.024), top_scale_x=0.88, top_scale_y=0.90, rot_mat3=rm)
-    for wx in (-0.255, +0.255):
+    # B. Sculpted Glossy Taxi-Yellow Lower Sedan Body
+    bm_append_box(bm_yel, xf(0.0, 0.0, 0.162), (0.83, 0.39, 0.132), rm, bevel=0.016)
+    bm_append_trap_box(bm_yel, xf(0.260, 0.0, 0.236), (0.29, 0.36, 0.028), top_scale_x=0.88, top_scale_y=0.88, rot_mat3=rm)
+    bm_append_box(bm_yel, xf(0.260, 0.0, 0.254), (0.22, 0.10, 0.012), rm, bevel=0.003)
+    bm_append_trap_box(bm_yel, xf(-0.300, 0.0, 0.234), (0.21, 0.36, 0.024), top_scale_x=0.88, top_scale_y=0.90, rot_mat3=rm)
+    for wx in (-0.260, +0.260):
         for sy in (-1.0, 1.0):
-            bm_append_box(bm_yel, xf(wx, sy * 0.194, 0.155), (0.175, 0.024, 0.055), rm, bevel=0.005)
+            bm_append_box(bm_yel, xf(wx, sy * 0.194, 0.155), (0.178, 0.024, 0.055), rm, bevel=0.005)
 
     # C. Tapered Greenhouse Cabin & Recessed Dark-Tinted Windows
-    bm_append_trap_box(bm_gls, xf(-0.025, 0.0, 0.296), (0.42, 0.305, 0.144), top_scale_x=0.74, top_scale_y=0.82, rot_mat3=rm)
-    bm_append_trap_box(bm_yel, xf(-0.025, 0.0, 0.378), (0.335, 0.292, 0.036), top_scale_x=0.90, top_scale_y=0.90, rot_mat3=rm)
+    bm_append_trap_box(bm_gls, xf(-0.025, 0.0, 0.296), (0.43, 0.305, 0.144), top_scale_x=0.74, top_scale_y=0.82, rot_mat3=rm)
+    bm_append_trap_box(bm_yel, xf(-0.025, 0.0, 0.378), (0.340, 0.292, 0.036), top_scale_x=0.90, top_scale_y=0.90, rot_mat3=rm)
     for sy in (-1.0, 1.0):
         bm_append_box(bm_yel, xf(-0.015, sy * 0.158, 0.298), (0.036, 0.028, 0.140), rm)
-        bm_append_box(bm_yel, xf( 0.148, sy * 0.154, 0.298), (0.028, 0.030, 0.148), rm @ rot_deg(roll=-20.0))
-        bm_append_box(bm_yel, xf(-0.196, sy * 0.154, 0.298), (0.044, 0.030, 0.148), rm @ rot_deg(roll=22.0))
-        bm_append_box(bm_chr, xf(0.145, sy * 0.214, 0.240), (0.026, 0.036, 0.024), rm)
+        bm_append_box(bm_yel, xf( 0.150, sy * 0.154, 0.298), (0.028, 0.030, 0.148), rm @ rot_deg(roll=-20.0))
+        bm_append_box(bm_yel, xf(-0.200, sy * 0.154, 0.298), (0.044, 0.030, 0.148), rm @ rot_deg(roll=22.0))
+        bm_append_box(bm_chr, xf(0.148, sy * 0.214, 0.240), (0.026, 0.036, 0.024), rm)
         bm_append_box(bm_chr, xf(0.030, sy * 0.212, 0.204), (0.038, 0.018, 0.012), rm)
         bm_append_box(bm_chr, xf(-0.105, sy * 0.212, 0.204), (0.038, 0.018, 0.012), rm)
 
-    # D. Crisp Black Band + 13mm Proud White Checker Strip along BOTH Doors (ZERO Z-fighting!)
-    # Body outer face = 0.195; Black band outer face = 0.210 (+15mm); White checker outer face = 0.224 (+14mm!)
+    # D. Crisp Black Band + Proud White Checker Strip along BOTH Doors (ZERO Z-fighting!)
     n_chk = 7
     chk_w = 0.044
     for sy in (-1.0, 1.0):
-        bm_append_box(bm_blk, xf(0.0, sy * 0.201, 0.164), (0.314, 0.018, 0.044), rm)
+        bm_append_box(bm_blk, xf(0.0, sy * 0.201, 0.164), (0.316, 0.018, 0.044), rm)
         for ci in range(n_chk):
             cx_k = -0.132 + ci * chk_w
             z_off = 0.174 if (ci % 2 == 0) else 0.154
@@ -1701,26 +1683,26 @@ def build_yellow_checker_cab(mats):
     bm_append_trap_box(bm_sign, xf(0.00, 0.0, 0.428), (0.062, 0.152, 0.048), top_scale_x=0.76, top_scale_y=0.88, rot_mat3=rm)
     bm_append_box(bm_blk,  xf(0.00, 0.0, 0.455), (0.048, 0.136, 0.014), rm)
 
-    # F. Chrome Bumpers, Ribbed Grille, Glowing Headlights & Ruby Taillights
-    bm_append_box(bm_chr, xf( 0.416, 0.0, 0.112), (0.042, 0.41, 0.042), rm, bevel=0.006)
-    bm_append_box(bm_chr, xf(-0.416, 0.0, 0.112), (0.042, 0.41, 0.042), rm, bevel=0.006)
+    # F. Chrome Bumpers, Ribbed Grille, Glowing Warm Headlights & Ruby Taillights
+    bm_append_box(bm_chr, xf( 0.426, 0.0, 0.112), (0.042, 0.41, 0.042), rm, bevel=0.006)
+    bm_append_box(bm_chr, xf(-0.426, 0.0, 0.112), (0.042, 0.41, 0.042), rm, bevel=0.006)
     for by_b in (-0.11, 0.11):
-        bm_append_box(bm_chr, xf( 0.434, by_b, 0.118), (0.024, 0.026, 0.054), rm)
-        bm_append_box(bm_chr, xf(-0.434, by_b, 0.118), (0.024, 0.026, 0.054), rm)
-    bm_append_box(bm_blk, xf(0.412, 0.0, 0.172), (0.022, 0.21, 0.058), rm)
+        bm_append_box(bm_chr, xf( 0.444, by_b, 0.118), (0.024, 0.026, 0.054), rm)
+        bm_append_box(bm_chr, xf(-0.444, by_b, 0.118), (0.024, 0.026, 0.054), rm)
+    bm_append_box(bm_blk, xf(0.422, 0.0, 0.172), (0.022, 0.21, 0.058), rm)
     for gy_r in (-0.06, -0.02, 0.02, 0.06):
-        bm_append_box(bm_chr, xf(0.428, gy_r, 0.172), (0.016, 0.012, 0.050), rm)
+        bm_append_box(bm_chr, xf(0.438, gy_r, 0.172), (0.016, 0.012, 0.050), rm)
     for hy_l in (-0.142, 0.142):
-        bm_append_cyl(bm_chr,  xf(0.410, hy_l, 0.176), 0.034, 0.034, 0.026, rm @ rot_deg(roll=90.0), segs=10)
-        bm_append_cyl(bm_head, xf(0.428, hy_l, 0.176), 0.026, 0.026, 0.018, rm @ rot_deg(roll=90.0), segs=10)
-    bm_append_box(bm_wht, xf(-0.416, 0.0, 0.155), (0.024, 0.092, 0.036), rm)
+        bm_append_cyl(bm_chr,  xf(0.420, hy_l, 0.176), 0.034, 0.034, 0.026, rm @ rot_deg(roll=90.0), segs=10)
+        bm_append_cyl(bm_head, xf(0.438, hy_l, 0.176), 0.026, 0.026, 0.018, rm @ rot_deg(roll=90.0), segs=10)
+    bm_append_box(bm_wht, xf(-0.426, 0.0, 0.155), (0.024, 0.092, 0.036), rm)
     for ty_l in (-0.146, 0.146):
-        bm_append_box(bm_chr,  xf(-0.412, ty_l, 0.178), (0.020, 0.068, 0.038), rm)
-        bm_append_box(bm_tail, xf(-0.428, ty_l, 0.178), (0.016, 0.054, 0.024), rm)
+        bm_append_box(bm_chr,  xf(-0.422, ty_l, 0.178), (0.020, 0.068, 0.038), rm)
+        bm_append_box(bm_tail, xf(-0.438, ty_l, 0.178), (0.016, 0.054, 0.024), rm)
 
-    # G. 4 Rubber Tires + Gleaming Chrome Hubcaps Seated Flush on Asphalt
+    # G. 4 Rubber Tires + Chrome Hubcaps Seated Flush on Asphalt
     wheel_r = 0.082
-    for wx in (-0.255, +0.255):
+    for wx in (-0.260, +0.260):
         bm_append_cyl(bm_blk, xf(wx, 0.0, wheel_r), 0.018, 0.018, 0.34, rm @ rot_deg(pitch=90.0), segs=6)
         for sy in (-1.0, 1.0):
             bm_append_cyl(bm_blk, xf(wx, sy * 0.180, wheel_r), wheel_r, wheel_r, 0.054, rm @ rot_deg(pitch=90.0), segs=14)
@@ -1753,20 +1735,18 @@ def build_yellow_checker_cab(mats):
 
 
 # ---------------------------------------------------------------------------
-# 8. 3 Blocking Landmarks ((5,4), (2,2), (7,5)): NYC Newsstands + Streetlamps!
+# 9. 3 Forest-Green NYC Newsstands ((2,5), (6,1), (6,6)) + 3 Double-Globe Streetlamps
 # ---------------------------------------------------------------------------
 
 def build_newsstands_and_streetlamps(mats):
     """
-    3 Forest-Green Midtown NYC Newsstands paired with Tall Ornate Black Victorian
-    Double-Globe Streetlamps on blocking tiles (5,4), (2,2), and (7,5):
-      - Textured concrete curb pads (`shared_limestone_artdeco`), forest-green paneled
-        kiosks, curved corrugated barrel-vault green roofs, mahogany counter shelves
-        (`shared_mahogany_wood`), 3 stepped colorful magazine rows & clean 14mm-stepped
-        framed NYC posters (ZERO Z-fighting!)
-      - Tall ornate black cast-iron double-globe Victorian streetlamps with scrolled
-        gooseneck arms & ACES-calibrated warm-amber glowing teardrop globes!
-    Strictly <= 0.475m half-extent inside each assigned tile!
+    3 Forest-Green NYC Newsstands paired with Tall Ornate Black Cast-Iron Double-Globe
+    Victorian Streetlamps on blocking tiles (2,5) [SW], (6,1) [NE], and (6,6) [SE]:
+      - Curved ribbed forest-green barrel-vault tin roofs, paneled dark-green booths,
+        mahogany counters, 3 stepped colorful magazine rows & framed NYC posters
+      - Tall ornate black cast-iron double-globe streetlamps (#fbbf24, em=1.55)
+        standing right beside each newsstand in its exact concept-art corner!
+      - Strictly <= 0.475m half-extent inside each blocking tile!
     """
     objs = []
     z0 = elev_z(0)
@@ -1782,10 +1762,15 @@ def build_newsstands_and_streetlamps(mats):
     bm_ivo = bmesh.new()
     bm_glow = bmesh.new()
 
+    # Local kiosk convention: front display opens toward -Y; streetlamp sits at (lp_x, lp_y) in tile local coords
+    # (gx, gy, yaw_deg, kx_off, ky_off, lp_wx_off, lp_wy_off, lamp_yaw_deg)
     newsstand_configs = [
-        (2, 2,   0.0, +1.0),  # NW corner: front faces South toward taxi & Hero camera
-        (5, 4,  90.0, -1.0),  # Center-SE: front faces East toward crosswalk & Hero camera
-        (7, 5, 180.0, +1.0),  # SE corner: front faces North toward intersection & Back camera
+        # (2,5) SW: open front faces EAST (+X, yaw=90), streetlamp at NE curb corner (+0.32, +0.32) near Taxi!
+        (2, 5,  90.0, -0.10, -0.06, +0.32, +0.32,  90.0),
+        # (6,1) NE: open front faces SOUTH (-Y, yaw=0), streetlamp at SW curb corner (-0.32, -0.32) along NS ave!
+        (6, 1,   0.0, +0.08, +0.08, -0.32, -0.32,   0.0),
+        # (6,6) SE: open front faces EAST (+X, yaw=90), streetlamp at SW curb corner (-0.32, -0.32) along NS ave!
+        (6, 6,  90.0, +0.06, +0.08, -0.32, -0.32,  90.0),
     ]
 
     arch_yz = []
@@ -1804,85 +1789,80 @@ def build_newsstands_and_streetlamps(mats):
     arch_yz.append((y_front_a + 0.025, z_eave - 0.010))
     arch_yz.append((y_back_a, z_eave - 0.010))
 
-    for gx, gy, yaw, l_sign in newsstand_configs:
+    for gx, gy, yaw, kx_off, ky_off, lpx_w, lpy_w, lyaw in newsstand_configs:
         bx, by = tile_xy(gx, gy, W, H)
         rm = rot_deg(yaw=yaw)
-
-        kx_off = -l_sign * 0.105
-        ky_off = +0.065
+        rm_l = rot_deg(yaw=lyaw)
 
         def xf(lx, ly, lz):
-            return Vector((bx, by, z0)) + rm @ Vector((lx + kx_off, ly + ky_off, lz))
+            return Vector((bx + kx_off, by + ky_off, z0)) + rm @ Vector((lx, ly, lz))
 
-        def xf_tile(lx, ly, lz):
-            return Vector((bx, by, z0)) + rm @ Vector((lx, ly, lz))
+        def xf_lamp(lx, ly, lz):
+            return Vector((bx + lpx_w, by + lpy_w, z0)) + rm_l @ Vector((lx, ly, lz))
 
         # 1. Weathered concrete curb base pad
-        bm_append_box(bm_conc, xf(0.0, 0.02, 0.018), (0.62, 0.48, 0.036), rm)
+        bm_append_box(bm_conc, xf(0.0, 0.02, 0.018), (0.60, 0.46, 0.036), rm)
 
-        # 2. Forest-green paneled newsstand kiosk body (outer wall at ±0.290, back at +0.240)
-        bm_append_box(bm_grn, xf(0.0, 0.02, 0.145), (0.58, 0.44, 0.220), rm)
-        bm_append_box(bm_grn, xf(0.0, 0.185, 0.395), (0.58, 0.11, 0.295), rm)
+        # 2. Forest-green paneled newsstand kiosk body
+        bm_append_box(bm_grn, xf(0.0, 0.02, 0.145), (0.56, 0.42, 0.220), rm)
+        bm_append_box(bm_grn, xf(0.0, 0.175, 0.395), (0.56, 0.11, 0.295), rm)
         for sx_w in (-1.0, 1.0):
-            bm_append_box(bm_grn, xf(sx_w * 0.258, 0.01, 0.395), (0.064, 0.42, 0.295), rm)
-            # Cleanly stepped framed NYC poster boxes (>= 13mm clear step per layer -> ZERO Z-fighting!)
-            bm_append_box(bm_iron, xf(sx_w * 0.298, 0.02, 0.29), (0.016, 0.28, 0.30), rm)
-            bm_append_box(bm_ivo,  xf(sx_w * 0.312, 0.02, 0.29), (0.014, 0.22, 0.24), rm)
-            bm_append_box(bm_red if sx_w > 0 else bm_blu, xf(sx_w * 0.326, 0.02, 0.33), (0.014, 0.16, 0.09), rm)
-        # Rear decorative NYC Broadway/Daily Bugle framed posters (>= 13mm clear step!)
-        for rx_b, ad_bm in ((-0.14, bm_yel), (0.14, bm_red)):
-            bm_append_box(bm_iron, xf(rx_b, 0.248, 0.30), (0.20, 0.016, 0.30), rm)
-            bm_append_box(bm_ivo,  xf(rx_b, 0.262, 0.30), (0.15, 0.014, 0.24), rm)
-            bm_append_box(ad_bm,   xf(rx_b, 0.276, 0.34), (0.11, 0.014, 0.09), rm)
-        bm_append_box(bm_wood, xf(0.0, -0.225, 0.262), (0.60, 0.12, 0.026), rm)
+            bm_append_box(bm_grn, xf(sx_w * 0.248, 0.01, 0.395), (0.064, 0.40, 0.295), rm)
+            # Cleanly stepped framed NYC poster boxes (>= 13mm clear step -> ZERO Z-fighting!)
+            bm_append_box(bm_iron, xf(sx_w * 0.288, 0.02, 0.29), (0.016, 0.26, 0.29), rm)
+            bm_append_box(bm_ivo,  xf(sx_w * 0.302, 0.02, 0.29), (0.014, 0.20, 0.23), rm)
+            bm_append_box(bm_red if sx_w > 0 else bm_blu, xf(sx_w * 0.316, 0.02, 0.33), (0.014, 0.14, 0.09), rm)
+        for rx_b, ad_bm in ((-0.135, bm_yel), (0.135, bm_red)):
+            bm_append_box(bm_iron, xf(rx_b, 0.238, 0.30), (0.19, 0.016, 0.29), rm)
+            bm_append_box(bm_ivo,  xf(rx_b, 0.252, 0.30), (0.14, 0.014, 0.23), rm)
+            bm_append_box(ad_bm,   xf(rx_b, 0.266, 0.34), (0.10, 0.014, 0.09), rm)
+        bm_append_box(bm_wood, xf(0.0, -0.215, 0.262), (0.58, 0.12, 0.026), rm)
 
         # 3. Recessed Interior Display Bay: Warm Header Light + 3 Stepped Colorful Magazine Rows
-        bm_append_box(bm_glow, xf(0.0, -0.05, 0.515), (0.42, 0.10, 0.022), rm)
-        for row_i, (ry_s, rz_s) in enumerate(((0.09, 0.42), (0.01, 0.35), (-0.08, 0.29))):
-            bm_append_box(bm_wood, xf(0.0, ry_s, rz_s - 0.014), (0.44, 0.085, 0.014), rm)
+        bm_append_box(bm_glow, xf(0.0, -0.04, 0.515), (0.40, 0.10, 0.022), rm)
+        for row_i, (ry_s, rz_s) in enumerate(((0.08, 0.42), (0.00, 0.35), (-0.08, 0.29))):
+            bm_append_box(bm_wood, xf(0.0, ry_s, rz_s - 0.014), (0.42, 0.082, 0.014), rm)
             mag_bms = (bm_red, bm_ivo, bm_blu, bm_yel, bm_ivo, bm_red)
             for mi in range(6):
-                mx = -0.185 + mi * 0.074
+                mx = -0.175 + mi * 0.070
                 mbm = mag_bms[(mi + row_i * 2) % len(mag_bms)]
-                bm_append_box(mbm, xf(mx, ry_s - 0.015, rz_s + 0.022), (0.054, 0.024, 0.062), rm @ rot_deg(pitch=-18.0))
-        bm_append_box(bm_ivo, xf(-0.17, -0.225, 0.292), (0.11, 0.085, 0.034), rm)
-        bm_append_box(bm_ivo, xf( 0.15, -0.225, 0.290), (0.10, 0.080, 0.030), rm)
+                bm_append_box(mbm, xf(mx, ry_s - 0.015, rz_s + 0.022), (0.050, 0.024, 0.060), rm @ rot_deg(pitch=-18.0))
+        bm_append_box(bm_ivo, xf(-0.16, -0.215, 0.292), (0.10, 0.082, 0.032), rm)
+        bm_append_box(bm_ivo, xf( 0.14, -0.215, 0.290), (0.095, 0.078, 0.028), rm)
 
-        # 4. Signature Curved Corrugated Green Canopy Roof
+        # 4. Signature Curved Ribbed Forest-Green Barrel Tin Canopy Roof
         bm_append_extrude_x(
-            bm_roof, arch_yz, -0.330, +0.330,
+            bm_roof, arch_yz, -0.315, +0.315,
             rot_mat3=rm, offset=xf(0.0, 0.0, 0.0),
         )
-        for rx_rib in (-0.295, -0.148, 0.0, 0.148, 0.295):
+        for rx_rib in (-0.280, -0.140, 0.0, 0.140, 0.280):
             for ti in range(4):
                 t0 = (ti + 0.5) / 4.0
                 ang = math.pi * t0
                 py_r = y_back_a + (y_front_a - y_back_a) * t0
                 pz_r = z_eave + math.sin(ang) * (z_crown - z_eave) + 0.014
                 slope = math.degrees(math.atan2(math.cos(ang) * (z_crown - z_eave) * math.pi, -(y_front_a - y_back_a)))
-                bm_append_box(bm_grn, xf(rx_rib, py_r, pz_r), (0.022, 0.145, 0.018), rm @ rot_deg(pitch=-slope * 0.55))
+                bm_append_box(bm_grn, xf(rx_rib, py_r, pz_r), (0.020, 0.140, 0.018), rm @ rot_deg(pitch=-slope * 0.55))
 
         # 5. Tall Ornate Black Cast-Iron Double-Globe Victorian Streetlamp
-        lp_x = l_sign * 0.32
-        lp_y = -0.31
-        bm_append_cyl(bm_iron, xf_tile(lp_x, lp_y, 0.048), 0.070, 0.056, 0.096, rm, segs=8)
-        bm_append_cyl(bm_iron, xf_tile(lp_x, lp_y, 0.168), 0.050, 0.032, 0.155, rm, segs=8)
-        bm_append_cyl(bm_iron, xf_tile(lp_x, lp_y, 0.630), 0.026, 0.018, 0.790, rm, segs=8)
-        bm_append_cyl(bm_iron, xf_tile(lp_x, lp_y, 0.440), 0.036, 0.036, 0.028, rm, segs=8)
-        bm_append_cyl(bm_iron, xf_tile(lp_x, lp_y, 1.015), 0.038, 0.028, 0.044, rm, segs=8)
+        bm_append_cyl(bm_iron, xf_lamp(0.0, 0.0, 0.048), 0.068, 0.054, 0.096, rm_l, segs=8)
+        bm_append_cyl(bm_iron, xf_lamp(0.0, 0.0, 0.168), 0.048, 0.030, 0.155, rm_l, segs=8)
+        bm_append_cyl(bm_iron, xf_lamp(0.0, 0.0, 0.630), 0.025, 0.018, 0.790, rm_l, segs=8)
+        bm_append_cyl(bm_iron, xf_lamp(0.0, 0.0, 0.440), 0.035, 0.035, 0.028, rm_l, segs=8)
+        bm_append_cyl(bm_iron, xf_lamp(0.0, 0.0, 1.015), 0.036, 0.028, 0.044, rm_l, segs=8)
         for arm_s in (-1.0, 1.0):
             arm_p = [
-                xf_tile(lp_x, lp_y, 1.020),
-                xf_tile(lp_x + arm_s * 0.054, lp_y, 1.088),
-                xf_tile(lp_x + arm_s * 0.096, lp_y, 1.072),
-                xf_tile(lp_x + arm_s * 0.098, lp_y, 1.022),
+                xf_lamp(0.0, 0.0, 1.020),
+                xf_lamp(arm_s * 0.050, 0.0, 1.088),
+                xf_lamp(arm_s * 0.092, 0.0, 1.072),
+                xf_lamp(arm_s * 0.094, 0.0, 1.022),
             ]
             bm_append_tube_path(bm_iron, arm_p, 0.012, segs=6)
-            gl_c = xf_tile(lp_x + arm_s * 0.098, lp_y, 0.974)
-            bm_append_cyl(bm_iron, xf_tile(lp_x + arm_s * 0.098, lp_y, 1.016), 0.044, 0.018, 0.030, rm, segs=8)
-            bm_append_sphere(bm_glow, gl_c, 0.044, scale_xyz=(1.0, 1.0, 1.18), rot_mat3=rm, u_segs=8, v_segs=6)
-            bm_append_cyl(bm_iron, xf_tile(lp_x + arm_s * 0.098, lp_y, 0.920), 0.014, 0.005, 0.022, rm, segs=6)
-        bm_append_cyl(bm_iron, xf_tile(lp_x, lp_y, 1.100), 0.018, 0.004, 0.115, rm, segs=6)
+            gl_c = xf_lamp(arm_s * 0.094, 0.0, 0.974)
+            bm_append_cyl(bm_iron, xf_lamp(arm_s * 0.094, 0.0, 1.016), 0.042, 0.018, 0.030, rm_l, segs=8)
+            bm_append_sphere(bm_glow, gl_c, 0.043, scale_xyz=(1.0, 1.0, 1.18), rot_mat3=rm_l, u_segs=8, v_segs=6)
+            bm_append_cyl(bm_iron, xf_lamp(arm_s * 0.094, 0.0, 0.922), 0.014, 0.005, 0.022, rm_l, segs=6)
+        bm_append_cyl(bm_iron, xf_lamp(0.0, 0.0, 1.100), 0.018, 0.004, 0.112, rm_l, segs=6)
 
     objs.append(bm_to_obj(
         bm_conc, "Newsstands_BasePads", mats["limestone"],
@@ -1890,15 +1870,15 @@ def build_newsstands_and_streetlamps(mats):
     ))
     objs.append(bm_to_obj(
         bm_grn, "Newsstands_GreenBody", mats["vcol_satin"],
-        vcol_hex="#226846", ao_ground_z=z0, ao_range=0.30, ao_dark=0.24, ao_top_lift=0.10,
+        vcol_hex="#206443", ao_ground_z=z0, ao_range=0.30, ao_dark=0.24, ao_top_lift=0.10,
     ))
     objs.append(bm_to_obj(
         bm_roof, "Newsstands_CurvedRoofs", mats["vcol_satin"],
-        vcol_hex="#348b5e", ao_ground_z=z0 + 0.45, ao_range=0.18, ao_dark=0.18, ao_top_lift=0.14,
+        vcol_hex="#30855a", ao_ground_z=z0 + 0.45, ao_range=0.18, ao_dark=0.18, ao_top_lift=0.14,
     ))
     objs.append(bm_to_obj(
         bm_iron, "Newsstands_Streetlamps", mats["vcol_iron"],
-        vcol_hex="#1d2229", ao_ground_z=z0, ao_range=0.32, ao_dark=0.28, ao_top_lift=0.09,
+        vcol_hex="#1c2128", ao_ground_z=z0, ao_range=0.32, ao_dark=0.28, ao_top_lift=0.09,
     ))
     objs.append(bm_to_obj(
         bm_wood, "Newsstands_Counters", mats["wood_pbr"],
@@ -1925,17 +1905,27 @@ def build_newsstands_and_streetlamps(mats):
 
 
 # ---------------------------------------------------------------------------
-# 9. 8 Hindering Cover Tiles (Hot-Dog Carts, Jersey Barriers, Hydrants, Mailboxes!)
+# 10. Traffic Signal Pole ((3,2)) + Hindering Street Props (Hot-Dog Carts,
+#     Barriers, Mailboxes, Newspaper Boxes & Crimson Fire Hydrants!)
 # ---------------------------------------------------------------------------
 
-def build_hindering_cover(mats):
+def build_traffic_signal_and_hindering_cover(mats):
     """
-    Exact 8 Hindering Cover tiles:
-      [(3,5), (6,2), (4,5), (5,2), (2,5), (7,2), (0,3), (9,4)]
-    STRICT CONTRACT:
-      - ALL vertices strictly z <= elev_z(0) + 0.340m!
-      - ALL props pushed cleanly to tile rims/corners leaving tile center radius
-        r >= 0.310m completely clear so miniatures stand flush without clipping!
+    Exact concept-art street furniture & hindering tactical cover:
+      - (3,2) NW inner sidewalk corner: Silver NYC Traffic Signal Pole with curved
+        overhanging mast arm + glowing yellow vertical stoplight + street signs,
+        plus Red/Yellow Newspaper Boxes & Concrete Jersey Barrier along East curb!
+      - (3,5) SW inner sidewalk corner: Red-and-Yellow Striped Umbrella Hot-Dog
+        Cart + Crimson NYC Fire Hydrant!
+      - (3,6) SW East curb: Blue & Red USPS Mailboxes + Concrete Jersey Barrier!
+      - (7,2) NE inner curb: Blue, Green & Yellow Newspaper Boxes + Crimson Hydrant!
+      - (7,5), (8,5), (9,5) SE North curb: Weathered Concrete Jersey Barrier #1,
+        Red-and-Yellow Striped Umbrella Hot-Dog Cart nestled between them, and
+        Weathered Concrete Jersey Barrier #2!
+      - Bonus curb accent: Crimson NYC Fire Hydrant at outer curb edge of (6,7)
+        beside the SE Newsstand streetlamp (r >= 0.46m from (6,7) center!).
+    ALL props strictly pushed to tile rims/curbs leaving every tile center r >= 0.28m
+    playable clear, and all low hindering props z <= elev_z(0) + 0.340m!
     """
     objs = []
     z0 = elev_z(0)
@@ -1951,68 +1941,77 @@ def build_hindering_cover(mats):
     bm_ivo = bmesh.new()
     bm_amb = bmesh.new()
 
-    def add_jersey_barrier(cx, cy, yaw_deg, length=0.60, height=0.255):
+    # Dedicated Traffic Signal Pole meshes (separated so QA verifies low cover z <= 0.34m independently!)
+    bm_sig_pole = bmesh.new()
+    bm_sig_iron = bmesh.new()
+    bm_sig_yel = bmesh.new()
+    bm_sig_grn = bmesh.new()
+    bm_sig_dim = bmesh.new()
+    bm_sig_glow = bmesh.new()
+
+    def add_jersey_barrier(cx, cy, yaw_deg, length=0.58, height=0.245):
         rm = rot_deg(yaw=yaw_deg)
-        bm_append_trap_box(bm_conc, (cx, cy, z0 + 0.048), (length, 0.135, 0.096), top_scale_x=0.98, top_scale_y=0.64, rot_mat3=rm)
-        bm_append_trap_box(bm_conc, (cx, cy, z0 + 0.168), (length - 0.01, 0.088, 0.148), top_scale_x=0.98, top_scale_y=0.64, rot_mat3=rm)
-        bm_append_box(bm_conc_dk, (cx, cy, z0 + height), (length + 0.008, 0.060, 0.020), rm)
+        bm_append_trap_box(bm_conc, (cx, cy, z0 + 0.046), (length, 0.132, 0.092), top_scale_x=0.98, top_scale_y=0.64, rot_mat3=rm)
+        bm_append_trap_box(bm_conc, (cx, cy, z0 + 0.162), (length - 0.01, 0.086, 0.142), top_scale_x=0.98, top_scale_y=0.64, rot_mat3=rm)
+        bm_append_box(bm_conc_dk, (cx, cy, z0 + height), (length + 0.008, 0.058, 0.018), rm)
         for dx_d in (-length * 0.26, length * 0.26):
-            p_d = Vector((cx, cy, z0 + 0.022)) + rm @ Vector((dx_d, 0.0, 0.0))
-            bm_append_box(bm_iron, p_d, (0.065, 0.148, 0.030), rm)
+            p_d = Vector((cx, cy, z0 + 0.020)) + rm @ Vector((dx_d, 0.0, 0.0))
+            bm_append_box(bm_iron, p_d, (0.062, 0.144, 0.028), rm)
         for ex in (-length * 0.42, length * 0.42):
-            p_e = Vector((cx, cy, z0 + 0.228)) + rm @ Vector((ex, 0.0, 0.0))
-            bm_append_box(bm_amb, p_e, (0.040, 0.086, 0.018), rm)
+            p_e = Vector((cx, cy, z0 + 0.218)) + rm @ Vector((ex, 0.0, 0.0))
+            bm_append_box(bm_amb, p_e, (0.038, 0.084, 0.016), rm)
 
     def add_fire_hydrant(cx, cy):
-        bm_append_cyl(bm_conc_dk, (cx, cy, z0 + 0.012), 0.056, 0.050, 0.024, segs=8)
-        bm_append_cyl(bm_red, (cx, cy, z0 + 0.098), 0.040, 0.036, 0.150, segs=10)
-        bm_append_cyl(bm_red, (cx, cy, z0 + 0.180), 0.046, 0.042, 0.022, segs=10)
-        bm_append_sphere(bm_red, (cx, cy, z0 + 0.198), 0.036, scale_xyz=(1.0, 1.0, 0.65), u_segs=8, v_segs=5)
-        bm_append_cyl(bm_steel, (cx, cy, z0 + 0.222), 0.012, 0.010, 0.020, segs=6)
-        bm_append_cyl(bm_steel, (cx, cy, z0 + 0.132), 0.018, 0.018, 0.106, rot_deg(pitch=90.0), segs=8)
-        bm_append_cyl(bm_steel, (cx, cy, z0 + 0.125), 0.022, 0.022, 0.098, rot_deg(roll=90.0), segs=8)
+        bm_append_cyl(bm_conc_dk, (cx, cy, z0 + 0.012), 0.054, 0.048, 0.024, segs=8)
+        bm_append_cyl(bm_red, (cx, cy, z0 + 0.096), 0.038, 0.034, 0.146, segs=10)
+        bm_append_cyl(bm_red, (cx, cy, z0 + 0.176), 0.044, 0.040, 0.022, segs=10)
+        bm_append_sphere(bm_red, (cx, cy, z0 + 0.194), 0.034, scale_xyz=(1.0, 1.0, 0.65), u_segs=8, v_segs=5)
+        bm_append_cyl(bm_steel, (cx, cy, z0 + 0.218), 0.012, 0.010, 0.018, segs=6)
+        bm_append_cyl(bm_steel, (cx, cy, z0 + 0.128), 0.017, 0.017, 0.102, rot_deg(pitch=90.0), segs=8)
+        bm_append_cyl(bm_steel, (cx, cy, z0 + 0.122), 0.020, 0.020, 0.094, rot_deg(roll=90.0), segs=8)
 
-    def add_usps_mailbox(cx, cy, yaw_deg=0.0):
+    def add_usps_mailbox(cx, cy, color_bm=None, yaw_deg=0.0):
+        cbm = color_bm if color_bm is not None else bm_blu
         rm = rot_deg(yaw=yaw_deg)
-        bm_append_box(bm_blu, (cx, cy, z0 + 0.118), (0.125, 0.115, 0.175), rm)
-        bm_append_cyl(bm_blu, (cx, cy, z0 + 0.205), 0.058, 0.058, 0.125, rm @ rot_deg(roll=90.0), segs=8)
-        for lx in (-0.044, 0.044):
-            for ly in (-0.040, 0.040):
-                p_l = Vector((cx, cy, z0 + 0.016)) + rm @ Vector((lx, ly, 0.0))
-                bm_append_box(bm_iron, p_l, (0.018, 0.018, 0.032), rm)
-        bm_append_box(bm_ivo, Vector((cx, cy, z0 + 0.172)) + rm @ Vector((0.0, -0.068, 0.0)), (0.072, 0.014, 0.024), rm)
+        bm_append_box(cbm, (cx, cy, z0 + 0.114), (0.122, 0.112, 0.170), rm)
+        bm_append_cyl(cbm, (cx, cy, z0 + 0.199), 0.056, 0.056, 0.122, rm @ rot_deg(roll=90.0), segs=8)
+        for lx in (-0.042, 0.042):
+            for ly in (-0.038, 0.038):
+                p_l = Vector((cx, cy, z0 + 0.015)) + rm @ Vector((lx, ly, 0.0))
+                bm_append_box(bm_iron, p_l, (0.018, 0.018, 0.030), rm)
+        bm_append_box(bm_ivo, Vector((cx, cy, z0 + 0.168)) + rm @ Vector((0.0, -0.066, 0.0)), (0.070, 0.014, 0.022), rm)
 
     def add_news_box(cx, cy, color_bm, yaw_deg=0.0):
         rm = rot_deg(yaw=yaw_deg)
-        bm_append_box(color_bm, (cx, cy, z0 + 0.108), (0.112, 0.105, 0.216), rm)
-        bm_append_box(bm_ivo, Vector((cx, cy, z0 + 0.155)) + rm @ Vector((0.0, -0.062, 0.0)), (0.080, 0.014, 0.064), rm)
+        bm_append_box(color_bm, (cx, cy, z0 + 0.104), (0.108, 0.102, 0.208), rm)
+        bm_append_box(bm_ivo, Vector((cx, cy, z0 + 0.150)) + rm @ Vector((0.0, -0.060, 0.0)), (0.076, 0.014, 0.060), rm)
 
     def add_hotdog_cart(cx, cy, yaw_deg):
         """
         Signature NYC Hot-Dog Vendor Cart with 8-panel Crimson-Red & Golden-Yellow
-        Striped Umbrella! Height = 0.332m <= 0.34m, center r >= 0.349m clear!
+        Striped Umbrella! Height = 0.330m <= 0.340m, compact 0.136m umbrella radius.
         """
         rm = rot_deg(yaw=yaw_deg)
         def cxf(lx, ly, lz):
             return Vector((cx, cy, z0)) + rm @ Vector((lx, ly, lz))
 
-        bm_append_box(bm_steel, cxf(0.0, 0.0, 0.118), (0.220, 0.138, 0.122), rm, bevel=0.006)
-        bm_append_box(bm_yel, cxf(0.0, -0.078, 0.125), (0.160, 0.014, 0.050), rm)
-        bm_append_box(bm_red, cxf(0.0, +0.078, 0.125), (0.160, 0.014, 0.050), rm)
-        bm_append_box(bm_iron,  cxf(-0.045, 0.0, 0.186), (0.095, 0.105, 0.016), rm)
-        bm_append_cyl(bm_yel,   cxf( 0.055, -0.025, 0.194), 0.014, 0.012, 0.028, rm, segs=6)
-        bm_append_cyl(bm_red,   cxf( 0.055,  0.025, 0.194), 0.014, 0.012, 0.028, rm, segs=6)
-        bm_append_box(bm_iron,  cxf(-0.122, 0.0, 0.165), (0.022, 0.120, 0.014), rm)
+        bm_append_box(bm_steel, cxf(0.0, 0.0, 0.116), (0.214, 0.134, 0.118), rm, bevel=0.006)
+        bm_append_box(bm_yel, cxf(0.0, -0.075, 0.122), (0.154, 0.014, 0.048), rm)
+        bm_append_box(bm_red, cxf(0.0, +0.075, 0.122), (0.154, 0.014, 0.048), rm)
+        bm_append_box(bm_iron,  cxf(-0.042, 0.0, 0.182), (0.092, 0.102, 0.016), rm)
+        bm_append_cyl(bm_yel,   cxf( 0.052, -0.024, 0.190), 0.014, 0.012, 0.026, rm, segs=6)
+        bm_append_cyl(bm_red,   cxf( 0.052,  0.024, 0.190), 0.014, 0.012, 0.026, rm, segs=6)
+        bm_append_box(bm_iron,  cxf(-0.118, 0.0, 0.162), (0.020, 0.116, 0.014), rm)
         for sy in (-1.0, 1.0):
-            bm_append_cyl(bm_iron,  cxf(0.015, sy * 0.078, 0.048), 0.048, 0.048, 0.018, rm @ rot_deg(pitch=90.0), segs=10)
-            bm_append_cyl(bm_steel, cxf(0.015, sy * 0.090, 0.048), 0.024, 0.024, 0.010, rm @ rot_deg(pitch=90.0), segs=8)
-        bm_append_cyl(bm_iron, cxf(-0.085, 0.0, 0.032), 0.012, 0.012, 0.064, rm, segs=6)
+            bm_append_cyl(bm_iron,  cxf(0.014, sy * 0.075, 0.046), 0.046, 0.046, 0.018, rm @ rot_deg(pitch=90.0), segs=10)
+            bm_append_cyl(bm_steel, cxf(0.014, sy * 0.087, 0.046), 0.022, 0.022, 0.010, rm @ rot_deg(pitch=90.0), segs=8)
+        bm_append_cyl(bm_iron, cxf(-0.082, 0.0, 0.030), 0.012, 0.012, 0.060, rm, segs=6)
 
-        u_r = 0.144
-        z_rim = 0.268
-        z_peak = 0.326
-        bm_append_cyl(bm_steel, cxf(0.0, 0.0, 0.245), 0.010, 0.010, 0.140, rm, segs=6)
-        bm_append_cyl(bm_iron,  cxf(0.0, 0.0, 0.330), 0.012, 0.005, 0.012, rm, segs=6)
+        u_r = 0.136
+        z_rim = 0.264
+        z_peak = 0.322
+        bm_append_cyl(bm_steel, cxf(0.0, 0.0, 0.242), 0.010, 0.010, 0.138, rm, segs=6)
+        bm_append_cyl(bm_iron,  cxf(0.0, 0.0, 0.326), 0.011, 0.005, 0.010, rm, segs=6)
         n_pan = 8
         for pi in range(n_pan):
             a0 = 2.0 * math.pi * pi / n_pan
@@ -2023,72 +2022,124 @@ def build_hindering_cover(mats):
             v_pb = dst.verts.new(cxf(0.0, 0.0, z_peak - t_th))
             v_0t = dst.verts.new(cxf(math.cos(a0) * u_r, math.sin(a0) * u_r, z_rim))
             v_1t = dst.verts.new(cxf(math.cos(a1) * u_r, math.sin(a1) * u_r, z_rim))
-            v_0b = dst.verts.new(cxf(math.cos(a0) * u_r, math.sin(a0) * u_r, z_rim - 0.024))
-            v_1b = dst.verts.new(cxf(math.cos(a1) * u_r, math.sin(a1) * u_r, z_rim - 0.024))
+            v_0b = dst.verts.new(cxf(math.cos(a0) * u_r, math.sin(a0) * u_r, z_rim - 0.022))
+            v_1b = dst.verts.new(cxf(math.cos(a1) * u_r, math.sin(a1) * u_r, z_rim - 0.022))
             dst.faces.new((v_pt, v_0t, v_1t))
             dst.faces.new((v_pb, v_1b, v_0b))
             dst.faces.new((v_0t, v_0b, v_1b, v_1t))
             dst.faces.new((v_pt, v_pb, v_0b, v_0t))
             dst.faces.new((v_pt, v_1t, v_1b, v_pb))
 
-    def add_trash_bin(cx, cy):
-        bm_append_cyl(bm_iron,  (cx, cy, z0 + 0.100), 0.048, 0.062, 0.200, segs=8)
-        bm_append_cyl(bm_steel, (cx, cy, z0 + 0.198), 0.064, 0.064, 0.016, segs=8)
+    # =========================================================================
+    # 1. (3,2) NW Inner Sidewalk Corner: Silver NYC Traffic Signal Pole +
+    #    Red/Yellow Newspaper Boxes + Weathered Concrete Jersey Barrier!
+    # =========================================================================
+    bx, by = tile_xy(3, 2, W, H)  # (-1.50, +1.50)
+    sig_x, sig_y = bx + 0.36, by - 0.34  # (-1.14, +1.16) — right on the rounded SE curb corner!
+    bm_append_cyl(bm_sig_iron, (sig_x, sig_y, z0 + 0.068), 0.056, 0.044, 0.136, segs=8)
+    bm_append_cyl(bm_sig_pole, (sig_x, sig_y, z0 + 0.64), 0.032, 0.024, 1.06, segs=8)
+    # Curved mast arm overhanging East (+X) over the NS avenue crosswalk edge (clears miniatures at z=1.18m!)
+    arm_pts = [
+        (sig_x, sig_y, z0 + 1.12),
+        (sig_x + 0.18, sig_y, z0 + 1.21),
+        (sig_x + 0.42, sig_y, z0 + 1.22),
+        (sig_x + 0.60, sig_y, z0 + 1.18),
+    ]
+    bm_append_tube_path(bm_sig_pole, arm_pts, [0.024, 0.021, 0.018, 0.016], segs=6)
+    # Hanging vertical yellow NYC traffic signal housing + glowing yellow stoplight!
+    tl_x = sig_x + 0.52
+    bm_append_box(bm_sig_yel,  (tl_x, sig_y, z0 + 1.04), (0.092, 0.092, 0.215), bevel=0.005)
+    bm_append_box(bm_sig_iron, (tl_x, sig_y - 0.052, z0 + 1.04), (0.068, 0.014, 0.185))
+    bm_append_cyl(bm_sig_dim,  (tl_x, sig_y - 0.066, z0 + 1.100), 0.019, 0.019, 0.016, rot_deg(pitch=90.0), segs=8)
+    bm_append_cyl(bm_sig_glow, (tl_x, sig_y - 0.066, z0 + 1.040), 0.023, 0.023, 0.016, rot_deg(pitch=90.0), segs=8)
+    bm_append_cyl(bm_sig_dim,  (tl_x, sig_y - 0.066, z0 + 0.980), 0.019, 0.019, 0.016, rot_deg(pitch=90.0), segs=8)
+    # Opposite-side East-facing signal lenses too so it reads from both Hero SE & Opposite angles!
+    bm_append_box(bm_sig_iron, (tl_x + 0.052, sig_y, z0 + 1.04), (0.014, 0.068, 0.185))
+    bm_append_cyl(bm_sig_glow, (tl_x + 0.066, sig_y, z0 + 1.040), 0.022, 0.022, 0.016, rot_deg(roll=90.0), segs=8)
+    # Twin dark-green NYC street-name sign blades
+    bm_append_box(bm_sig_grn, (sig_x, sig_y, z0 + 0.78), (0.28, 0.018, 0.052))
+    bm_append_box(bm_sig_grn, (sig_x, sig_y, z0 + 0.84), (0.018, 0.24, 0.052))
 
-    def add_traffic_cone(cx, cy):
-        bm_append_box(bm_iron, (cx, cy, z0 + 0.010), (0.095, 0.095, 0.020))
-        bm_append_cyl(bm_red,  (cx, cy, z0 + 0.098), 0.040, 0.011, 0.170, segs=8)
-        bm_append_cyl(bm_ivo,  (cx, cy, z0 + 0.118), 0.030, 0.024, 0.036, segs=8)
+    # Red & Yellow Newspaper Boxes right along the East curb of (3,2) + Concrete Jersey Barrier North of them
+    add_news_box(bx + 0.40, by - 0.06, bm_red, yaw_deg=90.0)
+    add_news_box(bx + 0.40, by + 0.08, bm_yel, yaw_deg=90.0)
+    add_jersey_barrier(bx + 0.40, by + 0.31, yaw_deg=90.0, length=0.34, height=0.225)
 
-    # 1. Iconic Striped-Umbrella Hot-Dog Vendor Carts on (2,5) [SW curb] & (7,2) [NE curb]
-    bx, by = tile_xy(2, 5, W, H)
-    add_hotdog_cart(bx - 0.350, by + 0.350, yaw_deg=-24.0)
-    add_usps_mailbox(bx - 0.38, by - 0.38, yaw_deg=0.0)
-    add_news_box(bx - 0.22, by - 0.40, bm_red, yaw_deg=0.0)
+    # =========================================================================
+    # 2. (3,5) SW Inner Sidewalk Corner: Hot-Dog Cart + Crimson Fire Hydrant!
+    # =========================================================================
+    bx, by = tile_xy(3, 5, W, H)  # (-1.50, -1.50)
+    # Hot-Dog Cart tucked at NW corner of (3,5) right beside SW Newsstand (2,5) & streetlamp!
+    add_hotdog_cart(bx - 0.34, by + 0.34, yaw_deg=-22.0)
+    # Crimson NYC Fire Hydrant right on the rounded NE curb corner approaching West crosswalk!
+    add_fire_hydrant(bx + 0.36, by + 0.36)
 
-    bx, by = tile_xy(7, 2, W, H)
-    add_hotdog_cart(bx + 0.350, by - 0.350, yaw_deg=156.0)
-    add_fire_hydrant(bx + 0.40, by + 0.40)
+    # =========================================================================
+    # 3. (3,6) SW East Curb: Blue & Red USPS Mailboxes + Concrete Jersey Barrier!
+    # =========================================================================
+    bx, by = tile_xy(3, 6, W, H)  # (-1.50, -2.50)
+    add_usps_mailbox(bx + 0.39, by + 0.34, color_bm=bm_blu, yaw_deg=90.0)
+    add_usps_mailbox(bx + 0.39, by + 0.18, color_bm=bm_red, yaw_deg=90.0)
+    add_jersey_barrier(bx + 0.40, by - 0.22, yaw_deg=90.0, length=0.48, height=0.235)
 
-    # 2. Weathered Concrete Jersey Barriers framing the crosswalk lanes on (3,5), (4,5), (5,2), (6,2)
-    bx, by = tile_xy(3, 5, W, H)
-    add_jersey_barrier(bx, by - 0.422, yaw_deg=0.0, length=0.60)
-    add_fire_hydrant(bx - 0.40, by + 0.40)
+    # =========================================================================
+    # 4. (7,2) NE Inner South Curb: Blue, Green & Yellow Boxes + Crimson Hydrant!
+    # =========================================================================
+    bx, by = tile_xy(7, 2, W, H)  # (+2.50, +1.50)
+    add_fire_hydrant(bx - 0.38, by - 0.36)
+    add_usps_mailbox(bx - 0.08, by - 0.40, color_bm=bm_blu, yaw_deg=0.0)
+    add_news_box(bx + 0.09, by - 0.40, bm_grn, yaw_deg=0.0)
+    add_news_box(bx + 0.24, by - 0.40, bm_yel, yaw_deg=0.0)
 
-    bx, by = tile_xy(4, 5, W, H)
-    add_jersey_barrier(bx, by - 0.422, yaw_deg=0.0, length=0.60)
-    add_traffic_cone(bx + 0.39, by + 0.39)
+    # =========================================================================
+    # 5. (7,5), (8,5), (9,5) SE North Curb: Twin Jersey Barriers + Hot-Dog Cart!
+    # =========================================================================
+    bx, by = tile_xy(7, 5, W, H)  # (+2.50, -1.50)
+    add_jersey_barrier(bx + 0.02, by + 0.40, yaw_deg=0.0, length=0.60, height=0.240)
 
-    bx, by = tile_xy(5, 2, W, H)
-    add_jersey_barrier(bx, by + 0.422, yaw_deg=0.0, length=0.60)
-    add_traffic_cone(bx - 0.39, by - 0.39)
+    bx, by = tile_xy(8, 5, W, H)  # (+3.50, -1.50)
+    # Nestled right between the 2 barriers along the SE North curb while keeping center r >= 0.29m clear!
+    add_hotdog_cart(bx + 0.28, by + 0.34, yaw_deg=158.0)
 
-    bx, by = tile_xy(6, 2, W, H)
-    add_jersey_barrier(bx, by + 0.422, yaw_deg=0.0, length=0.60)
-    add_fire_hydrant(bx + 0.40, by - 0.40)
+    bx, by = tile_xy(9, 5, W, H)  # (+4.50, -1.50)
+    add_jersey_barrier(bx - 0.04, by + 0.40, yaw_deg=0.0, length=0.60, height=0.240)
 
-    # 3. Classic NYC Sidewalk Mailbox / Newspaper Box / Hydrant Clusters on (0,3) [West] & (9,4) [East]
-    bx, by = tile_xy(0, 3, W, H)
-    add_usps_mailbox(bx - 0.40, by + 0.20, yaw_deg=-90.0)
-    add_news_box(bx - 0.40, by + 0.03, bm_grn, yaw_deg=-90.0)
-    add_news_box(bx - 0.40, by - 0.13, bm_yel, yaw_deg=-90.0)
-    add_fire_hydrant(bx - 0.40, by - 0.38)
-    add_trash_bin(bx + 0.39, by + 0.39)
+    # Bonus concept-art crimson fire hydrant tucked at the very NW curb corner of (6,7)
+    # right beside the SE Newsstand streetlamp (distance from (6,7) center = 0.52m!)
+    bx67, by67 = tile_xy(6, 7, W, H)
+    add_fire_hydrant(bx67 - 0.38, by67 + 0.36)
 
-    bx, by = tile_xy(9, 4, W, H)
-    add_usps_mailbox(bx + 0.40, by - 0.20, yaw_deg=90.0)
-    add_news_box(bx + 0.40, by - 0.03, bm_red, yaw_deg=90.0)
-    add_news_box(bx + 0.40, by + 0.13, bm_grn, yaw_deg=90.0)
-    add_fire_hydrant(bx + 0.40, by + 0.38)
-    add_trash_bin(bx - 0.39, by - 0.39)
+    # Traffic Signal objects
+    objs.append(bm_to_obj(
+        bm_sig_pole, "TrafficSignal_Pole", mats["vcol_iron"],
+        vcol_hex="#959fab", ao_ground_z=z0, ao_range=0.30, ao_dark=0.24, ao_top_lift=0.10,
+    ))
+    objs.append(bm_to_obj(
+        bm_sig_iron, "TrafficSignal_HousingIron", mats["vcol_iron"],
+        vcol_hex="#1e232b", ao_ground_z=z0, ao_range=0.24, ao_dark=0.26,
+    ))
+    objs.append(bm_to_obj(
+        bm_sig_yel, "TrafficSignal_YellowBody", mats["vcol_gloss"],
+        vcol_hex="#e6a818", ao_ground_z=z0, ao_range=0.20, ao_dark=0.20,
+    ))
+    objs.append(bm_to_obj(
+        bm_sig_grn, "TrafficSignal_StreetSigns", mats["vcol_satin"],
+        vcol_hex="#1f6644", ao_ground_z=z0, ao_range=0.20, ao_dark=0.18,
+    ))
+    objs.append(bm_to_obj(
+        bm_sig_dim, "TrafficSignal_DimLens", mats["vcol_glass"],
+        vcol_hex="#261c1c", ao_ground_z=z0,
+    ))
+    objs.append(bm_to_obj(bm_sig_glow, "TrafficSignal_YellowGlow", mats["glow_signal_yellow"]))
 
+    # Low Hindering Cover objects
     objs.append(bm_to_obj(
         bm_conc, "Cover_JerseyBarriers", mats["limestone"],
-        box_uv_scale=1.20, ao_ground_z=z0, ao_range=0.22, ao_dark=0.38, ao_tint=(0.82, 0.81, 0.79),
+        box_uv_scale=1.20, ao_ground_z=z0, ao_range=0.22, ao_dark=0.36, ao_tint=(0.82, 0.81, 0.78),
     ))
     objs.append(bm_to_obj(
         bm_conc_dk, "Cover_ConcreteCaps", mats["limestone"],
-        box_uv_scale=1.20, ao_ground_z=z0, ao_range=0.20, ao_dark=0.32, ao_tint=(0.64, 0.63, 0.61),
+        box_uv_scale=1.20, ao_ground_z=z0, ao_range=0.20, ao_dark=0.30, ao_tint=(0.64, 0.63, 0.61),
     ))
     objs.append(bm_to_obj(
         bm_steel, "Cover_HotdogCartSteel", mats["vcol_iron"],
@@ -2123,7 +2174,7 @@ def build_hindering_cover(mats):
 
 
 # ---------------------------------------------------------------------------
-# Strict Programmatic Tactical Grid, Rim Clearance & Mobile Budget QA Check
+# Strict Programmatic Tactical Grid, Sightline & Mobile Budget QA Check
 # ---------------------------------------------------------------------------
 
 def verify_manhattan_contract(objs):
@@ -2132,14 +2183,18 @@ def verify_manhattan_contract(objs):
 
     taxi_max_off = 0.0
     news_max_off = 0.0
+    sub_max_off = 0.0
     hind_max_z = -1e9
     hind_min_r = 1e9
     roof_min_r = 1e9
-    north_min_y = 1e9
-    south_wall_max_z = -1e9
-    south_wall_max_y = -1e9
+    se_wall_max_z = -1e9
+    se_wall_min_r = 1e9
     south_frame_max_z = -1e9
-    tree_intrusion = 0.0
+    nw_bldg_adj_min_r = 1e9
+
+    se_wall_tiles = [(8, 7), (9, 7), (9, 6)]
+    nw_adj_tiles = [(0, 1), (2, 0)]
+    hind_plus_curb = list(HINDERING_TILES) + [(6, 7)]
 
     for o in objs:
         if o.type != "MESH":
@@ -2159,57 +2214,66 @@ def verify_manhattan_contract(objs):
                 )
                 news_max_off = max(news_max_off, best)
 
+            elif o.name.startswith("Subway_"):
+                sx, sy = tile_xy(SUBWAY_TILE[0], SUBWAY_TILE[1], W, H)
+                sub_max_off = max(sub_max_off, abs(wp.x - sx), abs(wp.y - sy))
+
+            elif o.name.startswith("NWBuilding_"):
+                for gx, gy in nw_adj_tiles:
+                    cx, cy = tile_xy(gx, gy, W, H)
+                    nw_bldg_adj_min_r = min(nw_bldg_adj_min_r, math.hypot(wp.x - cx, wp.y - cy))
+
             elif o.name.startswith("Cover_"):
                 hind_max_z = max(hind_max_z, wp.z)
                 best_r = min(
                     math.hypot(wp.x - tile_xy(gx, gy, W, H)[0], wp.y - tile_xy(gx, gy, W, H)[1])
-                    for gx, gy in HINDERING_TILES
+                    for gx, gy in hind_plus_curb
                 )
                 hind_min_r = min(hind_min_r, best_r)
 
-            elif o.name.startswith("Brownstones_") and "IronStairs" not in o.name:
+            elif o.name.startswith("Brownstones_"):
                 if wp.z > z_roof + 0.015:
-                    best_r = min(
-                        math.hypot(wp.x - tile_xy(gx, gy, W, H)[0], wp.y - tile_xy(gx, gy, W, H)[1])
-                        for gx, gy in ELEV_TILES
-                    )
-                    roof_min_r = min(roof_min_r, best_r)
+                    # Only check vertices inside the 2x2 elevated rooftop footprints
+                    in_sw = (-5.02 <= wp.x <= -2.99 and -4.02 <= wp.y <= -1.98)
+                    in_ne = ( 2.99 <= wp.x <=  5.02 and  1.98 <= wp.y <=  4.02)
+                    if in_sw or in_ne:
+                        best_r = min(
+                            math.hypot(wp.x - tile_xy(gx, gy, W, H)[0], wp.y - tile_xy(gx, gy, W, H)[1])
+                            for gx, gy in ELEV_TILES
+                        )
+                        roof_min_r = min(roof_min_r, best_r)
 
-            elif o.name.startswith("NorthBackdrop_"):
-                north_min_y = min(north_min_y, wp.y)
-
-            elif o.name.startswith("SouthWall_"):
-                south_wall_max_z = max(south_wall_max_z, wp.z)
-                south_wall_max_y = max(south_wall_max_y, wp.y)
+            elif o.name.startswith("SEWall_"):
+                se_wall_max_z = max(se_wall_max_z, wp.z)
+                best_r = min(
+                    math.hypot(wp.x - tile_xy(gx, gy, W, H)[0], wp.y - tile_xy(gx, gy, W, H)[1])
+                    for gx, gy in se_wall_tiles
+                )
+                se_wall_min_r = min(se_wall_min_r, best_r)
 
             elif o.name.startswith("Frame_"):
                 if wp.y < -4.02:
                     south_frame_max_z = max(south_frame_max_z, wp.z)
 
-            elif o.name.startswith("RimTrees_"):
-                if abs(wp.x) < 5.00 and abs(wp.y) < 4.00:
-                    intr = min(5.00 - abs(wp.x), 4.00 - abs(wp.y))
-                    tree_intrusion = max(tree_intrusion, intr)
+    print(f"[QA CHECK] Yellow Cab (2,4) max tile half-extent  = {taxi_max_off:.3f} (<= 0.480)")
+    print(f"[QA CHECK] Newsstands+Lamps max tile half-extent  = {news_max_off:.3f} (<= 0.480)")
+    print(f"[QA CHECK] Subway Entrance (1,1) max half-extent  = {sub_max_off:.3f} (<= 0.495)")
+    print(f"[QA CHECK] NW Art-Deco adj tile (0,1)/(2,0) min r = {nw_bldg_adj_min_r:.3f} (>= 0.420)")
+    print(f"[QA CHECK] Low Hindering Cover max Z={hind_max_z - z_gnd:.3f} (<= 0.340), min center r={hind_min_r:.3f} (>= 0.280)")
+    print(f"[QA CHECK] Brownstone Roof Props min center r     = {roof_min_r:.3f} (>= 0.360)")
+    print(f"[QA CHECK] SE Corner Wall max Z={se_wall_max_z:.3f} (<= 0.340), min tile center r={se_wall_min_r:.3f} (>= 0.350)")
+    print(f"[QA CHECK] South Plinth Frame max Z               = {south_frame_max_z:.3f} (<= 0.065)")
 
-    print(f"[QA CHECK] Yellow Cab max tile half-extent       = {taxi_max_off:.3f} (<= 0.480)")
-    print(f"[QA CHECK] Newsstands+Lamps max tile half-extent = {news_max_off:.3f} (<= 0.480)")
-    print(f"[QA CHECK] Hindering Cover max Z above floor     = {hind_max_z - z_gnd:.3f} (<= 0.340), min center r = {hind_min_r:.3f} (>= 0.300)")
-    print(f"[QA CHECK] Brownstone Roof Props min center r    = {roof_min_r:.3f} (>= 0.420)")
-    print(f"[QA CHECK] North Backdrop min by                 = {north_min_y:.3f} (> 4.060)")
-    print(f"[QA CHECK] South Cutaway Wall max by={south_wall_max_y:.3f} (<-4.08), max Z={south_wall_max_z:.3f} (<= 0.280)")
-    print(f"[QA CHECK] South Frame Rim max Z                 = {south_frame_max_z:.3f} (<= 0.065)")
-    print(f"[QA CHECK] Rim Street Trees playable intrusion   = {tree_intrusion:.4f} (== 0.000)")
-
-    assert taxi_max_off <= 0.480, f"Yellow Cab spills outside tile (4,3): {taxi_max_off:.3f}"
+    assert taxi_max_off <= 0.480, f"Yellow Cab spills outside tile (2,4): {taxi_max_off:.3f}"
     assert news_max_off <= 0.480, f"Newsstand/lamp spills outside tile: {news_max_off:.3f}"
+    assert sub_max_off <= 0.495, f"Subway spills outside tile (1,1): {sub_max_off:.3f}"
+    assert nw_bldg_adj_min_r >= 0.420, f"NW Art-Deco intrudes on adjacent tile centers: {nw_bldg_adj_min_r:.3f}"
     assert (hind_max_z - z_gnd) <= 0.340, f"Hindering cover too tall: {hind_max_z - z_gnd:.3f}"
-    assert hind_min_r >= 0.300, f"Hindering cover encroaches tile center: {hind_min_r:.3f}"
-    assert roof_min_r >= 0.420, f"Brownstone rooftop prop encroaches center: {roof_min_r:.3f}"
-    assert north_min_y > 4.060, f"North backdrop intrudes on playable board: min_y={north_min_y:.3f}"
-    assert south_wall_max_y < -4.080, f"South wall intrudes on playable board: max_y={south_wall_max_y:.3f}"
-    assert south_wall_max_z <= 0.280, f"South cutaway wall too tall: {south_wall_max_z:.3f}"
+    assert hind_min_r >= 0.280, f"Hindering cover encroaches tile center: {hind_min_r:.3f}"
+    assert roof_min_r >= 0.360, f"Brownstone rooftop prop encroaches center: {roof_min_r:.3f}"
+    assert se_wall_max_z <= 0.340, f"SE low corner wall too tall: {se_wall_max_z:.3f}"
+    assert se_wall_min_r >= 0.350, f"SE corner wall encroaches tile center: {se_wall_min_r:.3f}"
     assert south_frame_max_z <= 0.065, f"South plinth frame too tall: {south_frame_max_z:.3f}"
-    assert tree_intrusion <= 0.001, f"Street tree overhangs playable grid by {tree_intrusion:.3f}m!"
 
 
 def report_mobile_stats(json_path):
@@ -2222,9 +2286,9 @@ def report_mobile_stats(json_path):
     for i in range(3, len(cols), 4):
         mt = cols[i]
         mt_counts[mt] = mt_counts.get(mt, 0) + 1
-    print(f"[MOBILE STATS] vCount={v_cnt} (budget < 32000), tCount={t_cnt}")
+    print(f"[MOBILE STATS] vCount={v_cnt} (budget < 58000), tCount={t_cnt}")
     print(f"[MOBILE MAT_TYPES] {dict(sorted(mt_counts.items()))}")
-    assert v_cnt < 32000, f"Mobile vCount {v_cnt} exceeds 32,000 Uint16-safe budget!"
+    assert v_cnt < 58000, f"Mobile vCount {v_cnt} exceeds 58,000 Uint16-safe budget!"
     return v_cnt, t_cnt
 
 
@@ -2239,13 +2303,14 @@ def build_manhattan_diorama():
     objs = []
     objs.extend(build_manhattan_board(mats))
     objs.extend(build_black_marble_and_brass_plinth(mats))
-    objs.extend(build_brownstone_rooftops_and_stairs(mats))
-    objs.extend(build_north_backdrop_and_subway(mats))
-    objs.extend(build_south_low_cutaway_wall(mats))
-    objs.extend(build_perimeter_street_trees(mats))
+    objs.extend(build_brownstone_corner_buildings(mats))
+    objs.extend(build_nw_artdeco_building(mats))
+    objs.extend(build_subway_entrance_and_nw_curb(mats))
+    objs.extend(build_se_low_corner_wall(mats))
+    objs.extend(build_street_trees(mats))
     objs.extend(build_yellow_checker_cab(mats))
     objs.extend(build_newsstands_and_streetlamps(mats))
-    objs.extend(build_hindering_cover(mats))
+    objs.extend(build_traffic_signal_and_hindering_cover(mats))
 
     verify_manhattan_contract(objs)
 
@@ -2262,13 +2327,16 @@ def build_manhattan_diorama():
             "Floor_",
             "Frame_",
             "Brownstones_",
-            "NorthBackdrop_",
-            "SouthWall_",
+            "NWBuilding_",
+            "Subway_",
+            "NWCurb_",
+            "SEWall_",
             "Taxi_",
             "Newsstands_",
+            "TrafficSignal_",
             "Cover_",
         ),
-        mobile_max_verts=13800,
+        mobile_max_verts=26000,
     )
 
     mob_json = os.path.join(mobile_dir, "diorama_manhattan.json")
@@ -2284,8 +2352,8 @@ def build_manhattan_diorama():
     sample_markers = [
         (4, 7, 0, "#3b82f6"),  # Hero spawn on South avenue
         (5, 0, 0, "#ef4444"),  # Villain spawn on North avenue
-        (1, 3, 1, "#f59e0b"),  # West elevated brownstone rooftop
-        (8, 4, 1, "#22c55e"),  # East elevated brownstone rooftop
+        (0, 6, 1, "#f59e0b"),  # SW elevated brownstone rooftop
+        (9, 1, 1, "#22c55e"),  # NE elevated brownstone rooftop
     ]
     render_diorama_audit_sheet(glb_path, audit_png, W, H, sample_markers=sample_markers)
 

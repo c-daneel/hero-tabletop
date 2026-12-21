@@ -1,51 +1,54 @@
 """
 HERO-TABLETOP — Full-3D Sculpted Tabletop Diorama Board:
-GRAND SANCTUM NEXUS (14x10) — Photoreal PBR + Baked AO Concept-Matched Edition
+GRAND SANCTUM NEXUS (14x10) — Concept-Art-Faithful PBR + Baked AO Master Edition
 
 Museum-grade Doctor Strange Sanctum Sanctorum multiverse diorama sculpted strictly
 to the diorama_core.py 14x10 tactical square grid contract (TILE_SIZE=1.0, ELEV_H=0.45)
-and closely matching the approved concept art:
+and piece-for-piece matched to the approved concept art:
   1. Ornate Carved Mahogany & Veined Black-Marble Collector Plinth Frame:
      - `shared_walnut_plinth` & `shared_mahogany_wood` base moldings + `shared_black_marble`
        veined obsidian-gold top coping + raised sculpted antique-brass scrollwork filigree
        frieze panels, central Seal medallion, and 4 embossed brass corner bolsters
-       (South rim kept strictly low z <= 0.125m for unobstructed tabletop viewing!).
-     - Full recessed dark-mahogany arched library alcoves wrapping North, West, and East
-       perimeters (strictly outside the 14x10 playable board!) packed with dense multi-tiered
-       rows of hand-painted antique leather spellbooks AND glowing warm golden 5-branch
-       candlelit brass candelabras (#fbbf24, emission=1.55)!
+       (South rim strictly low z <= 0.135m for unobstructed tabletop sightlines!).
+     - Full recessed dark-mahogany arched library alcoves along North, North-West, North-East,
+       and low South-East foreground wall packed with colorful antique leather spellbooks AND
+       warm glowing 5-branch candlelit brass candelabras (#fbbf24, em=1.55)!
   2. North Showstopper Centerpiece — Monumental Seal of Vishanti Rose Window Bay:
      - Elevated dark-walnut & veined black-marble architectural sanctuary bay flanked by
-       twin fluted veined black-marble Corinthian columns, stepped curved mahogany threshold
-       apron, and twin glowing amethyst-violet gothic arched lancet stained-glass windows.
-     - Monumental circular antique-gold arch pediment framing the luminous radial jewel-glass
-       Seal of Vishanti Rose Window (warm golden-amber core transitioning to royal amethyst
-       and deep sapphire-violet outer panes, ACES-calibrated emission 1.25..1.48) overlain
-       cleanly (+22mm proud front & back, zero Z-fighting!) with sculpted dark antique-brass
-       Vishanti curved blades & gothic rose tracery!
-  3. Twin Elevated Grand Mahogany Balconies ((2,3..5) & (11,4..6)) with SWEEPING CURVED
-     MAHOGANY STAIRCASES & Towering Rear Gallery Bookshelves:
-     - Skinned in `shared_mahogany_wood` & `shared_walnut_plinth` with baked crevice AO!
-     - Towering carved mahogany rear gallery bookcases packed with colorful spellbooks along
-       both outer balcony edges (r >= 0.425m clear of all walkable tile centers!).
-     - Signature graceful 72-degree sweeping curved mahogany staircases descending smoothly
-       onto (2,6) and (11,7) with fanned wedge treads, curved brass nosings, helical stringers,
-       sweeping curved handrails, turned wooden balusters, and brass-finial newel posts!
-  4. Central Twin Stepped Veined-Marble Arcane Daises ((6,4) & (7,5)):
-     - Skinned in `shared_limestone_artdeco` + baked AO with stepped classical marble plinth
-       casings, wide 4-step veined-marble staircases descending onto (6,3) & (7,6), and
-       antique-brass step inlays framing the glowing golden floor Seal of Vishanti!
-  5. Hero Blocking Landmarks (6 tiles, strictly <= 0.48m half-extent):
-     - 3 Blazing Golden Sling-Ring Multiverse Portals ((4,2), (9,7), (6,6)): thick molten-gold
-       & fiery orange-gold spinning spark rings (#fbbf24 em=1.70, #f97316 em=1.55) with 20
-       spiraling golden spark arcs mounted on ornate circular antique-brass pedestal cradles.
-     - 3 Floating Faceted Violet Astral Crystals ((4,7), (9,2), (7,3)): multi-faceted glowing
-       amethyst-violet crystal obelisks & orbiting shards (#a855f7 / #9333ea em=1.45..1.60)
-       with translucent violet aura & tilted gold halo rings hovering above veined black-marble
-       & crimson-velvet arcane plinths!
-  6. 12 Hindering Cover Tiles (z <= 0.34m, center r >= 0.285m clear):
-     - Carved mahogany bookcases, golden brass armillary orreries, glowing cyan & amethyst
-       crystal balls on crimson-velvet draped tables, banded relic chests, and grimoire lecterns!
+       twin fluted veined black-marble Corinthian columns, stepped semicircular mahogany
+       threshold dais, and twin glowing amethyst-lavender gothic arched lancet windows.
+     - Monumental circular antique-gold arch pediment framing the sunlit warm-gold to
+       royal-amethyst radial stained-glass Seal of Vishanti Rose Window (+24mm proud
+       sculpted dark antique-brass Vishanti curved blades, zero Z-fighting!).
+  3. Wall-Flush Twin Grand Carved Oak Library Balconies ((0..1, 3..5) & (12..13, 3..5)):
+     - Seated 100% FLUSH against the West (bx=-7.0) and East (bx=+7.0) perimeter walls with
+       ZERO floating gap!
+     - Cantilevered warm honey-oak gallery decks (elev_z(1)=0.442) with coffered underside,
+       turned oak colonnade columns & knee-brackets, carved oak balustrades with turned
+       balusters & brass-finial newel posts hugging outer/inner edges (all 12 walkable balcony
+       tiles r >= 0.44m clear!).
+     - Backed flush on East by the iconic towering 3-bay arched carved mahogany bookshelf
+       wall (packed with spellbooks, central mystic relic & recessed open-book reading lectern)
+       and on West by the tall carved paneled mahogany gallery backing wall!
+     - Signature 82-degree SWEEPING CURVED OAK STAIRCASES descending smoothly from the South
+       end of both balconies (y=5 -> y=6, landing onto (1,6) West and (12,6) East while keeping
+       both (1,6) and (12,6) 100% walkable!) with fanned wedge treads, brass nosings, helical
+       stringers, sweeping curved handrails, and turned oak balusters!
+  4. Twin Wide Classical Stepped Veined White-Marble Daises ((6,2),(7,2) & (6,7),(7,7)):
+     - Monumental wide veined ivory-white marble platforms (shared_limestone_artdeco + AO)
+       framing the 100% open & unobstructed central glowing golden mandala (5..8, 3..6)!
+     - 4 crisp stepped wrap-around veined-marble risers cascading on West, East, and faces
+       PLUS signature central protruding 4-step classical marble stair flights flanked by
+       sculpted diagonal marble cheek-walls!
+  5. 7 Hero Blocking Landmarks (strictly <= 0.480m half-extent):
+     - 3 Blazing Golden Sling-Ring Fire Portals: (3,2), (9,1), (10,6)
+     - 4 Glowing Faceted Violet Astral Crystal Spire Pedestals: (4,3), (4,7), (9,3), (9,6)
+  6. 12 Rim-Clustered Hindering Cover Tiles (z <= 0.340m, center r >= 0.285m clear):
+     - 2 Glowing Orbs on Crimson-Velvet Tables: (4,5) cyan-blue, (8,2) soft blue-violet
+     - 4 Freestanding Dark-Mahogany Mini-Bookcases: (3,4), (3,6), (10,3), (10,5)
+     - 3 Ornate Brass Armillary Spheres: (2,2), (5,8), (11,7)
+     - 2 Banded Mahogany-and-Gold Relic Chests: (4,1), (10,7)
+     - 1 Open Grimoire Reading Lectern: (8,1)
 """
 
 import math
@@ -88,30 +91,34 @@ from diorama_core import (
 from optimize_glbs import optimize_one
 
 # ---------------------------------------------------------------------------
-# Exact 14x10 Tactical Grid Contract (from src/game/map.ts)
+# Exact 14x10 Tactical Grid Contract (synced with src/game/map.ts & textures)
 # ---------------------------------------------------------------------------
 W = 14
 H = 10
 
 TEX_DIR = os.path.join(SCRIPT_DIR, "diorama_tex")
 
-WEST_BALCONY_TILES = [(2, 3), (2, 4), (2, 5)]
-EAST_BALCONY_TILES = [(11, 4), (11, 5), (11, 6)]
-DAIS_TILES = [(6, 4), (7, 5)]
+WEST_BALCONY_TILES = [(0, 3), (0, 4), (0, 5), (1, 3), (1, 4), (1, 5)]
+EAST_BALCONY_TILES = [(12, 3), (12, 4), (12, 5), (13, 3), (13, 4), (13, 5)]
+NORTH_DAIS_TILES = [(6, 2), (7, 2)]
+SOUTH_DAIS_TILES = [(6, 7), (7, 7)]
+DAIS_TILES = NORTH_DAIS_TILES + SOUTH_DAIS_TILES
 ELEV_TILES = set(WEST_BALCONY_TILES + EAST_BALCONY_TILES + DAIS_TILES)
 
-PORTAL_TILES = [(4, 2), (9, 7), (6, 6)]
-CRYSTAL_TILES = [(4, 7), (9, 2), (7, 3)]
+PORTAL_TILES = [(3, 2), (9, 1), (10, 6)]
+CRYSTAL_TILES = [(4, 3), (4, 7), (9, 3), (9, 6)]
 BLOCKING_TILES = set(PORTAL_TILES + CRYSTAL_TILES)
 
 HINDERING_TILES = [
-    (1, 5), (12, 4), (5, 4), (8, 5),
-    (3, 6), (10, 3), (6, 2), (7, 7),
-    (5, 7), (8, 2), (1, 2), (12, 7),
+    (4, 5), (8, 2),                    # 2 Glowing Crystal Orbs on Crimson-Velvet Tables
+    (3, 4), (3, 6), (10, 3), (10, 5),  # 4 Freestanding Dark-Mahogany Mini-Bookcases
+    (2, 2), (5, 8), (11, 7),           # 3 Ornate Brass Armillary Spheres
+    (4, 1), (10, 7),                   # 2 Banded Mahogany-and-Gold Relic Chests
+    (8, 1),                            # 1 Open Grimoire Reading Lectern
 ]
 
-assert len(ELEV_TILES) == 8
-assert len(BLOCKING_TILES) == 6
+assert len(ELEV_TILES) == 16
+assert len(BLOCKING_TILES) == 7
 assert len(set(HINDERING_TILES)) == 12
 assert not (ELEV_TILES & BLOCKING_TILES)
 assert not (ELEV_TILES & set(HINDERING_TILES))
@@ -160,6 +167,24 @@ def bm_append_prism(bm, pts_2d, z_bot, z_top, rot_mat3=None, offset=(0.0, 0.0, 0
         )
     rm = rot_mat3.to_4x4() if rot_mat3 is not None else Matrix.Identity(4)
     bmesh.ops.transform(tmp, matrix=Matrix.Translation(Vector(offset)) @ rm, verts=tmp.verts)
+    bmesh.ops.recalc_face_normals(tmp, faces=tmp.faces)
+    vmap = [bm.verts.new(v.co) for v in tmp.verts]
+    for f in tmp.faces:
+        bm.faces.new([vmap[v.index] for v in f.verts])
+    tmp.free()
+
+
+def bm_append_extrude_x(bm, yz_pts, x0, x1):
+    """Extrude a closed 2D (y, z) polygon linearly along X from x0..x1 (for sloped marble cheek walls!)."""
+    tmp = bmesh.new()
+    n = len(yz_pts)
+    v0 = [tmp.verts.new(Vector((x0, py, pz))) for py, pz in yz_pts]
+    v1 = [tmp.verts.new(Vector((x1, py, pz))) for py, pz in yz_pts]
+    tmp.faces.new(list(reversed(v0)))
+    tmp.faces.new(v1)
+    for i in range(n):
+        ni = (i + 1) % n
+        tmp.faces.new((v0[i], v0[ni], v1[ni], v1[i]))
     bmesh.ops.recalc_face_normals(tmp, faces=tmp.faces)
     vmap = [bm.verts.new(v.co) for v in tmp.verts]
     for f in tmp.faces:
@@ -459,7 +484,7 @@ def bm_to_obj_vcol(
 def build_materials():
     mats = {}
 
-    # 1. Packed PBR Board Floor Surface (mahogany parquet, veined cream/black marble, golden Vishanti Seal)
+    # 1. Packed PBR Board Floor Surface (mahogany parquet, veined cream/black marble, golden mandala)
     mats["board"] = make_textured_pbr_mat(
         "Nexus_BoardPBR",
         albedo_path=os.path.join(TEX_DIR, "nexus_board_albedo.jpg"),
@@ -467,9 +492,9 @@ def build_materials():
         rough_path=os.path.join(TEX_DIR, "nexus_board_rough.jpg"),
         emissive_path=os.path.join(TEX_DIR, "nexus_board_emissive.jpg"),
         metallic=0.04,
-        roughness=0.48,
+        roughness=0.46,
         normal_strength=0.95,
-        emission_strength=1.18,
+        emission_strength=1.24,
         mobile_mat_type=5,
         mobile_hex="#6e472c",
     )
@@ -479,10 +504,10 @@ def build_materials():
         "Nexus_Mahogany",
         "shared_mahogany_wood",
         metallic=0.02,
-        roughness=0.46,
-        normal_strength=0.95,
+        roughness=0.44,
+        normal_strength=0.92,
         mobile_mat_type=7,
-        mobile_hex="#472816",
+        mobile_hex="#5c361c",
         use_vcol_ao=True,
     )
     mats["walnut_plinth"] = load_shared_pbr_mat(
@@ -492,7 +517,7 @@ def build_materials():
         roughness=0.44,
         normal_strength=0.92,
         mobile_mat_type=7,
-        mobile_hex="#382012",
+        mobile_hex="#3d2314",
         use_vcol_ao=True,
     )
     mats["marble_black"] = load_shared_pbr_mat(
@@ -509,86 +534,86 @@ def build_materials():
         "Nexus_MarbleDais",
         "shared_limestone_artdeco",
         metallic=0.02,
-        roughness=0.38,
-        normal_strength=0.85,
+        roughness=0.34,
+        normal_strength=0.82,
         mobile_mat_type=7,
-        mobile_hex="#dcd2c0",
+        mobile_hex="#e6dfd1",
         use_vcol_ao=True,
     )
 
     # Dark sealed mortar sub-slab
     mats["mortar"] = make_diorama_mat("Nexus_Mortar", "#21130b", roughness=0.88, mobile_mat_type=0)
 
-    # 3. Hand-Painted Miniature VCol + AO Materials (zero flat plastic!)
-    mats["gold_vcol"] = make_vcol_mat("Nexus_AntiqueGold", roughness=0.29, metallic=0.82, mobile_mat_type=1)
-    mats["gold_bright_vcol"] = make_vcol_mat("Nexus_BrightGold", roughness=0.24, metallic=0.86, mobile_mat_type=1)
-    mats["bronze_vcol"] = make_vcol_mat("Nexus_AgedBronze", roughness=0.38, metallic=0.72, mobile_mat_type=1)
+    # 3. Hand-Painted Miniature VCol + AO Materials
+    mats["gold_vcol"] = make_vcol_mat("Nexus_AntiqueGold", roughness=0.28, metallic=0.82, mobile_mat_type=1)
+    mats["gold_bright_vcol"] = make_vcol_mat("Nexus_BrightGold", roughness=0.23, metallic=0.86, mobile_mat_type=1)
+    mats["bronze_vcol"] = make_vcol_mat("Nexus_AgedBronze", roughness=0.36, metallic=0.72, mobile_mat_type=1)
     mats["velvet_vcol"] = make_vcol_mat("Nexus_CrimsonVelvet", roughness=0.82, metallic=0.0, mobile_mat_type=0)
     mats["parchment_vcol"] = make_vcol_mat("Nexus_Parchment", roughness=0.76, metallic=0.0, mobile_mat_type=0)
     mats["books_vcol"] = make_vcol_mat("Nexus_BooksLeather", roughness=0.68, metallic=0.04, mobile_mat_type=0)
 
-    # 4. ACES-Filmic Calibrated Pure-Hue Jewel Stained Glass (strictly emission 1.22..1.48!)
+    # 4. ACES-Filmic Calibrated Jewel Stained Glass (strictly emission 1.22..1.48!)
     mats["glass_gold_core"] = make_diorama_mat(
-        "Nexus_GlassGoldCore", "#fbbf24", roughness=0.20,
-        emission_hex="#f59e0b", emission_strength=1.46, mobile_mat_type=3,
+        "Nexus_GlassGoldCore", "#fde68a", roughness=0.18,
+        emission_hex="#fbbf24", emission_strength=1.46, mobile_mat_type=3,
     )
     mats["glass_amber_mid"] = make_diorama_mat(
         "Nexus_GlassAmberMid", "#f59e0b", roughness=0.20,
-        emission_hex="#ea580c", emission_strength=1.34, mobile_mat_type=3,
+        emission_hex="#f59e0b", emission_strength=1.34, mobile_mat_type=3,
     )
     mats["glass_amethyst"] = make_diorama_mat(
-        "Nexus_GlassAmethyst", "#8b5cf6", roughness=0.20,
-        emission_hex="#7c3aed", emission_strength=1.34, mobile_mat_type=3,
+        "Nexus_GlassAmethyst", "#a78bfa", roughness=0.20,
+        emission_hex="#8b5cf6", emission_strength=1.36, mobile_mat_type=3,
     )
     mats["glass_sapphire"] = make_diorama_mat(
-        "Nexus_GlassSapphire", "#4338ca", roughness=0.20,
-        emission_hex="#3730a3", emission_strength=1.22, mobile_mat_type=3,
+        "Nexus_GlassSapphire", "#6366f1", roughness=0.20,
+        emission_hex="#4f46e5", emission_strength=1.24, mobile_mat_type=3,
     )
     mats["glass_lancet_rose"] = make_diorama_mat(
-        "Nexus_GlassLancetRose", "#c084fc", roughness=0.20,
+        "Nexus_GlassLancetRose", "#c4b5fd", roughness=0.20,
         emission_hex="#a855f7", emission_strength=1.36, mobile_mat_type=3,
     )
 
-    # 5. ACES-Filmic Calibrated Arcane Emissives (strictly 1.15..1.72, 100% pure saturated hue!)
+    # 5. ACES-Filmic Calibrated Arcane Emissives (strictly 1.20..1.65, pure saturated hues!)
     mats["portal_core"] = make_diorama_mat(
         "Nexus_PortalCore", "#fbbf24", roughness=0.18,
-        emission_hex="#fbbf24", emission_strength=1.70, mobile_mat_type=3,
+        emission_hex="#fbbf24", emission_strength=1.65, mobile_mat_type=3,
     )
     mats["portal_spark"] = make_diorama_mat(
         "Nexus_PortalSpark", "#f97316", roughness=0.20,
-        emission_hex="#f97316", emission_strength=1.56, mobile_mat_type=3,
+        emission_hex="#f97316", emission_strength=1.50, mobile_mat_type=3,
     )
     mats["crystal_violet"] = make_diorama_mat(
-        "Nexus_CrystalViolet", "#7c3aed", roughness=0.18,
-        emission_hex="#9333ea", emission_strength=1.42, mobile_mat_type=3,
+        "Nexus_CrystalViolet", "#8b5cf6", roughness=0.16,
+        emission_hex="#a855f7", emission_strength=1.52, mobile_mat_type=3,
     )
     mats["crystal_core"] = make_diorama_mat(
-        "Nexus_CrystalCore", "#c084fc", roughness=0.16,
-        emission_hex="#a855f7", emission_strength=1.58, mobile_mat_type=3,
+        "Nexus_CrystalCore", "#d8b4fe", roughness=0.14,
+        emission_hex="#c084fc", emission_strength=1.58, mobile_mat_type=3,
     )
     mats["orb_cyan"] = make_diorama_mat(
-        "Nexus_OrbCyan", "#06b6d4", roughness=0.16,
-        emission_hex="#22d3ee", emission_strength=1.48, mobile_mat_type=3,
+        "Nexus_OrbCyan", "#22d3ee", roughness=0.15,
+        emission_hex="#06b6d4", emission_strength=1.52, mobile_mat_type=3,
     )
     mats["orb_violet"] = make_diorama_mat(
-        "Nexus_OrbViolet", "#9333ea", roughness=0.16,
-        emission_hex="#a855f7", emission_strength=1.42, mobile_mat_type=3,
+        "Nexus_OrbViolet", "#818cf8", roughness=0.15,
+        emission_hex="#8b5cf6", emission_strength=1.46, mobile_mat_type=3,
     )
     mats["candle_flame"] = make_diorama_mat(
         "Nexus_CandleFlame", "#fbbf24", roughness=0.18,
-        emission_hex="#fbbf24", emission_strength=1.62, mobile_mat_type=3,
+        emission_hex="#fbbf24", emission_strength=1.55, mobile_mat_type=3,
     )
 
     # 6. Sheer Translucent Shimmering Auras (mobile_mat_type=4, double-sided!)
     mats["portal_swirl"] = make_diorama_mat(
         "Nexus_PortalSwirl", "#f97316", roughness=0.16,
-        emission_hex="#f59e0b", emission_strength=1.28, alpha=0.22, mobile_mat_type=4,
+        emission_hex="#f59e0b", emission_strength=1.26, alpha=0.22, mobile_mat_type=4,
     )
     mats["portal_swirl"].use_backface_culling = False
 
     mats["crystal_aura"] = make_diorama_mat(
-        "Nexus_CrystalAura", "#9333ea", roughness=0.16,
-        emission_hex="#7c3aed", emission_strength=1.20, alpha=0.22, mobile_mat_type=4,
+        "Nexus_CrystalAura", "#a855f7", roughness=0.16,
+        emission_hex="#9333ea", emission_strength=1.24, alpha=0.22, mobile_mat_type=4,
     )
     mats["crystal_aura"].use_backface_culling = False
 
@@ -596,50 +621,59 @@ def build_materials():
 
 
 # ---------------------------------------------------------------------------
-# 1. Carved 14x10 Sanctum Board Surface (Mahogany Parquet, Checker Marble, Vishanti Seal)
+# 1. Carved 14x10 Sanctum Board Surface (Synced to nexus_board_albedo.jpg!)
 # ---------------------------------------------------------------------------
 
 def build_nexus_board(mats):
     rng = random.Random(409)
     tile_specs = {}
+    balc_set = set(WEST_BALCONY_TILES + EAST_BALCONY_TILES)
+    dais_set = set(DAIS_TILES)
 
     for gy in range(H):
         for gx in range(W):
-            is_balc = (gx, gy) in set(WEST_BALCONY_TILES + EAST_BALCONY_TILES)
-            is_dais = (gx, gy) in set(DAIS_TILES)
-            is_border = (gx < 3) or (gx >= W - 3) or (gy < 2) or (gy >= H - 2)
+            is_balc = (gx, gy) in balc_set
+            is_dais = (gx, gy) in dais_set
+            is_wood_outer = (gx <= 1) or (gx >= W - 2) or (gy == 0) or (gy == H - 1)
+            is_wood_center = (5 <= gx <= 8) and (3 <= gy <= 6)
 
             if is_dais:
-                top_srgb = hex_vary("#eae2d4", delta=rng.uniform(-0.010, 0.010))
-                side_srgb = hex_vary("#cfc4b2", delta=rng.uniform(-0.01, 0.01))
+                top_srgb = hex_vary("#ede6d8", delta=rng.uniform(-0.008, 0.008))
+                side_srgb = hex_vary("#d4cab8", delta=rng.uniform(-0.008, 0.008))
                 zt = elev_z(1)
                 zb = -0.025
+                bxy, bz, sh = 0.014, 0.010, 0.004
             elif is_balc:
-                top_srgb = hex_vary("#6b3c20", delta=rng.uniform(-0.014, 0.014), warm_shift=0.01)
-                side_srgb = hex_vary("#482614", delta=0.0)
+                # Thin cantilevered 8.8cm oak gallery deck so real open colonnade shows underneath!
+                top_srgb = hex_vary("#7d4c2a", delta=rng.uniform(-0.012, 0.012), warm_shift=0.012)
+                side_srgb = hex_vary("#543018", delta=0.0)
                 zt = elev_z(1)
-                zb = -0.025
-            elif is_border:
-                checker = ((gx + gy) % 2 == 0)
-                base_hex = "#dcd2be" if checker else "#1f232c"
-                top_srgb = hex_vary(base_hex, delta=rng.uniform(-0.014, 0.014))
+                zb = elev_z(1) - 0.088
+                bxy, bz, sh = 0.014, 0.010, 0.004
+            elif is_wood_outer or is_wood_center:
+                top_srgb = hex_vary("#6b4023", delta=rng.uniform(-0.012, 0.012), warm_shift=0.010)
+                side_srgb = hex_vary("#452714", delta=0.0)
+                zt = elev_z(0)
+                zb = -0.06
+                bxy, bz, sh = 0.020, 0.012, 0.005
+            else:
+                # Veined cream & black-gold marble checkerboard matching nexus_board_albedo.jpg!
+                is_cream = ((gx + gy) % 2 == 1)
+                base_hex = "#e0d7c5" if is_cream else "#1e222b"
+                top_srgb = hex_vary(base_hex, delta=rng.uniform(-0.012, 0.012))
                 side_srgb = hex_vary("#47301e", delta=0.0)
                 zt = elev_z(0)
                 zb = -0.06
-            else:
-                top_srgb = hex_vary("#5d351d", delta=rng.uniform(-0.014, 0.014), warm_shift=0.008)
-                side_srgb = hex_vary("#3d2112", delta=0.0)
-                zt = elev_z(0)
-                zb = -0.06
+                bxy, bz, sh = 0.020, 0.012, 0.005
 
             tile_specs[(gx, gy)] = {
                 "z_top": zt,
                 "z_bot": zb,
                 "top_srgb": top_srgb,
                 "side_srgb": side_srgb,
-                "bevel_xy": 0.022,
-                "bevel_z": 0.014,
-                "shrink": 0.006,
+                "bevel_xy": bxy,
+                "bevel_z": bz,
+                "shrink": sh,
             }
 
     objs = []
@@ -654,6 +688,15 @@ def build_nexus_board(mats):
     )
     objs.append(floor_obj)
 
+    # Continuous mahogany parquet sub-floor directly beneath BOTH cantilevered balconies (z = elev_z(0))
+    bm_sub = bmesh.new()
+    for sx in (-1.0, 1.0):
+        bm_append_box(bm_sub, (sx * 6.00, 0.50, elev_z(0) - 0.014), (2.02, 3.02, 0.028))
+    objs.append(bm_to_obj_pbr(
+        bm_sub, "Floor_UnderBalconyParquet", mats["mahogany"],
+        scale=1.35, ground_z=elev_z(0), ao_range=0.14, ao_dark=0.22, tint_srgb=(0.86, 0.76, 0.68),
+    ))
+
     # Sealed dark mahogany sub-slab underneath seam grooves (top at -0.024: 16mm below floor!)
     bm_m = bmesh.new()
     bm_append_box(bm_m, (0.0, 0.0, -0.054), (W + 0.08, H + 0.08, 0.06))
@@ -666,7 +709,7 @@ def build_nexus_board(mats):
 # ---------------------------------------------------------------------------
 
 def _append_scrollwork_frieze_x(bm_gold, bm_brz, x0, x1, y_face, z_c, normal_y=-1.0):
-    """Sculpt an ornate raised antique-brass baroque scrollwork filigree panel along X (lean Uint16-safe!)."""
+    """Sculpt an ornate raised antique-brass baroque scrollwork filigree panel along X."""
     xc = (x0 + x1) * 0.5
     sw = abs(x1 - x0)
     ny = normal_y
@@ -691,7 +734,7 @@ def _append_scrollwork_frieze_x(bm_gold, bm_brz, x0, x1, y_face, z_c, normal_y=-
 
 
 def _append_scrollwork_frieze_y(bm_gold, bm_brz, y0, y1, x_face, z_c, normal_x=1.0):
-    """Sculpt an ornate raised antique-brass baroque scrollwork filigree panel along Y (lean Uint16-safe!)."""
+    """Sculpt an ornate raised antique-brass baroque scrollwork filigree panel along Y."""
     yc = (y0 + y1) * 0.5
     sw = abs(y1 - y0)
     nx = normal_x
@@ -719,10 +762,10 @@ def build_sanctum_plinth_and_frame(mats):
     """
     Signature Sanctum Sanctorum ornate gilded-brass, mahogany & veined black-marble collector frame:
       - Stepped dark walnut/mahogany base molding resting cleanly at z = -0.380.
-      - Rich veined black-and-gold marble top coping (`shared_black_marble` + AO!) framing the
-        low South rim (z <= 0.122m!) and all 4 corner bolsters!
+      - Rich veined black-and-gold marble top coping framing the low South rim (z <= 0.125m!)
+        and all 4 embossed antique-brass corner pedestal bolsters!
       - Raised baroque antique-brass scrollwork filigree bands on ALL 4 outer sides +
-        embossed circular Vishanti center medallion + 4 brass corner medallions!
+        embossed circular Vishanti center medallion on the front South frieze!
     """
     objs = []
     hw = W * 0.5  # 7.0
@@ -755,13 +798,13 @@ def build_sanctum_plinth_and_frame(mats):
             (-(ox + pad),  (oy_n + pad)),
         ]
 
-    # Stepped collector plinth tiers (`z = -0.380 .. -0.048`, 24mm safely below Floor_MortarBack!)
+    # Stepped collector plinth tiers (`z = -0.380 .. -0.048`, safely below Floor_MortarBack!)
     bm_append_prism(bm_walnut, _plinth_poly(0.17), SLAB_BOT_Z, -0.304, bevel=0.014)
     bm_append_prism(bm_gold, _plinth_poly(0.122), -0.310, -0.268, bevel=0.008)
     bm_append_prism(bm_walnut, _plinth_poly(0.064), -0.276, -0.048, bevel=0.012)
     bm_append_prism(bm_gold, _plinth_poly(0.092), -0.104, -0.068, bevel=0.006)
 
-    # Low beveled South front veined black-marble capped border rail (max z = 0.078m <= 0.125m!)
+    # Low beveled South front veined black-marble capped border rail (max z = 0.088m <= 0.140m!)
     south_yc = -(hh + rim_s * 0.50)
     bm_append_box(bm_mah, (0.0, south_yc, 0.004), (2.0 * ox - 0.14, rim_s - 0.04, 0.108))
     bm_append_box(bm_mblk, (0.0, south_yc, 0.066), (2.0 * ox - 0.54, rim_s - 0.10, 0.024))
@@ -769,14 +812,14 @@ def build_sanctum_plinth_and_frame(mats):
     bm_append_box(bm_gold, (0.0, -(oy_s - 0.036), 0.066), (2.0 * ox - 0.42, 0.048, 0.048))
 
     # Inner antique-brass border curb framing West, East, and North edges of playable board
-    bm_append_box(bm_gold, (-(hw + 0.046), 0.0, 0.020), (0.046, H + 0.10, 0.068))
-    bm_append_box(bm_gold, ( (hw + 0.046), 0.0, 0.020), (0.046, H + 0.10, 0.068))
-    bm_append_box(bm_gold, (0.0,  (hh + 0.046), 0.020), (W + 0.10, 0.046, 0.068))
+    bm_append_box(bm_gold, (-(hw + 0.038), 0.0, 0.016), (0.040, H + 0.10, 0.058))
+    bm_append_box(bm_gold, ( (hw + 0.038), 0.0, 0.016), (0.040, H + 0.10, 0.058))
+    bm_append_box(bm_gold, (0.0,  (hh + 0.038), 0.016), (W + 0.10, 0.040, 0.058))
 
     # 4 Square Ornate Corner Pedestal Bolsters capped with prominent embossed antique-brass medallions!
     corner_specs = [
-        (-(ox - 0.28), -(oy_s - 0.28), 0.080, True),
-        ( (ox - 0.28), -(oy_s - 0.28), 0.080, True),
+        (-(ox - 0.28), -(oy_s - 0.28), 0.082, True),
+        ( (ox - 0.28), -(oy_s - 0.28), 0.082, True),
         (-(ox - 0.35),  (oy_n - 0.35), 1.560, False),
         ( (ox - 0.35),  (oy_n - 0.35), 1.560, False),
     ]
@@ -785,7 +828,6 @@ def build_sanctum_plinth_and_frame(mats):
         bm_append_box(bm_walnut, (cx, cy, (z_cap - 0.31) * 0.5), (bw, bw, z_cap + 0.31))
         bm_append_box(bm_gold, (cx, cy, z_cap - 0.028), (bw + 0.060, bw + 0.060, 0.036))
         bm_append_box(bm_mblk, (cx, cy, z_cap + 0.002), (bw - 0.02, bw - 0.02, 0.024))
-        # Prominent gilded-brass square corner plaque & embossed medallion (South max Z = 0.122 <= 0.140!)
         bm_append_box(bm_gold, (cx, cy, z_cap + 0.018), (bw - 0.10, bw - 0.10, 0.016))
         bm_append_cyl(bm_brz, (cx, cy, z_cap + 0.028), 0.19, 0.17, 0.014, segs=10)
         bm_append_ring(bm_gold, (cx, cy, z_cap + 0.034), 0.135, 0.013, None, major_segs=10, minor_segs=4)
@@ -803,18 +845,14 @@ def build_sanctum_plinth_and_frame(mats):
     bm_append_cyl(bm_gold, (0.0, y_sf - 0.046, z_fil), 0.036, 0.026, 0.014, rot_deg(pitch=90.0), segs=8)
 
     for side_s in (-1.0, 1.0):
-        # South scrollwork bays (2 per side)
         for x0, x1 in [(0.82, 3.68), (4.06, 7.06)]:
             _append_scrollwork_frieze_x(bm_gold, bm_brz, side_s * x0, side_s * x1, y_sf, z_fil, normal_y=-1.0)
         bm_append_box(bm_gold, (side_s * 3.87, y_sf - 0.012, z_fil), (0.14, 0.048, 0.194))
-        # North rear scrollwork bays
         y_nf = oy_n + 0.066
         _append_scrollwork_frieze_x(bm_gold, bm_brz, side_s * 2.95, side_s * 7.05, y_nf, z_fil, normal_y=1.0)
 
-    # North center bay rear scrollwork
     _append_scrollwork_frieze_x(bm_gold, bm_brz, -2.42, 2.42, win_yn + 0.066, z_fil, normal_y=1.0)
 
-    # West & East scrollwork bays (2 per side)
     for sx in (-1.0, 1.0):
         x_f = sx * (ox + 0.066)
         for y0, y1 in [(-4.85, -0.35), (0.35, 4.98)]:
@@ -831,7 +869,7 @@ def build_sanctum_plinth_and_frame(mats):
     ))
     objs.append(bm_to_obj_pbr(
         bm_mblk, "Frame_BlackMarbleCoping", mats["marble_black"],
-        scale=1.35, ground_z=0.0, ao_range=0.18, ao_dark=0.22, top_lift=0.10, tint_srgb=(1.06, 1.04, 1.02),
+        scale=1.35, ground_z=0.0, ao_range=0.18, ao_dark=0.22, top_lift=0.10, tint_srgb=(1.08, 1.06, 1.04),
     ))
     objs.append(bm_to_obj_vcol(
         bm_gold, "Frame_AntiqueBrassFiligree", mats["gold_vcol"],
@@ -845,15 +883,14 @@ def build_sanctum_plinth_and_frame(mats):
 
 
 # ---------------------------------------------------------------------------
-# 3. North Showstopper Seal of Vishanti Rose Window Bay & Full Library Alcoves
+# 3. North Showstopper Seal of Vishanti Rose Window Bay & Full Library Walls
 # ---------------------------------------------------------------------------
 
 def _append_vishanti_stained_glass_mosaic(glass_bms, cx, yc, cz, radius, thick):
     """
     Build the iconic radial jewel-glass Seal of Vishanti Rose Window disc:
-      - Generous luminous warm golden-amber sunlit core & upper-left aura transitioning
-        smoothly through warm honey-amber into royal amethyst-violet and deep cathedral
-        sapphire-violet outer crescents matching the approved concept art!
+      - Sunlit warm ivory-gold heart & upper-left glow transitioning gracefully through
+        honey-amber into luminous pale lavender-amethyst and deep sapphire-violet lower-right!
     """
     r_rings = 5
     a_segs = 20
@@ -862,15 +899,14 @@ def _append_vishanti_stained_glass_mosaic(glass_bms, cx, yc, cz, radius, thick):
 
     def pick_bm(ux, uz, ri, ai):
         r = math.hypot(ux, uz)
-        # Broad warm golden-amber heart with sunlit upper-left bias transitioning to royal amethyst & sapphire rim!
-        sun_bias = -0.24 * ux + 0.24 * uz
+        sun_bias = -0.32 * ux + 0.28 * uz
         rad_eff = r - sun_bias
-        rad_eff += 0.040 if ((ri + ai) % 2 == 0) else -0.035
-        if rad_eff < 0.44:
+        rad_eff += 0.036 if ((ri + ai) % 2 == 0) else -0.032
+        if rad_eff < 0.42:
             return glass_bms["gold_core"]
-        if rad_eff < 0.65:
+        if rad_eff < 0.60:
             return glass_bms["amber_mid"]
-        if rad_eff < 0.85:
+        if rad_eff < 0.84:
             return glass_bms["amethyst"]
         return glass_bms["sapphire"]
 
@@ -902,11 +938,11 @@ def _append_vishanti_stained_glass_mosaic(glass_bms, cx, yc, cz, radius, thick):
 
 
 def _append_lancet_stained_glass_mosaic(glass_bms, cx, yc, z_bot, z_spring, half_w, arch_h, thick):
-    """Glowing violet gothic arched lancet stained glass (deep sapphire -> amethyst -> luminous lavender-rose peak!)."""
+    """Glowing violet gothic arched lancet stained glass (sapphire -> amethyst -> luminous lavender peak!)."""
     y0 = yc - thick * 0.5
     y1 = yc + thick * 0.5
-    z1 = z_bot + (z_spring - z_bot) * 0.36
-    z2 = z_bot + (z_spring - z_bot) * 0.72
+    z1 = z_bot + (z_spring - z_bot) * 0.34
+    z2 = z_bot + (z_spring - z_bot) * 0.68
 
     for zb, zt, key in ((z_bot, z1, "sapphire"), (z1, z2, "amethyst"), (z2, z_spring, "lancet_rose")):
         pts = [(cx - half_w, zb), (cx + half_w, zb), (cx + half_w, zt), (cx - half_w, zt)]
@@ -926,7 +962,7 @@ def _populate_book_row(
     book_bms, rng, x0, x1, y_shelf, z_shelf, axis='X', depth=0.14,
     max_h=0.20, min_h=0.13, min_w=0.078, max_w=0.132,
 ):
-    """Pack a crisp, colorful row of chunky antique leather-bound spellbooks (lean Mobile-safe verts!)."""
+    """Pack a crisp, colorful row of chunky antique leather-bound spellbooks."""
     span = abs(x1 - x0)
     pos = 0.018
     while pos < span - 0.062:
@@ -952,7 +988,7 @@ def _populate_book_row(
 
 
 def _add_candelabra(bm_gold, bm_parch, bm_flame, cx, cy, z_base, scale=1.0, yaw_deg=0.0):
-    """Sculpt a crisp ornate 5-branch antique-brass candelabra with tall glowing golden flames (zero blob halo!)."""
+    """Sculpt a crisp ornate 5-branch antique-brass candelabra with tall glowing golden flames."""
     s = scale
     rm = rot_deg(yaw=yaw_deg)
     bm_append_cyl(bm_gold, (cx, cy, z_base + 0.022 * s), 0.120 * s, 0.072 * s, 0.044 * s, segs=7)
@@ -982,9 +1018,11 @@ def _add_candelabra(bm_gold, bm_parch, bm_flame, cx, cy, z_base, scale=1.0, yaw_
 def build_vishanti_window_and_library_walls(mats):
     """
     Build the monumental North Seal of the Vishanti Rose Window architectural bay
-    (`bx in [-2.68, +2.68], by >= +5.08`) + flanking violet gothic lancets +
-    full perimeter recessed arched dark-mahogany library alcoves packed with colorful
-    leather-bound spellbooks and candlelit brass candelabras along North, West, and East!
+    (`bx in [-2.68, +2.68], by >= +5.04`) + flanking violet gothic lancets +
+    perimeter recessed arched dark-mahogany library alcoves packed with colorful
+    leather-bound spellbooks and candlelit brass candelabras along North, NW, NE,
+    and low SE walls (leaving the balcony zones `by in [-1.0, +2.0]` cleanly handed off
+    to the flush balcony gallery walls, and keeping the SW outer rim strictly low!).
     """
     rng = random.Random(707)
     objs = []
@@ -1003,7 +1041,6 @@ def build_vishanti_window_and_library_walls(mats):
     glass_keys = ("gold_core", "amber_mid", "amethyst", "sapphire", "lancet_rose")
     glass_bms = {k: bmesh.new() for k in glass_keys}
 
-    # 5 antique leather book spine hues (crimson, forest-green, navy, ochre, burgundy)
     book_palette = [
         ("crimson",  "#8f1f26"),
         ("forest",   "#1d543a"),
@@ -1018,23 +1055,23 @@ def build_vishanti_window_and_library_walls(mats):
     # =========================================================================
     wy = 5.48
     wz = 1.40
-    win_r = 0.96  # ~1.92m luminous stained-glass disc, ~2.38m outer antique-gold arch pediment!
+    win_r = 0.96
 
-    # Graceful 2-step curved semicircular dark-walnut sanctuary apron (strictly by >= 5.08!)
+    # Graceful 2-step semicircular polished mahogany sanctuary threshold dais (strictly by >= 5.04!)
     apron_pts = []
     for i in range(15):
         a = math.pi * i / 14.0
-        apron_pts.append((-1.46 * math.cos(a), 5.44 - 0.34 * math.sin(a)))
-    apron_pts.extend([(1.46, 5.68), (-1.46, 5.68)])
+        apron_pts.append((-1.52 * math.cos(a), 5.44 - 0.39 * math.sin(a)))
+    apron_pts.extend([(1.52, 5.68), (-1.52, 5.68)])
     bm_append_prism(bm_walnut, apron_pts, -0.02, 0.088, bevel=0.008)
     apron_pts2 = []
     for i in range(15):
         a = math.pi * i / 14.0
-        apron_pts2.append((-1.22 * math.cos(a), 5.48 - 0.24 * math.sin(a)))
-    apron_pts2.extend([(1.22, 5.70), (-1.22, 5.70)])
-    bm_append_prism(bm_mah_w, apron_pts2, 0.080, 0.156, bevel=0.008)
-    apron_gold_pts = [Vector((-1.40 * math.cos(math.pi * i / 12.0), 5.44 - 0.32 * math.sin(math.pi * i / 12.0), 0.094)) for i in range(13)]
-    bm_append_tube_path(bm_gold, apron_gold_pts, 0.015, segs=4)
+        apron_pts2.append((-1.26 * math.cos(a), 5.48 - 0.28 * math.sin(a)))
+    apron_pts2.extend([(1.26, 5.70), (-1.26, 5.70)])
+    bm_append_prism(bm_mah_w, apron_pts2, 0.080, 0.162, bevel=0.008)
+    apron_gold_pts = [Vector((-1.46 * math.cos(math.pi * i / 12.0), 5.44 - 0.36 * math.sin(math.pi * i / 12.0), 0.094)) for i in range(13)]
+    bm_append_tube_path(bm_gold, apron_gold_pts, 0.014, segs=4)
 
     # Lower dado masonry plinth directly below the rose window (z = 0.0 .. 0.44)
     bm_append_box(bm_walnut, (0.0, 5.58, 0.22), (2.52, 0.48, 0.44))
@@ -1050,16 +1087,14 @@ def build_vishanti_window_and_library_walls(mats):
         bm_append_box(bm_walnut, (sx * 2.40, 5.60, 0.99), (0.44, 0.68, 1.98))
         bm_append_box(bm_walnut, (wx_wing, 5.60, 0.24), (0.72, 0.68, 0.48))
         bm_append_box(bm_walnut, (wx_wing, 5.60, 1.80), (0.72, 0.68, 0.36))
-        # Carved corner brass pilasters
         bm_append_box(bm_gold, (sx * 2.57, 5.27, 0.99), (0.088, 0.095, 1.92))
         bm_append_box(bm_gold, (sx * 2.57, 5.93, 0.99), (0.088, 0.088, 1.92))
         bm_append_box(bm_gold, (wx_wing, 5.60, 1.96), (1.54, 0.76, 0.058))
-        # Rich Veined Black-Marble Roof Coping Slab crowning each bay wing!
         bm_append_box(bm_mblk, (wx_wing, 5.60, 2.035), (1.46, 0.70, 0.090))
         bm_append_box(bm_gold, (wx_wing, 5.24, 2.070), (1.48, 0.038, 0.030))
         bm_append_box(bm_gold, (wx_wing, 5.96, 2.070), (1.48, 0.038, 0.030))
 
-        # Twin Fluted Veined Black-Marble Sanctuary Columns flanking the Rose Window (`bx = ±1.22, by = 5.22`)
+        # Twin Fluted Veined Black-Marble Sanctuary Columns flanking the Rose Window
         col_x = sx * 1.22
         col_y = 5.22
         bm_append_box(bm_gold, (col_x, col_y, 0.14), (0.32, 0.32, 0.14))
@@ -1068,43 +1103,40 @@ def build_vishanti_window_and_library_walls(mats):
         bm_append_cyl(bm_gold, (col_x, col_y, 1.88), 0.122, 0.166, 0.11, segs=12)
         bm_append_box(bm_gold, (col_x, col_y, 1.965), (0.33, 0.33, 0.072))
 
-        # Flanking Glowing Violet Gothic Arched Lancet Stained-Glass Window (`bx = ±1.88, by = 5.52`)
+        # Flanking Glowing Violet Gothic Arched Lancet Stained-Glass Window
         _append_lancet_stained_glass_mosaic(
             glass_bms, wx_wing, 5.52, z_bot=0.50, z_spring=1.26, half_w=0.28, arch_h=0.35, thick=0.016,
         )
         bm_append_arched_frame_xz(bm_mah_w, wx_wing, 5.48, 0.48, 1.26, 0.285, 0.36, 0.068, 0.18, segs=8)
         bm_append_arched_frame_xz(bm_gold, wx_wing, 5.52, 0.48, 1.26, 0.275, 0.345, 0.038, 0.14, segs=8)
-        # Proud gothic diamond-lattice dark antique-brass mullions on BOTH sides (+20mm proud!)
-        bm_append_rect_ribbon_xz(bm_brz, [(wx_wing, 0.49), (wx_wing, 1.60)], 5.52, 0.012, 0.028)
+        bm_append_rect_ribbon_xz(bm_brz, [(wx_wing, 0.49), (wx_wing, 1.60)], 5.52, 0.011, 0.028)
         for hz in (0.76, 1.04, 1.30):
             bm_append_rect_ribbon_xz(bm_brz, [(wx_wing - 0.27, hz), (wx_wing + 0.27, hz)], 5.52, 0.010, 0.028)
         for z0_d, z1_d in ((0.52, 1.02), (0.78, 1.28), (1.02, 1.46)):
-            bm_append_rect_ribbon_xz(bm_brz, [(wx_wing - 0.25, z0_d), (wx_wing + 0.25, z1_d)], 5.52, 0.009, 0.026)
-            bm_append_rect_ribbon_xz(bm_brz, [(wx_wing + 0.25, z0_d), (wx_wing - 0.25, z1_d)], 5.52, 0.009, 0.026)
+            bm_append_rect_ribbon_xz(bm_brz, [(wx_wing - 0.25, z0_d), (wx_wing + 0.25, z1_d)], 5.52, 0.008, 0.026)
+            bm_append_rect_ribbon_xz(bm_brz, [(wx_wing + 0.25, z0_d), (wx_wing - 0.25, z1_d)], 5.52, 0.008, 0.026)
 
-    # Grand Circular Ornate Antique-Gold Arch Pediment Surround crowning the Vishanti Rose Window!
+    # Grand Circular Ornate Antique-Gold Arch Pediment Surround crowning the Vishanti Rose Window
     rot_xz = rot_deg(pitch=90.0)
-    bm_append_ring(bm_walnut, (0.0, wy, wz), major_r=1.15, minor_r=0.095, rot_mat3=rot_xz, major_segs=28, minor_segs=6, aspect_z=2.4)
+    bm_append_ring(bm_walnut, (0.0, wy, wz), major_r=1.16, minor_r=0.096, rot_mat3=rot_xz, major_segs=28, minor_segs=6, aspect_z=2.4)
     bm_append_ring(bm_gold, (0.0, wy, wz), major_r=1.10, minor_r=0.112, rot_mat3=rot_xz, major_segs=28, minor_segs=7, aspect_z=2.2)
     bm_append_ring(bm_brz, (0.0, wy, wz), major_r=0.985, minor_r=0.048, rot_mat3=rot_xz, major_segs=28, minor_segs=5, aspect_z=2.6)
-    # Sculpted curved pediment crest & antique-gold relief medallions along the towering arch!
     for i in range(13):
         a = math.radians(10.0 + i * (160.0 / 12.0))
         bx_b = 1.18 * math.cos(a)
         bz_b = wz + 1.18 * math.sin(a)
-        rad_b = 0.044 if i == 6 else 0.032
+        rad_b = 0.042 if i == 6 else 0.030
         bm_append_sphere(bm_gold_b, (bx_b, wy - 0.145, bz_b), rad_b, u_segs=6, v_segs=4)
         bm_append_sphere(bm_gold_b, (bx_b, wy + 0.145, bz_b), rad_b, u_segs=6, v_segs=4)
 
     # Radial Luminous Jewel-Mosaic Stained-Glass Disc (`thick = 0.016`, centered at `by = wy = 5.48`)
     _append_vishanti_stained_glass_mosaic(glass_bms, 0.0, wy, wz, radius=win_r, thick=0.016)
 
-    # UNMISTAKABLE SEAL OF THE VISHANTI DARK ANTIQUE-BRASS TRACERY (+22mm proud front & back, zero Z-fighting!)
-    mull_hy = 0.032  # extends wy - 0.032 .. wy + 0.032 vs glass wy - 0.008 .. wy + 0.008 (+24mm proud!)
+    # UNMISTAKABLE SEAL OF THE VISHANTI DARK ANTIQUE-BRASS TRACERY (+24mm proud front & back!)
+    mull_hy = 0.032
     R = win_r - 0.008
 
-    # Outer rim, inner mystic ring & center circular eye ring
-    for rr, hw_m in ((R, 0.026), (0.60 * R, 0.019), (0.17 * R, 0.019)):
+    for rr, hw_m in ((R, 0.025), (0.64 * R, 0.018), (0.16 * R, 0.018)):
         pts_c = [(rr * math.cos(2.0 * math.pi * i / 32), wz + rr * math.sin(2.0 * math.pi * i / 32)) for i in range(33)]
         bm_append_rect_ribbon_xz(bm_brz, pts_c, wy, hw_m, mull_hy)
 
@@ -1124,12 +1156,10 @@ def build_vishanti_window_and_library_walls(mats):
                 if math.hypot(px, pz) <= R + 0.014:
                     pts_arc.append((px, wz + pz))
             if len(pts_arc) >= 2:
-                bm_append_rect_ribbon_xz(bm_brz, pts_arc, wy, 0.030, mull_hy + 0.006)
-                # Crisp bright antique-gold raised spine along both front & back of the 4 Vishanti blades!
-                bm_append_rect_ribbon_xz(bm_gold_b, pts_arc, wy - mull_hy - 0.008, 0.011, 0.007)
-                bm_append_rect_ribbon_xz(bm_gold_b, pts_arc, wy + mull_hy + 0.008, 0.011, 0.007)
+                bm_append_rect_ribbon_xz(bm_brz, pts_arc, wy, 0.028, mull_hy + 0.006)
+                bm_append_rect_ribbon_xz(bm_gold_b, pts_arc, wy - mull_hy - 0.008, 0.010, 0.007)
+                bm_append_rect_ribbon_xz(bm_gold_b, pts_arc, wy + mull_hy + 0.008, 0.010, 0.007)
 
-            # Secondary nested outer gothic crescent arch in each diagonal quadrant
             acx2 = sx * 0.94 * R
             acz2 = sz * 0.94 * R
             arc_r2 = 0.60 * R
@@ -1142,67 +1172,61 @@ def build_vishanti_window_and_library_walls(mats):
                 if math.hypot(px, pz) <= R + 0.012:
                     pts_arc2.append((px, wz + pz))
             if len(pts_arc2) >= 2:
-                bm_append_rect_ribbon_xz(bm_brz, pts_arc2, wy, 0.016, mull_hy)
+                bm_append_rect_ribbon_xz(bm_brz, pts_arc2, wy, 0.015, mull_hy)
 
-    # 4 Subtle Cardinal Tracery Spokes (N, E, S, W) anchoring the inner ring cleanly
     for k in range(4):
         ang = k * math.pi * 0.5
         pts_sp = [
-            (0.17 * R * math.cos(ang), wz + 0.17 * R * math.sin(ang)),
+            (0.16 * R * math.cos(ang), wz + 0.16 * R * math.sin(ang)),
             (R * math.cos(ang), wz + R * math.sin(ang)),
         ]
-        bm_append_rect_ribbon_xz(bm_brz, pts_sp, wy, 0.015, mull_hy - 0.002)
+        bm_append_rect_ribbon_xz(bm_brz, pts_sp, wy, 0.014, mull_hy - 0.002)
 
     # =========================================================================
-    # B. FULL PERIMETER RECESSED ARCHED MAHOGANY LIBRARY ALCOVES (N, W, E)
+    # B. PERIMETER RECESSED ARCHED MAHOGANY LIBRARY ALCOVES (N, NW, NE, LOW SE)
     # =========================================================================
     wall_h = 1.46
 
     def add_north_bookcase_alcove(xc, bay_w, has_candelabra=False):
         y_back = 5.68
-        y_front = 5.14
+        y_front = 5.10
         y_mid = (y_back + y_front) * 0.5
         bm_append_box(bm_mah_dk, (xc, y_back, wall_h * 0.5), (bay_w + 0.04, 0.14, wall_h))
-        # Exterior carved mahogany & brass wainscoting panel on rear North wall
         bm_append_box(bm_mah, (xc, y_back + 0.084, wall_h * 0.50), (bay_w - 0.18, 0.024, wall_h - 0.32))
         bm_append_box(bm_gold, (xc, y_back + 0.100, wall_h * 0.50 + (wall_h - 0.32) * 0.48), (bay_w - 0.16, 0.016, 0.024))
         bm_append_box(bm_gold, (xc, y_back + 0.100, wall_h * 0.50 - (wall_h - 0.32) * 0.48), (bay_w - 0.16, 0.016, 0.024))
 
-        # Fluted mahogany divider pilasters
-        bm_append_box(bm_mah, (xc - bay_w * 0.5, y_mid, wall_h * 0.5), (0.13, 0.54, wall_h))
-        bm_append_box(bm_mah, (xc + bay_w * 0.5, y_mid, wall_h * 0.5), (0.13, 0.54, wall_h))
+        bm_append_box(bm_mah, (xc - bay_w * 0.5, y_mid, wall_h * 0.5), (0.13, 0.58, wall_h))
+        bm_append_box(bm_mah, (xc + bay_w * 0.5, y_mid, wall_h * 0.5), (0.13, 0.58, wall_h))
         bm_append_box(bm_gold, (xc - bay_w * 0.5, y_front - 0.008, 0.24), (0.15, 0.030, 0.030))
         bm_append_box(bm_gold, (xc - bay_w * 0.5, y_front - 0.008, wall_h - 0.14), (0.15, 0.030, 0.030))
-        # Dado cabinet base
-        bm_append_box(bm_mah, (xc, y_mid + 0.02, 0.11), (bay_w, 0.50, 0.22))
+        bm_append_box(bm_mah, (xc, y_mid + 0.02, 0.11), (bay_w, 0.52, 0.22))
         bm_append_box(bm_gold, (xc, y_front - 0.010, 0.22), (bay_w - 0.06, 0.026, 0.024))
-        # Recessed arched mahogany alcove surround!
         bm_append_arched_frame_xz(bm_mah_w, xc, y_front + 0.03, 0.22, 1.10, bay_w * 0.45, 0.24, 0.070, 0.09, segs=8)
-        bm_append_box(bm_mah_dk, (xc, y_mid, wall_h - 0.07), (bay_w + 0.04, 0.54, 0.14))
+        bm_append_box(bm_mah_dk, (xc, y_mid, wall_h - 0.07), (bay_w + 0.04, 0.58, 0.14))
         bm_append_box(bm_gold, (xc, y_front - 0.010, wall_h - 0.02), (bay_w + 0.04, 0.045, 0.036))
 
         if has_candelabra:
-            bm_append_box(bm_mah_w, (xc, y_mid + 0.04, 0.34), (bay_w - 0.16, 0.40, 0.046))
+            bm_append_box(bm_mah_w, (xc, y_mid + 0.04, 0.34), (bay_w - 0.16, 0.42, 0.046))
             _add_candelabra(bm_gold_b, bm_parch, bm_flame, xc, y_mid - 0.02, 0.365, scale=1.22, yaw_deg=0.0)
-            bm_append_box(bm_mah_w, (xc, y_mid + 0.04, 1.05), (bay_w - 0.14, 0.38, 0.038))
+            bm_append_box(bm_mah_w, (xc, y_mid + 0.04, 1.05), (bay_w - 0.14, 0.40, 0.038))
             _populate_book_row(book_bms, rng, xc - bay_w * 0.40, xc + bay_w * 0.40, y_mid + 0.06, 1.07, axis='X', depth=0.19, max_h=0.19, min_h=0.13)
         else:
             for sz in (0.24, 0.51, 0.78, 1.05):
-                bm_append_box(bm_mah_w, (xc, y_mid + 0.04, sz), (bay_w - 0.14, 0.40, 0.036))
+                bm_append_box(bm_mah_w, (xc, y_mid + 0.04, sz), (bay_w - 0.14, 0.42, 0.036))
                 _populate_book_row(book_bms, rng, xc - bay_w * 0.42, xc + bay_w * 0.42, y_mid + 0.05, sz + 0.018, axis='X', depth=0.20, max_h=0.21, min_h=0.15)
 
     for sx in (-1.0, 1.0):
         add_north_bookcase_alcove(sx * 3.30, 1.38, has_candelabra=False)
         add_north_bookcase_alcove(sx * 4.68, 1.24, has_candelabra=True)
         add_north_bookcase_alcove(sx * 6.02, 1.32, has_candelabra=False)
-        # Continuous veined black-marble top coping + raised antique-brass edges!
-        bm_append_box(bm_mblk, (sx * 4.82, 5.45, wall_h + 0.045), (4.66, 0.64, 0.088))
-        bm_append_box(bm_gold, (sx * 4.82, 5.12, wall_h + 0.084), (4.68, 0.042, 0.026))
-        bm_append_box(bm_gold, (sx * 4.82, 5.77, wall_h + 0.084), (4.68, 0.042, 0.026))
+        bm_append_box(bm_mblk, (sx * 4.82, 5.42, wall_h + 0.045), (4.66, 0.68, 0.088))
+        bm_append_box(bm_gold, (sx * 4.82, 5.08, wall_h + 0.084), (4.68, 0.042, 0.026))
+        bm_append_box(bm_gold, (sx * 4.82, 5.76, wall_h + 0.084), (4.68, 0.042, 0.026))
 
-        # NW & NE Corner Celestial Showcase Alcoves holding antique-brass armillary spheres!
-        cor_x = sx * 7.08
-        cor_y = 5.36
+        # NW & NE Corner Celestial Showcase Alcoves holding brass armillary spheres (strictly outside 14x10!)
+        cor_x = sx * 7.25
+        cor_y = 5.30
         bm_append_cyl(bm_mah_w, (cor_x, cor_y, 0.36), 0.24, 0.22, 0.72, segs=8)
         bm_append_cyl(bm_gold, (cor_x, cor_y, 0.73), 0.24, 0.24, 0.028, segs=8)
         bm_append_cyl(bm_gold, (cor_x, cor_y, 0.80), 0.08, 0.04, 0.12, segs=7)
@@ -1212,42 +1236,41 @@ def build_vishanti_window_and_library_walls(mats):
 
     def add_side_bookcase_alcove(side_x, yc, bay_len, h_wall, n_shelves=4, has_candelabra=False, arched=True):
         x_back = side_x * 7.64
-        x_front = side_x * 7.12
+        x_front = side_x * 7.06
         x_mid = (x_back + x_front) * 0.5
         inward = -side_x
+        depth_w = abs(x_back - x_front)
 
         bm_append_box(bm_mah_dk, (x_back, yc, h_wall * 0.5), (0.14, bay_len + 0.04, h_wall))
-        # Exterior framed mahogany & gold wainscoting panel
         if h_wall >= 0.45:
             bm_append_box(bm_mah, (x_back + side_x * 0.084, yc, h_wall * 0.50), (0.024, bay_len - 0.22, h_wall - 0.24))
             bm_append_box(bm_gold, (x_back + side_x * 0.100, yc, h_wall - 0.12), (0.016, bay_len - 0.18, 0.024))
             bm_append_box(bm_gold, (x_back + side_x * 0.100, yc, 0.12), (0.016, bay_len - 0.18, 0.024))
 
-        bm_append_box(bm_mah, (x_mid, yc - bay_len * 0.5, h_wall * 0.5), (0.52, 0.13, h_wall))
-        bm_append_box(bm_mah, (x_mid, yc + bay_len * 0.5, h_wall * 0.5), (0.52, 0.13, h_wall))
-        bm_append_box(bm_mah, (x_mid + side_x * 0.02, yc, 0.10), (0.48, bay_len, 0.20))
+        bm_append_box(bm_mah, (x_mid, yc - bay_len * 0.5, h_wall * 0.5), (depth_w, 0.13, h_wall))
+        bm_append_box(bm_mah, (x_mid, yc + bay_len * 0.5, h_wall * 0.5), (depth_w, 0.13, h_wall))
+        bm_append_box(bm_mah, (x_mid + side_x * 0.02, yc, 0.10), (depth_w - 0.04, bay_len, 0.20))
         bm_append_box(bm_gold, (x_front + inward * 0.008, yc, 0.20), (0.024, bay_len - 0.08, 0.022))
 
         if arched and h_wall >= 1.15:
             bm_append_arched_frame_yz(bm_mah_w, x_front + side_x * 0.03, yc, 0.20, h_wall - 0.34, bay_len * 0.44, 0.22, 0.068, 0.09, segs=7)
 
-        bm_append_box(bm_mah_dk, (x_mid, yc, h_wall - 0.06), (0.52, bay_len + 0.04, 0.12))
-        # Veined black-marble top coping + crisp brass molding fillets!
-        bm_append_box(bm_mblk, (x_mid + side_x * 0.02, yc, h_wall + 0.044), (0.58, bay_len + 0.08, 0.086))
+        bm_append_box(bm_mah_dk, (x_mid, yc, h_wall - 0.06), (depth_w, bay_len + 0.04, 0.12))
+        bm_append_box(bm_mblk, (x_mid + side_x * 0.02, yc, h_wall + 0.044), (depth_w + 0.08, bay_len + 0.08, 0.086))
         bm_append_box(bm_gold, (x_front + inward * 0.010, yc, h_wall + 0.078), (0.042, bay_len + 0.08, 0.026))
         bm_append_box(bm_gold, (x_back + side_x * 0.062, yc, h_wall + 0.078), (0.042, bay_len + 0.08, 0.026))
 
         if has_candelabra:
-            bm_append_box(bm_mah_w, (x_mid, yc, 0.34), (0.38, bay_len - 0.16, 0.044))
+            bm_append_box(bm_mah_w, (x_mid, yc, 0.34), (depth_w - 0.14, bay_len - 0.16, 0.044))
             _add_candelabra(bm_gold_b, bm_parch, bm_flame, x_mid + inward * 0.04, yc, 0.365, scale=1.15, yaw_deg=90.0 * side_x)
             if h_wall > 1.2:
-                bm_append_box(bm_mah_w, (x_mid, yc, 1.04), (0.36, bay_len - 0.14, 0.036))
+                bm_append_box(bm_mah_w, (x_mid, yc, 1.04), (depth_w - 0.16, bay_len - 0.14, 0.036))
                 _populate_book_row(book_bms, rng, yc - bay_len * 0.40, yc + bay_len * 0.40, x_mid + side_x * 0.04, 1.06, axis='Y', depth=0.18, max_h=0.19, min_h=0.13)
         else:
             z_span = h_wall - 0.34
             for si in range(n_shelves):
                 sz = 0.21 + si * (z_span / max(1, n_shelves))
-                bm_append_box(bm_mah_w, (x_mid, yc, sz), (0.38, bay_len - 0.14, 0.034))
+                bm_append_box(bm_mah_w, (x_mid, yc, sz), (depth_w - 0.14, bay_len - 0.14, 0.034))
                 _populate_book_row(
                     book_bms, rng, yc - bay_len * 0.41, yc + bay_len * 0.41,
                     x_mid + side_x * 0.04, sz + 0.017, axis='Y', depth=0.18,
@@ -1255,25 +1278,23 @@ def build_vishanti_window_and_library_walls(mats):
                     min_h=min(0.14, (z_span / max(1, n_shelves)) * 0.56),
                 )
 
-    # WEST PERIMETER RECESSED ARCHED LIBRARY WALLS (stepped cutaway N -> S, clean transition to low SW bolster!)
-    add_side_bookcase_alcove(-1.0,  3.75, 2.38, wall_h, n_shelves=4, has_candelabra=True, arched=True)
-    add_side_bookcase_alcove(-1.0,  1.45, 2.08, 1.46, n_shelves=4, has_candelabra=False, arched=True)
-    add_side_bookcase_alcove(-1.0, -0.65, 1.98, 1.08, n_shelves=3, has_candelabra=False, arched=False)
-    add_side_bookcase_alcove(-1.0, -2.75, 2.10, 0.58, n_shelves=2, has_candelabra=False, arched=False)
-    # Low SW transition coping linking down cleanly to SW corner bolster (strictly y >= -4.98!)
-    bm_append_box(bm_mah_dk, (-7.38, -4.38, 0.02), (0.54, 1.18, 0.16))
-    bm_append_box(bm_mblk, (-7.38, -4.38, 0.105), (0.58, 1.20, 0.042))
-    bm_append_box(bm_gold, (-7.11, -4.38, 0.122), (0.042, 1.20, 0.024))
+    # WEST WALL (North of West balcony: `by in [+2.00, +5.00]`; South of West balcony: low black-marble rail matching concept art!)
+    add_side_bookcase_alcove(-1.0, 3.55, 2.86, wall_h, n_shelves=4, has_candelabra=False, arched=True)
+    # Low sleek veined black-marble & brass West foreground rail South of West balcony (`by in [-4.95, -1.04]`)
+    bm_append_box(bm_mah_dk, (-7.38, -2.98, 0.008), (0.60, 3.92, 0.112))
+    bm_append_box(bm_mblk, (-7.38, -2.98, 0.070), (0.56, 3.92, 0.028))
+    bm_append_box(bm_gold, (-7.08, -2.98, 0.076), (0.044, 3.94, 0.044))
+    bm_append_box(bm_gold, (-7.67, -2.98, 0.076), (0.044, 3.94, 0.044))
 
-    # EAST PERIMETER RECESSED ARCHED LIBRARY WALLS (matches concept art's rich East bookshelves!)
-    add_side_bookcase_alcove( 1.0,  3.75, 2.38, wall_h, n_shelves=4, has_candelabra=True, arched=True)
-    add_side_bookcase_alcove( 1.0,  1.45, 2.08, 1.46, n_shelves=4, has_candelabra=False, arched=True)
-    add_side_bookcase_alcove( 1.0, -0.65, 1.98, 1.24, n_shelves=3, has_candelabra=False, arched=True)
-    add_side_bookcase_alcove( 1.0, -3.10, 2.75, 0.56, n_shelves=2, has_candelabra=False, arched=False)
-    # Low SE transition coping linking down cleanly to SE corner bolster (strictly y >= -4.98!)
-    bm_append_box(bm_mah_dk, ( 7.38, -4.74, 0.02), (0.54, 0.46, 0.16))
-    bm_append_box(bm_mblk, ( 7.38, -4.74, 0.105), (0.58, 0.48, 0.042))
-    bm_append_box(bm_gold, ( 7.11, -4.74, 0.122), (0.042, 0.48, 0.024))
+    # EAST WALL (North of East balcony: candlelit arched alcove; South of East balcony: low 2-shelf mahogany bookcase!)
+    add_side_bookcase_alcove(1.0, 3.55, 2.86, wall_h, n_shelves=4, has_candelabra=True, arched=True)
+    # Low 2-shelf recessed East foreground bookcase wall (`by in [-4.60, -1.04]`) — EXACT concept art detail!
+    add_side_bookcase_alcove(1.0, -2.02, 1.88, 0.62, n_shelves=2, has_candelabra=False, arched=False)
+    add_side_bookcase_alcove(1.0, -3.76, 1.56, 0.54, n_shelves=2, has_candelabra=False, arched=False)
+    # Smooth SE transition coping down to SE corner bolster (`by in [-4.95, -4.55]`)
+    bm_append_box(bm_mah_dk, (7.38, -4.75, 0.02), (0.58, 0.44, 0.14))
+    bm_append_box(bm_mblk, (7.38, -4.75, 0.095), (0.60, 0.46, 0.036))
+    bm_append_box(bm_gold, (7.09, -4.75, 0.110), (0.042, 0.46, 0.024))
 
     # Finalize textured PBR+AO architectural meshes
     objs.append(bm_to_obj_pbr(
@@ -1282,19 +1303,19 @@ def build_vishanti_window_and_library_walls(mats):
     ))
     objs.append(bm_to_obj_pbr(
         bm_mah_dk, "Backdrop_WallMahoganyDark", mats["mahogany"],
-        scale=1.45, ground_z=0.0, ao_range=0.40, ao_dark=0.34, tint_srgb=(0.76, 0.68, 0.62),
+        scale=1.45, ground_z=0.0, ao_range=0.40, ao_dark=0.34, tint_srgb=(0.78, 0.70, 0.64),
     ))
     objs.append(bm_to_obj_pbr(
         bm_mah, "Backdrop_WallMahogany", mats["mahogany"],
-        scale=1.45, ground_z=0.0, ao_range=0.38, ao_dark=0.28, tint_srgb=(1.08, 1.00, 0.94),
+        scale=1.45, ground_z=0.0, ao_range=0.38, ao_dark=0.28, tint_srgb=(1.10, 1.02, 0.94),
     ))
     objs.append(bm_to_obj_pbr(
         bm_mah_w, "Backdrop_WallMahoganyWarm", mats["mahogany"],
-        scale=1.35, ground_z=0.0, ao_range=0.32, ao_dark=0.22, top_lift=0.12, tint_srgb=(1.22, 1.12, 1.02),
+        scale=1.35, ground_z=0.0, ao_range=0.32, ao_dark=0.22, top_lift=0.12, tint_srgb=(1.24, 1.14, 1.02),
     ))
     objs.append(bm_to_obj_pbr(
         bm_mblk, "Backdrop_BlackMarbleColumnsCoping", mats["marble_black"],
-        scale=1.35, ground_z=0.0, ao_range=0.35, ao_dark=0.24, top_lift=0.10, tint_srgb=(1.06, 1.04, 1.02),
+        scale=1.35, ground_z=0.0, ao_range=0.35, ao_dark=0.24, top_lift=0.10, tint_srgb=(1.08, 1.06, 1.04),
     ))
     objs.append(bm_to_obj_vcol(
         bm_gold, "Backdrop_WindowAndWallBrass", mats["gold_vcol"],
@@ -1326,25 +1347,35 @@ def build_vishanti_window_and_library_walls(mats):
 
 
 # ---------------------------------------------------------------------------
-# 4. Twin Elevated Mahogany Balconies + Sweeping Curved Stairs & Marble Daises
+# 4. Wall-Flush Grand Oak Balconies + Sweeping Curved Stairs & Stepped Marble Daises
 # ---------------------------------------------------------------------------
 
 def build_elevated_balconies_and_daises(mats):
     """
-    1. Twin Elevated Grand Mahogany Balconies ((2,3..5) & (11,4..6)):
-       - Skinned in `shared_mahogany_wood` & `shared_walnut_plinth` + baked AO!
-       - Turned mahogany support columns, carved deck fascia, brass inlays, and
-         dense turned wooden balustrades (`r >= 0.425m` from tile centers!).
-       - Towering carved mahogany rear gallery bookshelves along both outer balcony edges
-         packed with colorful antique spellbooks & a central mystic shield relic!
-       - SIGNATURE CONCEPT DETAIL: Graceful 72-degree SWEEPING CURVED MAHOGANY STAIRCASES
-         with fanned wedge steps, curved brass nosings, helical stringers, sweeping curved
-         mahogany handrails, turned balusters, and brass-finial newel posts descending smoothly
-         onto (2,6) and (11,7)!
-    2. Central Twin Stepped Veined-Marble Arcane Daises ((6,4) & (7,5)):
-       - Skinned in `shared_limestone_artdeco` + baked AO!
-       - Monumental 3-tier classical stepped marble plinth wraps + broad 4-step sculpted
-         veined-marble staircases descending onto (6,3) & (7,6) with antique-brass inlays!
+    1. WALL-FLUSH TWIN GRAND CARVED OAK LIBRARY BALCONIES ((0..1, 3..5) & (12..13, 3..5)):
+       - Seated 100% FLUSH against West (bx=-7.0) and East (bx=+7.0) walls — ZERO gap!
+       - Open colonnade underneath supported by turned oak columns, arched knee-brackets,
+         coffered ceiling beams & paneled rear wainscoting.
+       - Carved oak balustrades with turned balusters, molded top handrails & brass-finial
+         newel posts along inner (`bx=∓5.00`), North (`by=+1.99`), and partial South edges
+         (strictly r >= 0.45m clear of ALL 12 walkable balcony tile centers!).
+       - Flush towering gallery walls along outer rims (`bx <= -6.99` West, `bx >= +6.99` East):
+           * East Balcony: iconic towering 3-bay arched carved mahogany bookcase wall
+             rising to z=1.92m with colorful spellbooks, central glowing amethyst relic &
+             recessed oak reading lectern with open parchment spellbook!
+           * West Balcony: handsome tall carved paneled mahogany gallery backing wall
+             (recessed wainscoting exterior matching concept art + shallow recessed bookshelves
+             facing inward!).
+       - SIGNATURE 82-DEGREE SWEEPING CURVED OAK STAIRCASES descending from South end
+         (`by=-1.00`) smoothly down & inward toward `(1,6)` West & `(12,6)` East (keeping
+         both `(1,6)` and `(12,6)` 100% walkable!) with fanned wedge treads, curved brass
+         step nosings, sculpted curved stringers, sweeping curved handrails & turned balusters!
+    2. TWIN WIDE CLASSICAL STEPPED VEINED WHITE-MARBLE DAISES ((6,2),(7,2) & (6,7),(7,7)):
+       - North Dais (`bx in [-1, +1], by in [+2, +3]`) & South Dais (`bx in [-1, +1], by in [-3, -2]`)
+         framing the 100% open & unobstructed central golden mandala!
+       - 4 crisp stepped wrap-around veined white-marble risers cascading on West, East,
+         and faces PLUS signature central protruding 4-step classical stair flights flanked
+         by low sculpted diagonal white-marble cheek-walls!
     """
     rng = random.Random(515)
     objs = []
@@ -1357,9 +1388,10 @@ def build_elevated_balconies_and_daises(mats):
     bm_mah_w = bmesh.new()
     bm_gold = bmesh.new()
     bm_gold_b = bmesh.new()
-    bm_mblk = bmesh.new()
     bm_dais = bmesh.new()
     bm_parch = bmesh.new()
+    bm_crim = bmesh.new()
+    bm_relic_vio = bmesh.new()
 
     book_palette = [
         ("crimson",  "#8f1f26"),
@@ -1370,7 +1402,7 @@ def build_elevated_balconies_and_daises(mats):
     ]
     book_bms = [bmesh.new() for _ in book_palette]
 
-    def add_balustrade_run(p0, p1, z_deck, rail_h=0.25, n_spindles=6):
+    def add_balustrade_run(p0, p1, z_deck, rail_h=0.27, n_spindles=6):
         v0, v1 = Vector((p0[0], p0[1], z_deck)), Vector((p1[0], p1[1], z_deck))
         d = v1 - v0
         ln = d.length
@@ -1379,56 +1411,58 @@ def build_elevated_balconies_and_daises(mats):
         mid = (v0 + v1) * 0.5
         ang = math.atan2(d.y, d.x)
         rm = rot_deg(yaw=math.degrees(ang))
-        bm_append_box(bm_mah_dk, mid + Vector((0, 0, 0.022)), (ln, 0.042, 0.036), rm)
-        bm_append_box(bm_mah_w, mid + Vector((0, 0, rail_h)), (ln + 0.02, 0.054, 0.042), rm)
+        # Bottom shoe rail + molded warm-oak top handrail
+        bm_append_box(bm_mah_dk, mid + Vector((0, 0, 0.022)), (ln, 0.044, 0.036), rm)
+        bm_append_box(bm_mah_w, mid + Vector((0, 0, rail_h)), (ln + 0.02, 0.056, 0.044), rm)
         for i in range(1, n_spindles + 1):
             t = i / float(n_spindles + 1)
             sp = v0.lerp(v1, t)
-            bm_append_cyl(bm_mah_w, sp + Vector((0, 0, rail_h * 0.5)), 0.015, 0.012, rail_h - 0.03, segs=5)
+            # Turned baluster profile (base block + tapered shaft + upper collar)
+            bm_append_cyl(bm_mah_w, sp + Vector((0, 0, rail_h * 0.50)), 0.016, 0.012, rail_h - 0.03, segs=6)
+            bm_append_sphere(bm_mah_w, sp + Vector((0, 0, rail_h * 0.36)), 0.020, u_segs=5, v_segs=4, scale=(1.0, 1.0, 1.35))
 
-    def add_newel_post(px, py, z_deck, h=0.28):
-        bm_append_box(bm_walnut, (px, py, z_deck + h * 0.5), (0.070, 0.070, h))
-        bm_append_box(bm_mah_w, (px, py, z_deck + h + 0.012), (0.084, 0.084, 0.024))
-        bm_append_sphere(bm_gold_b, (px, py, z_deck + h + 0.042), 0.026, u_segs=6, v_segs=4)
+    def add_newel_post(px, py, z_deck, h=0.295):
+        bm_append_box(bm_walnut, (px, py, z_deck + h * 0.5), (0.072, 0.072, h))
+        bm_append_box(bm_mah_w, (px, py, z_deck + h + 0.014), (0.088, 0.088, 0.026))
+        bm_append_sphere(bm_gold_b, (px, py, z_deck + h + 0.044), 0.026, u_segs=6, v_segs=4)
 
-    def add_curved_mahogany_staircase(px_c, py_c, r_in, r_out, ang0_deg, ang1_deg, z_top, z_bot):
+    def add_curved_oak_staircase(px_c, py_c, r_in, r_out, ang0_deg, ang1_deg, z_top, z_bot):
         """
-        Sculpt a signature 74-degree sweeping curved Sanctum mahogany staircase with:
-          - 7 fanned wedge mahogany steps flush with the balcony deck down to floor
-          - Curved antique-brass tread nosing bars on every step
+        Sculpt a signature 82-degree sweeping curved Sanctum oak staircase with:
+          - 8 fanned wedge oak steps descending seamlessly from balcony deck down to floor
+          - Curved antique-brass tread nosing bars along every step edge
           - Sweeping curved helical inner & outer walnut stringer beams
-          - Continuous curved walnut/mahogany handrails joining seamlessly to balcony rails
-          - Turned vertical wooden balusters + brass-finial bottom newel posts!
+          - Continuous sculpted curved oak handrails joining cleanly to balcony rails
+          - Turned oak balusters + brass-finial bottom newel posts!
         """
-        n_steps = 7
+        n_steps = 8
         a0 = math.radians(ang0_deg)
         a1 = math.radians(ang1_deg)
-        dz = (z_top - z_bot) / (n_steps + 0.35)
+        dz = (z_top - z_bot) / (n_steps + 0.25)
 
-        # 1. 7 Fanned Wedge-Shaped Curved Mahogany Steps descending seamlessly from balcony deck!
         for i in range(n_steps):
             t0 = i / float(n_steps)
             t1 = (i + 1) / float(n_steps)
-            ta_ov = a0 + (a1 - a0) * max(0.0, t0 - 0.024)
+            ta_ov = a0 + (a1 - a0) * max(0.0, t0 - 0.022)
             tb = a0 + (a1 - a0) * t1
             z_cur_top = z_top - 0.012 - i * dz
-            z_cur_top = max(z_bot + 0.048, min(z_top - 0.012, z_cur_top))
+            z_cur_top = max(z_bot + 0.046, min(z_top - 0.012, z_cur_top))
             p_in_a = (px_c + r_in * math.cos(ta_ov), py_c + r_in * math.sin(ta_ov))
             p_out_a = (px_c + r_out * math.cos(ta_ov), py_c + r_out * math.sin(ta_ov))
             p_out_b = (px_c + r_out * math.cos(tb), py_c + r_out * math.sin(tb))
             p_in_b = (px_c + r_in * math.cos(tb), py_c + r_in * math.sin(tb))
             poly = [p_in_a, p_out_a, p_out_b, p_in_b] if (a1 > a0) else [p_in_b, p_out_b, p_out_a, p_in_a]
-            bm_append_prism(bm_mah, poly, z_bot - 0.016, z_cur_top)
+            bm_append_prism(bm_mah_w, poly, z_bot - 0.016, z_cur_top)
 
-            # Antique-brass tread nosing bar along the front lip (angle tb) of each fanned step!
+            # Antique-brass tread nosing along the front lip of each fanned step
             p_nose_in = Vector((px_c + (r_in + 0.025) * math.cos(tb), py_c + (r_in + 0.025) * math.sin(tb), z_cur_top - 0.002))
             p_nose_out = Vector((px_c + (r_out - 0.025) * math.cos(tb), py_c + (r_out - 0.025) * math.sin(tb), z_cur_top - 0.002))
             bm_append_tube_path(bm_gold, [p_nose_in, p_nose_out], 0.009, segs=4)
 
-        # Bottom curved flared landing step tread!
+        # Bottom flared landing step tread
         ta_f = a1
-        tb_f = a1 + (0.09 if a1 > a0 else -0.09)
-        r_out_f = r_out + 0.042
+        tb_f = a1 + (0.08 if a1 > a0 else -0.08)
+        r_out_f = r_out + 0.044
         p_f = [
             (px_c + r_in * math.cos(ta_f), py_c + r_in * math.sin(ta_f)),
             (px_c + r_out_f * math.cos(ta_f), py_c + r_out_f * math.sin(ta_f)),
@@ -1439,207 +1473,330 @@ def build_elevated_balconies_and_daises(mats):
             p_f.reverse()
         bm_append_prism(bm_mah_w, p_f, z_bot - 0.014, z_bot + 0.036)
 
-        # 2. Sweeping Curved Helical Stringers, Handrails & Turned Wooden Balusters (Outer & Inner Curves!)
-        rail_h = 0.255
-        n_curve = 9
+        # Sweeping Helical Stringers, Carved Curved Handrails & Turned Oak Balusters
+        rail_h = 0.270
+        n_curve = 10
         for r_rail, is_outer in ((r_out + 0.024, True), (r_in + 0.008, False)):
             stringer_pts = []
             handrail_pts = []
             for k in range(n_curve):
                 t = k / float(n_curve - 1)
                 ang = a0 + (a1 - a0) * t
-                r_cur = r_rail + (0.028 * (t ** 3) if is_outer else 0.0)
+                r_cur = r_rail + (0.026 * (t ** 3) if is_outer else 0.0)
                 z_base_k = z_top - (z_top - z_bot) * t
-                stringer_pts.append(Vector((px_c + r_cur * math.cos(ang), py_c + r_cur * math.sin(ang), max(z_bot + 0.03, z_base_k + 0.012))))
+                stringer_pts.append(Vector((px_c + r_cur * math.cos(ang), py_c + r_cur * math.sin(ang), max(z_bot + 0.030, z_base_k + 0.014))))
                 handrail_pts.append(Vector((px_c + r_cur * math.cos(ang), py_c + r_cur * math.sin(ang), z_base_k + rail_h)))
-            bm_append_tube_path(bm_walnut, stringer_pts, 0.030 if is_outer else 0.024, segs=4)
-            bm_append_tube_path(bm_mah_w, handrail_pts, 0.024 if is_outer else 0.020, segs=5)
+            bm_append_tube_path(bm_walnut, stringer_pts, 0.032 if is_outer else 0.024, segs=4)
+            bm_append_tube_path(bm_mah_w, handrail_pts, 0.026 if is_outer else 0.020, segs=5)
 
-            n_bal = 8 if is_outer else 5
+            n_bal = 9 if is_outer else 5
             for bi in range(1, n_bal):
                 t = bi / float(n_bal)
                 ang = a0 + (a1 - a0) * t
-                r_cur = r_rail + (0.028 * (t ** 3) if is_outer else 0.0)
+                r_cur = r_rail + (0.026 * (t ** 3) if is_outer else 0.0)
                 bx_s = px_c + r_cur * math.cos(ang)
                 by_s = py_c + r_cur * math.sin(ang)
                 z_base_k = z_top - (z_top - z_bot) * t
                 bm_append_cyl(bm_mah_w, (bx_s, by_s, z_base_k + rail_h * 0.50), 0.014, 0.011, rail_h - 0.015, segs=5)
 
-            # Anchor top post seamlessly to balcony deck & bottom newel post at landing!
+            # Bottom newel post at landing
             p_end = handrail_pts[-1]
             add_newel_post(p_end.x, p_end.y, z_bot, h=rail_h + 0.015)
 
-    def add_balcony_gallery_bookcase(bcx, y0, y1, outer_sx):
+    def add_east_towering_gallery_bookcase(y0, y1):
         """
-        Towering carved mahogany gallery bookcase mounted along the outer edge of each balcony
-        (`r >= 0.425m` clear of both balcony and adjacent floor tile centers!), packed with
-        3 tiers of colorful leather spellbooks, carved pilasters & cornice crown!
+        ICONIC EAST BALCONY TOWERING 3-BAY ARCHED CARVED MAHOGANY BOOKSHELF WALL:
+        Flush at `x = +6.99 .. +7.66` (`r >= 0.49m` from `(13,3..5)` centers!), rising
+        majestically to z = 1.92m above ground with 3 arched book alcoves, central glowing
+        mystic amethyst relic, overhanging crown cornice, and recessed open-book reading lectern!
         """
-        x_in_face = bcx + outer_sx * 0.432
-        x_out_face = bcx + outer_sx * 0.548
-        x_mid = (x_in_face + x_out_face) * 0.5
-        depth = abs(x_out_face - x_in_face)  # 0.116m slim museum gallery cabinet!
-        inward = -outer_sx
-        z_b0 = z_elev
-        cab_h = 0.88
+        x_in = 6.995
+        x_out = 7.660
+        x_mid = (x_in + x_out) * 0.5
+        depth = x_out - x_in  # 0.665m full architectural library wall!
         y_mid = (y0 + y1) * 0.5
-        cab_len = abs(y1 - y0) - 0.04  # 2.96m spanning all 3 balcony tiles!
+        cab_len = abs(y1 - y0) + 0.08  # 3.08m sealing seamlessly to North & South East walls!
+        z_top = 1.90
 
-        # Solid walnut rear panel (richly paneled when viewed from outward side!)
-        bm_append_box(bm_walnut, (x_out_face - outer_sx * 0.015, y_mid, z_b0 + cab_h * 0.5), (0.030, cab_len, cab_h))
-        # Outward decorative raised wood panels + antique-brass accent trim
+        # Solid lower support wall & dark recessed wainscoting beneath balcony deck (z = 0..z_elev)
+        bm_append_box(bm_walnut, (x_mid, y_mid, z_elev * 0.5), (depth, cab_len, z_elev))
+        # Solid rear mahogany backing wall (z = z_elev .. z_top)
+        bm_append_box(bm_mah_dk, (x_out - 0.075, y_mid, (z_elev + z_top) * 0.5), (0.15, cab_len, z_top - z_elev))
+        # Exterior framed mahogany wainscoting panels on East outside face
         for bay_i in range(3):
             by_c = y0 + 0.50 + bay_i * 1.00
-            bm_append_box(bm_mah, (x_out_face + outer_sx * 0.010, by_c, z_b0 + cab_h * 0.48), (0.016, 0.78, cab_h - 0.22))
-            bm_append_box(bm_gold, (x_out_face + outer_sx * 0.020, by_c, z_b0 + cab_h - 0.11), (0.012, 0.80, 0.018))
-            bm_append_box(bm_gold, (x_out_face + outer_sx * 0.020, by_c, z_b0 + 0.12), (0.012, 0.80, 0.018))
+            bm_append_box(bm_mah, (x_out + 0.014, by_c, z_top * 0.50), (0.024, 0.80, z_top - 0.28))
+            bm_append_box(bm_gold, (x_out + 0.028, by_c, z_top - 0.14), (0.014, 0.82, 0.020))
+            bm_append_box(bm_gold, (x_out + 0.028, by_c, 0.16), (0.014, 0.82, 0.020))
 
-        # 4 carved vertical bay pilasters dividing the gallery cabinet into 3 book alcoves
-        for py in (y0 + 0.04, y0 + 1.00, y0 + 2.00, y1 - 0.04):
-            bm_append_box(bm_mah, (x_mid, py, z_b0 + cab_h * 0.5), (depth, 0.072, cab_h))
-            bm_append_box(bm_gold, (x_in_face + inward * 0.006, py, z_b0 + cab_h - 0.075), (0.014, 0.082, 0.022))
+        # 4 Heavy Carved Pilaster Dividers creating 3 grand arched bookshelf bays
+        for py in (y0 - 0.02, y0 + 1.00, y0 + 2.00, y1 + 0.02):
+            bm_append_box(bm_mah, (x_mid, py, (z_elev + z_top) * 0.5), (depth, 0.115, z_top - z_elev))
+            bm_append_box(bm_gold, (x_in - 0.008, py, z_top - 0.14), (0.024, 0.128, 0.028))
+            bm_append_box(bm_gold, (x_in - 0.008, py, z_elev + 0.16), (0.024, 0.128, 0.024))
 
-        # Base plinth + stepped crowning mahogany cornice + brass cornice bead!
-        bm_append_box(bm_mah_dk, (x_mid, y_mid, z_b0 + 0.042), (depth + 0.010, cab_len, 0.084))
-        bm_append_box(bm_walnut, (x_mid + inward * 0.008, y_mid, z_b0 + cab_h - 0.032), (depth + 0.034, cab_len + 0.04, 0.064))
-        bm_append_box(bm_mah_w, (x_mid + inward * 0.014, y_mid, z_b0 + cab_h + 0.016), (depth + 0.056, cab_len + 0.08, 0.036))
-        bm_append_box(bm_gold, (x_in_face + inward * 0.028, y_mid, z_b0 + cab_h - 0.042), (0.018, cab_len + 0.05, 0.018))
-
-        # 3 Tiers of Mahogany Shelves packed with colorful antique spellbooks (+ center mystic shield emblem!)
+        # Sculpted Recessed Arched Surround on each of the 3 bays
         for bay_i in range(3):
             by_c = y0 + 0.50 + bay_i * 1.00
-            for si, sz in enumerate((z_b0 + 0.095, z_b0 + 0.345, z_b0 + 0.595)):
-                bm_append_box(bm_mah_w, (x_mid, by_c, sz), (depth - 0.018, 0.88, 0.024))
+            bm_append_arched_frame_yz(bm_mah_w, x_in + 0.05, by_c, z_elev + 0.08, z_top - 0.36, 0.42, 0.22, 0.068, 0.11, segs=7)
+
+        # Base dado + Thick Overhanging Stepped Mahogany Crown Cornice + Brass Cornice Fillet!
+        bm_append_box(bm_mah_dk, (x_mid, y_mid, z_elev + 0.055), (depth, cab_len, 0.110))
+        bm_append_box(bm_walnut, (x_mid + 0.010, y_mid, z_top - 0.055), (depth + 0.04, cab_len + 0.06, 0.110))
+        bm_append_box(bm_mah_w, (x_mid + 0.015, y_mid, z_top + 0.032), (depth + 0.06, cab_len + 0.12, 0.072))
+        bm_append_box(bm_gold, (x_in - 0.012, y_mid, z_top - 0.068), (0.022, cab_len + 0.08, 0.022))
+
+        # 4 Tiers of Shelves packed with colorful leather spellbooks + Center Mystic Amethyst Relic!
+        for bay_i in range(3):
+            by_c = y0 + 0.50 + bay_i * 1.00
+            for si, sz in enumerate((z_elev + 0.12, z_elev + 0.42, z_elev + 0.72, z_elev + 1.02)):
+                bm_append_box(bm_mah_w, (x_mid + 0.04, by_c, sz), (depth - 0.18, 0.88, 0.032))
                 if bay_i == 1 and si == 1:
-                    # Iconic heraldic antique-brass & obsidian shield emblem inside center balcony alcove!
-                    bm_append_box(bm_gold, (x_mid + inward * 0.010, by_c, sz + 0.125), (0.024, 0.22, 0.21))
-                    bm_append_box(bm_mblk, (x_mid + inward * 0.026, by_c, sz + 0.125), (0.016, 0.15, 0.15))
-                    bm_append_box(bm_gold_b, (x_mid + inward * 0.038, by_c, sz + 0.125), (0.012, 0.07, 0.09))
+                    # Iconic glowing mystic amethyst crystal medallion inside center arched bay!
+                    bm_append_box(bm_gold, (x_mid + 0.02, by_c, sz + 0.155), (0.04, 0.24, 0.24))
+                    bm_append_cyl(bm_relic_vio, (x_mid - 0.02, by_c, sz + 0.155), 0.075, 0.018, 0.21, None, segs=6)
+                elif bay_i == 1 and si == 0:
+                    # Leave lower center bay clean for the recessed open-book oak reading lectern!
+                    pass
                 else:
                     _populate_book_row(
                         book_bms, rng, by_c - 0.40, by_c + 0.40,
-                        x_mid + inward * 0.008, sz + 0.012, axis='Y',
-                        depth=0.072, max_h=0.195, min_h=0.135, min_w=0.072, max_w=0.118,
+                        x_mid + 0.02, sz + 0.016, axis='Y',
+                        depth=0.20, max_h=0.22, min_h=0.145, min_w=0.074, max_w=0.122,
                     )
 
-    # Build BOTH Elevated Grand Mahogany Balconies!
-    # West Balcony: (2,3..5) -> bx=-4.5, y in [-1.0, +2.0], curved stair descends South into (2,6)
-    # East Balcony: (11,4..6) -> bx=+4.5, y in [-2.0, +1.0], curved stair descends South into (11,7)
+        # Signature Carved Oak Reading Lectern with Open White-Paged Spellbook tucked cleanly at center bay!
+        # Center at `x = +7.09, y = +0.50` -> inner edge at `x = +6.98` (`r = 0.48m` from `(13,4)` center `(+6.5,+0.5)`!)
+        lx, ly = 7.09, 0.50
+        bm_append_box(bm_walnut, (lx, ly, z_elev + 0.028), (0.20, 0.24, 0.056))
+        bm_append_box(bm_mah_w, (lx, ly, z_elev + 0.18), (0.10, 0.14, 0.28))
+        rm_lect = rot_deg(roll=-24.0)
+        bm_append_box(bm_mah_w, (lx - 0.02, ly, z_elev + 0.34), (0.20, 0.30, 0.026), rm_lect)
+        bm_append_box(bm_crim, (lx - 0.028, ly, z_elev + 0.356), (0.16, 0.25, 0.014), rm_lect)
+        bm_append_box(bm_parch, (lx - 0.036, ly - 0.055, z_elev + 0.372), (0.135, 0.105, 0.020), rm_lect @ rot_deg(pitch=10.0))
+        bm_append_box(bm_parch, (lx - 0.036, ly + 0.055, z_elev + 0.372), (0.135, 0.105, 0.020), rm_lect @ rot_deg(pitch=-10.0))
+
+    def add_west_paneled_gallery_wall(y0, y1):
+        """
+        CONCEPT-MATCHED WEST BALCONY TALL CARVED PANELED MAHOGANY BACKING WALL:
+        Flush at `x = -6.995 .. -7.56` (`r >= 0.49m` from `(0,3..5)` centers!), rising to z=1.42m.
+        Outer West face features the exact crisp beveled mahogany wainscoting & cornice seen in
+        the concept art; inner East face features 3 recessed arched mahogany shelf bays with books!
+        """
+        x_in = -6.995
+        x_out = -7.560
+        x_mid = (x_in + x_out) * 0.5
+        depth = abs(x_out - x_in)  # 0.565m
+        y_mid = (y0 + y1) * 0.5
+        cab_len = abs(y1 - y0) + 0.08
+        z_top = 1.42
+
+        # Solid lower base wall (z = 0..z_elev)
+        bm_append_box(bm_walnut, (x_mid, y_mid, z_elev * 0.5), (depth, cab_len, z_elev))
+        # Tall main paneled mahogany backing cabinet (z = z_elev .. z_top)
+        bm_append_box(bm_mah_dk, (x_out + 0.12, y_mid, (z_elev + z_top) * 0.5), (0.24, cab_len, z_top - z_elev))
+        # Clean stepped mahogany crown cornice along top (matching concept art's crisp West cabinet top!)
+        bm_append_box(bm_walnut, (x_mid, y_mid, z_top - 0.045), (depth + 0.04, cab_len + 0.05, 0.090))
+        bm_append_box(bm_mah_w, (x_mid, y_mid, z_top + 0.025), (depth + 0.08, cab_len + 0.09, 0.054))
+        bm_append_box(bm_gold, (x_out - 0.026, y_mid, z_top - 0.052), (0.018, cab_len + 0.05, 0.020))
+
+        # Outer West wainscoting relief panels (seen directly in the Hero 3/4 view!)
+        for bay_i in range(3):
+            by_c = y0 + 0.50 + bay_i * 1.00
+            bm_append_box(bm_mah, (x_out - 0.016, by_c, (0.14 + z_top - 0.14) * 0.5), (0.026, 0.80, z_top - 0.30))
+            bm_append_box(bm_mah_w, (x_out - 0.026, by_c, (0.20 + z_top - 0.20) * 0.5), (0.014, 0.68, z_top - 0.44))
+            bm_append_box(bm_gold, (x_out - 0.032, by_c, z_top - 0.16), (0.012, 0.80, 0.018))
+            bm_append_box(bm_gold, (x_out - 0.032, by_c, 0.16), (0.012, 0.80, 0.018))
+
+        # Inner East recessed arched bookshelves facing onto the West balcony (visible in opposite view!)
+        for py in (y0 - 0.02, y0 + 1.00, y0 + 2.00, y1 + 0.02):
+            bm_append_box(bm_mah, (x_mid, py, (z_elev + z_top) * 0.5), (depth, 0.105, z_top - z_elev))
+        bm_append_box(bm_mah_dk, (x_mid, y_mid, z_elev + 0.048), (depth, cab_len, 0.096))
+        for bay_i in range(3):
+            by_c = y0 + 0.50 + bay_i * 1.00
+            bm_append_arched_frame_yz(bm_mah_w, x_in - 0.04, by_c, z_elev + 0.08, z_top - 0.28, 0.42, 0.18, 0.060, 0.09, segs=7)
+            for sz in (z_elev + 0.11, z_elev + 0.39, z_elev + 0.67):
+                bm_append_box(bm_mah_w, (x_mid - 0.02, by_c, sz), (depth - 0.22, 0.88, 0.028))
+                _populate_book_row(
+                    book_bms, rng, by_c - 0.39, by_c + 0.39,
+                    x_mid + 0.04, sz + 0.014, axis='Y',
+                    depth=0.16, max_h=0.20, min_h=0.135, min_w=0.074, max_w=0.118,
+                )
+
+    # =========================================================================
+    # A. BUILD BOTH WALL-FLUSH GRAND OAK BALCONIES + SWEEPING CURVED STAIRS
+    # =========================================================================
+    # West Balcony: (0..1, 3..5) -> bx in [-7.0, -5.0], by in [-1.0, +2.0]
+    #   Staircase descends from South-West corner (`bx in [-6.86, -6.08], by=-1.00`), curving
+    #   82 degrees South & Eastward toward `(1,6)` (`bx=-5.5, by=-1.5` stays 100% open!)
+    # East Balcony: (12..13, 3..5) -> bx in [+5.0, +7.0], by in [-1.0, +2.0]
+    #   Staircase descends from South-East corner (`bx in [+6.08, +6.86], by=-1.00`), curving
+    #   82 degrees South & Westward toward `(12,6)` (`bx=+5.5, by=-1.5` stays 100% open!)
     balc_defs = [
-        ("West", -4.5, -1.0, 2.0,  1.0, -3.94, -1.00, 180.0, 254.0),
-        ("East",  4.5, -2.0, 1.0, -1.0,  3.94, -2.00,   0.0, -74.0),
+        ("West", -6.00, -1.00, 2.00,  1.0, -5.84, -1.00, 180.0, 262.0),
+        ("East",  6.00, -1.00, 2.00, -1.0,  5.84, -1.00,   0.0, -82.0),
     ]
     for tag, bcx, y0, y1, inner_sx, piv_x, piv_y, ang0, ang1 in balc_defs:
         outer_sx = -inner_sx
         y_mid = (y0 + y1) * 0.5
-        y_closed = y1  # North end closed with balustrade; South end opens onto sweeping curved stair!
+        x_inner_edge = bcx + inner_sx * 1.00  # -5.00 on West, +5.00 on East
+        x_outer_edge = bcx + outer_sx * 1.00  # -7.00 on West, +7.00 on East
 
-        # Carved mahogany balcony deck fascia beams + gleaming antique-brass waist inlay
-        bm_append_box(bm_walnut, (bcx + inner_sx * 0.495, y_mid, z_elev - 0.052), (0.044, 3.04, 0.080))
-        bm_append_box(bm_walnut, (bcx + outer_sx * 0.495, y_mid, z_elev - 0.052), (0.044, 3.04, 0.080))
-        bm_append_box(bm_walnut, (bcx, y_closed + 0.012, z_elev - 0.052), (1.02, 0.044, 0.080))
-        bm_append_box(bm_gold, (bcx + inner_sx * 0.516, y_mid, z_elev - 0.050), (0.016, 3.06, 0.022))
-        bm_append_box(bm_gold, (bcx + outer_sx * 0.516, y_mid, z_elev - 0.050), (0.016, 3.06, 0.022))
+        # 1. Coffered Oak Underside Soffit + Carved Deck Fascia Beams + Antique-Brass Waist Molding!
+        bm_append_box(bm_walnut, (bcx, y_mid, z_elev - 0.088), (2.00, 3.00, 0.022))
+        # Cross soffit ribs
+        for ry in (y0 + 0.06, y0 + 1.00, y0 + 2.00, y1 - 0.06):
+            bm_append_box(bm_mah_dk, (bcx, ry, z_elev - 0.112), (1.96, 0.080, 0.044))
+        # Exposed inner, North, and South fascia beams
+        bm_append_box(bm_walnut, (x_inner_edge - inner_sx * 0.012, y_mid, z_elev - 0.056), (0.064, 3.04, 0.098))
+        bm_append_box(bm_walnut, (bcx, y1 + 0.012, z_elev - 0.056), (2.02, 0.064, 0.098))
+        bm_append_box(bm_walnut, (bcx, y0 - 0.012, z_elev - 0.056), (2.02, 0.064, 0.098))
+        bm_append_box(bm_gold, (x_inner_edge + inner_sx * 0.022, y_mid, z_elev - 0.056), (0.016, 3.06, 0.022))
+        bm_append_box(bm_gold, (bcx, y1 + 0.046, z_elev - 0.056), (2.04, 0.016, 0.022))
+        bm_append_box(bm_gold, (bcx, y0 - 0.046, z_elev - 0.056), (2.04, 0.016, 0.022))
 
-        # Turned mahogany support columns under balcony deck
-        for sy_col in (y0 + 0.06, y0 + 1.00, y0 + 2.00, y1 - 0.06):
-            for sx_col in (-0.455, 0.455):
-                px = bcx + sx_col
-                bm_append_box(bm_walnut, (px, sy_col, z_gnd + 0.045), (0.115, 0.115, 0.09))
-                bm_append_cyl(bm_mah_w, (px, sy_col, (z_gnd + z_elev) * 0.5), 0.045, 0.039, z_elev - z_gnd - 0.12, segs=7)
-                bm_append_box(bm_gold, (px, sy_col, z_elev - 0.095), (0.120, 0.120, 0.032))
+        # 2. Turned Carved Oak Support Colonnade & Arched Knee-Brackets underneath Balcony Deck!
+        col_x_in = x_inner_edge - inner_sx * 0.10
+        col_x_mid = bcx
+        for sy_col in (y0 + 0.08, y0 + 1.00, y0 + 2.00, y1 - 0.08):
+            for px_c in (col_x_in, col_x_mid):
+                bm_append_box(bm_walnut, (px_c, sy_col, z_gnd + 0.046), (0.125, 0.125, 0.092))
+                bm_append_cyl(bm_mah_w, (px_c, sy_col, (z_gnd + z_elev) * 0.5 - 0.02), 0.048, 0.040, z_elev - z_gnd - 0.16, segs=8)
+                bm_append_box(bm_gold, (px_c, sy_col, z_elev - 0.118), (0.128, 0.128, 0.028))
+                bm_append_box(bm_walnut, (px_c, sy_col, z_elev - 0.095), (0.145, 0.145, 0.026))
+        # Subtle carved under-balcony paneled arch spandrels between inner colonnade posts!
+        for bay_y in (y0 + 0.54, y0 + 1.50, y0 + 2.46):
+            bm_append_arched_frame_yz(bm_mah_dk, col_x_in, bay_y, z_gnd + 0.24, z_elev - 0.18, 0.39, 0.08, 0.048, 0.068, segs=6)
 
-        # Inner balcony edge balustrade (turned wooden balusters + newel posts + brass finials!)
-        x_in = bcx + inner_sx * 0.470
+        # 3. Inner Balcony Edge Balustrade (`bx = ∓4.99` -> r = 0.49m clear of all walkable tile centers!)
+        x_rail = x_inner_edge + inner_sx * 0.005
         for seg_y in (y0, y0 + 1.0, y0 + 2.0):
-            add_balustrade_run((x_in, seg_y + 0.04), (x_in, seg_y + 0.96), z_elev, rail_h=0.255, n_spindles=5)
-        for np_y in (y0 + 0.03, y0 + 1.0, y0 + 2.0, y1 - 0.03):
-            add_newel_post(x_in, np_y, z_elev, h=0.275)
+            add_balustrade_run((x_rail, seg_y + 0.04), (x_rail, seg_y + 0.96), z_elev, rail_h=0.270, n_spindles=5)
+        for np_y in (y0 + 0.02, y0 + 1.00, y0 + 2.00, y1 - 0.02):
+            add_newel_post(x_rail, np_y, z_elev, h=0.295)
 
-        # North closed-end balustrade linking inner railing cleanly to the towering rear gallery bookcase
-        x_out_rail = bcx + outer_sx * 0.440
-        add_balustrade_run((x_out_rail, y_closed - 0.032), (x_in, y_closed - 0.032), z_elev, rail_h=0.255, n_spindles=4)
+        # 4. North Closed-End Balustrade (`by = +1.99` -> r = 0.47m clear of `(0,3),(1,3)` & `(12,3),(13,3)`!)
+        x_out_rail = x_outer_edge - outer_sx * 0.04
+        add_balustrade_run((x_out_rail, y1 - 0.015), (x_rail, y1 - 0.015), z_elev, rail_h=0.270, n_spindles=9)
+        add_newel_post(bcx, y1 - 0.015, z_elev, h=0.295)
+        add_newel_post(x_out_rail, y1 - 0.015, z_elev, h=0.295)
 
-        # Towering Carved Mahogany Rear Gallery Bookcase along outer edge!
-        add_balcony_gallery_bookcase(bcx, y0, y1, outer_sx)
+        # 5. Partial South-End Balustrade from Inner Corner to Staircase Top Opening!
+        x_stair_inner = piv_x + outer_sx * 0.248  # -6.088 on West, +6.088 on East
+        add_balustrade_run((x_rail, y0 + 0.015), (x_stair_inner, y0 + 0.015), z_elev, rail_h=0.270, n_spindles=5)
+        add_newel_post(x_stair_inner, y0 + 0.015, z_elev, h=0.295)
+        # Top outer newel post anchoring outer curved stair handrail flush to balcony deck!
+        x_stair_outer = piv_x + outer_sx * 1.044  # -6.884 on West, +6.884 on East
+        add_newel_post(x_stair_outer, y0 + 0.015, z_elev, h=0.295)
 
-        # Sweeping 74-Degree Curved Mahogany Staircase joining seamlessly to gallery & balustrade!
-        add_curved_mahogany_staircase(piv_x, piv_y, r_in=0.11, r_out=0.88, ang0_deg=ang0, ang1_deg=ang1, z_top=z_elev, z_bot=z_gnd)
+        # 6. Sweeping 82-Degree Curved Oak Staircase descending South & Inward!
+        add_curved_oak_staircase(
+            piv_x, piv_y, r_in=0.24, r_out=1.02,
+            ang0_deg=ang0, ang1_deg=ang1, z_top=z_elev, z_bot=z_gnd,
+        )
+
+    # Flush Gallery Backing Walls (`bx <= -6.995` West, `bx >= +6.995` East)
+    add_west_paneled_gallery_wall(-1.00, 2.00)
+    add_east_towering_gallery_bookcase(-1.00, 2.00)
 
     # =========================================================================
-    # TWIN STEPPED VEINED-MARBLE CENTRAL ARCANE DAISES ((6,4) & (7,5))
+    # B. TWIN WIDE STEPPED VEINED WHITE-MARBLE DAISES ((6,2),(7,2) & (6,7),(7,7))
     # =========================================================================
-    dais_defs = [
-        ("NW", -0.5,  0.5,  1.0),  # broad 4-step marble stairs descend +Y onto (6,3)
-        ("SE",  0.5, -0.5, -1.0),  # broad 4-step marble stairs descend -Y onto (7,6)
+    # Exact concept silhouette:
+    #   - Wide 2.00m x 1.00m veined ivory-white marble top platform (elev_z(1) = 0.442)
+    #   - 4 crisp graduated wrap-around marble step tiers cascading outward on West, East,
+    #     and front/back sides (West/East total flare 0.34m -> base width 2.68m!)
+    #   - Signature central protruding 4-step classical white-marble stair flight (width 0.80m)
+    #     flanked by twin sculpted diagonal white-marble cheek-walls descending South (-Y)!
+    #   - Pure classical veined white marble with crisp beveled treads & shadow joints!
+    dais_centers = [
+        ("North", 0.0,  2.50),  # (6,2)+(7,2): stair apron points South (-Y) kissing golden mandala!
+        ("South", 0.0, -2.50),  # (6,7)+(7,7): stair apron points South (-Y) toward front rim!
     ]
-    for tag, dcx, dcy, out_sy in dais_defs:
-        h_fasc = z_elev - z_gnd - 0.014
-        z_fmid = z_gnd + h_fasc * 0.5
-        # Textured veined-marble main altar plinth casing (+16mm proud of Floor_NexusGrid — zero Z-fighting!)
-        bm_append_box(bm_dais, (dcx, dcy, z_fmid), (1.032, 1.032, h_fasc))
-        # Monumental 3-tier classical stepped marble base socle (protrudes <= 62mm -> 438mm clear to adjacent centers!)
-        bm_append_box(bm_dais, (dcx, dcy, z_gnd + 0.045), (1.124, 1.124, 0.090))
-        bm_append_box(bm_dais, (dcx, dcy, z_gnd + 0.125), (1.084, 1.084, 0.072))
-        bm_append_box(bm_dais, (dcx, dcy, z_gnd + 0.190), (1.056, 1.056, 0.060))
-        # Classical veined-marble upper cornice molding + subtle antique-brass waist inlay!
-        bm_append_box(bm_dais, (dcx, dcy, z_elev - 0.042), (1.082, 1.082, 0.056))
-        bm_append_box(bm_gold, (dcx, dcy, z_elev - 0.088), (1.064, 1.064, 0.022))
-        bm_append_box(bm_gold, (dcx, dcy, z_gnd + 0.092), (1.106, 1.106, 0.016))
+    for tag, dcx, dcy in dais_centers:
+        h_tot = z_elev - z_gnd
+        n_tiers = 4
+        # Upper platform plinth core & crisp classical cornice lip directly beneath top walkable slab
+        bm_append_box(bm_dais, (dcx, dcy, z_gnd + (h_tot - 0.008) * 0.5), (2.016, 1.016, h_tot - 0.008))
+        # Subtle classical top cornice rim (pure veined marble, sitting 6mm below walkable z_elev!)
+        bm_append_box(bm_dais, (dcx, dcy, z_elev - 0.024), (2.056, 1.056, 0.036), bevel=0.006)
+        # Subtle recessed decorative carved stone molding band on the upper perimeter
+        bm_append_box(bm_dais, (dcx, dcy, z_elev - 0.056), (2.028, 1.028, 0.026))
 
-        # Sculpted Broad 4-Step Veined-Marble Staircase descending cleanly onto (6,3) / (7,6)!
-        steps = 4
-        run_m = 0.44
-        width_m = 0.90
-        step_d = run_m / steps
-        step_h = (z_elev - z_gnd) / steps
-        for i in range(steps):
-            # Step i=0 is lowest (outermost), i=3 is highest (flush under top deck)
-            y_near = dcy + out_sy * (0.50 + (steps - 1 - i) * step_d)
-            y_far = dcy + out_sy * (0.50 + (steps - i) * step_d)
-            yc_s = 0.5 * (y_near + y_far)
-            zs = z_gnd + (i + 1) * step_h
-            if i == steps - 1:
-                zs = min(zs, z_elev - 0.010)
-            # Slight progressive flare on lower marble steps like concept art!
-            w_cur = width_m + (steps - 1 - i) * 0.036
-            bm_append_box(bm_dais, (dcx, yc_s, (z_gnd - 0.016 + zs) * 0.5), (w_cur, step_d + 0.012, zs - (z_gnd - 0.016)))
-            # Crisp subtle antique-brass step edge trim on each tread lip!
-            bm_append_box(bm_gold, (dcx, y_far - out_sy * 0.008, zs - 0.003), (w_cur - 0.02, 0.016, 0.012))
+        # 4 Wide Crisp Graduated Wrap-Around White-Marble Step Risers!
+        # Step i=0 is lowest/widest (protrudes +0.34m on W/E, +0.20m on S, +0.18m on N)
+        # Step i=3 is highest (protrudes +0.085m on W/E, +0.050m on S, +0.045m on N)
+        step_h = h_tot / float(n_tiers)
+        for i in range(n_tiers):
+            k_out = (n_tiers - i) / float(n_tiers)  # 1.00, 0.75, 0.50, 0.25
+            z_step_top = z_gnd + (i + 1) * step_h
+            if i == n_tiers - 1:
+                z_step_top = z_elev - 0.042
+            z_step_bot = z_gnd - 0.016
+            sx_tier = 2.00 + 2.0 * (0.34 * k_out)
+            y_south_ext = 0.50 + 0.20 * k_out
+            y_north_ext = 0.50 + 0.18 * k_out
+            sy_tier = y_south_ext + y_north_ext
+            yc_tier = dcy + 0.5 * (y_north_ext - y_south_ext)
+            bm_append_box(
+                bm_dais,
+                (dcx, yc_tier, 0.5 * (z_step_bot + z_step_top)),
+                (sx_tier, sy_tier, z_step_top - z_step_bot),
+                bevel=0.006,
+            )
 
-        # Stepped veined-marble flanking cheek curbs hugging both sides of the broad marble stairs
+        # Signature Central Protruding 4-Step Classical Marble Stair Flight descending South (-Y)!
+        stair_w = 0.68
+        run_s = 0.34
+        step_d = run_s / float(n_tiers)
+        for i in range(n_tiers):
+            # i=0 lowest outermost step, i=3 highest flush under top cornice
+            y_far = dcy - (0.50 + (n_tiers - i) * step_d)
+            y_near = dcy - (0.50 + (n_tiers - 1 - i) * step_d) + 0.04
+            z_st = z_gnd + (i + 1) * step_h
+            if i == n_tiers - 1:
+                z_st = z_elev - 0.012
+            bm_append_box(
+                bm_dais,
+                (dcx, 0.5 * (y_far + y_near), 0.5 * (z_gnd - 0.016 + z_st)),
+                (stair_w, abs(y_near - y_far), z_st - (z_gnd - 0.016)),
+                bevel=0.006,
+            )
+
+        # Twin Crisp Sculpted Diagonal White-Marble Cheek-Walls (Stringer Curbs) flanking central stairs!
+        cheek_w = 0.082
+        y_top_c = dcy - 0.46
+        y_bot_c = dcy - (0.50 + run_s + 0.02)
+        yz_cheek = [
+            (y_top_c, z_gnd - 0.016),
+            (y_bot_c, z_gnd - 0.016),
+            (y_bot_c, z_gnd + 0.115),
+            (y_bot_c + 0.06, z_gnd + 0.132),
+            (y_top_c - 0.06, z_elev - 0.008),
+            (y_top_c, z_elev - 0.008),
+        ]
         for sx in (-1.0, 1.0):
-            for ci, (z_c_top, y_c0, y_c1) in enumerate([
-                (z_gnd + 0.14, 0.50 + run_m * 0.50, 0.50 + run_m + 0.02),
-                (z_gnd + 0.28, 0.50 + run_m * 0.16, 0.50 + run_m * 0.54),
-                (z_elev - 0.01, 0.49, 0.50 + run_m * 0.20),
-            ]):
-                yc_b = dcy + out_sy * 0.5 * (y_c0 + y_c1)
-                len_b = abs(y_c1 - y_c0)
-                x_cb = dcx + sx * (width_m * 0.5 + 0.048)
-                bm_append_box(bm_dais, (x_cb, yc_b, (z_gnd - 0.014 + z_c_top) * 0.5), (0.078, len_b, z_c_top - (z_gnd - 0.014)))
-                bm_append_box(bm_gold, (x_cb, yc_b, z_c_top + 0.006), (0.084, len_b + 0.006, 0.012))
+            x_c_in = dcx + sx * (stair_w * 0.5)
+            x_c_out = dcx + sx * (stair_w * 0.5 + cheek_w)
+            x0_c, x1_c = (x_c_in, x_c_out) if sx > 0 else (x_c_out, x_c_in)
+            bm_append_extrude_x(bm_dais, yz_cheek, x0_c, x1_c)
 
     # Finalize textured PBR+AO meshes!
     objs.append(bm_to_obj_pbr(
         bm_walnut, "Balconies_WalnutCurvedStairs", mats["walnut_plinth"],
-        scale=1.45, ground_z=z_gnd, ao_range=0.35, ao_dark=0.28, tint_srgb=(1.08, 1.00, 0.94),
+        scale=1.45, ground_z=z_gnd, ao_range=0.35, ao_dark=0.28, tint_srgb=(1.10, 1.00, 0.92),
     ))
     objs.append(bm_to_obj_pbr(
         bm_mah_dk, "Balconies_MahoganyDark", mats["mahogany"],
-        scale=1.40, ground_z=z_gnd, ao_range=0.32, ao_dark=0.30, tint_srgb=(0.82, 0.74, 0.68),
+        scale=1.40, ground_z=z_gnd, ao_range=0.32, ao_dark=0.30, tint_srgb=(0.86, 0.76, 0.68),
     ))
     objs.append(bm_to_obj_pbr(
         bm_mah, "Balconies_MahoganyStairsGallery", mats["mahogany"],
-        scale=1.35, ground_z=z_gnd, ao_range=0.32, ao_dark=0.26, tint_srgb=(1.10, 1.02, 0.96),
+        scale=1.35, ground_z=z_gnd, ao_range=0.32, ao_dark=0.24, tint_srgb=(1.16, 1.05, 0.94),
     ))
     objs.append(bm_to_obj_pbr(
         bm_mah_w, "Balconies_MahoganyWarmStairs", mats["mahogany"],
-        scale=1.25, ground_z=z_gnd, ao_range=0.28, ao_dark=0.22, top_lift=0.12, tint_srgb=(1.22, 1.12, 1.02),
-    ))
-    objs.append(bm_to_obj_pbr(
-        bm_mblk, "Balconies_GalleryShieldMarble", mats["marble_black"],
-        scale=1.2, ground_z=z_elev, ao_range=0.20, ao_dark=0.22,
+        scale=1.25, ground_z=z_gnd, ao_range=0.26, ao_dark=0.20, top_lift=0.14, tint_srgb=(1.30, 1.18, 1.04),
     ))
     objs.append(bm_to_obj_vcol(
         bm_gold, "Balconies_AntiqueBrassTrim", mats["gold_vcol"],
@@ -1649,10 +1806,19 @@ def build_elevated_balconies_and_daises(mats):
         bm_gold_b, "Balconies_GoldFinials", mats["gold_bright_vcol"],
         base_hex="#e6be60", ground_z=z_gnd, ao_range=0.22, ao_dark=0.18, top_lift=0.14,
     ))
+    objs.append(bm_to_obj_vcol(
+        bm_crim, "Balconies_LecternVelvet", mats["velvet_vcol"],
+        base_hex="#921827", ground_z=z_elev, ao_range=0.10, ao_dark=0.22,
+    ))
+    objs.append(bm_to_obj_vcol(
+        bm_parch, "Balconies_LecternPages", mats["parchment_vcol"],
+        base_hex="#f2e6cc", ground_z=z_elev + 0.30, ao_range=0.08, ao_dark=0.14,
+    ))
+    objs.append(bm_to_obj(bm_relic_vio, "Balconies_GalleryMysticRelic", mats["crystal_violet"]))
     objs.append(bm_to_obj_pbr(
         bm_dais, "Daises_VeinedMarbleStairs", mats["marble_dais"],
-        scale=1.35, ground_z=z_gnd, ao_range=0.26, ao_dark=0.16, underside_dark=0.20,
-        top_lift=0.18, tint_srgb=(1.32, 1.28, 1.22),
+        scale=1.30, ground_z=z_gnd, ao_range=0.22, ao_dark=0.18, underside_dark=0.22,
+        top_lift=0.18, tint_srgb=(1.38, 1.35, 1.30),
     ))
     for (bname, bhex), b_bm in zip(book_palette, book_bms):
         objs.append(bm_to_obj_vcol(
@@ -1663,18 +1829,18 @@ def build_elevated_balconies_and_daises(mats):
 
 
 # ---------------------------------------------------------------------------
-# 5. Blocking Landmarks: 3 Blazing Sling-Ring Portals & 3 Floating Amethyst Crystals
+# 5. Blocking Landmarks: 3 Blazing Sling-Ring Portals & 4 Violet Crystal Spires
 # ---------------------------------------------------------------------------
 
 def build_blocking_landmarks(mats):
     """
-    All 6 Blocking Landmarks stay strictly inside their assigned 1x1 tile (`<= 0.48m` half-extent!):
-      - (4,2), (9,7), (6,6): 3 Blazing Golden Sling-Ring Multiverse Portals
-        (ornate circular antique-brass stands + thick fiery spinning molten-gold & orange-gold
-         rings + 20 spiraling tangential golden spark arcs + sheer inner fiery vortex ring!)
-      - (4,7), (9,2), (7,3): 3 Floating Faceted Violet Astral Crystals
-        (veined black-marble & crimson-velvet arcane plinths + sharp multi-faceted glowing
-         amethyst crystal obelisks & orbiting shards + translucent violet aura + gold rings!)
+    All 7 Blocking Landmarks stay strictly inside their assigned 1x1 tile (`<= 0.480m` half-extent!):
+      - (3,2), (9,1), (10,6): 3 Blazing Golden Sling-Ring Fire Portals
+        (sculpted circular dark-brass pedestal cradles + thick molten-gold & fiery-orange
+         spinning spark rings + 16 tangential fiery spark arcs + sheer inner halo swirl!)
+      - (4,3), (4,7), (9,3), (9,6): 4 Glowing Faceted Violet Astral Crystal Spire Pedestals
+        (classical square cream-marble & antique-brass arcane pedestals crowned by tall,
+         crisp multi-faceted glowing amethyst crystal spires & translucent violet aura!)
     """
     objs = []
     z_gnd = elev_z(0)
@@ -1682,8 +1848,7 @@ def build_blocking_landmarks(mats):
     bm_brz = bmesh.new()
     bm_gold = bmesh.new()
     bm_gold_b = bmesh.new()
-    bm_mblk = bmesh.new()
-    bm_velv = bmesh.new()
+    bm_ped_marble = bmesh.new()
     bm_pcore = bmesh.new()
     bm_pspark = bmesh.new()
     bm_pswirl = bmesh.new()
@@ -1692,12 +1857,12 @@ def build_blocking_landmarks(mats):
     bm_caura = bmesh.new()
 
     # =========================================================================
-    # A. 3 BLAZING GOLDEN SLING-RING MULTIVERSE PORTALS: (4,2), (9,7), (6,6)
+    # A. 3 BLAZING GOLDEN SLING-RING MULTIVERSE PORTALS: (3,2), (9,1), (10,6)
     # =========================================================================
     portal_yaws = {
-        (4, 2): -28.0,
-        (9, 7):  30.0,
-        (6, 6): -16.0,
+        (3, 2):  -24.0,
+        (9, 1):   18.0,
+        (10, 6):  26.0,
     }
     for gx, gy in PORTAL_TILES:
         cx, cy = tile_xy(gx, gy, W, H)
@@ -1707,20 +1872,19 @@ def build_blocking_landmarks(mats):
         z_ring = z_gnd + 0.62
         r_ring = 0.375
 
-        # 1. Ornate Circular Antique-Brass & Aged-Bronze Portal Stand (`r <= 0.36m`)
-        bm_append_cyl(bm_brz, (cx, cy, z_gnd + 0.032), 0.362, 0.320, 0.064, segs=14)
-        bm_append_cyl(bm_gold, (cx, cy, z_gnd + 0.078), 0.304, 0.252, 0.038, segs=14)
-        bm_append_cyl(bm_brz, (cx, cy, z_gnd + 0.125), 0.242, 0.205, 0.062, segs=12)
-        bm_append_ring(bm_gold_b, (cx, cy, z_gnd + 0.150), 0.232, 0.018, None, major_segs=14, minor_segs=4)
+        # 1. Sculpted Circular Dark-Brass & Antique-Gold Portal Pedestal Cradle (`r <= 0.36m`)
+        bm_append_cyl(bm_brz, (cx, cy, z_gnd + 0.032), 0.360, 0.318, 0.064, segs=14)
+        bm_append_cyl(bm_gold, (cx, cy, z_gnd + 0.078), 0.300, 0.248, 0.038, segs=14)
+        bm_append_cyl(bm_brz, (cx, cy, z_gnd + 0.125), 0.240, 0.202, 0.062, segs=12)
+        bm_append_ring(bm_gold_b, (cx, cy, z_gnd + 0.150), 0.230, 0.018, None, major_segs=14, minor_segs=4)
         for k in range(4):
             a = math.radians(yaw + 45.0 + k * 90.0)
             bm_append_box(
                 bm_gold,
-                (cx + 0.326 * math.cos(a), cy + 0.326 * math.sin(a), z_gnd + 0.044),
-                (0.082, 0.068, 0.070),
+                (cx + 0.324 * math.cos(a), cy + 0.324 * math.sin(a), z_gnd + 0.044),
+                (0.080, 0.066, 0.068),
                 rot_deg(yaw=math.degrees(a)),
             )
-        # Sculpted curved cradle arms gripping the fiery sling-ring base!
         for side_s in (-1.0, 1.0):
             arm_pts = []
             for k in range(5):
@@ -1729,23 +1893,23 @@ def build_blocking_landmarks(mats):
                 arm_pts.append(Vector((cx, cy, z_ring)) + rm_yaw @ lp)
             bm_append_tube_path(bm_gold, arm_pts, [0.030, 0.026, 0.022, 0.018, 0.014], segs=5)
 
-        # 2. Dramatic Thick Fiery Spinning Orange-Gold & Molten-Gold Sling-Ring!
-        bm_append_ring(bm_pcore, (cx, cy, z_ring), r_ring - 0.014, 0.031, rm_ring, major_segs=18, minor_segs=5)
-        bm_append_ring(bm_pspark, (cx, cy, z_ring), r_ring + 0.016, 0.045, rm_ring, major_segs=18, minor_segs=5)
+        # 2. Thick Luminous Molten-Gold & Fiery-Orange Spinning Spark Rings
+        bm_append_ring(bm_pcore, (cx, cy, z_ring), r_ring - 0.014, 0.032, rm_ring, major_segs=18, minor_segs=5)
+        bm_append_ring(bm_pspark, (cx, cy, z_ring), r_ring + 0.016, 0.046, rm_ring, major_segs=18, minor_segs=5)
 
-        # 3. 16 Bold Spiraling Golden & Fiery-Orange Tangential Spark Arcs (clamped strictly <= 0.465m!)
+        # 3. 16 Bold Spiraling Tangential Spark Arcs (strictly clamped <= 0.465m!)
         n_sparks = 16
         for si in range(n_sparks):
             ang = 2.0 * math.pi * si / n_sparks
             ca, sa = math.cos(ang), math.sin(ang)
             tx, tz = -sa, ca
             is_inner = (si % 2 == 0)
-            y_jit = (0.036 if is_inner else 0.056) * math.sin(si * 2.3)
+            y_jit = (0.034 if is_inner else 0.054) * math.sin(si * 2.3)
             r0 = r_ring + (0.004 if is_inner else 0.024)
             len1 = 0.072 if is_inner else 0.088
-            len2 = 0.140 if is_inner else 0.178
-            dr1 = 0.034 if is_inner else 0.060
-            dr2 = 0.062 if is_inner else 0.098
+            len2 = 0.138 if is_inner else 0.175
+            dr1 = 0.034 if is_inner else 0.058
+            dr2 = 0.062 if is_inner else 0.096
             p0 = Vector((r0 * ca, y_jit * 0.35, r0 * sa))
             p1 = Vector(((r0 + dr1) * ca + tx * len1, y_jit, (r0 + dr1) * sa + tz * len1))
             p2 = Vector(((r0 + dr2) * ca + tx * len2, y_jit * 1.35, (r0 + dr2) * sa + tz * len2))
@@ -1758,75 +1922,62 @@ def build_blocking_landmarks(mats):
             dst = bm_pcore if (si % 3 == 0) else bm_pspark
             bm_append_tube_path(dst, pts_w, [0.020, 0.012, 0.004], segs=4)
 
-        # 4. Translucent Shimmering Fiery Inner Vortex Ring (dramatically hollow center!)
-        bm_append_ring(bm_pswirl, (cx, cy, z_ring), r_ring - 0.072, 0.058, rm_ring, major_segs=16, minor_segs=4, aspect_z=0.18)
+        # 4. Sheer Translucent Fiery Inner Vortex Halo Ring
+        bm_append_ring(bm_pswirl, (cx, cy, z_ring), r_ring - 0.070, 0.056, rm_ring, major_segs=16, minor_segs=4, aspect_z=0.18)
 
     # =========================================================================
-    # B. 3 FLOATING FACETED VIOLET ASTRAL CRYSTALS: (4,7), (9,2), (7,3)
+    # B. 4 GLOWING FACETED VIOLET ASTRAL CRYSTAL SPIRES: (4,3), (4,7), (9,3), (9,6)
     # =========================================================================
     for idx, (gx, gy) in enumerate(CRYSTAL_TILES):
         cx, cy = tile_xy(gx, gy, W, H)
 
-        # 1. Carved Veined Black-Marble, Antique-Brass & Crimson-Velvet Arcane Plinth (`width <= 0.62m`)
-        bm_append_box(bm_mblk, (cx, cy, z_gnd + 0.040), (0.62, 0.62, 0.080))
-        bm_append_box(bm_gold, (cx, cy, z_gnd + 0.090), (0.56, 0.56, 0.028))
-        bm_append_box(bm_mblk, (cx, cy, z_gnd + 0.210), (0.46, 0.46, 0.218))
+        # 1. Classic Square Cream-Marble & Gilded-Brass Arcane Pedestal (`width <= 0.62m`, matching concept art!)
+        bm_append_box(bm_ped_marble, (cx, cy, z_gnd + 0.042), (0.62, 0.62, 0.084), bevel=0.008)
+        bm_append_box(bm_brz, (cx, cy, z_gnd + 0.094), (0.55, 0.55, 0.024))
+        bm_append_box(bm_ped_marble, (cx, cy, z_gnd + 0.220), (0.46, 0.46, 0.232))
+        # Gilded-brass corner pilasters & recessed arcane diamond medallions
         for sx in (-1.0, 1.0):
             for sy in (-1.0, 1.0):
-                bm_append_box(bm_gold, (cx + sx * 0.228, cy + sy * 0.228, z_gnd + 0.210), (0.056, 0.056, 0.220))
+                bm_append_box(bm_gold, (cx + sx * 0.226, cy + sy * 0.226, z_gnd + 0.220), (0.054, 0.054, 0.236))
         for side_s in (-1.0, 1.0):
-            bm_append_box(bm_gold, (cx + side_s * 0.244, cy, z_gnd + 0.210), (0.020, 0.145, 0.145), rot_deg(pitch=45.0))
-            bm_append_box(bm_gold, (cx, cy + side_s * 0.244, z_gnd + 0.210), (0.145, 0.020, 0.145), rot_deg(roll=45.0))
-        # Upper cornice + Crimson-Velvet Altar Cushion Pad trimmed in gold!
-        bm_append_box(bm_gold, (cx, cy, z_gnd + 0.332), (0.54, 0.54, 0.036))
-        bm_append_box(bm_velv, (cx, cy, z_gnd + 0.362), (0.46, 0.46, 0.032))
-        bm_append_box(bm_gold_b, (cx, cy, z_gnd + 0.352), (0.48, 0.48, 0.012))
-        bm_append_box(bm_ccore, (cx, cy, z_gnd + 0.386), (0.30, 0.30, 0.018))
+            bm_append_box(bm_gold, (cx + side_s * 0.238, cy, z_gnd + 0.220), (0.020, 0.140, 0.140), rot_deg(pitch=45.0))
+            bm_append_box(bm_gold, (cx, cy + side_s * 0.238, z_gnd + 0.220), (0.140, 0.020, 0.140), rot_deg(roll=45.0))
+        # Stepped classical cream-marble & gilded-brass capital cap + glowing lavender altar bed
+        bm_append_box(bm_gold, (cx, cy, z_gnd + 0.344), (0.52, 0.52, 0.026))
+        bm_append_box(bm_ped_marble, (cx, cy, z_gnd + 0.372), (0.56, 0.56, 0.036), bevel=0.006)
+        bm_append_box(bm_ccore, (cx, cy, z_gnd + 0.398), (0.38, 0.38, 0.018))
 
-        # 2. Hovering Multi-Faceted Glowing Amethyst-Violet Crystal Obelisk (`z = 0.45 .. 1.24`)!
-        z_c_bot = z_gnd + 0.45
-        z_c_mid = z_gnd + 0.80
+        # 2. Tall Crisp Multi-Faceted Glowing Amethyst Crystal Spire (`z = 0.41 .. 1.24`, clean mineral silhouette!)
+        z_c_bot = z_gnd + 0.41
+        z_c_mid = z_gnd + 0.78
         z_c_top = z_gnd + 1.24
-        rot_c = rot_deg(yaw=18.0 + idx * 26.0)
+        rot_c = rot_deg(yaw=20.0 + idx * 28.0)
 
-        # Primary 6-faceted double-terminated crystal obelisk
-        bm_append_cyl(bm_cvio, (cx, cy, (z_c_bot + z_c_mid) * 0.5), 0.016, 0.180, z_c_mid - z_c_bot, rot_c, segs=6)
-        bm_append_cyl(bm_cvio, (cx, cy, (z_c_mid + z_c_top) * 0.5), 0.180, 0.008, z_c_top - z_c_mid, rot_c, segs=6)
-        # Sculptural asymmetrical side crystal facets fusing at mid-obelisk for authentic mineral silhouette!
-        for k_sub, (ang_s, tilt_p, h_sub, r_sub) in enumerate([(35.0, 14.0, 0.46, 0.072), (210.0, -16.0, 0.40, 0.064)]):
-            rad_a = math.radians(ang_s + idx * 30.0)
-            ox_s = cx + 0.095 * math.cos(rad_a)
-            oy_s = cy + 0.095 * math.sin(rad_a)
-            rm_sub = rot_deg(pitch=tilt_p, roll=-tilt_p * 0.6, yaw=ang_s + idx * 30.0)
-            bm_append_cyl(bm_cvio, (ox_s, oy_s, z_c_mid - 0.10), 0.012, r_sub, h_sub * 0.45, rm_sub, segs=5)
-            bm_append_cyl(bm_cvio, (ox_s, oy_s, z_c_mid + 0.12), r_sub, 0.005, h_sub * 0.55, rm_sub, segs=5)
+        # Primary 6-faceted double-terminated amethyst spire
+        bm_append_cyl(bm_cvio, (cx, cy, (z_c_bot + z_c_mid) * 0.5), 0.068, 0.185, z_c_mid - z_c_bot, rot_c, segs=6)
+        bm_append_cyl(bm_cvio, (cx, cy, (z_c_mid + z_c_top) * 0.5), 0.185, 0.008, z_c_top - z_c_mid, rot_c, segs=6)
 
-        # Radiant orchid-violet inner crystal core facet
-        bm_append_cyl(bm_ccore, (cx, cy, z_c_mid + 0.04), 0.078, 0.006, 0.34, rot_deg(yaw=48.0 + idx * 24.0), segs=4)
+        # 3 Asymmetric Secondary Clustered Crystal Spires framing the central obelisk!
+        for k_sub, (ang_s, tilt_p, h_sub, r_sub) in enumerate([
+            (32.0, 15.0, 0.52, 0.078),
+            (158.0, -14.0, 0.46, 0.070),
+            (275.0, 12.0, 0.40, 0.064),
+        ]):
+            rad_a = math.radians(ang_s + idx * 35.0)
+            ox_s = cx + 0.105 * math.cos(rad_a)
+            oy_s = cy + 0.105 * math.sin(rad_a)
+            rm_sub = rot_deg(pitch=tilt_p, roll=-tilt_p * 0.55, yaw=ang_s + idx * 35.0)
+            bm_append_cyl(bm_cvio, (ox_s, oy_s, z_c_bot + h_sub * 0.24), 0.030, r_sub, h_sub * 0.48, rm_sub, segs=5)
+            bm_append_cyl(bm_cvio, (ox_s, oy_s, z_c_bot + h_sub * 0.74), r_sub, 0.006, h_sub * 0.52, rm_sub, segs=5)
 
-        # 4 Orbiting Faceted Amethyst Satellite Crystal Shards!
-        for k in range(4):
-            a = math.radians(32.0 + k * 90.0 + idx * 20.0)
-            sr = 0.228
-            sx_p = cx + sr * math.cos(a)
-            sy_p = cy + sr * math.sin(a)
-            sz_p = z_gnd + 0.64 + 0.09 * (k % 2)
-            tilt_rm = rot_deg(pitch=15.0 * math.sin(a), roll=-15.0 * math.cos(a), yaw=math.degrees(a))
-            bm_append_cyl(bm_cvio, (sx_p, sy_p, sz_p - 0.065), 0.006, 0.046, 0.13, tilt_rm, segs=5)
-            bm_append_cyl(bm_cvio, (sx_p, sy_p, sz_p + 0.065), 0.046, 0.004, 0.13, tilt_rm, segs=5)
+        # Luminous bright orchid-lavender crystal core facets
+        bm_append_cyl(bm_ccore, (cx, cy, z_c_mid + 0.06), 0.088, 0.006, 0.36, rot_deg(yaw=50.0 + idx * 24.0), segs=4)
 
-        # Translucent Violet Levitation Energy Cone + Horizontal Shimmer Aura Ring!
-        bm_append_cyl(bm_caura, (cx, cy, z_gnd + 0.53), 0.155, 0.055, 0.26, None, segs=10, cap_ends=False)
-        bm_append_ring(bm_caura, (cx, cy, z_c_mid - 0.04), 0.255, 0.022, rot_deg(pitch=8.0, roll=-6.0), major_segs=16, minor_segs=4, aspect_z=0.35)
-
-        # 3. Twin Tilted Floating Burnished-Gold Mystic Halo Rings!
-        bm_append_ring(bm_gold_b, (cx, cy, z_c_mid), 0.302, 0.016, rot_deg(pitch=28.0, roll=22.0, yaw=idx * 40.0), major_segs=18, minor_segs=4)
-        bm_append_ring(bm_gold, (cx, cy, z_c_mid + 0.02), 0.250, 0.013, rot_deg(pitch=-32.0, roll=-18.0, yaw=30.0 + idx * 40.0), major_segs=18, minor_segs=4)
-        rm_o = rot_deg(pitch=28.0, roll=22.0, yaw=idx * 40.0)
-        for k in range(4):
-            a = k * math.pi * 0.5
-            rp = Vector((cx, cy, z_c_mid)) + rm_o @ Vector((0.302 * math.cos(a), 0.302 * math.sin(a), 0.0))
-            bm_append_sphere(bm_gold_b, rp, 0.024, u_segs=5, v_segs=4)
+        # Translucent Violet Halo Ring & Levitation Energy Shimmer around spire base!
+        bm_append_ring(bm_caura, (cx, cy, z_c_bot + 0.14), 0.245, 0.026, rot_deg(pitch=6.0, roll=-5.0), major_segs=16, minor_segs=4, aspect_z=0.35)
+        bm_append_cyl(bm_caura, (cx, cy, z_c_bot + 0.16), 0.180, 0.075, 0.30, None, segs=10, cap_ends=False)
+        # Crisp delicate antique-brass arcane collar ring hugging pedestal crown
+        bm_append_ring(bm_gold_b, (cx, cy, z_c_bot + 0.02), 0.205, 0.012, None, major_segs=16, minor_segs=4)
 
     objs.append(bm_to_obj_vcol(
         bm_brz, "Landmarks_BronzeCradles", mats["bronze_vcol"],
@@ -1841,12 +1992,8 @@ def build_blocking_landmarks(mats):
         base_hex="#e8c164", ground_z=z_gnd, ao_range=0.22, ao_dark=0.20, top_lift=0.14,
     ))
     objs.append(bm_to_obj_pbr(
-        bm_mblk, "Landmarks_BlackMarblePlinths", mats["marble_black"],
-        scale=1.15, ground_z=z_gnd, ao_range=0.26, ao_dark=0.26, top_lift=0.10, tint_srgb=(1.08, 1.05, 1.02),
-    ))
-    objs.append(bm_to_obj_vcol(
-        bm_velv, "Landmarks_CrimsonVelvetPads", mats["velvet_vcol"],
-        base_hex="#921827", ground_z=z_gnd + 0.33, ao_range=0.10, ao_dark=0.26,
+        bm_ped_marble, "Landmarks_CreamMarblePedestals", mats["marble_dais"],
+        scale=1.10, ground_z=z_gnd, ao_range=0.24, ao_dark=0.22, top_lift=0.14, tint_srgb=(1.24, 1.18, 1.10),
     ))
     objs.append(bm_to_obj(bm_pcore, "Landmarks_PortalCore", mats["portal_core"], smooth=True))
     objs.append(bm_to_obj(bm_pspark, "Landmarks_PortalSparks", mats["portal_spark"], smooth=True))
@@ -1858,18 +2005,22 @@ def build_blocking_landmarks(mats):
 
 
 # ---------------------------------------------------------------------------
-# 6. 12 Rim-Clustered Sanctum Hindering Cover Tiles (z <= 0.34, center r >= 0.285!)
+# 6. 12 Concept-Matched Hindering Cover Tiles (z <= 0.340, center r >= 0.285!)
 # ---------------------------------------------------------------------------
 
 def build_hindering_cover(mats):
     """
-    All 12 Hindering Cover tiles stay strictly:
+    Exact 12 Hindering Cover tiles matching concept art piece-for-piece while obeying:
       - Height <= 0.335m above elev_z(0) (contract <= 0.340m)
       - Tile center radius >= 0.290m completely clear (contract >= 0.280m)
       - Outer footprint <= 0.475m half-extent inside tile
-    Rich PBR mahogany bookcases, veined black-marble & brass armillary orreries, glowing
-    cyan & violet crystal balls on crimson-velvet draped tables, banded wooden relic chests,
-    and open spellbook lecterns!
+    Exact assignments:
+      * (4,5): Glowing cyan-blue crystal orb on crimson-velvet draped table
+      * (8,2): Glowing soft blue-violet crystal orb on crimson-velvet draped table
+      * (3,4), (3,6), (10,3), (10,5): 4 Freestanding dark-mahogany mini-bookcases
+      * (2,2), (5,8), (11,7): 3 Ornate brass armillary spheres on turned pedestals
+      * (4,1), (10,7): 2 Banded mahogany-and-gold domed relic chests
+      * (8,1): 1 Open-book grimoire reading lectern
     """
     rng = random.Random(919)
     objs = []
@@ -1896,7 +2047,7 @@ def build_hindering_cover(mats):
     book_bms = [bmesh.new() for _ in book_palette]
 
     def add_mini_bookcase(cx, cy, edge_dir):
-        bh = 0.326
+        bh = 0.328
         bw = 0.58
         bd = 0.145
         off = 0.398
@@ -1932,33 +2083,33 @@ def build_hindering_cover(mats):
                 _populate_book_row(book_bms, rng, py - bw * 0.42, py + bw * 0.42, px + in_dx * 0.8, sz, axis='Y', depth=0.095, max_h=0.108, min_h=0.078, min_w=0.054, max_w=0.088)
 
     def add_orb_table(cx, cy, corner_sx, corner_sy, orb_color="cyan"):
-        px = cx + corner_sx * 0.356
-        py = cy + corner_sy * 0.356
-        bm_append_box(bm_mah_dk, (px, py, z0 + 0.016), (0.195, 0.195, 0.032))
-        bm_append_box(bm_mah, (px, py, z0 + 0.105), (0.15, 0.15, 0.165))
-        # Rich crimson-velvet table drape with antique-gold tassel fringe!
-        bm_append_box(bm_crim, (px, py, z0 + 0.145), (0.212, 0.212, 0.112))
-        bm_append_box(bm_gold_b, (px, py, z0 + 0.092), (0.222, 0.222, 0.018))
-        bm_append_ring(bm_gold_b, (px, py, z0 + 0.210), 0.050, 0.010, None, major_segs=10, minor_segs=4)
+        px = cx + corner_sx * 0.354
+        py = cy + corner_sy * 0.354
+        bm_append_box(bm_mah_dk, (px, py, z0 + 0.016), (0.200, 0.200, 0.032))
+        bm_append_box(bm_mah, (px, py, z0 + 0.100), (0.155, 0.155, 0.160))
+        # Rich crimson-velvet draped cloth + antique-gold fringe trim
+        bm_append_box(bm_crim, (px, py, z0 + 0.142), (0.220, 0.220, 0.116))
+        bm_append_box(bm_gold_b, (px, py, z0 + 0.086), (0.228, 0.228, 0.018))
+        bm_append_ring(bm_gold_b, (px, py, z0 + 0.208), 0.054, 0.010, None, major_segs=10, minor_segs=4)
         dst_orb = bm_cyan if orb_color == "cyan" else bm_vio
-        bm_append_sphere(dst_orb, (px, py, z0 + 0.268), 0.064, u_segs=9, v_segs=6)
+        bm_append_sphere(dst_orb, (px, py, z0 + 0.268), 0.066, u_segs=9, v_segs=6)
 
     def add_armillary_orrery(cx, cy, corner_sx, corner_sy):
-        px = cx + corner_sx * 0.358
-        py = cy + corner_sy * 0.358
-        bm_append_cyl(bm_mblk, (px, py, z0 + 0.022), 0.100, 0.082, 0.044, segs=8)
-        bm_append_cyl(bm_gold, (px, py, z0 + 0.088), 0.024, 0.017, 0.092, segs=6)
-        bm_append_cyl(bm_gold, (px, py, z0 + 0.136), 0.046, 0.022, 0.024, segs=6)
-        z_sp = z0 + 0.230
+        px = cx + corner_sx * 0.356
+        py = cy + corner_sy * 0.356
+        bm_append_cyl(bm_mblk, (px, py, z0 + 0.022), 0.102, 0.084, 0.044, segs=8)
+        bm_append_cyl(bm_gold, (px, py, z0 + 0.084), 0.026, 0.018, 0.086, segs=6)
+        bm_append_cyl(bm_gold, (px, py, z0 + 0.130), 0.048, 0.024, 0.024, segs=6)
+        z_sp = z0 + 0.224
         bm_append_ring(bm_gold_b, (px, py, z_sp), 0.098, 0.010, rot_deg(pitch=90.0, yaw=20.0), major_segs=14, minor_segs=4)
         bm_append_ring(bm_gold, (px, py, z_sp), 0.088, 0.009, rot_deg(pitch=90.0, yaw=110.0), major_segs=14, minor_segs=4)
         bm_append_ring(bm_gold_b, (px, py, z_sp), 0.078, 0.009, rot_deg(pitch=24.0, roll=16.0), major_segs=14, minor_segs=4)
-        bm_append_cyl(bm_gold, (px, py, z_sp), 0.006, 0.006, 0.195, rot_deg(pitch=22.0, roll=-14.0), segs=4)
+        bm_append_cyl(bm_gold, (px, py, z_sp), 0.006, 0.006, 0.194, rot_deg(pitch=22.0, roll=-14.0), segs=4)
         bm_append_sphere(bm_gold_b, (px, py, z_sp), 0.030, u_segs=6, v_segs=4)
 
     def add_grimoire_lectern(cx, cy, corner_sx, corner_sy, yaw_deg=0.0):
-        px = cx + corner_sx * 0.355
-        py = cy + corner_sy * 0.355
+        px = cx + corner_sx * 0.348
+        py = cy + corner_sy * 0.348
         rm = rot_deg(yaw=yaw_deg)
         bm_append_box(bm_mah_dk, (px, py, z0 + 0.020), (0.165, 0.165, 0.040), rm)
         bm_append_box(bm_mah_w, (px, py, z0 + 0.135), (0.068, 0.068, 0.20), rm)
@@ -1970,8 +2121,8 @@ def build_hindering_cover(mats):
         bm_append_box(bm_parch, Vector((px, py, z0 + 0.290)) + rm @ Vector(( 0.044, 0.0, 0.0)), (0.080, 0.114, 0.018), rm_tilt @ rot_deg(roll=-12.0))
 
     def add_relic_chest(cx, cy, edge_dir):
-        off = 0.392
-        cw, cd, ch = 0.31, 0.148, 0.148
+        off = 0.388
+        cw, cd, ch = 0.34, 0.156, 0.156
         if edge_dir in ('N', 'S'):
             s = 1.0 if edge_dir == 'N' else -1.0
             px, py, rm = cx, cy + s * off, Matrix.Identity(3)
@@ -1981,10 +2132,10 @@ def build_hindering_cover(mats):
 
         bm_append_box(bm_mah, (px, py, z0 + ch * 0.5), (cw, cd, ch), rm)
         bm_append_cyl(bm_mah_w, (px, py, z0 + ch), cd * 0.49, cd * 0.49, cw - 0.01, rm @ rot_deg(roll=90.0), segs=8)
-        for lx in (-0.118, 0.0, 0.118):
+        for lx in (-0.128, 0.0, 0.128):
             bm_append_box(bm_gold, Vector((px, py, z0 + ch * 0.5)) + rm @ Vector((lx, 0.0, 0.0)), (0.024, cd + 0.016, ch + 0.012), rm)
             bm_append_cyl(bm_gold, Vector((px, py, z0 + ch)) + rm @ Vector((lx, 0.0, 0.0)), cd * 0.54, cd * 0.54, 0.024, rm @ rot_deg(roll=90.0), segs=8)
-        bm_append_box(bm_gold_b, Vector((px, py, z0 + ch - 0.015)) + rm @ Vector((0.0, -cd * 0.55, 0.0)), (0.048, 0.018, 0.056), rm)
+        bm_append_box(bm_gold_b, Vector((px, py, z0 + ch - 0.015)) + rm @ Vector((0.0, -cd * 0.55, 0.0)), (0.050, 0.018, 0.058), rm)
 
     def add_book_stack(cx, cy, corner_sx, corner_sy, off_x=0.365, off_y=0.365):
         px = cx + corner_sx * off_x
@@ -1994,67 +2145,67 @@ def build_hindering_cover(mats):
             bm_append_box(book_bms[(i + 1) % len(book_bms)], (px, py, z_cur + bh * 0.5), (bw, bd, bh), rot_deg(yaw=yaw_b))
             z_cur += bh
 
-    # (1,5) — West gallery neighbor is at x=-5.06, so keep East book stack nicely inset at off_x=0.32!
-    c1x, c1y = tile_xy(1, 5, W, H)
-    add_mini_bookcase(c1x, c1y, 'W')
-    add_book_stack(c1x, c1y, 1.0, -1.0, off_x=0.315, off_y=0.365)
+    # 1. Glowing Crystal Orbs on Crimson-Velvet Draped Tables: (4,5) cyan-blue, (8,2) soft blue-violet
+    x45, y45 = tile_xy(4, 5, W, H)
+    add_orb_table(x45, y45, -1.0, -1.0, orb_color="cyan")
+    add_book_stack(x45, y45, -1.0, 1.0)
 
-    # (12,4) — East gallery neighbor is at x=+5.06, so keep West book stack nicely inset at off_x=0.32!
-    c2x, c2y = tile_xy(12, 4, W, H)
-    add_mini_bookcase(c2x, c2y, 'E')
-    add_book_stack(c2x, c2y, -1.0, 1.0, off_x=0.315, off_y=0.365)
+    x82, y82 = tile_xy(8, 2, W, H)
+    add_orb_table(x82, y82, 1.0, 1.0, orb_color="violet")  # East corner stays clear of North Dais East steps!
+    add_book_stack(x82, y82, 1.0, -1.0)
 
-    c3x, c3y = tile_xy(5, 4, W, H)
-    add_orb_table(c3x, c3y, -1.0, -1.0, orb_color="cyan")
-    add_book_stack(c3x, c3y, -1.0, 1.0)
+    # 2. 4 Freestanding Dark-Mahogany Mini-Bookcases: (3,4), (3,6), (10,3), (10,5)
+    x34, y34 = tile_xy(3, 4, W, H)
+    add_mini_bookcase(x34, y34, 'W')
+    add_book_stack(x34, y34, 1.0, -1.0)
 
-    c4x, c4y = tile_xy(8, 5, W, H)
-    add_orb_table(c4x, c4y, 1.0, 1.0, orb_color="violet")
-    add_book_stack(c4x, c4y, 1.0, -1.0)
+    x36, y36 = tile_xy(3, 6, W, H)
+    add_mini_bookcase(x36, y36, 'W')
+    add_book_stack(x36, y36, 1.0, 1.0)
 
-    c5x, c5y = tile_xy(3, 6, W, H)
-    add_mini_bookcase(c5x, c5y, 'S')
-    add_book_stack(c5x, c5y, 1.0, 1.0)
+    x103, y103 = tile_xy(10, 3, W, H)
+    add_mini_bookcase(x103, y103, 'E')
+    add_book_stack(x103, y103, -1.0, -1.0)
 
-    c6x, c6y = tile_xy(10, 3, W, H)
-    add_mini_bookcase(c6x, c6y, 'N')
-    add_book_stack(c6x, c6y, -1.0, -1.0)
+    x105, y105 = tile_xy(10, 5, W, H)
+    add_mini_bookcase(x105, y105, 'E')
+    add_book_stack(x105, y105, -1.0, 1.0)
 
-    c7x, c7y = tile_xy(6, 2, W, H)
-    add_grimoire_lectern(c7x, c7y, -1.0, 1.0, yaw_deg=-20.0)
-    add_relic_chest(c7x, c7y, 'N')
+    # 3. 3 Ornate Brass Armillary Spheres on Turned Pedestals: (2,2), (5,8), (11,7)
+    x22, y22 = tile_xy(2, 2, W, H)
+    add_armillary_orrery(x22, y22, -1.0, 1.0)
 
-    c8x, c8y = tile_xy(7, 7, W, H)
-    add_armillary_orrery(c8x, c8y, -1.0, -1.0)
-    add_relic_chest(c8x, c8y, 'S')
+    x58, y58 = tile_xy(5, 8, W, H)
+    add_armillary_orrery(x58, y58, -1.0, -1.0)
 
-    c9x, c9y = tile_xy(5, 7, W, H)
-    add_orb_table(c9x, c9y, -1.0, -1.0, orb_color="violet")
-    add_grimoire_lectern(c9x, c9y, 1.0, -1.0, yaw_deg=15.0)
+    x117, y117 = tile_xy(11, 7, W, H)
+    add_armillary_orrery(x117, y117, 1.0, -1.0)
 
-    c10x, c10y = tile_xy(8, 2, W, H)
-    add_orb_table(c10x, c10y, 1.0, 1.0, orb_color="cyan")
-    add_grimoire_lectern(c10x, c10y, -1.0, 1.0, yaw_deg=-15.0)
+    # 4. 2 Banded Mahogany-and-Gold Relic Chests: (4,1), (10,7)
+    x41, y41 = tile_xy(4, 1, W, H)
+    add_relic_chest(x41, y41, 'N')
+    add_book_stack(x41, y41, -1.0, 1.0)
 
-    c11x, c11y = tile_xy(1, 2, W, H)
-    add_armillary_orrery(c11x, c11y, -1.0, 1.0)
-    add_relic_chest(c11x, c11y, 'N')
+    x107, y107 = tile_xy(10, 7, W, H)
+    add_relic_chest(x107, y107, 'S')
+    add_book_stack(x107, y107, 1.0, -1.0)
 
-    c12x, c12y = tile_xy(12, 7, W, H)
-    add_armillary_orrery(c12x, c12y, 1.0, -1.0)
-    add_relic_chest(c12x, c12y, 'S')
+    # 5. 1 Open Grimoire Reading Lectern: (8,1)
+    x81, y81 = tile_xy(8, 1, W, H)
+    add_grimoire_lectern(x81, y81, -1.0, 1.0, yaw_deg=-22.0)
+    add_book_stack(x81, y81, 1.0, 1.0)
 
     objs.append(bm_to_obj_pbr(
         bm_mah_dk, "Cover_MahoganyDark", mats["mahogany"],
-        scale=1.15, ground_z=z0, ao_range=0.18, ao_dark=0.30, tint_srgb=(0.80, 0.72, 0.66),
+        scale=1.15, ground_z=z0, ao_range=0.18, ao_dark=0.30, tint_srgb=(0.82, 0.74, 0.66),
     ))
     objs.append(bm_to_obj_pbr(
         bm_mah, "Cover_Mahogany", mats["mahogany"],
-        scale=1.15, ground_z=z0, ao_range=0.18, ao_dark=0.26, tint_srgb=(1.08, 1.00, 0.94),
+        scale=1.15, ground_z=z0, ao_range=0.18, ao_dark=0.26, tint_srgb=(1.10, 1.02, 0.94),
     ))
     objs.append(bm_to_obj_pbr(
         bm_mah_w, "Cover_MahoganyWarm", mats["mahogany"],
-        scale=1.10, ground_z=z0, ao_range=0.16, ao_dark=0.22, top_lift=0.12, tint_srgb=(1.22, 1.12, 1.02),
+        scale=1.10, ground_z=z0, ao_range=0.16, ao_dark=0.22, top_lift=0.12, tint_srgb=(1.24, 1.14, 1.02),
     ))
     objs.append(bm_to_obj_pbr(
         bm_mblk, "Cover_BlackMarblePedestals", mats["marble_black"],
@@ -2102,6 +2253,9 @@ def verify_tactical_grid(objs):
     hind_max_off = 0.0
     block_max_off = 0.0
     balc_rail_min_r = 99.0
+    stair_landing_min_r = 99.0
+
+    landing_tiles = [(1, 6), (12, 6)]
 
     for o in objs:
         if o.type != 'MESH':
@@ -2112,7 +2266,7 @@ def verify_tactical_grid(objs):
             if wp.y < -H * 0.5 - 0.02:
                 south_max_z = max(south_max_z, wp.z)
             if o.name.startswith("Backdrop_"):
-                if abs(wp.x) < W * 0.5 + 0.02 and abs(wp.y) < H * 0.5 + 0.02:
+                if abs(wp.x) < W * 0.5 + 0.01 and abs(wp.y) < H * 0.5 + 0.01:
                     backdrop_intrusion = True
             if o.name.startswith("Cover_"):
                 hind_max_z = max(hind_max_z, wp.z)
@@ -2133,11 +2287,16 @@ def verify_tactical_grid(objs):
                     for gx, gy in BLOCKING_TILES
                 )
                 block_max_off = max(block_max_off, best_off)
-            if o.name.startswith("Balconies_") and "Stairs" not in o.name and wp.z > z_elev + 0.02:
+            if o.name.startswith("Balconies_") and wp.z > z_elev + 0.02:
                 for gx, gy in WEST_BALCONY_TILES + EAST_BALCONY_TILES:
                     tx, ty = tile_xy(gx, gy, W, H)
                     if abs(wp.x - tx) < 0.52 and abs(wp.y - ty) < 0.52:
                         balc_rail_min_r = min(balc_rail_min_r, math.hypot(wp.x - tx, wp.y - ty))
+            if o.name.startswith("Balconies_") and wp.z > z_gnd + 0.02:
+                for gx, gy in landing_tiles:
+                    tx, ty = tile_xy(gx, gy, W, H)
+                    if abs(wp.x - tx) < 0.52 and abs(wp.y - ty) < 0.52:
+                        stair_landing_min_r = min(stair_landing_min_r, math.hypot(wp.x - tx, wp.y - ty))
 
     print(f"[QA CHECK] South rim max Z = {south_max_z:.3f} (contract <= 0.140)")
     print(f"[QA CHECK] Backdrop intrudes into playable board? {backdrop_intrusion} (contract False)")
@@ -2145,6 +2304,7 @@ def verify_tactical_grid(objs):
     print(f"[QA CHECK] Hindering cover max height above floor = {hind_max_z - z_gnd:.3f} (contract <= 0.340)")
     print(f"[QA CHECK] Hindering cover min center radius = {hind_min_r:.3f} (contract >= 0.280), max tile half-extent = {hind_max_off:.3f}")
     print(f"[QA CHECK] Balcony rail/gallery min tile-center radius = {balc_rail_min_r:.3f} (contract >= 0.420)")
+    print(f"[QA CHECK] Curved stair landing tiles (1,6)/(12,6) min center radius = {stair_landing_min_r:.3f} (contract >= 0.360)")
 
     assert south_max_z <= 0.140, f"South rim too tall! {south_max_z:.3f}"
     assert not backdrop_intrusion, "Backdrop wall/window intrudes into playable 14x10 board!"
@@ -2153,6 +2313,7 @@ def verify_tactical_grid(objs):
     assert hind_min_r >= 0.280, f"Hindering cover encroaches on tile center! {hind_min_r:.3f}"
     assert hind_max_off <= 0.485, f"Hindering cover spills outside tile! {hind_max_off:.3f}"
     assert balc_rail_min_r >= 0.420, f"Balcony railing/gallery encroaches on walkable center! {balc_rail_min_r:.3f}"
+    assert stair_landing_min_r >= 0.360, f"Curved staircase blocks landing tile center! {stair_landing_min_r:.3f}"
 
 
 # ---------------------------------------------------------------------------
@@ -2209,10 +2370,11 @@ def build_nexus_diorama():
     )
 
     sample_markers = [
-        (5, 5, 0, "#3b82f6"),   # Central Vishanti Seal mahogany floor
-        (2, 4, 1, "#f59e0b"),   # West Elevated Mahogany Library Sky-Balcony
-        (11, 5, 1, "#ef4444"),  # East Elevated Mahogany Library Sky-Balcony
-        (6, 4, 1, "#22c55e"),   # NW Stepped Veined-Marble Central Arcane Dais
+        (5, 5, 0, "#3b82f6"),   # Open central golden mandala floor
+        (1, 4, 1, "#f59e0b"),   # West wall-flush grand oak balcony
+        (12, 4, 1, "#ef4444"),  # East wall-flush grand oak balcony
+        (6, 2, 1, "#22c55e"),   # North stepped veined white-marble dais
+        (7, 7, 1, "#a855f7"),   # South stepped veined white-marble dais
     ]
     render_diorama_audit_sheet(glb_path, audit_png, W, H, sample_markers=sample_markers)
 

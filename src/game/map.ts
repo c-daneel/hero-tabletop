@@ -495,34 +495,40 @@ export const MAPS: Record<MapId, MapDefinition> = {
     name: 'Downtown Manhattan',
     sizeLabel: '10×8 • Standard',
     sizeTier: 'standard',
-    tagline: 'Full-3D Midtown intersection — classic NYC Yellow Checker Cab, brownstone rooftops, newsstands & subway kiosks!',
+    tagline: 'Full-3D Midtown 4-way cross-street — corner brick brownstones, Art-Deco limestone facade, subway entrance, Yellow Cab & newsstands!',
     theme: 'manhattan',
     trimColor: '#b48a3e',
     dioramaModel: 'diorama_manhattan',
     width: 10,
     height: 8,
     elevated: [
-      [1, 3], [1, 4],
-      [8, 3], [8, 4],
+      // SW Brownstone Corner Rooftop (flush at outer SW corner)
+      [0, 6], [1, 6], [0, 7], [1, 7],
+      // NE Brownstone Corner Rooftop (flush at outer NE corner)
+      [8, 0], [9, 0], [8, 1], [9, 1],
     ],
     blocking: [
-      [4, 3, 'van'],
-      [5, 4, 'pillar'],
-      [2, 2, 'pillar'],
-      [7, 5, 'pillar'],
+      // NW Art-Deco Limestone Corner Building + Green Subway Entrance
+      [0, 0, 'pillar'], [1, 0, 'pillar'], [1, 1, 'pillar'],
+      // Classic Yellow Checker Cab on Westbound EW Avenue approaching crosswalk
+      [2, 4, 'van'],
+      // 3 Forest-Green NYC Newsstands on SW, NE, and SE sidewalk corners
+      [2, 5, 'pillar'], [6, 1, 'pillar'], [6, 6, 'pillar'],
     ],
     hindering: [
-      [3, 5], [6, 2], [4, 5], [5, 2], [2, 5], [7, 2], [0, 3], [9, 4],
+      // Street trees, traffic signal, umbrella hot-dog carts, mailboxes & concrete barriers
+      [2, 0], [3, 2], [0, 5], [3, 5], [3, 6],
+      [8, 2], [7, 2], [7, 5], [8, 5], [9, 5],
     ],
     heroSpawns: [
       { x: 4, y: 7 },
-      { x: 2, y: 7 },
-      { x: 7, y: 7 },
+      { x: 5, y: 7 },
+      { x: 3, y: 7 },
     ],
     villainSpawns: [
       { x: 5, y: 0 },
-      { x: 7, y: 0 },
-      { x: 2, y: 0 },
+      { x: 4, y: 0 },
+      { x: 6, y: 0 },
     ],
   },
 
@@ -606,29 +612,32 @@ export const MAPS: Record<MapId, MapDefinition> = {
     name: 'Grand Sanctum Nexus',
     sizeLabel: '14×10 • X-Large',
     sizeTier: 'xlarge',
-    tagline: 'Full-3D Sanctum Sanctorum hall — jewel-lit Seal of Vishanti rose window, sling-ring portals & grand oak balconies!',
+    tagline: 'Full-3D Sanctum Sanctorum hall — jewel-lit Seal of Vishanti rose window, wall-flush oak balconies, stepped white marble daises & sling-ring portals!',
     theme: 'nexus',
     trimColor: '#eab308',
     dioramaModel: 'diorama_nexus',
     width: 14,
     height: 10,
     elevated: [
-      [2, 3], [2, 4], [2, 5],
-      [11, 4], [11, 5], [11, 6],
-      [6, 4], [7, 5],
+      // West Carved Oak Library Balcony (flush against West wall x=0)
+      [0, 3], [0, 4], [0, 5], [1, 3], [1, 4], [1, 5],
+      // East Carved Oak Library Balcony (flush against East wall x=13)
+      [12, 3], [12, 4], [12, 5], [13, 3], [13, 4], [13, 5],
+      // Twin Stepped White-Marble Arcane Daises flanking North & South of the open golden mandala
+      [6, 2], [7, 2], [6, 7], [7, 7],
     ],
     blocking: [
-      [4, 2, 'pillar'],
-      [9, 7, 'pillar'],
-      [4, 7, 'pillar'],
-      [9, 2, 'pillar'],
-      [6, 6, 'pillar'],
-      [7, 3, 'pillar'],
+      // 3 Blazing Golden Sling-Ring Portals
+      [3, 2, 'van'], [9, 1, 'van'], [10, 6, 'van'],
+      // 4 Glowing Violet Astral Crystal Spire Pedestals framing the central mandala
+      [4, 3, 'pillar'], [4, 7, 'pillar'], [9, 3, 'pillar'], [9, 6, 'pillar'],
     ],
     hindering: [
-      [1, 5], [12, 4], [5, 4], [8, 5],
-      [3, 6], [10, 3], [6, 2], [7, 7],
-      [5, 7], [8, 2], [1, 2], [12, 7],
+      // Glowing velvet-draped orbs, freestanding mahogany bookcases, brass armillaries, chests & lectern
+      [4, 5], [8, 2],
+      [3, 4], [3, 6], [10, 3], [10, 5],
+      [2, 2], [5, 8], [11, 7],
+      [4, 1], [10, 7], [8, 1],
     ],
     heroSpawns: [
       { x: 6, y: 9 },
@@ -725,29 +734,45 @@ export const MAPS: Record<MapId, MapDefinition> = {
     name: 'Wakanda Citadel Basin',
     sizeLabel: '20×14 • Massive',
     sizeTier: 'massive',
-    tagline: 'Full-3D Vibranium citadel basin — Warrior’s Mesa, glowing violet falls, Panther totems & Royal Talon hover-skiffs!',
+    tagline: 'Full-3D Vibranium canyon — two-tiered Warrior’s Mesa, boundary-flush cliff terraces, cascading waterfalls, Royal Talons & amethyst crystals!',
     theme: 'wakanda_basin',
     trimColor: '#a855f7',
     dioramaModel: 'diorama_wakanda',
     width: 20,
     height: 14,
     elevated: [
-      [9, 6], [10, 6], [9, 7], [10, 7], [8, 6], [11, 7],
-      [1, 4], [1, 5], [1, 6], [1, 7], [1, 8], [1, 9], [2, 6],
-      [18, 4], [18, 5], [18, 6], [18, 7], [18, 8], [18, 9], [17, 7],
+      // Central Warrior's Mesa Tier-1 Rocky Ring surrounding Tier-2 Summit
+      [8, 5], [9, 5], [10, 5], [11, 5],
+      [8, 6], [11, 6], [8, 7], [11, 7],
+      [8, 8], [9, 8], [10, 8], [11, 8],
+      // West Boundary-Flush Tier-1 Canyon Cliff Terrace (x=0..2)
+      [0, 4], [0, 9], [1, 4], [1, 5], [1, 6], [1, 7], [1, 8], [1, 9], [2, 5], [2, 6],
+      // East Boundary-Flush Tier-1 Canyon Cliff Terrace (x=17..19)
+      [19, 4], [19, 9], [18, 4], [18, 5], [18, 6], [18, 7], [18, 8], [18, 9], [17, 7], [17, 8],
+    ],
+    elevated2: [
+      // Central Warrior's Mesa Tier-2 Upper Summit Dais
+      [9, 6], [10, 6], [9, 7], [10, 7],
+      // West Boundary-Flush Tier-2 Upper Cliff Rim (x=0)
+      [0, 5], [0, 6], [0, 7], [0, 8],
+      // East Boundary-Flush Tier-2 Upper Cliff Rim (x=19)
+      [19, 5], [19, 6], [19, 7], [19, 8],
     ],
     blocking: [
-      [5, 3, 'pillar'], [14, 3, 'pillar'], [5, 10, 'pillar'], [14, 10, 'pillar'],
-      [6, 6, 'pillar'], [13, 7, 'pillar'], [6, 7, 'pillar'], [13, 6, 'pillar'],
-      [9, 3, 'van'], [10, 10, 'van'], [3, 2, 'pillar'], [16, 11, 'pillar'],
+      // 2 Sculpted Royal Talon Hover-Skiffs in NW & SE quadrants
+      [6, 2, 'van'], [13, 11, 'van'],
+      // 2 Dramatic Glowing Amethyst Crystal Clusters in SW & NE quadrants
+      [4, 9, 'pillar'], [15, 4, 'pillar'],
+      // 8 Obsidian Wakandan Rune Obelisks
+      [6, 5, 'pillar'], [13, 8, 'pillar'], [6, 8, 'pillar'], [13, 5, 'pillar'],
+      [9, 2, 'pillar'], [10, 11, 'pillar'], [13, 2, 'pillar'], [6, 11, 'pillar'],
     ],
     hindering: [
-      [4, 5], [15, 8], [4, 8], [15, 5],
-      [7, 4], [12, 9], [7, 9], [12, 4],
-      [8, 2], [11, 11], [8, 11], [11, 2],
-      [3, 7], [16, 6], [3, 10], [16, 3],
-      [7, 6], [12, 7], [9, 4], [10, 9],
-      [2, 3], [17, 10],
+      // 4 Glowing Bronze Tribal Fire Braziers flanking the Central Mesa
+      [7, 5], [12, 5], [7, 8], [12, 8],
+      // 12 Carved Sandstone Wakandan Chevron Cover Walls
+      [4, 5], [5, 6], [5, 9], [4, 11], [8, 10], [11, 3],
+      [14, 4], [15, 8], [14, 8], [15, 2], [7, 4], [12, 9],
     ],
     heroSpawns: [
       { x: 9, y: 13 },

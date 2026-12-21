@@ -111,7 +111,7 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
 
     // Turn 1: Move both Thor & Spider-Man -> 1 token each, no pushing damage
     resolveMove(state, thor.instanceId, { x: 4, y: 6 });
-    resolveMove(state, spidey.instanceId, { x: 6, y: 6 });
+    resolveMove(state, spidey.instanceId, { x: 3, y: 5 });
     expect(thor.actionTokens).toBe(1);
     expect(spidey.actionTokens).toBe(1);
     expect(thor.clickIndex).toBe(0);
@@ -124,7 +124,7 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
     expect(spidey.actionTokens).toBe(1);
 
     // Turn 2: Push Spider-Man (shield) -> 2 tokens + 1 click pushing damage!
-    const spideyPush = resolveMove(state, spidey.instanceId, { x: 6, y: 5 });
+    const spideyPush = resolveMove(state, spidey.instanceId, { x: 3, y: 4 });
     expect(spidey.actionTokens).toBe(2);
     expect(spidey.clickIndex).toBe(1);
     expect(spideyPush.some((e) => e.type === 'push_damage' && e.clicksDealt === 1)).toBe(true);
@@ -146,8 +146,8 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
 
   it('respects Blocking terrain LoS and Venom Hindering Stealth protection', () => {
     const state = createInitialGameState('hotseat');
-    // Tile (4,3) is blocking armored van: LoS from (4,5) to (4,1) must be blocked
-    const blocked = checkLineOfSight(state, { x: 4, y: 5 }, { x: 4, y: 1 });
+    // Tile (2,4) is blocking Yellow Cab: LoS from (0,4) to (4,4) must be blocked
+    const blocked = checkLineOfSight(state, { x: 0, y: 4 }, { x: 4, y: 4 });
     expect(blocked.clear).toBe(false);
 
     // Venom on click 2 has Stealth; standing on hindering rubble (3,5) hides from Iron Man at (3,7)
@@ -194,8 +194,8 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
     const state = createInitialGameState('hotseat');
     const thor = getFigure(state, 'hero_thor_1')!; // Click 1: Super Strength (+1 dmg + 2-sq KB) + CCE (+1 atk/+1 dmg)
     const doom = getFigure(state, 'villain_doom_1')!; // Click 1: 18 DEF, Invulnerability (-2 dmg)
-    thor.pos = { x: 4, y: 5 };
-    doom.pos = { x: 4, y: 4 }; // Blocking armored van is right behind Doom at (4,3)!
+    thor.pos = { x: 4, y: 4 };
+    doom.pos = { x: 3, y: 4 }; // Blocking Yellow Cab is right behind Doom at (2,4)!
 
     // Roll 4+4 (8 + 12 = 20 vs 18 DEF -> HIT!). 5 raw - 2 Invuln = 3 clicks + 1 Wall Slam = 4 clicks!
     const rng = () => 0.55; // rollD6 -> 4
@@ -205,12 +205,12 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
     expect(doomEvents[0].clicksDealt).toBe(4);
     expect(doom.clickIndex).toBe(4);
 
-    // Also test Thor smashing Venom (Toughness -1) into blocking pillar at (5,4)
+    // Also test Thor smashing Venom (Toughness -1) into blocking SW Newsstand at (2,5)
     const state2 = createInitialGameState('hotseat');
     const thor2 = getFigure(state2, 'hero_thor_1')!;
     const venom2 = getFigure(state2, 'villain_venom_1')!; // Click 1: 17 DEF, Toughness (-1 dmg)
-    thor2.pos = { x: 5, y: 6 };
-    venom2.pos = { x: 5, y: 5 }; // Blocking pillar at (5,4)!
+    thor2.pos = { x: 4, y: 5 };
+    venom2.pos = { x: 3, y: 5 }; // Blocking SW Newsstand at (2,5)!
 
     // 5 raw - 1 Toughness = 4 clicks + 1 Wall Slam = 5 clicks!
     const venomEvents = resolveAttack(state2, thor2.instanceId, venom2.instanceId, { isRanged: false, rng });
@@ -227,23 +227,23 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
     const spidey = getFigure(state, 'hero_spiderman_1')!;
     state.activeTeam = 'villains';
 
-    magneto.pos = { x: 4, y: 4 };
+    magneto.pos = { x: 3, y: 4 };
     const reach = getReachableTiles(state, magneto);
-    // Magneto phases straight past blocking armored van at (4,3) to (4,2)
-    expect(reach.paths.has('4,2')).toBe(true);
+    // Magneto phases straight past blocking Yellow Cab at (2,4) to (1,4)
+    expect(reach.paths.has('1,4')).toBe(true);
 
     // Magneto Perplexes Doctor Doom (+1 ATK: 11 -> 12)
     doom.pos = { x: 4, y: 5 };
     resolvePerplex(state, magneto.instanceId, doom.instanceId, 'attack', 1);
     expect(getEffectiveStats(state, doom).attack).toBe(12);
 
-    // Spider-Man on Click 2 cannot Outwit through blocking pillar at (5,4), then moves into clear LoS at (3,4)
+    // Spider-Man on Click 2 cannot Outwit through blocking Yellow Cab at (2,4), then moves into clear LoS at (4,4)
     state.activeTeam = 'heroes';
-    spidey.pos = { x: 6, y: 4 }; // Blocking pillar at (5,4) between (6,4) and Magneto at (4,4)
+    spidey.pos = { x: 1, y: 4 }; // Blocking Yellow Cab at (2,4) between (1,4) and Magneto at (3,4)
     spidey.clickIndex = 1; // Outwit on click 2
     expect(hasActivePower(state, magneto, 'energy_shield')).toBe(true);
     expect(resolveOutwit(state, spidey.instanceId, magneto.instanceId)).toHaveLength(0);
-    spidey.pos = { x: 3, y: 4 }; // Clear LoS to (4,4)
+    spidey.pos = { x: 4, y: 4 }; // Clear LoS to (3,4)
     resolveOutwit(state, spidey.instanceId, magneto.instanceId);
     expect(state.outwits).toHaveLength(1);
     expect(hasActivePower(state, magneto, 'energy_shield')).toBe(false);
@@ -258,8 +258,8 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
     const thor = getFigure(state, 'hero_thor_1')!;
 
     // 1. Spider-Man evades Doom's attack with Super Senses on roll of 5+
-    spidey.pos = { x: 6, y: 5 };
-    doom.pos = { x: 6, y: 3 };
+    spidey.pos = { x: 5, y: 5 };
+    doom.pos = { x: 5, y: 3 };
     // Roll 5+4 = 9 (+11 = 20 vs 18 HIT), then Super Senses d6 = 5 -> EVADED!
     const ssEvents = resolveAttack(state, doom.instanceId, spidey.instanceId, {
       isRanged: true,
@@ -270,9 +270,9 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
     expect(spidey.clickIndex).toBe(0);
 
     // 2. Iron Man distinct Energy Explosion hits Doom (2 - 2 Invuln = 0) and splashes adjacent Venom (2 - 1 Toughness = 1 click)
-    ironman.pos = { x: 6, y: 6 };
-    doom.pos = { x: 6, y: 3 };
-    venom.pos = { x: 5, y: 3 };
+    ironman.pos = { x: 5, y: 6 };
+    doom.pos = { x: 5, y: 3 };
+    venom.pos = { x: 4, y: 3 };
     const eexEvents = resolveAttack(state, ironman.instanceId, doom.instanceId, {
       isRanged: true,
       useEnergyExplosion: true,
@@ -445,11 +445,13 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
     const venom = getFigure(state, 'villain_venom_1')!;
     const doom = getFigure(state, 'villain_doom_1')!;
 
-    // Place Iron Man on elevated rooftop (1,4) [elev=1] and Venom on adjacent street (2,4) [elev=0]
-    ironman.pos = { x: 1, y: 4 };
-    venom.pos = { x: 2, y: 4 };
+    // Place Iron Man on elevated SW brownstone rooftop (1,6) [elev=1] and Venom on adjacent sidewalk (2,6) [elev=0]
+    ironman.pos = { x: 1, y: 6 };
+    venom.pos = { x: 2, y: 6 };
     venom.clickIndex = 2; // Poison on click 3
-    doom.pos = { x: 3, y: 6 };
+    doom.pos = { x: 4, y: 6 };
+    getFigure(state, 'hero_spiderman_1')!.pos = { x: 5, y: 7 };
+    getFigure(state, 'hero_thor_1')!.pos = { x: 4, y: 7 };
 
     expect(areAdjacentOnBoard(state, ironman.pos, venom.pos)).toBe(false);
     expect(getValidCloseTargets(state, ironman)).toHaveLength(0);
@@ -471,20 +473,21 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
 
   it('enforces Hero-Tabletop elevated-rim Line of Sight rules', () => {
     const state = createInitialGameState('hotseat', 'manhattan');
-    // Manhattan rooftops: (1,3) and (1,4) are elevated (elev=1)
-    // Interior elevated (1,3) shooting down to street (1,6) crosses elevated (1,4) -> BLOCKED!
-    expect(checkLineOfSight(state, { x: 1, y: 3 }, { x: 1, y: 6 }).clear).toBe(false);
-    // Rim elevated (1,4) shooting down to street (1,6) -> CLEAR!
-    expect(checkLineOfSight(state, { x: 1, y: 4 }, { x: 1, y: 6 }).clear).toBe(true);
-    // Rooftop-to-rooftop (1,3) to (1,4) -> CLEAR!
-    expect(checkLineOfSight(state, { x: 1, y: 3 }, { x: 1, y: 4 }).clear).toBe(true);
-    // Ground (1,2) shooting across elevated (1,3)/(1,4) to ground (1,6) -> BLOCKED!
-    expect(checkLineOfSight(state, { x: 1, y: 2 }, { x: 1, y: 6 }).clear).toBe(false);
-    // Diagonal vertex LoS: single flanking pillar at (7,5) with open (6,4) -> CLEAR (symmetric)!
-    expect(checkLineOfSight(state, { x: 7, y: 4 }, { x: 6, y: 5 }).clear).toBe(true);
-    expect(checkLineOfSight(state, { x: 6, y: 5 }, { x: 7, y: 4 }).clear).toBe(true);
-    // Diagonal squeeze: BOTH flanking corners (4,3) [van] and (5,4) [pillar] blocking -> BLOCKED!
-    expect(checkLineOfSight(state, { x: 4, y: 4 }, { x: 5, y: 3 }).clear).toBe(false);
+    // Manhattan SW brownstone rooftop: (0,6),(1,6),(0,7),(1,7) are elevated (elev=1)
+    // Interior elevated (0,6) shooting East down to sidewalk (3,6) crosses elevated (1,6) -> BLOCKED!
+    expect(checkLineOfSight(state, { x: 0, y: 6 }, { x: 3, y: 6 }).clear).toBe(false);
+    // Rim elevated (1,6) shooting East down to sidewalk (3,6) -> CLEAR!
+    expect(checkLineOfSight(state, { x: 1, y: 6 }, { x: 3, y: 6 }).clear).toBe(true);
+    // Rooftop-to-rooftop (0,6) to (1,6) -> CLEAR!
+    expect(checkLineOfSight(state, { x: 0, y: 6 }, { x: 1, y: 6 }).clear).toBe(true);
+    // Ground (0,5) shooting SE across elevated (1,6) to ground (2,7) -> BLOCKED!
+    expect(checkLineOfSight(state, { x: 0, y: 5 }, { x: 2, y: 7 }).clear).toBe(false);
+    // Diagonal vertex LoS: single flanking blocking newsstand at (6,1) with open (5,2) -> CLEAR (symmetric)!
+    expect(checkLineOfSight(state, { x: 5, y: 1 }, { x: 6, y: 2 }).clear).toBe(true);
+    expect(checkLineOfSight(state, { x: 6, y: 2 }, { x: 5, y: 1 }).clear).toBe(true);
+    // Diagonal squeeze on Alleyway Ambush: BOTH flanking corners (3,2) [van] and (4,3) [pillar] blocking -> BLOCKED!
+    const alleyState = createInitialGameState('hotseat', 'alley');
+    expect(checkLineOfSight(alleyState, { x: 3, y: 3 }, { x: 4, y: 2 }).clear).toBe(false);
   });
 
   it('enforces Stealth protection against opposing Outwit and Perplex while allowing friendly Perplex', () => {
@@ -499,7 +502,7 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
     venom.clickIndex = 1; // Stealth active
     spidey.pos = { x: 3, y: 7 }; // Hero with Perplex (click 1) / Outwit (click 2)
     magneto.pos = { x: 3, y: 3 }; // Friendly Villain with Perplex
-    doom.pos = { x: 0, y: 0 };
+    doom.pos = { x: 4, y: 0 };
 
     // Opposing Perplex (-1 DEF) blocked by Stealth!
     expect(getValidSupportTargets(state, spidey, true).some((t) => t.instanceId === venom.instanceId)).toBe(false);
@@ -566,20 +569,20 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
     const venom = getFigure(state, 'villain_venom_1')!; // Click 1: Toughness (-1)
     const magneto = getFigure(state, 'villain_magneto_1')!;
 
-    ironman.pos = { x: 6, y: 6 };
-    doom.pos = { x: 6, y: 3 }; // On doubles, knocked back north to (6,2)
-    venom.pos = { x: 7, y: 4 }; // Clear ground tile adjacent to (6,3), distance 2 from (6,2)!
-    magneto.pos = { x: 8, y: 3 }; // Elevated rooftop (elev=1), NOT adjacent on same elevation
+    ironman.pos = { x: 5, y: 6 };
+    doom.pos = { x: 5, y: 3 }; // On doubles, knocked back north to (5,2)
+    venom.pos = { x: 4, y: 3 }; // Clear ground tile adjacent to (5,3), distance 2 from (5,2)!
+    magneto.pos = { x: 8, y: 1 }; // Elevated NE brownstone rooftop (elev=1), NOT adjacent on same elevation
 
-    // Roll doubles 4+4 (8 + 11 = 19 vs 18 HIT + 1-sq KB to (6,2))
+    // Roll doubles 4+4 (8 + 11 = 19 vs 18 HIT + 1-sq KB to (5,2))
     const evts = resolveAttack(state, ironman.instanceId, doom.instanceId, {
       isRanged: true,
       useEnergyExplosion: true,
       rng: sequenceRng([0.55, 0.55]), // d1=4, d2=4
     });
     expect(evts[0].hit).toBe(true);
-    expect(doom.pos).toEqual({ x: 6, y: 2 });
-    // Splash MUST still hit Venom around original impact square (6,3)!
+    expect(doom.pos).toEqual({ x: 5, y: 2 });
+    // Splash MUST still hit Venom around original impact square (5,3)!
     expect(evts[0].splashHits).toEqual([{ targetId: venom.instanceId, damage: 1, ko: false }]);
     expect(venom.clickIndex).toBe(1);
     expect(magneto.clickIndex).toBe(0);
@@ -591,13 +594,13 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
     const thor = getFigure(st1, 'hero_thor_1')!;
     const doom = getFigure(st1, 'villain_doom_1')!; // Click 1: Invulnerability (-2)
     thor.clickIndex = 2; // Click 3: Quake (10 ATK)
-    thor.pos = { x: 6, y: 5 };
-    doom.pos = { x: 6, y: 4 };
+    thor.pos = { x: 5, y: 5 };
+    doom.pos = { x: 5, y: 4 };
     const qCrit = resolveQuake(st1, thor.instanceId, sequenceRng([0.99, 0.99])); // 6+6 Crit Hit!
     expect(qCrit[0].isCritHit).toBe(true);
     expect(qCrit[0].splashHits).toHaveLength(1);
     expect(doom.clickIndex).toBe(1); // 3 dmg - 2 Invuln = 1 click!
-    expect(doom.pos).toEqual({ x: 6, y: 2 }); // Knocked back 2 squares!
+    expect(doom.pos).toEqual({ x: 5, y: 2 }); // Knocked back 2 squares!
 
     // 2. Combat Reflexes (+2 DEF & KB immunity) protects Spider-Man Click 3 from Quake
     const st2 = createInitialGameState('hotseat', 'manhattan');
@@ -685,36 +688,36 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
     const doom = getFigure(state, 'villain_doom_1')!;
     const spidey = getFigure(state, 'hero_spiderman_1')!; // Leap/Climb
 
-    // Thor at (1,3) [elev=1] knocks Doom at (1,4) [elev=1] off rooftop onto ground (1,5)/(1,6) [elev=0] -> Rooftop Fall +1!
-    thor.pos = { x: 1, y: 3 };
-    doom.pos = { x: 1, y: 4 };
+    // Thor at (0,6) [elev=1] knocks Doom at (1,6) [elev=1] East off SW brownstone rooftop onto (2,6)/(3,6) [elev=0] -> Rooftop Fall +1!
+    thor.pos = { x: 0, y: 6 };
+    doom.pos = { x: 1, y: 6 };
     const kbEvts = resolveAttack(state, thor.instanceId, doom.instanceId, {
       isRanged: false,
       rng: sequenceRng([0.55, 0.55]), // 4+4+12=20 vs 18 HIT
     });
     expect(kbEvts[0].knockbackFall).toBe(true);
-    expect(doom.pos).toEqual({ x: 1, y: 6 });
+    expect(doom.pos).toEqual({ x: 3, y: 6 });
     expect(kbEvts[0].clicksDealt).toBe(4); // (3+1+1=5) - 2 Invuln = 3 + 1 Fall = 4!
 
     // Hindering movement stops grounded walkers (Doctor Doom, boot) but NOT Winged Flyers (Thor) or Leap/Climb (Spidey)!
-    // On Manhattan, (2,5), (3,5), (4,5) are hindering rubble. Walking from (3,6) straight north through (3,5) stops Doom at (3,5):
+    // On Manhattan, (7,5),(8,5),(9,5) are hindering cover. Walking from (8,6) straight north to (8,4) in 2 steps must cross hindering:
     const st2 = createInitialGameState('hotseat', 'manhattan');
     const doom2 = getFigure(st2, 'villain_doom_1')!; // moveSymbol: 'boot'
     const thor2 = getFigure(st2, 'hero_thor_1')!; // moveSymbol: 'wing' (Flight!)
     const s2 = getFigure(st2, 'hero_spiderman_1')!; // Leap/Climb
-    doom2.pos = { x: 3, y: 6 };
-    thor2.pos = { x: 3, y: 6 };
-    s2.pos = { x: 3, y: 6 };
+    doom2.pos = { x: 8, y: 6 };
+    thor2.pos = { x: 8, y: 6 };
+    s2.pos = { x: 8, y: 6 };
     const groundedReach = getReachableTiles(st2, doom2, { maxSteps: 2 });
-    expect(groundedReach.paths.has('3,5')).toBe(true); // Can enter hindering
-    expect(groundedReach.paths.has('3,4')).toBe(false); // Grounded walker stopped by rubble wall!
+    expect(groundedReach.paths.has('8,5')).toBe(true); // Can enter hindering
+    expect(groundedReach.paths.has('8,4')).toBe(false); // Grounded walker stopped by cover!
     expect(hasFlight(thor2)).toBe(true);
-    expect(getReachableTiles(st2, thor2, { maxSteps: 2 }).paths.has('3,4')).toBe(true); // Flight flies right over rubble!
-    expect(getReachableTiles(st2, s2, { maxSteps: 2 }).paths.has('3,4')).toBe(true); // Leap/Climb ignores hindering stop!
+    expect(getReachableTiles(st2, thor2, { maxSteps: 2 }).paths.has('8,4')).toBe(true); // Flight flies right over cover!
+    expect(getReachableTiles(st2, s2, { maxSteps: 2 }).paths.has('8,4')).toBe(true); // Leap/Climb ignores hindering stop!
 
     // Combo move + finishComboWithoutAttack spends exactly 1 action token & 1 team action
     const beforeAct = st2.actionsRemaining;
-    resolveMove(st2, thor2.instanceId, { x: 3, y: 5 }, { maxSteps: 5, skipPushForCombo: true });
+    resolveMove(st2, thor2.instanceId, { x: 8, y: 5 }, { maxSteps: 5, skipPushForCombo: true });
     expect(thor2.actionTokens).toBe(0);
     expect(st2.actionsRemaining).toBe(beforeAct);
     finishComboWithoutAttack(st2, thor2.instanceId);
@@ -1058,13 +1061,13 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
     const stFly = createInitialGameState('hotseat', 'manhattan');
     const ironman = getFigure(stFly, 'hero_ironman_1')!; // moveSymbol: 'wing'
     const doom = getFigure(stFly, 'villain_doom_1')!; // moveSymbol: 'boot'
-    ironman.pos = { x: 2, y: 4 }; // ground adjacent to elevated rooftop (1,4)
-    doom.pos = { x: 2, y: 3 }; // ground adjacent to elevated rooftop (1,3)
-    // With maxSteps=1, Iron Man (Flight) steps right onto elevated rooftop (1,4); Doom (boot) needs 2 steps (+1 climb)!
-    expect(getReachableTiles(stFly, ironman, { maxSteps: 1 }).paths.has('1,4')).toBe(true);
-    expect(getReachableTiles(stFly, doom, { maxSteps: 1 }).paths.has('1,3')).toBe(false);
-    // Blocking armored van at (4,3) still blocks Flight landing/passing through
-    expect(getReachableTiles(stFly, ironman).paths.has('4,3')).toBe(false);
+    ironman.pos = { x: 2, y: 6 }; // ground adjacent to elevated SW brownstone rooftop (1,6)
+    doom.pos = { x: 7, y: 1 }; // ground adjacent to elevated NE brownstone rooftop (8,1)
+    // With maxSteps=1, Iron Man (Flight) steps right onto elevated rooftop (1,6); Doom (boot) needs 2 steps (+1 climb)!
+    expect(getReachableTiles(stFly, ironman, { maxSteps: 1 }).paths.has('1,6')).toBe(true);
+    expect(getReachableTiles(stFly, doom, { maxSteps: 1 }).paths.has('8,1')).toBe(false);
+    // Blocking Yellow Cab at (2,4) still blocks Flight landing/passing through
+    expect(getReachableTiles(stFly, ironman).paths.has('2,4')).toBe(false);
 
     // 2. Giant Reach 2 (Hulk) strikes enemies 2 squares away (even over a non-Giant!) while Quake stays strictly dist-1 adjacent
     const stGiant = createInitialGameState(
@@ -1100,9 +1103,9 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
     const vM = getFigure(stMulti, 'villain_venom_1')!; // Click 1: 17 DEF, Toughness (-1)
     const lM = getFigure(stMulti, 'villain_loki_1')!; // Click 1: 18 DEF, Super Senses
     expect(getMaxTargets(cyc)).toBe(2);
-    cyc.pos = { x: 6, y: 6 };
-    vM.pos = { x: 6, y: 3 };
-    lM.pos = { x: 7, y: 3 }; // adjacent to Venom!
+    cyc.pos = { x: 5, y: 6 };
+    vM.pos = { x: 5, y: 3 };
+    lM.pos = { x: 4, y: 3 }; // adjacent to Venom!
     // Roll 5+4 = 9 (+11 +1 RCE = 21 vs both 17 & 18; Loki fails Super Senses d6=1): pool = 3+1 RCE = 4 -> split 2 + 2!
     const multiEvts = resolveAttack(stMulti, cyc.instanceId, [vM.instanceId, lM.instanceId], {
       isRanged: true,
@@ -1141,23 +1144,23 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
     const thorBa = getFigure(stBa, 'hero_thor_1')!;
     const spideyBa = getFigure(stBa, 'hero_spiderman_1')!;
     const doomBa = getFigure(stBa, 'villain_doom_1')!;
-    thorBa.pos = { x: 3, y: 4 };
-    doomBa.pos = { x: 3, y: 3 }; // adjacent to Thor
+    thorBa.pos = { x: 4, y: 4 };
+    doomBa.pos = { x: 4, y: 3 }; // adjacent to Thor
     expect(needsBreakAway(stBa, thorBa)).toBe(true);
-    // Roll 2 -> FAIL! Thor stays at (3,4) and spends 1 token
-    const baFail = resolveMove(stBa, thorBa.instanceId, { x: 3, y: 6 }, { rng: sequenceRng([0.2]) });
+    // Roll 2 -> FAIL! Thor stays at (4,4) and spends 1 token
+    const baFail = resolveMove(stBa, thorBa.instanceId, { x: 4, y: 6 }, { rng: sequenceRng([0.2]) });
     expect(baFail[0].breakAwayFailed).toBe(true);
     expect(baFail[0].breakAwayRoll).toBe(2);
-    expect(thorBa.pos).toEqual({ x: 3, y: 4 });
+    expect(thorBa.pos).toEqual({ x: 4, y: 4 });
     expect(thorBa.actionTokens).toBe(1);
-    // Roll 5 -> SUCCESS! Thor moves full distance to (3,6)
+    // Roll 5 -> SUCCESS! Thor moves full distance to (4,6)
     thorBa.actedThisTurn = false;
-    const baPass = resolveMove(stBa, thorBa.instanceId, { x: 3, y: 6 }, { rng: sequenceRng([0.8]) });
+    const baPass = resolveMove(stBa, thorBa.instanceId, { x: 4, y: 6 }, { rng: sequenceRng([0.8]) });
     expect(baPass[0].breakAwayFailed).toBe(false);
     expect(baPass[0].breakAwayRoll).toBe(5);
-    expect(thorBa.pos).toEqual({ x: 3, y: 6 });
+    expect(thorBa.pos).toEqual({ x: 4, y: 6 });
     // Spider-Man (Leap/Climb) adjacent to Doom auto-breaks without needing a roll!
-    spideyBa.pos = { x: 2, y: 3 };
+    spideyBa.pos = { x: 3, y: 3 };
     expect(needsBreakAway(stBa, spideyBa)).toBe(false);
 
     // 6. Player-chosen Outwit power picker + Charge -> Quake combo + Free-power tactical auto-end guard!

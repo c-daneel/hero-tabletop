@@ -1,60 +1,59 @@
 """
 HERO-TABLETOP — Full-3D Sculpted & Full-PBR-Textured Diorama Board:
-                WAKANDA CITADEL BASIN (20x14) — v3 AAA Concept-Exact Edition
+                WAKANDA CITADEL BASIN (20x14) — v4 Concept-Art Exact Edition
 
 Museum-grade sunlit Afrofuturist Vibranium Valley tabletop diorama aligned
 100.000% to the 20x14 tactical square grid (TILE_SIZE = 1.0, ELEV_H = 0.45,
-WALK_EPS = 0.008, SLAB_BOT_Z = -0.380) and sculpted faithfully to the approved
-Wakanda Citadel Basin concept art:
+WALK_EPS = 0.008, SLAB_BOT_Z = -0.380) and sculpted piece-for-piece to the
+approved Wakanda Citadel Basin concept art:
 
-  - Stratified Terracotta Canyon Cliffs & Terraced Ridges (ZERO flat boxes!):
-      * All perimeter canyon cliffs, East & West terraced flank ridges, and the
-        Central Warrior's Mesa rocky base are sculpted from multi-tiered,
-        organically displaced, overhanging sedimentary sandstone crags skinned
-        in `shared_wakanda_cliff` PBR + baked crevice/ground AO (`use_vcol_ao=True`),
-        sitting cleanly atop a sleek matte dark-basalt collector display slab
-        (`shared_black_marble` + AO).
-      * Delicate jagged glowing violet Vibranium rock fissures (`#a855f7`,
-        `emission=1.45`, ACES-safe!) thread horizontally along cliff strata.
-      * Low sculpted South front canyon lip (`by < -7.04 => z <= 0.14m`) keeps
-        tabletop camera visibility 100% unobstructed.
-  - 4 Dramatic Corner Cascading Waterfalls & Turquoise Rocky Plunge Pools:
-      * Carved rocky amphitheater coves in NW, NE, SW, and SE corners housing
-        irregular dark-rock-rimmed glossy turquoise plunge pools (`#14b8a6`,
-        `roughness=0.12`) fed by fluted, curved, foamy white-turquoise cascading
-        waterfalls surrounded by dark wet boulders and arched dark-emerald fern tufts.
-  - 8 Realistic Branching Wakandan Savanna Acacia Trees + 6 Afrofuturist Fin-Spires:
-      * Gnarled dark-umber twisting trunks (`#3d281a`) splitting into 4-5 angled
-        spreading branches & Y-forks crowned by broad, flat-topped, irregularly
-        layered multi-cluster umbrella foliage canopies (14-18 organic leaf tufts
-        per tree in natural savanna olive & deep greens `#25401b/#335726/#456e2d`
-        with baked miniature AO — ZERO green blobs!).
-      * 6 sleek tapered dark-bronze/obsidian & antique-gold Afrofuturist
-        perimeter fin-spires (twin curved obsidian blades framing a slender
-        golden vertical core) towering along the rocky canyon rim.
-  - Central Elevated Warrior's Mesa (`(8,6),(9,6),(10,6),(9,7),(10,7),(11,7)`):
-      * Multi-tiered stratified terracotta rock mesa rising to `elev_z(1)=0.442`,
-        approached by 4 wide weathered sandstone staircases, crowned with a sleek
-        dark-obsidian & gold-trimmed Wakandan combat centerpiece medallion and 4
-        low flickering amber tribal fire braziers (`#f59e0b`, `emission=1.55`) on
-        the outer rim corners (`r >= 0.44m` clear!).
-  - Hero Blocking Landmarks (12 tiles, strictly <= 0.48m half-extent):
-      * 10 Sleek Matte Dark-Obsidian Vibranium Monolith Obelisks inlaid cleanly
-        (`>= 14mm` step) with vivid glowing electric-violet Wakandan script runes
-        (`#a855f7`, `emission=1.55`, never bleached white!).
-      * 2 Detailed Royal Talon Hover-Skiffs (`(9,3)` & `(10,10)`) over beveled
-        obsidian-and-gold pads with curved Panther-mask canopy cowling, open
-        crescent wing-ducts, and vivid violet hover rings (`emission=1.60`).
-  - 22 Hindering Cover Tiles (`z <= 0.34m`, center `r >= 0.285m` clear):
-      * Carved golden-sandstone Wakandan dwarf walls (`shared_limestone_artdeco`
-        PBR + AO) with raised triangular African chevron reliefs.
-      * Vivid faceted amethyst-violet Vibranium crystal clusters (`#9333ea`,
-        `emission=1.45`) erupting from weathered mossy desert rocks.
-      * Ornate antique-brass & stone tribal fire braziers with warm amber flames.
+  1. GRAND TWO-TIERED CENTRAL WARRIOR'S MESA (Tier 1 + Tier 2):
+     - Tier 1 Rocky Ring (12 tiles: x=8..11, y=5..8 minus 2x2 core, z=0.442)
+       wrapped in organically sculpted stratified terracotta sedimentary cliffs
+       (`shared_wakanda_cliff` PBR + baked AO), crackling glowing violet Vibranium
+       rock fissures (`#a855f7`, em=1.45), emerald cliff tufts, and 4 wide carved
+       sandstone staircases descending N, S, E, W to the basin floor.
+     - Tier 2 Upper Summit Dais (4 tiles: (9,6),(10,6),(9,7),(10,7), z=0.892)
+       wrapped in its own stratified terracotta cliff ring & violet veins, linked
+       to Tier 1 by wide North & South carved sandstone staircases, and crowned
+       along its outer summit edge (`r >= 0.44m` clear!) by the obsidian-gold
+       combat medallion, 2 glowing bronze fire braziers on South summit corners,
+       and 2 tall sentinel obsidian rune-obelisks on North summit corners.
+  2. BOUNDARY-FLUSH TWO-TIERED WEST & EAST CANYON CLIFF TERRACES (x=0..2 & x=17..19):
+     - Flush against the West (`bx=-10.0`) and East (`bx=+10.0`) boundaries with
+       ZERO gap! Tier-2 upper rims (`x=0` & `x=19`, `y=5..8`, z=0.892) step down
+       via carved sandstone staircases (`(1,5)` West & `(18,8)` East) to Tier-1
+       terraces (`x=0..2` & `x=17..19`, z=0.442), descending to the basin floor
+       via wide grand staircases at `(3,6)` West & `(16,7)` East.
+     - Outer cliff rims (`|bx| > 10.015`) rise seamlessly into layered terracotta
+       canyon escarpments crowned by 6 tapered gilded-bronze & obsidian Afrofuturist
+       fin-spires and 8 branching flat-topped African savanna acacia trees.
+  3. 4 DRAMATIC CORNER WATERFALL COVES + 2 MID-SIDE CLIFF CASCADES & OPEN N/S PLAZAS:
+     - Central North (`x=4..15, y=0`) and South (`x=4..15, y=13`) entrances stay
+       OPEN & LOW cleanly atop the sleek matte-black collector display plinth.
+     - Dramatic stepped terracotta waterfall coves in ALL 4 CORNERS (NW, NE, SW, SE)
+       PLUS 2 mid-side cliff cascades (mid-West near `(0,3)` & mid-East near `(19,10)`),
+       with curved fluted translucent aqua waterfalls, frothy white foam ribbons,
+       glossy emerald-turquoise plunge pools, wet dark boulders & riverside ferns.
+  4. HERO BLOCKING LANDMARKS (12 tiles, strictly <= 0.48m half-extent):
+     - 2 Sculpted Royal Talon Hover-Skiffs (`(6,2)` NW & `(13,11)` SE) over dark
+       slate & gold pads with glowing purple repulsor rings, sleek ovoid metallic
+       gunmetal hulls, twin forward-swept curved mandibles framing open front forks,
+       glossy dark canopy visors, and rear dorsal fins.
+     - 2 Dramatic Glowing Amethyst Vibranium Crystal Formations (`(4,9)` SW &
+       `(15,4)` NE) bursting ~0.85m high out of weathered grey boulders & grass tufts.
+     - 8 Substantial Obsidian Wakandan Rune Obelisks (`(6,5),(13,8),(6,8),(13,5),
+       (9,2),(10,11),(13,2),(6,11)`) with stepped stone plinths, gold collars, and
+       vivid electric-violet rune columns on all 4 faces.
+  5. 16 HINDERING COVER TILES (`z <= 0.34m`, center `r >= 0.28m` clear):
+     - 4 Glowing Bronze Tribal Fire Braziers flanking the Central Mesa corners:
+       `(7,5),(12,5),(7,8),(12,8)`.
+     - 12 Carved Warm-Sandstone Wakandan Chevron Dwarf Cover Walls:
+       `(4,5),(5,6),(5,9),(4,11),(8,10),(11,3),(14,4),(15,8),(14,8),(15,2),(7,4),(12,9)`.
 
 Outputs:
   - D:\\heroclix\\public\\models\\diorama_wakanda.glb  (Draco-optimized!)
-  - D:\\heroclix\\blender\\mobile_meshes\\diorama_wakanda.json (< 32,000 verts)
+  - D:\\heroclix\\blender\\mobile_meshes\\diorama_wakanda.json (Uint16-safe < 58,000 verts)
   - D:\\heroclix\\qa-artifacts\\diorama_audit\\wakanda_audit.png
 """
 
@@ -105,45 +104,68 @@ from optimize_glbs import optimize_one
 
 
 # ---------------------------------------------------------------------------
-# Exact 20x14 Tactical Grid Contract (from src/game/map.ts -> MAPS.wakanda_basin)
+# Exact 20x14 Tactical Grid Contract (synced with src/game/map.ts -> wakanda_basin)
 # ---------------------------------------------------------------------------
 W = 20
 H = 14
 TEX_DIR = os.path.join(SCRIPT_DIR, "diorama_tex")
 
-MESA_TILES = {(9, 6), (10, 6), (9, 7), (10, 7), (8, 6), (11, 7)}
-WEST_RIDGE_TILES = {(1, 4), (1, 5), (1, 6), (1, 7), (1, 8), (1, 9), (2, 6)}
-EAST_RIDGE_TILES = {(18, 4), (18, 5), (18, 6), (18, 7), (18, 8), (18, 9), (17, 7)}
-ELEV_TILES = MESA_TILES | WEST_RIDGE_TILES | EAST_RIDGE_TILES
+# TIER 2 (elev=2, walkable top elev_z(2) = 0.892, 12 tiles)
+MESA_T2_TILES = {(9, 6), (10, 6), (9, 7), (10, 7)}
+WEST_T2_TILES = {(0, 5), (0, 6), (0, 7), (0, 8)}
+EAST_T2_TILES = {(19, 5), (19, 6), (19, 7), (19, 8)}
+ELEV2_TILES = MESA_T2_TILES | WEST_T2_TILES | EAST_T2_TILES
 
-TALON_TILES = [(9, 3), (10, 10)]
+# TIER 1 (elev=1, walkable top elev_z(1) = 0.442, 32 tiles)
+MESA_T1_TILES = {
+    (8, 5), (9, 5), (10, 5), (11, 5),
+    (8, 6), (11, 6), (8, 7), (11, 7),
+    (8, 8), (9, 8), (10, 8), (11, 8),
+}
+WEST_T1_TILES = {
+    (0, 4), (0, 9),
+    (1, 4), (1, 5), (1, 6), (1, 7), (1, 8), (1, 9),
+    (2, 5), (2, 6),
+}
+EAST_T1_TILES = {
+    (19, 4), (19, 9),
+    (18, 4), (18, 5), (18, 6), (18, 7), (18, 8), (18, 9),
+    (17, 7), (17, 8),
+}
+ELEV1_TILES = MESA_T1_TILES | WEST_T1_TILES | EAST_T1_TILES
+ALL_ELEV_TILES = ELEV1_TILES | ELEV2_TILES
+
+# BLOCKING TILES (12 tiles)
+TALON_TILES = [(6, 2), (13, 11)]
+CRYSTAL_BLOCK_TILES = [(4, 9), (15, 4)]
 OBELISK_TILES = [
-    (5, 3), (14, 3), (5, 10), (14, 10),
-    (6, 6), (13, 7), (6, 7), (13, 6),
-    (3, 2), (16, 11),
+    (6, 5), (13, 8), (6, 8), (13, 5),
+    (9, 2), (10, 11), (13, 2), (6, 11),
 ]
-BLOCKING_TILES = set(TALON_TILES) | set(OBELISK_TILES)
+BLOCKING_TILES = set(TALON_TILES) | set(CRYSTAL_BLOCK_TILES) | set(OBELISK_TILES)
 
-HIND_CRYSTAL_TILES = [(4, 5), (15, 8), (3, 10), (16, 3), (2, 3), (17, 10)]
-HIND_WALL_TILES = [(4, 8), (15, 5), (8, 2), (11, 11), (8, 11), (11, 2), (3, 7), (16, 6)]
-HIND_BRAZIER_TILES = [(7, 4), (12, 9), (7, 9), (12, 4)]
-HIND_APPROACH_TILES = [(7, 6), (12, 7), (9, 4), (10, 9)]
-HINDERING_TILES = (
-    HIND_CRYSTAL_TILES + HIND_WALL_TILES + HIND_BRAZIER_TILES + HIND_APPROACH_TILES
-)
+# HINDERING COVER TILES (16 tiles)
+HIND_BRAZIER_TILES = [(7, 5), (12, 5), (7, 8), (12, 8)]
+HIND_WALL_TILES = [
+    (4, 5), (5, 6), (5, 9), (4, 11), (8, 10), (11, 3),
+    (14, 4), (15, 8), (14, 8), (15, 2), (7, 4), (12, 9),
+]
+HINDERING_TILES = HIND_BRAZIER_TILES + HIND_WALL_TILES
 
-assert len(ELEV_TILES) == 20
+assert len(ELEV2_TILES) == 12
+assert len(ELEV1_TILES) == 32
 assert len(BLOCKING_TILES) == 12
-assert len(set(HINDERING_TILES)) == 22
-assert not (ELEV_TILES & BLOCKING_TILES)
-assert not (ELEV_TILES & set(HINDERING_TILES))
+assert len(set(HINDERING_TILES)) == 16
+assert not (ELEV1_TILES & ELEV2_TILES)
+assert not (ALL_ELEV_TILES & BLOCKING_TILES)
+assert not (ALL_ELEV_TILES & set(HINDERING_TILES))
 assert not (BLOCKING_TILES & set(HINDERING_TILES))
-for _gx, _gy in ELEV_TILES | BLOCKING_TILES | set(HINDERING_TILES):
+for _gx, _gy in ALL_ELEV_TILES | BLOCKING_TILES | set(HINDERING_TILES):
     assert 0 <= _gx < W and 0 <= _gy < H
 
 
 # ---------------------------------------------------------------------------
-# Sculpting & Architectural BMesh Primitives (Positive Outward Normals + AO!)
+# Sculpting & Architectural BMesh Primitives (Verified Outward Normals + AO!)
 # ---------------------------------------------------------------------------
 
 def finish_bm(
@@ -291,8 +313,8 @@ def bm_add_crystal_shard(bm, base_center, radius, height, rot_mat3=None, sides=6
     mid_r = []
     for i in range(sides):
         a = 2.0 * math.pi * i / sides
-        rb = radius * (0.86 + 0.20 * ((i * 3) % 2))
-        rm_r = radius * (0.78 + 0.18 * ((i + 1) % 2))
+        rb = radius * (0.86 + 0.22 * ((i * 3) % 2))
+        rm_r = radius * (0.76 + 0.18 * ((i + 1) % 2))
         bot_r.append(tmp.verts.new(Vector((math.cos(a) * rb, math.sin(a) * rb, 0.0))))
         mid_r.append(tmp.verts.new(Vector((math.cos(a) * rm_r, math.sin(a) * rm_r, h_sh))))
     tip = tmp.verts.new(Vector((0.0, 0.0, height)))
@@ -349,24 +371,21 @@ def bm_add_stratified_crag(
     z_bot,
     z_top,
     tiers=3,
-    segs=12,
+    segs=10,
     rot_yaw=0.0,
-    top_scale=0.68,
+    top_scale=0.70,
     overhang=0.09,
-    crown_relief=0.045,
+    crown_relief=0.042,
     seed=1,
     clamped_bounds=None,
     max_z=None,
 ):
     """
-    True heavily-sculpted, multi-tiered, displaced sedimentary sandstone canyon cliff crag!
-    Features:
-      - 10-14 angular faceted perimeter vertices with multi-octave geological noise
-      - Horizontal sedimentary bedding planes with deep recessed undercut seams and
-        jutting rocky overhang shelves (NEVER straight boxes or flat smooth frustums!)
-      - Weathered fractured crown top with subtle rocky ridge relief
-      - Exact XY + Z safety clamping so ZERO vertices ever encroach on playable tiles
-        or exceed South front rim visibility limit!
+    Organically sculpted multi-tiered, displaced sedimentary red-ochre sandstone crag:
+      - Angular super-elliptical fractured perimeter with geological noise
+      - Horizontal bedding planes with undercut erosion seams & jutting rock overhangs
+      - Weathered uneven fractured plateau crown
+      - Exact XY + Z safety clamping so ZERO vertices encroach on playable tiles!
     """
     rng = random.Random(seed)
     hx, hy = sx * 0.5, sy * 0.5
@@ -377,12 +396,10 @@ def bm_add_stratified_crag(
     p2 = rng.uniform(0.0, 6.283)
     p3 = rng.uniform(0.0, 6.283)
 
-    # Irregular rocky angular silhouette (super-elliptical rectangle modulated by rock fractures!)
     base_profile = []
     for i in range(segs):
         a = 2.0 * math.pi * i / segs
         ca, sa = math.cos(a), math.sin(a)
-        # Superellipse exponent ~0.68 makes natural fractured block-mesa footprints (not round cones!)
         sx_u = math.copysign(abs(ca) ** 0.72, ca)
         sy_u = math.copysign(abs(sa) ** 0.72, sa)
         n_rad = (
@@ -394,33 +411,26 @@ def bm_add_stratified_crag(
         )
         base_profile.append((sx_u * hx * n_rad, sy_u * hy * n_rad))
 
-    # Build vertical profile rings: for each sedimentary stratum -> recessed seam, overhanging brow, stepped shelf!
     h_tot = max(0.08, z_top - z_bot)
-    ring_defs = [(0.0, 1.04, 0.0)]  # Broad flared talus base
+    ring_defs = [(0.0, 1.04, 0.0)]
     for ti in range(tiers):
         f0 = ti / float(tiers)
         f1 = (ti + 1) / float(tiers)
-        # Overall stepped mesa taper from bottom (1.0) to crown (top_scale)
         sc_lo = 1.0 * (1.0 - f0) + top_scale * f0
         sc_hi = 1.0 * (1.0 - f1) + top_scale * f1
         if ti > 0:
-            # Deep dark horizontal undercut erosion seam between rock strata!
-            ring_defs.append((f0 + 0.02 * (f1 - f0), sc_lo * 0.90, 0.015))
-        # Jutting sandstone overhang ledge lip!
-        ring_defs.append((f0 + 0.58 * (f1 - f0), sc_lo * (1.0 + overhang), 0.024))
-        # Eroded fractured top shoulder of this stratum!
-        ring_defs.append((f1, sc_hi * (1.02 if ti < tiers - 1 else 0.96), 0.022))
+            ring_defs.append((f0 + 0.03 * (f1 - f0), sc_lo * 0.90, 0.015))
+        ring_defs.append((f0 + 0.58 * (f1 - f0), sc_lo * (1.0 + overhang), 0.022))
+        ring_defs.append((f1, sc_hi * (1.02 if ti < tiers - 1 else 0.96), 0.020))
 
     tmp = bmesh.new()
     vrings = []
     for ri, (fz, sc_ring, z_jit) in enumerate(ring_defs):
         z_lvl = z_bot + fz * h_tot
-        # Subtle lateral geological drift per stratum so cliff shelves shift asymmetrically!
-        drift_x = rng.uniform(-0.045, 0.045) * sx * fz
-        drift_y = rng.uniform(-0.045, 0.045) * sy * fz
+        drift_x = rng.uniform(-0.042, 0.042) * sx * fz
+        drift_y = rng.uniform(-0.042, 0.042) * sy * fz
         ring = []
-        for i, (px0, py0) in enumerate(base_profile):
-            # Per-stratum chipped face fracture jitter
+        for px0, py0 in base_profile:
             chip = 0.91 + 0.18 * rng.random()
             local_p = rm @ Vector((px0 * sc_ring * chip + drift_x, py0 * sc_ring * chip + drift_y, 0.0))
             wx = cx + local_p.x
@@ -435,17 +445,13 @@ def bm_add_stratified_crag(
             ring.append(tmp.verts.new(Vector((wx, wy, wz))))
         vrings.append(ring)
 
-    # Bottom cap
     tmp.faces.new(list(reversed(vrings[0])))
-
-    # Connect strata rings
     for ri in range(len(vrings) - 1):
         ra, rb = vrings[ri], vrings[ri + 1]
         for i in range(segs):
             ni = (i + 1) % segs
             tmp.faces.new((ra[i], ra[ni], rb[ni], rb[i]))
 
-    # Fractured uneven top plateau cap (central rock ridge vertex so tops aren't dead-flat mirrors!)
     top_ring = vrings[-1]
     avg_x = sum(v.co.x for v in top_ring) / segs
     avg_y = sum(v.co.y for v in top_ring) / segs
@@ -514,25 +520,22 @@ def bm_add_tube(bm, pts, radii, segs=5, cap_ends=True):
     tmp.free()
 
 
-def bm_add_jagged_vein_crack(bm, p0, p1, normal_xy, amp_z=0.055, width=0.011, branch=True, seed=1):
-    """
-    Delicate jagged forked geological Vibranium fissure nestled tightly into cliff
-    sedimentary strata seams (tapered lightning crack — never floating neon pipes!).
-    """
+def bm_add_jagged_vein_crack(bm, p0, p1, normal_xy, amp_z=0.055, width=0.012, branch=True, seed=1):
+    """Crackling horizontal forked geological Vibranium rock fissure nestled into cliff strata."""
     rng = random.Random(seed)
     v0, v1 = Vector(p0), Vector(p1)
     nx, ny = normal_xy
-    n_segs = 6
+    n_segs = 5
     pts = []
     rads = []
     for i in range(n_segs + 1):
         t = i / float(n_segs)
         p = v0.lerp(v1, t)
-        w = width * (0.26 + 0.74 * math.sin(t * math.pi))
+        w = width * (0.28 + 0.72 * math.sin(t * math.pi))
         if 0 < i < n_segs:
             p.z += rng.uniform(-amp_z, amp_z)
-            p.x += nx * rng.uniform(-0.005, 0.008)
-            p.y += ny * rng.uniform(-0.005, 0.008)
+            p.x += nx * rng.uniform(-0.004, 0.007)
+            p.y += ny * rng.uniform(-0.004, 0.007)
         pts.append(p)
         rads.append(w)
     bm_add_tube(bm, pts, rads, segs=4, cap_ends=True)
@@ -541,12 +544,12 @@ def bm_add_jagged_vein_crack(bm, p0, p1, normal_xy, amp_z=0.055, width=0.011, br
         mid_p = pts[2]
         tang = (v1 - v0).normalized()
         s_z = 1.0 if (seed % 2 == 0) else -1.0
-        b1 = mid_p + tang * 0.14 + Vector((nx * 0.005, ny * 0.005, s_z * amp_z * 1.10))
-        b2 = b1 + tang * 0.16 + Vector((nx * 0.003, ny * 0.003, s_z * amp_z * 0.65))
-        bm_add_tube(bm, [mid_p, b1, b2], [width * 0.72, width * 0.48, width * 0.20], segs=4, cap_ends=True)
+        b1 = mid_p + tang * 0.13 + Vector((nx * 0.004, ny * 0.004, s_z * amp_z * 1.05))
+        b2 = b1 + tang * 0.15 + Vector((nx * 0.003, ny * 0.003, s_z * amp_z * 0.60))
+        bm_add_tube(bm, [mid_p, b1, b2], [width * 0.72, width * 0.48, width * 0.22], segs=4, cap_ends=True)
 
 
-def bm_add_torus(bm, center, rx, ry, minor_r, rot_mat3=None, major_seg=20, minor_seg=6):
+def bm_add_torus(bm, center, rx, ry, minor_r, rot_mat3=None, major_seg=18, minor_seg=5):
     tmp = bmesh.new()
     rings = []
     rm = rot_mat3 if rot_mat3 is not None else Matrix.Identity(3)
@@ -575,22 +578,18 @@ def bm_add_torus(bm, center, rx, ry, minor_r, rot_mat3=None, major_seg=20, minor
 
 
 def bm_add_vcol_leaf_tuft(bm, col_layer, center, rx, ry, rz, base_hex, seed=1, clamped_bounds=None, max_z=None):
-    """
-    Organic ruffled flattened leaf-cluster tuft with per-loop botanical shading
-    (shadowed deep forest underside, sunlit warm savanna olive crown)!
-    """
+    """Organic ruffled flat-topped acacia leaf cluster with per-loop botanical shading."""
     rng = random.Random(seed)
     tmp = bmesh.new()
     bmesh.ops.create_icosphere(tmp, subdivisions=1, radius=1.0)
     cx, cy, cz = center
     br, bg, bb = hex_to_srgb(base_hex)
     for v in tmp.verts:
-        k = 0.80 + 0.36 * rng.random()
-        # Flatten bottom slightly and dome ruffled crown like real flat-topped acacia foliage!
-        vz = v.co.z * (0.72 if v.co.z < 0 else 1.08)
+        k = 0.80 + 0.34 * rng.random()
+        vz = v.co.z * (0.68 if v.co.z < 0 else 1.06)
         px = cx + v.co.x * rx * k
         py = cy + v.co.y * ry * k
-        pz = cz + vz * rz * (0.86 + 0.28 * rng.random())
+        pz = cz + vz * rz * (0.86 + 0.26 * rng.random())
         if max_z is not None and pz > max_z:
             pz = max_z
         if clamped_bounds is not None:
@@ -604,7 +603,6 @@ def bm_add_vcol_leaf_tuft(bm, col_layer, center, rx, ry, rz, base_hex, seed=1, c
     for f in tmp.faces:
         nf = bm.faces.new([vmap[v.index] for v in f.verts])
         nz = f.normal.z
-        # Rich botanical light-to-shadow gradient across each cluster!
         if nz < -0.1:
             mul = 0.56 + 0.20 * max(0.0, 1.0 + nz)
         elif nz > 0.35:
@@ -612,7 +610,6 @@ def bm_add_vcol_leaf_tuft(bm, col_layer, center, rx, ry, rz, base_hex, seed=1, c
         else:
             mul = 0.86 + 0.16 * ((nz + 0.1) / 0.45)
         for loop in nf.loops:
-            # Slight warm sunlit lift on top verts, cool dark shadow on bottom verts
             vz_rel = (loop.vert.co.z - cz) / max(0.02, rz)
             lmul = max(0.45, min(1.20, mul + 0.10 * vz_rel))
             sr = max(0.0, min(1.0, br * lmul + (0.025 if vz_rel > 0.3 else 0.0)))
@@ -622,11 +619,8 @@ def bm_add_vcol_leaf_tuft(bm, col_layer, center, rx, ry, rz, base_hex, seed=1, c
     tmp.free()
 
 
-def bm_add_vcol_fern_rosette(bm, col_layer, base_pos, scale=1.0, fronds=6, base_hex="#284c20", seed=1, clamped_bounds=None, max_z=None):
-    """
-    Sculpted arched riverside fern rosette (6-7 gracefully arching 2-segment pointed
-    fronds fanning out from dark mossy crevices — ZERO icosphere green balls!).
-    """
+def bm_add_vcol_fern_rosette(bm, col_layer, base_pos, scale=1.0, fronds=5, base_hex="#284c20", seed=1, clamped_bounds=None, max_z=None):
+    """Sculpted arched riverside fern / desert grass rosette with graded leaf shading."""
     rng = random.Random(seed)
     bx, by, bz = base_pos
     br, bg, bb = hex_to_srgb(base_hex)
@@ -659,9 +653,8 @@ def bm_add_vcol_fern_rosette(bm, col_layer, base_pos, scale=1.0, fronds=6, base_
         v_ml = bm.verts.new(_cl((bx + dx * flen * 0.55 + px_v * w_mid, by + dy * flen * 0.55 + py_v * w_mid, bz + fh_mid)))
         v_mr = bm.verts.new(_cl((bx + dx * flen * 0.55 - px_v * w_mid, by + dy * flen * 0.55 - py_v * w_mid, bz + fh_mid)))
         v_tip = bm.verts.new(_cl((bx + dx * flen, by + dy * flen, bz + fh_tip)))
-
-        # Double-sided thin arched blade (tiny vertical thickness via spine ridge for clean normals!)
         v_mc = bm.verts.new(_cl((bx + dx * flen * 0.55, by + dy * flen * 0.55, bz + fh_mid + 0.012 * scale)))
+
         for tri, cols in [
             ((v_bl, v_mc, v_ml), (base_col, mid_col, mid_col)),
             ((v_bl, v_br, v_mc), (base_col, base_col, mid_col)),
@@ -674,57 +667,127 @@ def bm_add_vcol_fern_rosette(bm, col_layer, base_pos, scale=1.0, fronds=6, base_
                 l[col_layer] = c
 
 
-def bm_add_grass_tuft(bm, base_pos, scale=1.0, seed=1):
-    """Crisp 5-blade natural savanna grass clump."""
-    rng = random.Random(seed)
-    bx, by, bz = base_pos
-    for i in range(5):
-        ang = (i * 72.0 + rng.uniform(-22.0, 22.0)) * math.pi / 180.0
-        lean = rng.uniform(0.038, 0.068) * scale
-        h = rng.uniform(0.058, 0.098) * scale
-        w = 0.017 * scale
-        dx, dy = math.cos(ang), math.sin(ang)
-        px, py = -dy * w, dx * w
-        v0 = bm.verts.new(Vector((bx + px, by + py, bz - 0.008)))
-        v1 = bm.verts.new(Vector((bx - px, by - py, bz - 0.008)))
-        v2 = bm.verts.new(Vector((bx + dx * 0.012 * scale, by + dy * 0.012 * scale, bz - 0.008)))
-        vt = bm.verts.new(Vector((bx + dx * lean, by + dy * lean, bz + h)))
-        bm.faces.new((v0, v2, v1))
-        bm.faces.new((v0, v1, vt))
-        bm.faces.new((v1, v2, vt))
-        bm.faces.new((v2, v0, vt))
-
-
 def bm_add_brazier(bm_bronze, bm_gold, bm_flame_o, bm_flame_y, bm_obs, pos, scale=1.0, seed=1):
-    """
-    Ornate Wakandan antique-brass & stone tribal fire brazier with stepped obsidian
-    base, sculpted 4-ribbed bronze fire-bowl, antique-gold collar & handle lugs,
-    and warm amber-orange flickering tribal flames!
-    """
+    """Ornate Wakandan antique-bronze & stone tribal fire brazier with flickering amber embers."""
     cx, cy, z0 = pos
     s = scale
-    bm_add_cyl(bm_obs,    (cx, cy, z0 + 0.018 * s), 0.134 * s, 0.112 * s, 0.048 * s, segs=8)
+    bm_add_cyl(bm_obs,    (cx, cy, z0 + 0.018 * s), 0.132 * s, 0.110 * s, 0.048 * s, segs=8)
     bm_add_cyl(bm_bronze, (cx, cy, z0 + 0.068 * s), 0.058 * s, 0.078 * s, 0.068 * s, segs=8)
     for k in range(4):
         ang = math.radians(45.0 + k * 90.0)
-        sx, sy = math.cos(ang) * 0.094 * s, math.sin(ang) * 0.094 * s
-        bm_add_box(bm_bronze, (cx + sx, cy + sy, z0 + 0.082 * s), (0.024 * s, 0.024 * s, 0.092 * s), rot_deg(0, 0, 45 + k * 90))
+        sx, sy = math.cos(ang) * 0.092 * s, math.sin(ang) * 0.092 * s
+        bm_add_box(bm_bronze, (cx + sx, cy + sy, z0 + 0.082 * s), (0.024 * s, 0.024 * s, 0.090 * s), rot_deg(0, 0, 45 + k * 90))
     bm_add_cyl(bm_bronze, (cx, cy, z0 + 0.144 * s), 0.086 * s, 0.138 * s, 0.088 * s, segs=10)
     bm_add_cyl(bm_gold,   (cx, cy, z0 + 0.194 * s), 0.142 * s, 0.144 * s, 0.022 * s, segs=10)
     for k in range(4):
         ang = math.radians(k * 90.0)
-        bm_add_box(bm_gold, (cx + math.cos(ang) * 0.146 * s, cy + math.sin(ang) * 0.146 * s, z0 + 0.172 * s), (0.026 * s, 0.032 * s, 0.026 * s), rot_deg(0, 0, k * 90))
-    # Glowing amber coal bed + lively warm amber-orange flame tongues!
-    bm_add_cyl(bm_flame_o, (cx, cy, z0 + 0.202 * s), 0.110 * s, 0.094 * s, 0.026 * s, segs=8)
-    bm_add_crystal_shard(bm_flame_y, (cx, cy, z0 + 0.204 * s), 0.046 * s, 0.138 * s, None, sides=4, tip_ratio=0.68)
+        bm_add_box(bm_gold, (cx + math.cos(ang) * 0.144 * s, cy + math.sin(ang) * 0.144 * s, z0 + 0.172 * s), (0.026 * s, 0.030 * s, 0.024 * s), rot_deg(0, 0, k * 90))
+    bm_add_cyl(bm_flame_o, (cx, cy, z0 + 0.202 * s), 0.108 * s, 0.092 * s, 0.026 * s, segs=8)
+    bm_add_crystal_shard(bm_flame_y, (cx, cy, z0 + 0.204 * s), 0.044 * s, 0.134 * s, None, sides=4, tip_ratio=0.68)
     rng = random.Random(seed)
     for k in range(4):
         ang = math.radians(k * 90.0 + rng.uniform(-16, 16))
-        rad = 0.050 * s
+        rad = 0.048 * s
         fx = cx + math.cos(ang) * rad
         fy = cy + math.sin(ang) * rad
         tilt_rm = rot_deg(rng.uniform(-16, 16), rng.uniform(-16, 16), k * 90.0)
-        bm_add_crystal_shard(bm_flame_o, (fx, fy, z0 + 0.198 * s), 0.036 * s, rng.uniform(0.098, 0.130) * s, tilt_rm, sides=4, tip_ratio=0.70)
+        bm_add_crystal_shard(bm_flame_o, (fx, fy, z0 + 0.198 * s), 0.034 * s, rng.uniform(0.096, 0.126) * s, tilt_rm, sides=4, tip_ratio=0.70)
+
+
+def bm_add_wakanda_obelisk(
+    bm_obs,
+    bm_plinth,
+    bm_gold,
+    bm_rune,
+    bm_rune_hi,
+    bx,
+    by,
+    z_base,
+    plinth_w=0.52,
+    shaft_bot_w=0.28,
+    shaft_top_w=0.18,
+    shaft_h=0.86,
+    cap_h=0.18,
+    plinth_h=0.11,
+    glyph_scale=1.0,
+):
+    """
+    Substantial tapered matte-obsidian Wakandan rune monolith obelisk with
+    2-tier stepped plinth, subtle antique-gold collar, pointed pyramidion, and
+    vivid electric-violet Wakandan vertical rune inlays (>= 14mm proud!) on all 4 faces.
+    """
+    h1 = plinth_h * 0.56
+    h2 = plinth_h * 0.44
+    bm_add_frustum_box(bm_plinth, (bx, by, z_base - 0.008), (plinth_w, plinth_w), (plinth_w * 0.90, plinth_w * 0.90), h1 + 0.008, bevel=0.010 * glyph_scale)
+    bm_add_frustum_box(bm_plinth, (bx, by, z_base + h1), (plinth_w * 0.78, plinth_w * 0.78), (plinth_w * 0.70, plinth_w * 0.70), h2, bevel=0.008 * glyph_scale)
+
+    # Subtle antique-gold Wakandan collar molding at shaft base
+    z_collar = z_base + plinth_h
+    collar_h = 0.020 * glyph_scale
+    bm_add_frustum_box(
+        bm_gold, (bx, by, z_collar),
+        (shaft_bot_w + 0.032 * glyph_scale, shaft_bot_w + 0.032 * glyph_scale),
+        (shaft_bot_w + 0.016 * glyph_scale, shaft_bot_w + 0.016 * glyph_scale),
+        collar_h,
+    )
+
+    z_shaft_bot = z_collar + collar_h
+    z_shaft_top = z_shaft_bot + shaft_h
+    bm_add_frustum_box(
+        bm_obs, (bx, by, z_shaft_bot),
+        (shaft_bot_w, shaft_bot_w), (shaft_top_w, shaft_top_w), shaft_h,
+        bevel=0.016 * glyph_scale,
+    )
+    bm_add_pyramid(bm_obs, (bx, by, z_shaft_top), (shaft_top_w + 0.006, shaft_top_w + 0.006), cap_h)
+
+    slope = ((shaft_bot_w - shaft_top_w) * 0.5) / max(0.1, shaft_h)
+    tilt_deg = math.degrees(math.atan(slope))
+
+    def _half_w(t_h):
+        return (shaft_bot_w * 0.5) * (1.0 - t_h) + (shaft_top_w * 0.5) * t_h
+
+    glyph_specs = [
+        (0.86, "crown_v"),
+        (0.72, "diamond"),
+        (0.58, "split_bars"),
+        (0.44, "chevron"),
+        (0.30, "cross_dot"),
+        (0.16, "pillars"),
+    ]
+    gs = glyph_scale
+    out_proud = max(0.013, 0.015 * gs)
+    for face_idx in range(4):
+        yaw = face_idx * 90.0
+        rm_face = rot_deg(0.0, 0.0, yaw)
+        rm_rune = rm_face @ rot_deg(-tilt_deg, 0.0, 0.0)
+
+        for t_h, gkind in glyph_specs:
+            gz = z_shaft_bot + t_h * shaft_h
+            gy_out = _half_w(t_h) + out_proud
+            base_p = Vector((bx, by, gz)) + rm_face @ Vector((0.0, gy_out, 0.0))
+
+            if gkind == "crown_v":
+                for sx, ang_y in [(-0.020 * gs, -28.0), (+0.020 * gs, +28.0)]:
+                    p = base_p + rm_rune @ Vector((sx, 0.0, 0.0))
+                    bm_add_box(bm_rune_hi, p, (0.014 * gs, 0.010, 0.056 * gs), rm_rune @ rot_deg(0, ang_y, 0))
+            elif gkind == "diamond":
+                bm_add_box(bm_rune, base_p, (0.048 * gs, 0.010, 0.048 * gs), rm_rune @ rot_deg(0, 45, 0))
+            elif gkind == "split_bars":
+                for sx in (-0.026 * gs, +0.026 * gs):
+                    p = base_p + rm_rune @ Vector((sx, 0.0, 0.0))
+                    bm_add_box(bm_rune, p, (0.014 * gs, 0.010, 0.080 * gs), rm_rune)
+            elif gkind == "chevron":
+                for sx, ang_y in [(-0.018 * gs, 32.0), (+0.018 * gs, -32.0)]:
+                    p = base_p + rm_rune @ Vector((sx, 0.0, 0.0))
+                    bm_add_box(bm_rune, p, (0.014 * gs, 0.010, 0.062 * gs), rm_rune @ rot_deg(0, ang_y, 0))
+            elif gkind == "cross_dot":
+                bm_add_box(bm_rune, base_p, (0.072 * gs, 0.010, 0.014 * gs), rm_rune)
+                bm_add_box(bm_rune_hi, base_p + rm_rune @ Vector((0.0, 0.005, 0.028 * gs)), (0.020 * gs, 0.008, 0.020 * gs), rm_rune)
+            else:
+                bm_add_box(bm_rune, base_p, (0.014 * gs, 0.010, 0.088 * gs), rm_rune)
+                for sx in (-0.036 * gs, +0.036 * gs):
+                    p = base_p + rm_rune @ Vector((sx, 0.0, -0.014 * gs))
+                    bm_add_box(bm_rune, p, (0.012 * gs, 0.010, 0.044 * gs), rm_rune)
 
 
 # ---------------------------------------------------------------------------
@@ -744,12 +807,12 @@ def build_materials():
         metallic=0.0,
         roughness=0.80,
         normal_strength=1.05,
-        emission_strength=1.15,
+        emission_strength=1.18,
         mobile_mat_type=5,
         mobile_hex="#d4ac7a",
     )
 
-    # 2. Heavily Stratified Terracotta Canyon Cliff PBR + Baked AO (`shared_wakanda_cliff`!)
+    # 2. Heavily Stratified Terracotta Canyon Cliff PBR + Baked AO
     m["cliff_pbr"] = load_shared_pbr_mat(
         "Wakanda_TerracottaCliff",
         "shared_wakanda_cliff",
@@ -758,24 +821,24 @@ def build_materials():
         roughness=0.86,
         normal_strength=1.25,
         mobile_mat_type=7,
-        mobile_hex="#8f4b2c",
+        mobile_hex="#9e5332",
         use_vcol_ao=True,
     )
 
-    # 3. Sleek Matte Dark-Basalt Collector Display Base Plinth (`shared_black_marble` + AO)
+    # 3. Sleek Matte-Black Collector Display Plinth (`shared_black_marble` + AO)
     m["tray_pbr"] = load_shared_pbr_mat(
         "Wakanda_BasaltTray",
         "shared_black_marble",
         tex_dir=TEX_DIR,
         metallic=0.05,
-        roughness=0.62,
-        normal_strength=0.60,
+        roughness=0.58,
+        normal_strength=0.48,
         mobile_mat_type=0,
-        mobile_hex="#15171e",
+        mobile_hex="#13151b",
         use_vcol_ao=True,
     )
 
-    # 4. Carved Weathered Golden-Sandstone Stairs & Tribal Chevron Walls (`shared_limestone_artdeco` + AO)
+    # 4. Carved Warm-Sandstone Stairs & Tribal Chevron Walls (`shared_limestone_artdeco` + AO)
     m["sandstone_pbr"] = load_shared_pbr_mat(
         "Wakanda_CarvedSandstone",
         "shared_limestone_artdeco",
@@ -788,45 +851,45 @@ def build_materials():
         use_vcol_ao=True,
     )
 
-    # 5. Hand-Painted Miniature AO Vertex-Colored Materials (Zero Flat Untextured Plastic!)
-    m["vcol_obsidian"]   = make_vcol_mat("Wakanda_ObsidianAO",    roughness=0.54, metallic=0.08, mobile_mat_type=0)
+    # 5. Hand-Painted Miniature AO Vertex-Colored Materials
+    m["vcol_obsidian"]   = make_vcol_mat("Wakanda_ObsidianAO",    roughness=0.52, metallic=0.08, mobile_mat_type=0)
     m["vcol_mortar"]     = make_vcol_mat("Wakanda_MortarAO",      roughness=0.92, metallic=0.0,  mobile_mat_type=0)
     m["vcol_desert_rk"]  = make_vcol_mat("Wakanda_DesertRockAO",  roughness=0.88, metallic=0.0,  mobile_mat_type=0)
     m["vcol_bark"]       = make_vcol_mat("Wakanda_AcaciaBarkAO",  roughness=0.90, metallic=0.0,  mobile_mat_type=0)
-    m["vcol_foliage"]    = make_vcol_mat("Wakanda_SavannaLeafAO", roughness=0.80, metallic=0.0,  mobile_mat_type=0)
+    m["vcol_foliage"]    = make_vcol_mat("Wakanda_SavannaLeafAO", roughness=0.78, metallic=0.0,  mobile_mat_type=0)
 
-    # Metallic Baked-AO Materials (Royal Antique Gold, Ceremonial Bronze, Talon Gunmetal Hull, Fin-Spire Bronze)
+    # Metallic Baked-AO Materials
     m["vcol_gold"]       = make_vcol_mat("Wakanda_AntiqueGoldAO", roughness=0.28, metallic=0.86, mobile_mat_type=1)
     m["vcol_bronze"]     = make_vcol_mat("Wakanda_BronzeAO",      roughness=0.38, metallic=0.76, mobile_mat_type=1)
-    m["vcol_spire_dark"] = make_vcol_mat("Wakanda_SpireBronzeAO", roughness=0.38, metallic=0.56, mobile_mat_type=1)
-    m["vcol_talon_hull"] = make_vcol_mat("Wakanda_TalonHullAO",   roughness=0.30, metallic=0.80, mobile_mat_type=1)
-    m["vcol_talon_dark"] = make_vcol_mat("Wakanda_TalonDarkAO",   roughness=0.36, metallic=0.68, mobile_mat_type=1)
+    m["vcol_spire_dark"] = make_vcol_mat("Wakanda_SpireBronzeAO", roughness=0.36, metallic=0.60, mobile_mat_type=1)
+    m["vcol_talon_hull"] = make_vcol_mat("Wakanda_TalonHullAO",   roughness=0.26, metallic=0.82, mobile_mat_type=1)
+    m["vcol_talon_dark"] = make_vcol_mat("Wakanda_TalonDarkAO",   roughness=0.34, metallic=0.70, mobile_mat_type=1)
 
-    m["canopy_glass"]    = make_diorama_mat("Wakanda_TalonCanopy", "#17112e", roughness=0.14, metallic=0.22, alpha=0.86, mobile_mat_type=4)
+    m["canopy_glass"]    = make_diorama_mat("Wakanda_TalonCanopy", "#1a1236", roughness=0.12, metallic=0.26, alpha=0.86, mobile_mat_type=4)
 
-    # 6. ACES-Filmic Safe Saturated Vibranium Glows (emission strictly 1.35..1.65 — NEVER bleached white!)
+    # 6. ACES-Filmic Safe Saturated Vibranium Glows (1.35..1.65 — NEVER bleached white!)
     m["vib_vein"]        = make_diorama_mat("Wakanda_VibVein",     "#7e22ce", roughness=0.28, emission_hex="#a855f7", emission_strength=1.45, mobile_mat_type=3)
     m["vib_rune"]        = make_diorama_mat("Wakanda_VibRune",     "#9333ea", roughness=0.22, emission_hex="#a855f7", emission_strength=1.55, mobile_mat_type=3)
     m["vib_rune_hi"]     = make_diorama_mat("Wakanda_VibRuneHi",   "#a855f7", roughness=0.20, emission_hex="#c084fc", emission_strength=1.65, mobile_mat_type=3)
-    m["vib_crystal"]     = make_diorama_mat("Wakanda_VibCrystal",  "#7e22ce", roughness=0.18, emission_hex="#9333ea", emission_strength=1.45, mobile_mat_type=3)
-    m["vib_crystal_hi"]  = make_diorama_mat("Wakanda_VibCrysHi",   "#a855f7", roughness=0.16, emission_hex="#c084fc", emission_strength=1.55, mobile_mat_type=3)
-    m["vib_hover"]       = make_diorama_mat("Wakanda_VibHover",    "#9333ea", roughness=0.20, emission_hex="#a855f7", emission_strength=1.60, alpha=0.68, mobile_mat_type=4)
+    m["vib_crystal"]     = make_diorama_mat("Wakanda_VibCrystal",  "#7e22ce", roughness=0.16, emission_hex="#9333ea", emission_strength=1.45, mobile_mat_type=3)
+    m["vib_crystal_hi"]  = make_diorama_mat("Wakanda_VibCrysHi",   "#a855f7", roughness=0.14, emission_hex="#c084fc", emission_strength=1.55, mobile_mat_type=3)
+    m["vib_hover"]       = make_diorama_mat("Wakanda_VibHover",    "#9333ea", roughness=0.20, emission_hex="#a855f7", emission_strength=1.55, alpha=0.70, mobile_mat_type=4)
 
-    # 7. Warm Flickering Amber-Orange Tribal Brazier Flames (ACES-safe 1.55..1.65!)
+    # 7. Warm Flickering Amber-Orange Tribal Brazier Flames (ACES-safe 1.55..1.65)
     m["flame_amber"]     = make_diorama_mat("Wakanda_FlameAmber",  "#ea580c", roughness=0.26, emission_hex="#f59e0b", emission_strength=1.55, mobile_mat_type=3)
     m["flame_core"]      = make_diorama_mat("Wakanda_FlameCore",   "#f59e0b", roughness=0.22, emission_hex="#fbbf24", emission_strength=1.65, mobile_mat_type=3)
 
-    # 8. Deep Rock-Rimmed Glossy Turquoise Plunge Pools & Foamy Cascading Waterfalls
+    # 8. Glossy Emerald-Turquoise Plunge Pools & Foamy Cascading Waterfalls
     m["water_bed"]       = make_diorama_mat("Wakanda_WaterBed",    "#093a40", roughness=0.82, metallic=0.0,  mobile_mat_type=0)
-    m["water_pool"]      = make_diorama_mat("Wakanda_WaterPool",   "#0d9488", roughness=0.12, metallic=0.08, emission_hex="#14b8a6", emission_strength=0.24, alpha=0.84, mobile_mat_type=4)
-    m["water_fall"]      = make_diorama_mat("Wakanda_WaterFall",   "#2dd4bf", roughness=0.16, metallic=0.04, emission_hex="#14b8a6", emission_strength=0.30, alpha=0.82, mobile_mat_type=4)
-    m["water_foam"]      = make_diorama_mat("Wakanda_WaterFoam",   "#e6faf8", roughness=0.38, metallic=0.0,  emission_hex="#99f6e4", emission_strength=0.24, alpha=0.92, mobile_mat_type=4)
+    m["water_pool"]      = make_diorama_mat("Wakanda_WaterPool",   "#0d9488", roughness=0.10, metallic=0.08, emission_hex="#14b8a6", emission_strength=0.24, alpha=0.84, mobile_mat_type=4)
+    m["water_fall"]      = make_diorama_mat("Wakanda_WaterFall",   "#2dd4bf", roughness=0.16, metallic=0.04, emission_hex="#14b8a6", emission_strength=0.28, alpha=0.82, mobile_mat_type=4)
+    m["water_foam"]      = make_diorama_mat("Wakanda_WaterFoam",   "#eafbf9", roughness=0.36, metallic=0.0,  emission_hex="#99f6e4", emission_strength=0.24, alpha=0.92, mobile_mat_type=4)
 
     return m
 
 
 # ---------------------------------------------------------------------------
-# 1. Exact 20x14 Carved Board Surface (Sunlit Sandstone + Elevated Terraces)
+# 1. Exact 20x14 Carved 3-Tier Board Surface (Elev 0, Elev 1, Elev 2!)
 # ---------------------------------------------------------------------------
 
 def build_board_surface(mats):
@@ -834,21 +897,30 @@ def build_board_surface(mats):
     tile_specs = {}
     for gy in range(H):
         for gx in range(W):
-            d_var = rng.uniform(-0.022, 0.022)
-            w_var = rng.uniform(-0.012, 0.012)
-            if (gx, gy) in ELEV_TILES:
+            d_var = rng.uniform(-0.020, 0.020)
+            w_var = rng.uniform(-0.010, 0.010)
+            if (gx, gy) in ELEV2_TILES:
+                tile_specs[(gx, gy)] = {
+                    "z_top": elev_z(2),
+                    "z_bot": SLAB_BOT_Z,
+                    "top_srgb": hex_vary("#e5be8a", d_var * 0.7, w_var),
+                    "side_srgb": hex_vary("#f4eae0", d_var * 0.3, 0.0),
+                    "bevel_xy": 0.032,
+                    "bevel_z": 0.018,
+                    "shrink": 0.008,
+                }
+            elif (gx, gy) in ELEV1_TILES:
                 tile_specs[(gx, gy)] = {
                     "z_top": elev_z(1),
                     "z_bot": SLAB_BOT_Z,
-                    "top_srgb": hex_vary("#e0b782", d_var * 0.8, w_var),
-                    # Bright neutral warm-white side_srgb multiplies cleanly with shared_wakanda_cliff AO!
-                    "side_srgb": hex_vary("#efe8e0", d_var * 0.4, 0.0),
+                    "top_srgb": hex_vary("#ddb47e", d_var * 0.8, w_var),
+                    "side_srgb": hex_vary("#efe4d8", d_var * 0.3, 0.0),
                     "bevel_xy": 0.030,
                     "bevel_z": 0.018,
                     "shrink": 0.008,
                 }
             else:
-                on_ave = (gx in (9, 10) and 1 <= gy <= 12) or (gy in (6, 7) and 2 <= gx <= 17)
+                on_ave = (gx in (9, 10) and 1 <= gy <= 12) or (gy in (6, 7) and 3 <= gx <= 16)
                 base_hex = "#3f4250" if on_ave else "#d6ac78"
                 tile_specs[(gx, gy)] = {
                     "z_top": elev_z(0),
@@ -880,38 +952,44 @@ def build_board_surface(mats):
 
 
 # ---------------------------------------------------------------------------
-# 2. Central Warrior's Mesa & Twin Terraced Flank Ridges
+# 2. Two-Tiered Central Warrior's Mesa + Boundary-Flush West & East Cliffs
 # ---------------------------------------------------------------------------
 
-def build_elevated_mesa_and_ridges(mats):
+def build_elevated_mesa_and_cliffs(mats):
     objs = []
     z0 = elev_z(0)
     z1 = elev_z(1)
+    z2 = elev_z(2)
 
-    # 10 Carved Weathered Sandstone Staircases (4 wide Mesa + 3 West Ridge + 3 East Ridge)
+    # 10 Carved Weathered Sandstone Staircases:
+    # - 4 wide Central Mesa Tier 0 -> Tier 1 (N, S, E, W)
+    # - 2 wide Central Mesa Tier 1 -> Tier 2 (N, S)
+    # - 2 West Boundary-Flush Cliff staircases (Tier 0 -> Tier 1 at (3,6), Tier 1 -> Tier 2 at (1,5))
+    # - 2 East Boundary-Flush Cliff staircases (Tier 0 -> Tier 1 at (16,7), Tier 1 -> Tier 2 at (18,8))
     stair_defs = [
-        ("Mesa_Stair_N",     0.00, +1.18, "-Y", 1.16),
-        ("Mesa_Stair_S",     0.00, -1.18, "+Y", 1.16),
-        ("Mesa_Stair_W",    -1.18, -0.50, "+X", 0.78),
-        ("Mesa_Stair_E",    +1.18, +0.50, "-X", 0.78),
-        ("RidgeW_Stair_E",  -6.82, +0.50, "-X", 0.78),
-        ("RidgeW_Stair_N",  -8.50, +3.18, "-Y", 0.72),
-        ("RidgeW_Stair_S",  -8.50, -3.18, "+Y", 0.72),
-        ("RidgeE_Stair_W",  +6.82, -0.50, "+X", 0.78),
-        ("RidgeE_Stair_N",  +8.50, +3.18, "-Y", 0.72),
-        ("RidgeE_Stair_S",  +8.50, -3.18, "+Y", 0.72),
+        # (name, bx, by, z_low, z_high, dir, width, run)
+        ("Mesa_Stair_S_T1",   0.00, -2.18, z0, z1, "+Y", 1.16, 0.38),
+        ("Mesa_Stair_N_T1",   0.00, +2.18, z0, z1, "-Y", 1.16, 0.38),
+        ("Mesa_Stair_E_T1",  +2.18,  0.00, z0, z1, "-X", 1.12, 0.38),
+        ("Mesa_Stair_W_T1",  -2.18,  0.00, z0, z1, "+X", 1.12, 0.38),
+        ("Mesa_Stair_S_T2",   0.00, -1.17, z1, z2, "+Y", 0.94, 0.36),
+        ("Mesa_Stair_N_T2",   0.00, +1.17, z1, z2, "-Y", 0.94, 0.36),
+        ("CliffW_Stair_T1",  -6.82, +0.50, z0, z1, "-X", 0.90, 0.38),
+        ("CliffW_Stair_T2",  -8.82, +1.50, z1, z2, "-X", 0.78, 0.36),
+        ("CliffE_Stair_T1",  +6.82, -0.50, z0, z1, "+X", 0.90, 0.38),
+        ("CliffE_Stair_T2",  +8.82, -1.50, z1, z2, "+X", 0.78, 0.36),
     ]
-    for sname, sx, sy, sdir, sw in stair_defs:
+    for sname, sx, sy, zl, zh, sdir, sw, srun in stair_defs:
         s_objs = build_sculpted_staircase(
-            sname, sx, sy, z0, z1, sdir,
-            width=sw, mat=mats["sandstone_pbr"], steps=6, run=0.38,
+            sname, sx, sy, zl, zh, sdir,
+            width=sw, mat=mats["sandstone_pbr"], steps=6, run=srun,
             side_curbs=True, curb_mat=mats["sandstone_pbr"],
         )
         for idx_s, so in enumerate(s_objs):
             if idx_s == 0:
-                apply_box_uv_and_ao(so, scale=1.4, ground_z=z0, ao_range=0.26, ao_dark=0.30, tint_srgb=(1.12, 0.89, 0.61))
+                apply_box_uv_and_ao(so, scale=1.4, ground_z=zl, ao_range=0.26, ao_dark=0.30, tint_srgb=(1.14, 0.91, 0.62))
             else:
-                apply_box_uv_and_ao(so, scale=1.4, ground_z=z0, ao_range=0.26, ao_dark=0.34, tint_srgb=(0.90, 0.67, 0.43))
+                apply_box_uv_and_ao(so, scale=1.4, ground_z=zl, ao_range=0.26, ao_dark=0.34, tint_srgb=(0.90, 0.66, 0.42))
         objs.extend(s_objs)
 
     bm_cliff = bmesh.new()
@@ -921,141 +999,214 @@ def build_elevated_mesa_and_ridges(mats):
     bm_flame_o = bmesh.new()
     bm_flame_y = bmesh.new()
     bm_obs = bmesh.new()
+    bm_obs_plinth = bmesh.new()
+    bm_rune = bmesh.new()
+    bm_rune_hi = bmesh.new()
     bm_grass = bmesh.new()
     grass_col = bm_grass.loops.layers.color.new("Col")
 
-    def _add_stratified_riser_skirt(x0, y0, x1, y1, nx, ny, seed=1):
+    def _add_stratified_riser_skirt(x0, y0, x1, y1, nx, ny, z_lo, z_hi, seed=1, pad_out=0.105, segs=8):
         """
-        Sculpted multi-tiered sedimentary terracotta rock cliff buttresses wrapping
-        Mesa and Ridge risers with subtle glowing violet Vibranium rock fissures.
-        Max protrusion <= 0.11m so adjacent ground tiles keep wide hero-base clearance!
+        Organically sculpted multi-tiered terracotta sedimentary rock cliff buttresses
+        wrapping Tier-1 and Tier-2 risers + horizontal crackling purple Vibranium veins.
+        Strictly <= pad_out (0.105m) protrusion so adjacent tiles keep >= 0.395m clear radius!
         """
         rng = random.Random(seed)
         dx, dy = x1 - x0, y1 - y0
         seg_len = math.hypot(dx, dy)
-        if seg_len < 0.25:
+        if seg_len < 0.22:
             return
-        n_crags = max(1, int(round(seg_len / 0.68)))
+        n_crags = max(1, int(round(seg_len / 0.72)))
         yaw = math.degrees(math.atan2(dy, dx))
         for bi in range(n_crags):
-            t0 = (bi + 0.03) / n_crags
-            t1 = (bi + 0.97) / n_crags
+            t0 = (bi + 0.02) / n_crags
+            t1 = (bi + 0.98) / n_crags
             tm = (t0 + t1) * 0.5
             blen = seg_len * (t1 - t0)
             mx = x0 + dx * tm
             my = y0 + dy * tm
-            # Sculpted stratified cliff crag hugging the riser tightly (protrusion <= 0.105m!)
-            cx_r = mx + nx * 0.034
-            cy_r = my + ny * 0.034
-            # Build exact safety box along the riser face so rock never intrudes into elevated deck or far into adjacent tile
-            pad_in = 0.02
-            pad_out = 0.105
+            cx_r = mx + nx * 0.032
+            cy_r = my + ny * 0.032
+            pad_in = 0.025
             if abs(nx) > 0.5:
                 mnx = min(mx - nx * pad_in, mx + nx * pad_out)
                 mxx = max(mx - nx * pad_in, mx + nx * pad_out)
-                mny = min(y0, y1) - 0.04
-                mxy = max(y0, y1) + 0.04
+                mny = min(y0, y1) - 0.05
+                mxy = max(y0, y1) + 0.05
             else:
-                mnx = min(x0, x1) - 0.04
-                mxx = max(x0, x1) + 0.04
+                mnx = min(x0, x1) - 0.05
+                mxx = max(x0, x1) + 0.05
                 mny = min(my - ny * pad_in, my + ny * pad_out)
                 mxy = max(my - ny * pad_in, my + ny * pad_out)
             bm_add_stratified_crag(
                 bm_cliff,
                 (cx_r, cy_r),
-                sx=blen * 1.06,
-                sy=0.145,
-                z_bot=z0 - 0.02,
-                z_top=z1 - 0.012,
-                tiers=3,
-                segs=10,
+                sx=blen * 1.08,
+                sy=0.155,
+                z_bot=z_lo - 0.025,
+                z_top=z_hi - 0.010,
+                tiers=2,
+                segs=segs,
                 rot_yaw=yaw,
-                top_scale=0.72,
-                overhang=0.07,
+                top_scale=0.74,
+                overhang=0.08,
                 crown_relief=0.008,
                 seed=seed + bi * 23,
                 clamped_bounds=(mnx, mxx, mny, mxy),
-                max_z=z1 - 0.006,
+                max_z=z_hi - 0.006,
             )
-            # Subtle forked glowing violet Vibranium rock fissure tucked into the mid-cliff strata seam!
-            if blen >= 0.44:
+            if blen >= 0.42:
+                h_span = z_hi - z_lo
                 ca = (
                     x0 + dx * (t0 + 0.08 * (t1 - t0)) + nx * 0.094,
                     y0 + dy * (t0 + 0.08 * (t1 - t0)) + ny * 0.094,
-                    z0 + rng.uniform(0.15, 0.23),
+                    z_lo + h_span * rng.uniform(0.32, 0.52),
                 )
                 cb = (
                     x0 + dx * (t1 - 0.08 * (t1 - t0)) + nx * 0.094,
                     y0 + dy * (t1 - 0.08 * (t1 - t0)) + ny * 0.094,
-                    z0 + rng.uniform(0.17, 0.27),
+                    z_lo + h_span * rng.uniform(0.38, 0.62),
                 )
-                bm_add_jagged_vein_crack(bm_vein, ca, cb, (nx, ny), amp_z=0.048, width=0.010, branch=True, seed=seed + bi * 31)
+                bm_add_jagged_vein_crack(bm_vein, ca, cb, (nx, ny), amp_z=0.046, width=0.011, branch=True, seed=seed + bi * 31)
 
-    # Central Warrior's Mesa exposed stratified cliff faces
-    for fargs in [
-        (-2.0, +0.02, -2.0, +0.98, -1, 0, 101),
-        (-1.98, +1.0, -0.66, +1.0, 0, +1, 102),
-        (-1.98,  0.0, -1.04,  0.0, 0, -1, 103),
-        (+2.0, -0.98, +2.0, -0.02, +1, 0, 104),
-        (+0.66, -1.0, +1.98, -1.0, 0, -1, 105),
-        (+1.04,  0.0, +1.98,  0.0, 0, +1, 106),
-        (+0.66, +1.0, +0.98, +1.0, 0, +1, 107),
-        (-0.98, -1.0, -0.66, -1.0, 0, -1, 108),
-    ]:
-        _add_stratified_riser_skirt(*fargs)
-
-    # West & East Flank Terraced Cliff Ridges
-    for fargs in [
-        (-8.0, +1.02, -8.0, +2.98, +1, 0, 201),
-        (-7.98, +1.0, -7.02, +1.0, 0, +1, 202),
-        (-7.98,  0.0, -7.02,  0.0, 0, -1, 203),
-        (-8.0, -2.98, -8.0, -0.02, +1, 0, 204),
-        (-9.0, -2.98, -9.0, +2.98, -1, 0, 205),
-        (+8.0, +0.02, +8.0, +2.98, -1, 0, 301),
-        (+7.02,  0.0, +7.98,  0.0, 0, +1, 302),
-        (+7.02, -1.0, +7.98, -1.0, 0, -1, 303),
-        (+8.0, -2.98, +8.0, -1.02, -1, 0, 304),
-        (+9.0, -2.98, +9.0, +2.98, +1, 0, 305),
-    ]:
-        _add_stratified_riser_skirt(*fargs)
-
-    # Sleek Dark-Obsidian & Antique-Gold Wakandan Combat Circle Centerpiece on the Mesa Crown!
-    # Centered at (0, 0), radius 0.255m -> dist to nearest Mesa tile center (+-0.5, +-0.5) = 0.707 - 0.255 = 0.452m >= 0.43m!
-    # Cleanly >= 14mm proud of z1 (ZERO Z-fighting!) and completely clear of hero bases!
-    bm_add_cyl(bm_obs,  (0.0, 0.0, z1 + 0.010), 0.255, 0.242, 0.020, segs=16)
-    bm_add_torus(bm_gold, (0.0, 0.0, z1 + 0.022), 0.232, 0.232, 0.014, major_seg=16, minor_seg=5)
-    bm_add_torus(bm_gold, (0.0, 0.0, z1 + 0.020), 0.125, 0.125, 0.009, major_seg=12, minor_seg=4)
-    bm_add_cyl(bm_vein, (0.0, 0.0, z1 + 0.022), 0.048, 0.042, 0.012, segs=8)
-    # 4 cardinal antique-gold directional chevron markers on the combat medallion
-    for k in range(4):
-        ang = math.radians(k * 90.0)
-        bm_add_box(bm_gold, (math.cos(ang) * 0.178, math.sin(ang) * 0.178, z1 + 0.022), (0.068, 0.022, 0.012), rot_deg(0, 0, k * 90.0))
-
-    # 4 Low Flickering Amber Tribal Fire Braziers tucked tightly on the outer Mesa rim corners (r >= 0.56m!)
-    for bx, by, sd in [(-1.93, +0.93, 11), (+0.93, +0.93, 12), (-0.93, -0.93, 13), (+1.93, -0.93, 14)]:
-        bm_add_brazier(
-            bm_bronze, bm_gold, bm_flame_o, bm_flame_y, bm_obs,
-            (bx, by, z1 - 0.004), scale=0.58, seed=sd,
+    def _add_corner_buttress(cx, cy, nx, ny, z_lo, z_hi, seed=1):
+        """Rounded craggy diagonal rock buttress softening 90-deg mesa corners."""
+        bx = cx + nx * 0.032
+        by = cy + ny * 0.032
+        pad_in = 0.03
+        pad_out = 0.105
+        mnx = min(cx - nx * pad_in, cx + nx * pad_out)
+        mxx = max(cx - nx * pad_in, cx + nx * pad_out)
+        mny = min(cy - ny * pad_in, cy + ny * pad_out)
+        mxy = max(cy - ny * pad_in, cy + ny * pad_out)
+        bm_add_stratified_crag(
+            bm_cliff, (bx, by), sx=0.22, sy=0.22,
+            z_bot=z_lo - 0.02, z_top=z_hi - 0.010,
+            tiers=2, segs=8, rot_yaw=45.0, top_scale=0.70, overhang=0.08,
+            crown_relief=0.006, seed=seed, clamped_bounds=(mnx, mxx, mny, mxy), max_z=z_hi - 0.006,
         )
 
-    # Sleek obsidian & antique-gold sentinel corner bollards on West/East flank bastions (r >= 0.48m!)
-    for rx, ry in [(-7.07, +0.93), (-7.07, +0.07), (+7.07, -0.07), (+7.07, -0.93)]:
-        bm_add_box(bm_obs,  (rx, ry, z1 + 0.036), (0.098, 0.098, 0.078))
-        bm_add_box(bm_gold, (rx, ry, z1 + 0.088), (0.114, 0.114, 0.022))
-
-    # Dark-emerald savanna fern tufts nestled naturally along the rocky Mesa & Flank Cliff bases
-    for gx_t, gy_t, sd in [
-        (-2.12, +0.80, 41), (-2.12, +0.18, 42), (-1.42, +1.12, 43), (-1.48, -0.12, 44),
-        (+2.12, -0.80, 45), (+2.12, -0.18, 46), (+1.42, -1.12, 47), (+1.48, +0.12, 48),
-        (-7.88, +2.35, 49), (-7.88, -1.75, 50), (+7.88, +1.75, 51), (+7.88, -2.35, 52),
+    # A. CENTRAL WARRIOR'S MESA — TIER 1 ROCKY RING (bx in [-2,+2], by in [-2,+2], z0 -> z1)
+    for x0, y0, x1, y1, nx, ny, sd in [
+        (-2.00, -2.00, -0.68, -2.00,  0, -1, 101),  # South-West segment
+        (+0.68, -2.00, +2.00, -2.00,  0, -1, 102),  # South-East segment
+        (-2.00, +2.00, -0.68, +2.00,  0, +1, 103),  # North-West segment
+        (+0.68, +2.00, +2.00, +2.00,  0, +1, 104),  # North-East segment
+        (-2.00, -2.00, -2.00, -0.66, -1,  0, 105),  # West-South segment
+        (-2.00, +0.66, -2.00, +2.00, -1,  0, 106),  # West-North segment
+        (+2.00, -2.00, +2.00, -0.66, +1,  0, 107),  # East-South segment
+        (+2.00, +0.66, +2.00, +2.00, +1,  0, 108),  # East-North segment
     ]:
-        bm_add_vcol_fern_rosette(bm_grass, grass_col, (gx_t, gy_t, z0), scale=0.82, fronds=5, base_hex="#2f5222", seed=sd)
+        _add_stratified_riser_skirt(x0, y0, x1, y1, nx, ny, z0, z1, seed=sd)
+    for sx, sy, sd in [(-1, -1, 111), (+1, -1, 112), (-1, +1, 113), (+1, +1, 114)]:
+        _add_corner_buttress(sx * 2.0, sy * 2.0, sx, sy, z0, z1, seed=sd)
 
-    objs.append(finish_bm("Mesa_CliffSkirts", bm_cliff, mats["cliff_pbr"], box_uv_ao=2.4, ground_z=z0, ao_range=0.34, ao_dark=0.36))
+    # B. CENTRAL WARRIOR'S MESA — TIER 2 UPPER SUMMIT DAIS (bx in [-1,+1], by in [-1,+1], z1 -> z2)
+    for x0, y0, x1, y1, nx, ny, sd in [
+        (-1.00, -1.00, -0.56, -1.00,  0, -1, 131),  # South-West T2
+        (+0.56, -1.00, +1.00, -1.00,  0, -1, 132),  # South-East T2
+        (-1.00, +1.00, -0.56, +1.00,  0, +1, 133),  # North-West T2
+        (+0.56, +1.00, +1.00, +1.00,  0, +1, 134),  # North-East T2
+        (-1.00, -1.00, -1.00, +1.00, -1,  0, 135),  # Full West T2
+        (+1.00, -1.00, +1.00, +1.00, +1,  0, 136),  # Full East T2
+    ]:
+        _add_stratified_riser_skirt(x0, y0, x1, y1, nx, ny, z1, z2, seed=sd)
+    for sx, sy, sd in [(-1, -1, 141), (+1, -1, 142), (-1, +1, 143), (+1, +1, 144)]:
+        _add_corner_buttress(sx * 1.0, sy * 1.0, sx, sy, z1, z2, seed=sd)
+
+    # C. WEST BOUNDARY-FLUSH CANYON CLIFF TERRACES (Tier 1 & Tier 2)
+    # West Tier 1 exposed faces (z0 -> z1)
+    for x0, y0, x1, y1, nx, ny, sd in [
+        (-10.00, +3.00, -8.00, +3.00,  0, +1, 201),  # North of (0,4),(1,4)
+        (-8.00,  +2.00, -8.00, +3.00, +1,  0, 202),  # East of (1,4)
+        (-8.00,  +2.00, -7.00, +2.00,  0, +1, 203),  # North of (2,5)
+        (-7.00,  +1.04, -7.00, +2.00, +1,  0, 204),  # East of (2,5) north of grand stair
+        (-8.00,   0.00, -7.00,  0.00,  0, -1, 205),  # South of (2,6)
+        (-8.00,  -3.00, -8.00,  0.00, +1,  0, 206),  # East of (1,7..9)
+        (-10.00, -3.00, -8.00, -3.00,  0, -1, 207),  # South of (0,9),(1,9)
+    ]:
+        _add_stratified_riser_skirt(x0, y0, x1, y1, nx, ny, z0, z1, seed=sd)
+    # West Tier 2 exposed faces (z1 -> z2)
+    for x0, y0, x1, y1, nx, ny, sd in [
+        (-10.00, +2.00, -9.00, +2.00,  0, +1, 221),  # North of (0,5)
+        (-9.00,  -2.00, -9.00, +1.02, +1,  0, 222),  # East of (0,6..8) south of upper stair
+        (-10.00, -2.00, -9.00, -2.00,  0, -1, 223),  # South of (0,8)
+    ]:
+        _add_stratified_riser_skirt(x0, y0, x1, y1, nx, ny, z1, z2, seed=sd)
+
+    # D. EAST BOUNDARY-FLUSH CANYON CLIFF TERRACES (Tier 1 & Tier 2, exact 180-deg mirror!)
+    # East Tier 1 exposed faces (z0 -> z1)
+    for x0, y0, x1, y1, nx, ny, sd in [
+        (+8.00,  -3.00, +10.00, -3.00,  0, -1, 301),  # South of (18,9),(19,9)
+        (+8.00,  -3.00, +8.00,  -2.00, -1,  0, 302),  # West of (18,9)
+        (+7.00,  -2.00, +8.00,  -2.00,  0, -1, 303),  # South of (17,8)
+        (+7.00,  -2.00, +7.00,  -1.04, -1,  0, 304),  # West of (17,8) south of grand stair
+        (+7.00,   0.00, +8.00,   0.00,  0, +1, 305),  # North of (17,7)
+        (+8.00,   0.00, +8.00,  +3.00, -1,  0, 306),  # West of (18,4..6)
+        (+8.00,  +3.00, +10.00, +3.00,  0, +1, 307),  # North of (18,4),(19,4)
+    ]:
+        _add_stratified_riser_skirt(x0, y0, x1, y1, nx, ny, z0, z1, seed=sd)
+    # East Tier 2 exposed faces (z1 -> z2)
+    for x0, y0, x1, y1, nx, ny, sd in [
+        (+9.00,  +2.00, +10.00, +2.00,  0, +1, 321),  # North of (19,5)
+        (+9.00,  -1.02, +9.00,  +2.00, -1,  0, 322),  # West of (19,5..7) north of upper stair
+        (+9.00,  -2.00, +10.00, -2.00,  0, -1, 323),  # South of (19,8)
+    ]:
+        _add_stratified_riser_skirt(x0, y0, x1, y1, nx, ny, z1, z2, seed=sd)
+
+    # E. TIER 2 UPPER SUMMIT DAIS HERO DECORATIONS (r >= 0.44m clear of all 4 summit tile centers!)
+    # 1. Central Dark-Obsidian & Antique-Gold Combat Medallion at (0, 0, z2)
+    #    Radius = 0.255m -> dist to summit tile centers (+-0.5, +-0.5) = 0.707 - 0.255 = 0.452m >= 0.44m!
+    bm_add_cyl(bm_obs,   (0.0, 0.0, z2 + 0.010), 0.255, 0.242, 0.020, segs=16)
+    bm_add_torus(bm_gold, (0.0, 0.0, z2 + 0.022), 0.232, 0.232, 0.014, major_seg=16, minor_seg=5)
+    bm_add_torus(bm_gold, (0.0, 0.0, z2 + 0.020), 0.125, 0.125, 0.009, major_seg=12, minor_seg=4)
+    bm_add_cyl(bm_vein,  (0.0, 0.0, z2 + 0.022), 0.048, 0.042, 0.012, segs=8)
+    for k in range(4):
+        ang = math.radians(k * 90.0)
+        bm_add_box(bm_gold, (math.cos(ang) * 0.178, math.sin(ang) * 0.178, z2 + 0.022), (0.068, 0.022, 0.012), rot_deg(0, 0, k * 90.0))
+
+    # 2. 2 Miniature Glowing Bronze Tribal Fire Braziers on the SOUTH Summit Corners!
+    #    Centered at (+-0.91, -0.91, z2), scale=0.55 -> r_clear = 0.580 - 0.079 = 0.501m >= 0.44m!
+    for bx_b, by_b, sd in [(-0.91, -0.91, 151), (+0.91, -0.91, 152)]:
+        bm_add_brazier(
+            bm_bronze, bm_gold, bm_flame_o, bm_flame_y, bm_obs,
+            (bx_b, by_b, z2 - 0.004), scale=0.55, seed=sd,
+        )
+
+    # 3. 2 Tall Sentinel Obsidian Wakandan Rune-Obelisks on the NORTH Summit Corners!
+    #    Centered at (+-0.93, +0.93, z2), plinth_w=0.20 (half-diag=0.141) ->
+    #    dist to (+-0.5, +0.5) = hypot(0.43, 0.43) - 0.141 = 0.608 - 0.141 = 0.467m >= 0.44m!
+    for bx_o, by_o in [(-0.93, +0.93), (+0.93, +0.93)]:
+        bm_add_wakanda_obelisk(
+            bm_obs, bm_obs_plinth, bm_gold, bm_rune, bm_rune_hi,
+            bx_o, by_o, z2,
+            plinth_w=0.20,
+            shaft_bot_w=0.145,
+            shaft_top_w=0.095,
+            shaft_h=0.58,
+            cap_h=0.12,
+            plinth_h=0.065,
+            glyph_scale=0.58,
+        )
+
+    # F. Small Desert Grass & Fern Tufts Nestled Naturally at Mesa & Cliff Seam Bases
+    for gx_t, gy_t, gz_t, sd in [
+        (-2.12, -1.62, z0, 41), (-2.12, +1.62, z0, 42), (-1.55, -2.12, z0, 43), (-1.55, +2.12, z0, 44),
+        (+2.12, -1.62, z0, 45), (+2.12, +1.62, z0, 46), (+1.55, -2.12, z0, 47), (+1.55, +2.12, z0, 48),
+        (-1.10, -0.82, z1, 49), (+1.10, -0.82, z1, 50), (-1.10, +0.78, z1, 51), (+1.10, +0.78, z1, 52),
+        (-7.88, -2.35, z0, 53), (-7.88, -0.75, z0, 54), (+7.88, +2.35, z0, 55), (+7.88, +0.75, z0, 56),
+        (-8.88, -1.35, z1, 57), (+8.88, +1.35, z1, 58),
+    ]:
+        bm_add_vcol_fern_rosette(bm_grass, grass_col, (gx_t, gy_t, gz_t), scale=0.68, fronds=5, base_hex="#2f5422", seed=sd)
+
+    objs.append(finish_bm("Mesa_CliffSkirts", bm_cliff, mats["cliff_pbr"], box_uv_ao=2.4, ground_z=z0, ao_range=0.38, ao_dark=0.36, tint_srgb=(1.05, 0.90, 0.78)))
     objs.append(finish_bm("Mesa_VibraniumVeins", bm_vein, mats["vib_vein"]))
-    objs.append(finish_bm("Mesa_BrazierBronze", bm_bronze, mats["vcol_bronze"], bake_ao_hex="#7d5628", ground_z=z1))
-    objs.append(finish_bm("Mesa_BrazierGold", bm_gold, mats["vcol_gold"], bake_ao_hex="#d4a442", ground_z=z1))
-    objs.append(finish_bm("Mesa_CombatObsidian", bm_obs, mats["vcol_obsidian"], bake_ao_hex="#1c1e28", ground_z=z1))
+    objs.append(finish_bm("Mesa_BrazierBronze", bm_bronze, mats["vcol_bronze"], bake_ao_hex="#7d5628", ground_z=z2))
+    objs.append(finish_bm("Mesa_BrazierGold", bm_gold, mats["vcol_gold"], bake_ao_hex="#d4a442", ground_z=z2))
+    objs.append(finish_bm("Mesa_SummitObsidian", bm_obs, mats["vcol_obsidian"], bake_ao_hex="#1c1e28", ground_z=z2, ao_range=0.32, ao_dark=0.34, top_lift=0.14))
+    objs.append(finish_bm("Mesa_SummitPlinths", bm_obs_plinth, mats["vcol_obsidian"], bake_ao_hex="#262834", ground_z=z2))
+    objs.append(finish_bm("Mesa_SummitRunes", bm_rune, mats["vib_rune"]))
+    objs.append(finish_bm("Mesa_SummitRuneHi", bm_rune_hi, mats["vib_rune_hi"]))
     objs.append(finish_bm("Mesa_FlameAmber", bm_flame_o, mats["flame_amber"]))
     objs.append(finish_bm("Mesa_FlameCore", bm_flame_y, mats["flame_core"]))
     objs.append(finish_bm("Mesa_CliffFerns", bm_grass, mats["vcol_foliage"]))
@@ -1063,15 +1214,18 @@ def build_elevated_mesa_and_ridges(mats):
 
 
 # ---------------------------------------------------------------------------
-# 3. 2 Detailed Royal Talon Hover-Skiffs ((9,3) & (10,10))
+# 3. 2 Sculpted Royal Talon Hover-Skiffs ((6,2) NW & (13,11) SE)
 # ---------------------------------------------------------------------------
 
 def build_royal_talon_fighters(mats):
     """
-    2 Detailed Wakandan Royal Talon Hover-Skiffs resting over beveled dark-obsidian
-    & gold landing pads: sculpted curved Panther-mask canopy cowling, smooth swept
-    dark-gunmetal & obsidian open crescent wing-ducts, dorsal stealth fins, and
-    vivid glowing violet Vibranium hover thruster rings (`emission=1.60`)!
+    2 Unmistakable Sleek Wakandan Royal Talon Hover-Skiffs over beveled dark-slate
+    & gold landing pads:
+      - Curved ovoid metallic dark-gunmetal & iridescent violet-black hull
+      - Twin forward-swept curved mandibles framing an open front fork & side ducts
+      - Dark glossy curved Panther-mask cockpit canopy visor
+      - Rear swept dorsal stealth tail fins & vivid purple thruster slits (em=1.55)
+      - Glowing purple repulsor hover rings underneath
     Strict half-extent <= 0.475m inside each blocking tile!
     """
     z0 = elev_z(0)
@@ -1084,9 +1238,12 @@ def build_royal_talon_fighters(mats):
     bm_core = bmesh.new()
     bm_hover = bmesh.new()
 
+    # Orientation matching concept art:
+    # - NW (6,2): nose pointing South-East (-140 deg) toward central mesa & camera
+    # - SE (13,11): nose pointing West-South-West (+118 deg) showing canopy & fork to camera
     talon_configs = [
-        (TALON_TILES[0], +148.0),  # (9,3) North avenue angled dramatically SE
-        (TALON_TILES[1], -32.0),   # (10,10) South avenue angled dramatically NW
+        (TALON_TILES[0], -140.0),
+        (TALON_TILES[1], +118.0),
     ]
 
     for (gx, gy), yaw_deg in talon_configs:
@@ -1094,28 +1251,32 @@ def build_royal_talon_fighters(mats):
         rm = rot_deg(0.0, 0.0, yaw_deg)
 
         def wp(lx, ly, lz):
-            return Vector((bx, by, z0)) + rm @ Vector((lx, ly, lz))
+            p = Vector((bx, by, z0)) + rm @ Vector((lx, ly, lz))
+            # Hard safety clamp inside tile half-extent <= 0.472m
+            p.x = max(bx - 0.472, min(bx + 0.472, p.x))
+            p.y = max(by - 0.472, min(by + 0.472, p.y))
+            return p
 
-        # 1. Beveled dark-obsidian metallic landing pad + clean >=14mm proud gold border frame
+        # 1. Beveled dark-slate & antique-gold landing pad
         bm_add_box(bm_pad, (bx, by, z0 + 0.012), (0.91, 0.91, 0.036), bevel=0.010)
         for sgn in (-1.0, 1.0):
-            bm_add_box(bm_gold, (bx, by + sgn * 0.420, z0 + 0.036), (0.86, 0.024, 0.014))
-            bm_add_box(bm_gold, (bx + sgn * 0.420, by, z0 + 0.036), (0.024, 0.80, 0.014))
+            bm_add_box(bm_gold, (bx, by + sgn * 0.422, z0 + 0.036), (0.86, 0.022, 0.014))
+            bm_add_box(bm_gold, (bx + sgn * 0.422, by, z0 + 0.036), (0.022, 0.80, 0.014))
 
-        # 2. Vivid glowing violet Vibranium hover-thruster ring underneath!
-        bm_add_torus(bm_hover, (bx, by, z0 + 0.095), 0.285, 0.340, 0.032, rot_mat3=rm, major_seg=20, minor_seg=6)
-        bm_add_torus(bm_core,  (bx, by, z0 + 0.095), 0.285, 0.340, 0.012, rot_mat3=rm, major_seg=18, minor_seg=4)
-        bm_add_cyl(bm_dark, wp(0.0, -0.02, 0.172), 0.135, 0.165, 0.064, rot_mat3=rm, segs=12)
-        bm_add_cyl(bm_glow, wp(0.0, -0.02, 0.134), 0.105, 0.088, 0.018, rot_mat3=rm, segs=12)
+        # 2. Vivid glowing purple Vibranium repulsor hover rings underneath
+        bm_add_torus(bm_hover, (bx, by, z0 + 0.088), 0.275, 0.325, 0.030, rot_mat3=rm, major_seg=18, minor_seg=5)
+        bm_add_torus(bm_core,  (bx, by, z0 + 0.088), 0.275, 0.325, 0.011, rot_mat3=rm, major_seg=16, minor_seg=4)
+        bm_add_cyl(bm_dark, wp(0.0, -0.03, 0.165), 0.135, 0.168, 0.068, rot_mat3=rm, segs=10)
+        bm_add_cyl(bm_glow, wp(0.0, -0.03, 0.126), 0.102, 0.086, 0.018, rot_mat3=rm, segs=10)
 
-        # 3. Sleek Sculpted Dark-Gunmetal & Obsidian Mask-Shaped Fuselage Loft
+        # 3. Muscular Curved Ovoid Dark-Gunmetal & Iridescent Violet-Black Central Fuselage
         fuse_rings = [
-            (-0.41, 0.292, 0.068, 0.048),
-            (-0.26, 0.314, 0.138, 0.088),
-            (-0.06, 0.332, 0.166, 0.104),
-            (+0.16, 0.312, 0.148, 0.086),
-            (+0.34, 0.278, 0.092, 0.056),
-            (+0.44, 0.250, 0.034, 0.024),
+            (-0.40, 0.285, 0.072, 0.054),
+            (-0.26, 0.312, 0.148, 0.095),
+            (-0.06, 0.336, 0.178, 0.114),
+            (+0.14, 0.314, 0.150, 0.092),
+            (+0.30, 0.276, 0.088, 0.056),
+            (+0.38, 0.248, 0.038, 0.026),
         ]
         tmp_f = bmesh.new()
         vrings = []
@@ -1124,7 +1285,7 @@ def build_royal_talon_fighters(mats):
             ring = []
             for k in range(f_segs):
                 a = 2.0 * math.pi * k / f_segs
-                pz = math.sin(a) * rz * (0.72 if math.sin(a) < 0 else 1.12)
+                pz = math.sin(a) * rz * (0.72 if math.sin(a) < 0 else 1.15)
                 px = math.cos(a) * rx
                 ring.append(tmp_f.verts.new(wp(px, ly, lz + pz)))
             vrings.append(ring)
@@ -1141,26 +1302,28 @@ def build_royal_talon_fighters(mats):
             bm_hull.faces.new([vmap[v.index] for v in f.verts])
         tmp_f.free()
 
-        # 4. Wide Rounded Swept Crescent Wing-Blades Framing Open Ring-Ducts!
+        # 4. Twin Forward-Swept Curved Mandibles Framing an Open Front Fork & Side Intakes!
         for sx in (-1.0, 1.0):
-            wing_curve = [
-                (sx * 0.108, +0.305, 0.268, 0.052, 0.024),
-                (sx * 0.255, +0.222, 0.264, 0.076, 0.028),
-                (sx * 0.362, +0.062, 0.262, 0.084, 0.030),
-                (sx * 0.368, -0.125, 0.275, 0.078, 0.028),
-                (sx * 0.270, -0.285, 0.292, 0.066, 0.026),
-                (sx * 0.130, -0.372, 0.298, 0.050, 0.022),
+            mandible_curve = [
+                # (lx, ly, lz, w_rad, h_th) — sweeping from rear flanks forward into sharp curved front mandibles!
+                (sx * 0.115, -0.370, 0.292, 0.052, 0.026),
+                (sx * 0.260, -0.265, 0.286, 0.072, 0.032),
+                (sx * 0.355, -0.095, 0.274, 0.084, 0.036),
+                (sx * 0.350, +0.095, 0.262, 0.080, 0.034),
+                (sx * 0.245, +0.275, 0.252, 0.068, 0.028),
+                (sx * 0.132, +0.395, 0.242, 0.044, 0.020),
+                (sx * 0.092, +0.440, 0.236, 0.018, 0.012),  # Forward curved mandible tip flanking open fork!
             ]
             tmp_w = bmesh.new()
             wrings = []
-            for lx, ly, lz, w_rad, h_th in wing_curve:
+            for lx, ly, lz, w_rad, h_th in mandible_curve:
                 prof = [
-                    (-sx * w_rad * 0.65, 0.0, 0.0),
-                    (-sx * w_rad * 0.15, 0.0, +h_th),
-                    (+sx * w_rad * 0.58, 0.0, +h_th * 0.58),
+                    (-sx * w_rad * 0.62, 0.0, 0.0),
+                    (-sx * w_rad * 0.12, 0.0, +h_th),
+                    (+sx * w_rad * 0.58, 0.0, +h_th * 0.60),
                     (+sx * w_rad * 0.88, 0.0, 0.0),
-                    (+sx * w_rad * 0.58, 0.0, -h_th * 0.58),
-                    (-sx * w_rad * 0.15, 0.0, -h_th),
+                    (+sx * w_rad * 0.58, 0.0, -h_th * 0.60),
+                    (-sx * w_rad * 0.12, 0.0, -h_th),
                 ]
                 wrings.append([tmp_w.verts.new(wp(lx + px, ly + py, lz + pz)) for px, py, pz in prof])
             tmp_w.faces.new(list(reversed(wrings[0])))
@@ -1176,50 +1339,53 @@ def build_royal_talon_fighters(mats):
                 bm_hull.faces.new([vmap[v.index] for v in f.verts])
             tmp_w.free()
 
-            # Dark obsidian wing-duct armor rib + vivid glowing violet wing-duct thruster arc!
-            strake_pts = [wp(lx + sx * 0.015, ly, lz + 0.032) for lx, ly, lz, _, _ in wing_curve[1:5]]
+            # Sleek dark-obsidian outer armor rib + vivid purple inner wing-duct plasma slit!
+            strake_pts = [wp(lx + sx * 0.016, ly, lz + 0.036) for lx, ly, lz, _, _ in mandible_curve[1:6]]
             bm_add_tube(bm_dark, strake_pts, 0.017, segs=4, cap_ends=True)
 
-            glow_pts = [wp(lx - sx * 0.056, ly, lz + 0.010) for lx, ly, lz, _, _ in wing_curve[1:5]]
+            glow_pts = [wp(lx - sx * 0.052, ly, lz + 0.008) for lx, ly, lz, _, _ in mandible_curve[1:6]]
             bm_add_tube(bm_glow, glow_pts, 0.014, segs=4, cap_ends=True)
 
-            # Transverse wing-duct turbine strut + glowing wingtip duct ring
-            bm_add_box(bm_dark, wp(sx * 0.21, -0.05, 0.266), (0.16, 0.048, 0.026), rm @ rot_deg(0, 0, sx * -16))
-            bm_add_torus(bm_glow, wp(sx * 0.245, -0.03, 0.252), 0.068, 0.112, 0.011, rot_mat3=rm, major_seg=12, minor_seg=4)
+            # Side intake strut & glowing duct emitter
+            bm_add_box(bm_dark, wp(sx * 0.215, -0.04, 0.266), (0.16, 0.052, 0.028), rm @ rot_deg(0, 0, sx * -16))
+            bm_add_torus(bm_glow, wp(sx * 0.240, -0.01, 0.252), 0.066, 0.115, 0.011, rot_mat3=rm, major_seg=12, minor_seg=4)
 
-            # Swept Twin Dorsal Panther-Ear Stabilizer Fins & Rear Violet Thruster Nozzles
+            # Rear swept tail stealth fins + glowing purple thruster nozzles
             fin_pts = [
-                wp(sx * 0.082, -0.17, 0.375),
-                wp(sx * 0.102, -0.29, 0.448),
-                wp(sx * 0.114, -0.39, 0.482),
+                wp(sx * 0.088, -0.15, 0.376),
+                wp(sx * 0.110, -0.28, 0.456),
+                wp(sx * 0.122, -0.39, 0.494),
             ]
-            bm_add_tube(bm_dark, fin_pts, [0.022, 0.026, 0.013], segs=4, cap_ends=True)
-            bm_add_cyl(bm_dark, wp(sx * 0.080, -0.382, 0.295), 0.034, 0.030, 0.058, rot_mat3=rm @ rot_deg(90, 0, 0), segs=8)
-            bm_add_cyl(bm_core, wp(sx * 0.080, -0.414, 0.295), 0.024, 0.024, 0.016, rot_mat3=rm @ rot_deg(90, 0, 0), segs=8)
+            bm_add_tube(bm_dark, fin_pts, [0.024, 0.028, 0.014], segs=4, cap_ends=True)
+            bm_add_cyl(bm_dark, wp(sx * 0.082, -0.380, 0.292), 0.036, 0.032, 0.062, rot_mat3=rm @ rot_deg(90, 0, 0), segs=8)
+            bm_add_cyl(bm_core, wp(sx * 0.082, -0.412, 0.292), 0.026, 0.026, 0.016, rot_mat3=rm @ rot_deg(90, 0, 0), segs=8)
 
-        # 5. Sculpted Curved Mask-Like Canopy Cowling + Twin Visors + Violet Trim + Gold Crest
+        # Central dorsal tail spine fin
+        cfin_pts = [wp(0.0, -0.14, 0.410), wp(0.0, -0.29, 0.482), wp(0.0, -0.39, 0.506)]
+        bm_add_tube(bm_dark, cfin_pts, [0.022, 0.020, 0.010], segs=4, cap_ends=True)
+
+        # 5. Dark Glossy Curved Cockpit Canopy Visor + Armored Panther Brow Spine
         for sx in (-1.0, 1.0):
             bm_add_frustum_box(
-                bm_glass, wp(sx * 0.056, +0.07, 0.356),
-                (0.088, 0.31), (0.048, 0.17), 0.072,
+                bm_glass, wp(sx * 0.056, +0.06, 0.362),
+                (0.092, 0.32), (0.050, 0.17), 0.078,
                 rot_mat3=rm @ rot_deg(-9, sx * 13, 0),
             )
             c_pts = [
-                wp(sx * 0.112, -0.08, 0.382),
-                wp(sx * 0.102, +0.10, 0.394),
-                wp(sx * 0.060, +0.26, 0.358),
+                wp(sx * 0.116, -0.09, 0.388),
+                wp(sx * 0.104, +0.09, 0.400),
+                wp(sx * 0.062, +0.25, 0.362),
             ]
             bm_add_tube(bm_glow, c_pts, 0.012, segs=4, cap_ends=True)
 
-        # Panther mask armored central brow spine & nose crest
-        bm_add_box(bm_dark, wp(0.0, +0.05, 0.422), (0.042, 0.40, 0.040), rm @ rot_deg(-7, 0, 0))
-        bm_add_box(bm_gold, wp(0.0, +0.34, 0.330), (0.054, 0.115, 0.016), rm @ rot_deg(-12, 0, 0))
+        bm_add_box(bm_dark, wp(0.0, +0.04, 0.432), (0.044, 0.40, 0.042), rm @ rot_deg(-7, 0, 0))
+        bm_add_box(bm_gold, wp(0.0, +0.30, 0.330), (0.052, 0.110, 0.016), rm @ rot_deg(-12, 0, 0))
 
     return [o for o in [
         finish_bm("Talon_Pads", bm_pad, mats["vcol_obsidian"], bake_ao_hex="#1c1e28", ground_z=z0),
         finish_bm("Talon_GoldTrim", bm_gold, mats["vcol_gold"], bake_ao_hex="#c89a3e", ground_z=z0),
-        finish_bm("Talon_Hull", bm_hull, mats["vcol_talon_hull"], smooth=True, bake_ao_hex="#475066", ground_z=z0 + 0.14),
-        finish_bm("Talon_DarkArmor", bm_dark, mats["vcol_talon_dark"], bake_ao_hex="#1d212e", ground_z=z0 + 0.14),
+        finish_bm("Talon_Hull", bm_hull, mats["vcol_talon_hull"], smooth=True, bake_ao_hex="#464d68", ground_z=z0 + 0.14),
+        finish_bm("Talon_DarkArmor", bm_dark, mats["vcol_talon_dark"], bake_ao_hex="#1c1f2e", ground_z=z0 + 0.14),
         finish_bm("Talon_Canopy", bm_glass, mats["canopy_glass"], smooth=True),
         finish_bm("Talon_VibGlow", bm_glow, mats["vib_rune"]),
         finish_bm("Talon_VibCore", bm_core, mats["vib_rune_hi"]),
@@ -1228,181 +1394,169 @@ def build_royal_talon_fighters(mats):
 
 
 # ---------------------------------------------------------------------------
-# 4. 10 Sleek Matte Dark-Obsidian Vibranium Monolith Obelisks
+# 4. 2 Dramatic Glowing Amethyst Vibranium Crystal Formations ((4,9) SW & (15,4) NE)
+# ---------------------------------------------------------------------------
+
+def build_amethyst_crystal_formations(mats):
+    """
+    2 Hero Blocking Amethyst Vibranium Crystal Formations at (4,9) SW & (15,4) NE:
+      - Bold cluster of 9-10 sharp, 6-sided faceted amethyst-violet crystal prisms
+        (`#9333ea` / `#a855f7` / `#c084fc`, em=1.45..1.55) bursting ~0.86m upward
+      - Cradled by weathered grey desert boulders & vibrant savanna fern/grass tufts
+      - Footprint strictly <= 0.470m inside each blocking tile!
+    """
+    z0 = elev_z(0)
+    bm_crys = bmesh.new()
+    bm_crys_hi = bmesh.new()
+    bm_rock = bmesh.new()
+    bm_grass = bmesh.new()
+    grass_col = bm_grass.loops.layers.color.new("Col")
+
+    for idx, (gx, gy) in enumerate(CRYSTAL_BLOCK_TILES):
+        bx, by = tile_xy(gx, gy, W, H)
+        rng = random.Random(4915 + idx * 73)
+        t_clamp = (bx - 0.465, bx + 0.465, by - 0.465, by + 0.465)
+
+        # Offset crystal cluster slightly to one side & grey boulders on opposite side (matching concept art!)
+        c_off_x = -0.04 if idx == 0 else +0.04
+        c_off_y = +0.03 if idx == 0 else -0.03
+        cx, cy = bx + c_off_x, by + c_off_y
+
+        # 1. Hero Central Tall Amethyst Spire (~0.86m tall!) + Luminous Inner Twin
+        bm_add_crystal_shard(
+            bm_crys, (cx, cy, z0 - 0.015), 0.115, 0.86,
+            rot_deg(rng.uniform(-4, 4), rng.uniform(-4, 4), 15.0 + idx * 25.0),
+            sides=6, tip_ratio=0.34,
+        )
+        bm_add_crystal_shard(
+            bm_crys_hi, (cx + 0.04, cy - 0.03, z0 - 0.010), 0.072, 0.72,
+            rot_deg(8.0, -6.0, 42.0),
+            sides=6, tip_ratio=0.36,
+        )
+
+        # 2. 4 Tall Secondary Radiating Amethyst Spires (0.52 .. 0.68m tall)
+        for k in range(4):
+            ang = math.radians(k * 90.0 + 28.0 + rng.uniform(-12, 12))
+            ox, oy = math.cos(ang) * 0.105, math.sin(ang) * 0.105
+            sh = rng.uniform(0.52, 0.68)
+            tilt = rot_deg(math.sin(ang) * -14.0, math.cos(ang) * 14.0, k * 90.0 + 18.0)
+            target = bm_crys_hi if (k % 2 == 0) else bm_crys
+            bm_add_crystal_shard(target, (cx + ox, cy + oy, z0 - 0.012), rng.uniform(0.068, 0.084), sh, tilt, sides=6, tip_ratio=0.34)
+
+        # 3. 4 Basal Outer Amethyst Crystal Prisms (0.28 .. 0.42m tall) fanning dramatically outward!
+        for k in range(4):
+            ang = math.radians(k * 90.0 + 72.0 + rng.uniform(-14, 14))
+            ox, oy = math.cos(ang) * 0.145, math.sin(ang) * 0.145
+            sh = rng.uniform(0.28, 0.42)
+            tilt = rot_deg(math.sin(ang) * -20.0, math.cos(ang) * 20.0, k * 90.0 + 54.0)
+            target = bm_crys if (k % 2 == 0) else bm_crys_hi
+            bm_add_crystal_shard(target, (cx + ox, cy + oy, z0 - 0.012), rng.uniform(0.052, 0.066), sh, tilt, sides=6, tip_ratio=0.36)
+
+        # 4. Weathered Grey-Charcoal Desert Boulders flanking the crystal cluster (just like concept art!)
+        rk_dir_x = +1.0 if idx == 0 else -1.0
+        rk_dir_y = -1.0 if idx == 0 else +1.0
+        boulder_spots = [
+            (bx + rk_dir_x * 0.25, by + rk_dir_y * 0.18, (0.17, 0.14, 0.12)),
+            (bx + rk_dir_x * 0.28, by - rk_dir_y * 0.14, (0.14, 0.12, 0.10)),
+            (cx - rk_dir_x * 0.19, cy - rk_dir_y * 0.18, (0.12, 0.11, 0.09)),
+            (bx + rk_dir_x * 0.04, by + rk_dir_y * 0.28, (0.13, 0.10, 0.085)),
+        ]
+        for bi, (rx_p, ry_p, rads) in enumerate(boulder_spots):
+            bm_add_boulder(bm_rock, (rx_p, ry_p, z0 + rads[2] * 0.48), rads, seed=4950 + idx * 30 + bi, clamped_bounds=t_clamp)
+
+        # 5. Vibrant Savanna Grass & Fern Tufts tucked around the boulders and crystal base
+        for fi, (fx, fy, sc) in enumerate([
+            (bx + rk_dir_x * 0.18, by + rk_dir_y * 0.02, 1.05),
+            (bx - rk_dir_x * 0.22, by + rk_dir_y * 0.20, 0.92),
+            (bx + rk_dir_x * 0.06, by - rk_dir_y * 0.26, 0.95),
+            (bx - rk_dir_x * 0.24, by - rk_dir_y * 0.20, 0.85),
+        ]):
+            bm_add_vcol_fern_rosette(
+                bm_grass, grass_col, (fx, fy, z0),
+                scale=sc, fronds=6, base_hex="#2d5520", seed=4980 + idx * 20 + fi, clamped_bounds=t_clamp,
+            )
+
+    return [o for o in [
+        finish_bm("CrystalBlock_Amethyst", bm_crys, mats["vib_crystal"]),
+        finish_bm("CrystalBlock_AmethystHi", bm_crys_hi, mats["vib_crystal_hi"]),
+        finish_bm("CrystalBlock_Boulders", bm_rock, mats["vcol_desert_rk"], bake_ao_hex="#5c5955", ground_z=z0, ao_range=0.18, ao_dark=0.36),
+        finish_bm("CrystalBlock_Ferns", bm_grass, mats["vcol_foliage"]),
+    ] if o is not None]
+
+
+# ---------------------------------------------------------------------------
+# 5. 8 Substantial Obsidian Wakandan Rune Obelisks
 # ---------------------------------------------------------------------------
 
 def build_vibranium_obelisks(mats):
     """
-    10 Sleek Tapered Matte Dark-Obsidian Vibranium Monolith Obelisks matching
-    the approved concept art:
-      - Clean 2-tier stepped dark-obsidian plinth (`#1c1d26`, baked miniature AO!)
-      - Tall chamfered matte dark-obsidian monolith shaft (no bulky gold bands!)
-      - Crisp pointed pyramidion cap
-      - Proud (`>= 15mm` offset, zero Z-fighting!) vivid glowing electric-violet
-        Wakandan vertical script rune inlays (`#a855f7`, `emission=1.55`) on ALL 4 faces!
+    8 Substantial Matte-Obsidian Wakandan Rune Obelisks at:
+      (6,5),(13,8),(6,8),(13,5),(9,2),(10,11),(13,2),(6,11)
+    Stepped stone plinths, gold collar molding, tapered matte-obsidian monolith
+    pillars (~1.14m tall), and bright electric-violet Wakandan rune columns on all 4 faces.
     """
     z0 = elev_z(0)
     bm_obs = bmesh.new()
-    bm_obs_plinth = bmesh.new()
+    bm_plinth = bmesh.new()
+    bm_gold = bmesh.new()
     bm_rune = bmesh.new()
     bm_rune_hi = bmesh.new()
 
-    for idx, (gx, gy) in enumerate(OBELISK_TILES):
+    for (gx, gy) in OBELISK_TILES:
         bx, by = tile_xy(gx, gy, W, H)
-        is_inner = (gx in (6, 13))
-        shaft_h = 1.04 if is_inner else 0.96
-        cap_h = 0.24 if is_inner else 0.22
-
-        # Clean 2-tier stepped dark-obsidian monolith base plinth
-        bm_add_frustum_box(bm_obs_plinth, (bx, by, z0 - 0.008), (0.60, 0.60), (0.54, 0.54), 0.078, bevel=0.012)
-        bm_add_frustum_box(bm_obs_plinth, (bx, by, z0 + 0.070), (0.46, 0.46), (0.42, 0.42), 0.066, bevel=0.010)
-
-        # Tall sleek tapered chamfered dark-obsidian monolith shaft
-        z_shaft_bot = z0 + 0.136
-        z_shaft_top = z_shaft_bot + shaft_h
-        w_bot = 0.355
-        w_top = 0.225
-        bm_add_frustum_box(
-            bm_obs, (bx, by, z_shaft_bot),
-            (w_bot, w_bot), (w_top, w_top), shaft_h,
-            bevel=0.020,
+        is_inner = (gx in (6, 13) and gy in (5, 8))
+        bm_add_wakanda_obelisk(
+            bm_obs, bm_plinth, bm_gold, bm_rune, bm_rune_hi,
+            bx, by, z0,
+            plinth_w=0.54,
+            shaft_bot_w=0.285 if is_inner else 0.270,
+            shaft_top_w=0.185 if is_inner else 0.175,
+            shaft_h=0.86 if is_inner else 0.82,
+            cap_h=0.18,
+            plinth_h=0.115,
+            glyph_scale=0.95,
         )
-
-        # Sleek obsidian pyramidion cap
-        bm_add_pyramid(bm_obs, (bx, by, z_shaft_top), (w_top + 0.008, w_top + 0.008), cap_h)
-
-        # Vivid glowing electric-violet Wakandan vertical script glyphs on ALL 4 faces!
-        slope = ((w_bot - w_top) * 0.5) / shaft_h
-        tilt_deg = math.degrees(math.atan(slope))
-
-        def _half_w(t_h):
-            return (w_bot * 0.5) * (1.0 - t_h) + (w_top * 0.5) * t_h
-
-        glyph_specs = [
-            (0.86, "crown_v"),
-            (0.72, "diamond"),
-            (0.58, "split_bars"),
-            (0.44, "chevron"),
-            (0.30, "cross_dot"),
-            (0.16, "pillars"),
-        ]
-        for face_idx in range(4):
-            yaw = face_idx * 90.0
-            rm_face = rot_deg(0.0, 0.0, yaw)
-            rm_rune = rm_face @ rot_deg(-tilt_deg, 0.0, 0.0)
-
-            for t_h, gkind in glyph_specs:
-                gz = z_shaft_bot + t_h * shaft_h
-                gy_out = _half_w(t_h) + 0.016
-                base_p = Vector((bx, by, gz)) + rm_face @ Vector((0.0, gy_out, 0.0))
-
-                if gkind == "crown_v":
-                    for sx, ang_y in [(-0.022, -28.0), (+0.022, +28.0)]:
-                        p = base_p + rm_rune @ Vector((sx, 0.0, 0.0))
-                        bm_add_box(bm_rune_hi, p, (0.015, 0.010, 0.064), rm_rune @ rot_deg(0, ang_y, 0))
-                elif gkind == "diamond":
-                    bm_add_box(bm_rune, base_p, (0.056, 0.010, 0.056), rm_rune @ rot_deg(0, 45, 0))
-                elif gkind == "split_bars":
-                    for sx in (-0.030, +0.030):
-                        p = base_p + rm_rune @ Vector((sx, 0.0, 0.0))
-                        bm_add_box(bm_rune, p, (0.016, 0.010, 0.092), rm_rune)
-                elif gkind == "chevron":
-                    for sx, ang_y in [(-0.020, 32.0), (+0.020, -32.0)]:
-                        p = base_p + rm_rune @ Vector((sx, 0.0, 0.0))
-                        bm_add_box(bm_rune, p, (0.015, 0.010, 0.072), rm_rune @ rot_deg(0, ang_y, 0))
-                elif gkind == "cross_dot":
-                    bm_add_box(bm_rune, base_p, (0.084, 0.010, 0.016), rm_rune)
-                    bm_add_box(bm_rune_hi, base_p + rm_rune @ Vector((0.0, 0.006, 0.032)), (0.024, 0.008, 0.024), rm_rune)
-                else:
-                    bm_add_box(bm_rune, base_p, (0.016, 0.010, 0.104), rm_rune)
-                    for sx in (-0.042, +0.042):
-                        p = base_p + rm_rune @ Vector((sx, 0.0, -0.016))
-                        bm_add_box(bm_rune, p, (0.013, 0.010, 0.050), rm_rune)
 
     return [o for o in [
         finish_bm("Obelisks_Shafts", bm_obs, mats["vcol_obsidian"], bake_ao_hex="#1c1d26", ground_z=z0, ao_range=0.40, ao_dark=0.34, top_lift=0.14),
-        finish_bm("Obelisks_Plinths", bm_obs_plinth, mats["vcol_obsidian"], bake_ao_hex="#262834", ground_z=z0, ao_range=0.22, ao_dark=0.36, top_lift=0.12),
+        finish_bm("Obelisks_Plinths", bm_plinth, mats["vcol_obsidian"], bake_ao_hex="#282a36", ground_z=z0, ao_range=0.22, ao_dark=0.36, top_lift=0.12),
+        finish_bm("Obelisks_GoldCollar", bm_gold, mats["vcol_gold"], bake_ao_hex="#cfa040", ground_z=z0 + 0.10),
         finish_bm("Obelisks_VibRunes", bm_rune, mats["vib_rune"]),
         finish_bm("Obelisks_VibRuneHi", bm_rune_hi, mats["vib_rune_hi"]),
     ] if o is not None]
 
 
 # ---------------------------------------------------------------------------
-# 5. 22 Hindering Cover Tiles (<= 0.34m tall, center radius r >= 0.285m clear!)
+# 6. 16 Hindering Cover Tiles (4 Tribal Braziers + 12 Sandstone Chevron Walls)
 # ---------------------------------------------------------------------------
 
 def build_hindering_cover(mats):
     """
-    22 Sculpted Wakandan Hindering Cover Tiles (height <= 0.336m, min center r >= 0.285m):
-      - 6 Vivid Glowing Faceted Purple Vibranium Crystal Clusters erupting from
-        weathered dark mossy boulders & savanna grass tufts
-      - 8 Carved Golden-Sandstone Wakandan Dwarf Walls (`shared_limestone_artdeco` + AO)
-        with raised interlocking triangular African chevron reliefs
-      - 4 Ornate Antique-Brass & Stone Tribal Fire Braziers framing the Central Mesa
-      - 4 Mesa-Approach Carved Dwarf Walls + Crystal/Brazier Corner Accents
+    16 Sculpted Wakandan Hindering Cover Tiles (height <= 0.336m, center r >= 0.285m clear!):
+      - 4 Glowing Bronze Tribal Fire Braziers flanking Central Mesa corners:
+        (7,5), (12,5), (7,8), (12,8)
+      - 12 Carved Warm-Sandstone Wakandan Chevron Dwarf Walls (`shared_limestone_artdeco` + AO):
+        (4,5),(5,6),(5,9),(4,11),(8,10),(11,3),(14,4),(15,8),(14,8),(15,2),(7,4),(12,9)
     """
     z0 = elev_z(0)
     bm_wall_body = bmesh.new()
     bm_wall_relief = bmesh.new()
-    bm_crys = bmesh.new()
-    bm_crys_hi = bmesh.new()
-    bm_rock = bmesh.new()
     bm_bronze = bmesh.new()
     bm_gold = bmesh.new()
     bm_obs = bmesh.new()
     bm_flame_o = bmesh.new()
     bm_flame_y = bmesh.new()
+    bm_rock = bmesh.new()
     bm_grass = bmesh.new()
     grass_col = bm_grass.loops.layers.color.new("Col")
 
-    def _add_crystal_cluster_at(cx, cy, main_h=0.332, seed=1, tile_center=None):
+    def _add_tribal_wall(bx, by, edge_dir, length=0.82, seed=1):
         """
-        Bold multi-spire 6-sided faceted purple Vibranium crystal cluster erupting
-        out of weathered dark mossy desert boulders (strictly <= 0.336m tall, r >= 0.288m!).
-        """
-        rng = random.Random(seed)
-        if tile_center is not None:
-            out_v = Vector((cx - tile_center[0], cy - tile_center[1], 0.0))
-            out_d = out_v.normalized() if out_v.length > 1e-4 else Vector((1, 0, 0))
-            perp = Vector((-out_d.y, out_d.x, 0.0))
-        else:
-            out_d = Vector((1, 0, 0))
-            perp = Vector((0, 1, 0))
-
-        # Weathered dark mossy desert boulders cradling the glowing amethyst crystal outcrop
-        c_clamp = (tile_center[0] - 0.478, tile_center[0] + 0.478, tile_center[1] - 0.478, tile_center[1] + 0.478) if tile_center is not None else None
-        rk1 = Vector((cx, cy, z0 + 0.048)) + perp * 0.056 + out_d * 0.014
-        rk2 = Vector((cx, cy, z0 + 0.040)) - perp * 0.052 + out_d * 0.010
-        rk3 = Vector((cx, cy, z0 + 0.032)) + out_d * 0.036
-        bm_add_boulder(bm_rock, (rk1.x, rk1.y, rk1.z), (0.070, 0.060, 0.060), seed=seed + 10, clamped_bounds=c_clamp, max_z=z0 + 0.330)
-        bm_add_boulder(bm_rock, (rk2.x, rk2.y, rk2.z), (0.062, 0.052, 0.050), seed=seed + 20, clamped_bounds=c_clamp, max_z=z0 + 0.330)
-        bm_add_boulder(bm_rock, (rk3.x, rk3.y, rk3.z), (0.054, 0.048, 0.042), seed=seed + 30, clamped_bounds=c_clamp, max_z=z0 + 0.330)
-
-        # Tall bold central amethyst prism + luminous inner highlight spire!
-        bm_add_crystal_shard(
-            bm_crys, (cx, cy, z0 - 0.008), 0.066, main_h,
-            rot_deg(rng.uniform(-4, 4), rng.uniform(-4, 4), rng.uniform(0, 60)), sides=6, tip_ratio=0.34,
-        )
-        bm_add_crystal_shard(
-            bm_crys_hi, (cx + out_d.x * 0.016, cy + out_d.y * 0.016, z0 + main_h * 0.28), 0.036, main_h * 0.68,
-            rot_deg(6, -6, 24), sides=6, tip_ratio=0.38,
-        )
-        # 4 radiating satellite crystal spires fanning outward cleanly from the mossy rock base!
-        for k in range(4):
-            ang = math.radians(k * 90.0 + rng.uniform(-14, 14))
-            ox, oy = math.cos(ang) * 0.046, math.sin(ang) * 0.046
-            sh = main_h * rng.uniform(0.54, 0.78)
-            tilt = rot_deg(math.sin(ang) * -13.5, math.cos(ang) * 13.5, k * 90.0)
-            target_bm = bm_crys_hi if (k == 1) else bm_crys
-            bm_add_crystal_shard(target_bm, (cx + ox, cy + oy, z0 - 0.008), 0.042, sh, tilt, sides=6, tip_ratio=0.34)
-
-    def _add_tribal_wall(bx, by, edge_dir, length=0.80, seed=1):
-        """
-        Carved golden-sandstone Wakandan dwarf cover wall with stepped end-piers,
+        Carved warm-sandstone Wakandan dwarf cover wall with stepped end-piers,
         beveled capstones, and raised interlocking triangular African chevron reliefs
-        (`/\\ /\\ /\\ /\\`) stepping >= 15mm proud (zero Z-fighting, height = 0.318m!).
+        stepping >= 15mm proud (zero Z-fighting, total height = 0.324m <= 0.340m!).
         """
-        off = 0.392
+        off = 0.394
         if edge_dir == "+Y":
             wx, wy, yaw = bx, by + off, 0.0
         elif edge_dir == "-Y":
@@ -1416,89 +1570,71 @@ def build_hindering_cover(mats):
         def lp(u, v, z):
             return Vector((wx, wy, z0)) + rm @ Vector((u, v, z))
 
-        # Main carved sandstone wall body + beveled upper coping ledge
-        bm_add_box(bm_wall_body, lp(0.0, 0.0, 0.126), (length, 0.114, 0.268), rm, bevel=0.008)
-        bm_add_box(bm_wall_body, lp(0.0, 0.0, 0.274), (length + 0.036, 0.142, 0.034), rm, bevel=0.008)
-        # Stepped heavy end-piers with carved dark-sandstone cap blocks
+        # Main carved sandstone wall body + beveled upper coping capstone
+        bm_add_box(bm_wall_body, lp(0.0, 0.0, 0.128), (length, 0.114, 0.270), rm, bevel=0.008)
+        bm_add_box(bm_wall_body, lp(0.0, 0.0, 0.276), (length + 0.036, 0.140, 0.034), rm, bevel=0.008)
+        # Stepped heavy end-piers with dark-ochre carved capstones
         for su in (-1.0, 1.0):
             pu = su * (length * 0.5 - 0.058)
-            bm_add_box(bm_wall_body,   lp(pu, 0.0, 0.150), (0.136, 0.144, 0.312), rm, bevel=0.010)
-            bm_add_box(bm_wall_relief, lp(pu, 0.0, 0.314), (0.152, 0.154, 0.022), rm, bevel=0.006)
+            bm_add_box(bm_wall_body,   lp(pu, 0.0, 0.152), (0.136, 0.144, 0.314), rm, bevel=0.010)
+            bm_add_box(bm_wall_relief, lp(pu, 0.0, 0.316), (0.150, 0.152, 0.022), rm, bevel=0.006)
 
-        # Raised interlocking triangular African chevron zig-zag reliefs on BOTH faces (>=15mm proud!)
+        # Raised interlocking triangular African chevron reliefs on BOTH faces (>= 15mm proud!)
         inner_span = length - 0.22
         n_zig = 4
         step_u = inner_span / n_zig
         for sv in (-1.0, 1.0):
             y_out = sv * 0.068
-            bm_add_box(bm_wall_relief, lp(0.0, y_out, 0.226), (inner_span + 0.04, 0.016, 0.020), rm)
-            bm_add_box(bm_wall_relief, lp(0.0, y_out, 0.066), (inner_span + 0.04, 0.016, 0.020), rm)
+            bm_add_box(bm_wall_relief, lp(0.0, y_out, 0.228), (inner_span + 0.04, 0.016, 0.020), rm)
+            bm_add_box(bm_wall_relief, lp(0.0, y_out, 0.068), (inner_span + 0.04, 0.016, 0.020), rm)
             for k in range(n_zig):
                 u_base = -inner_span * 0.5 + (k + 0.5) * step_u
-                # Left rising leg '/' and right falling leg '\' of each African triangle chevron!
-                bm_add_box(bm_wall_relief, lp(u_base - step_u * 0.24, y_out + sv * 0.002, 0.146), (0.018, 0.016, 0.138), rm @ rot_deg(0, +27.0, 0))
-                bm_add_box(bm_wall_relief, lp(u_base + step_u * 0.24, y_out + sv * 0.002, 0.146), (0.018, 0.016, 0.138), rm @ rot_deg(0, -27.0, 0))
+                bm_add_box(bm_wall_relief, lp(u_base - step_u * 0.24, y_out + sv * 0.002, 0.148), (0.018, 0.016, 0.138), rm @ rot_deg(0, +27.0, 0))
+                bm_add_box(bm_wall_relief, lp(u_base + step_u * 0.24, y_out + sv * 0.002, 0.148), (0.018, 0.016, 0.138), rm @ rot_deg(0, -27.0, 0))
 
-        # Small savanna fern tuft tucked right at the wall pier foot (strictly inside tile bounds & r >= 0.31m)
+        # Tiny savanna fern tuft tucked right at pier foot (strictly inside tile & r >= 0.32m)
         t_clamp = (bx - 0.478, bx + 0.478, by - 0.478, by + 0.478)
-        bm_add_vcol_fern_rosette(bm_grass, grass_col, lp(-length * 0.42, 0.0, 0.0), scale=0.52, fronds=4, base_hex="#335726", seed=seed + 3, clamped_bounds=t_clamp, max_z=z0 + 0.320)
+        bm_add_vcol_fern_rosette(
+            bm_grass, grass_col, lp(-length * 0.42, 0.0, 0.0),
+            scale=0.50, fronds=4, base_hex="#335726", seed=seed + 3, clamped_bounds=t_clamp, max_z=z0 + 0.320,
+        )
 
-    # 1. 6 Vivid Purple Vibranium Crystal Clusters + Mossy Desert Rocks
-    for idx, (gx, gy) in enumerate(HIND_CRYSTAL_TILES):
-        bx, by = tile_xy(gx, gy, W, H)
-        t_clamp = (bx - 0.478, bx + 0.478, by - 0.478, by + 0.478)
-        sx = -1.0 if bx < 0 else 1.0
-        sy = 1.0 if by >= 0 else -1.0
-        _add_crystal_cluster_at(bx + sx * 0.342, by + sy * 0.342, main_h=0.332, seed=500 + idx * 17, tile_center=(bx, by))
-        _add_crystal_cluster_at(bx - sx * 0.348, by + sy * 0.346, main_h=0.222, seed=600 + idx * 17, tile_center=(bx, by))
-        bm_add_vcol_fern_rosette(bm_grass, grass_col, (bx + sx * 0.36, by - sy * 0.36, z0), scale=0.62, fronds=5, base_hex="#2d5022", seed=700 + idx, clamped_bounds=t_clamp, max_z=z0 + 0.320)
-
-    # 2. 8 Carved Golden-Sandstone Dwarf Chevron Walls
-    wall_orient = {
-        (4, 8): "-Y",  (15, 5): "+Y",
-        (8, 2): "+Y",  (11, 11): "-Y",
-        (8, 11): "-Y", (11, 2): "+Y",
-        (3, 7): "-X",  (16, 6): "+X",
-    }
-    for idx, (gx, gy) in enumerate(HIND_WALL_TILES):
-        bx, by = tile_xy(gx, gy, W, H)
-        _add_tribal_wall(bx, by, wall_orient[(gx, gy)], length=0.80, seed=800 + idx * 13)
-
-    # 3. 4 Ornate Antique-Brass Tribal Fire Braziers framing the Central Mesa Diagonals
+    # 1. 4 Glowing Bronze Tribal Fire Braziers flanking the 4 diagonal corners of the Central Mesa
     for idx, (gx, gy) in enumerate(HIND_BRAZIER_TILES):
         bx, by = tile_xy(gx, gy, W, H)
         t_clamp = (bx - 0.478, bx + 0.478, by - 0.478, by + 0.478)
+        # Tuck toward the Central Mesa diagonal corner (r_clear >= 0.33m!)
         sx = 1.0 if bx < 0 else -1.0
         sy = -1.0 if by > 0 else 1.0
         bm_add_brazier(
             bm_bronze, bm_gold, bm_flame_o, bm_flame_y, bm_obs,
-            (bx + sx * 0.335, by + sy * 0.335, z0), scale=0.92, seed=900 + idx * 11,
+            (bx + sx * 0.332, by + sy * 0.332, z0), scale=0.94, seed=900 + idx * 13,
         )
-        bm_add_boulder(bm_rock, (bx - sx * 0.36, by - sy * 0.36, z0 + 0.052), (0.084, 0.076, 0.064), seed=940 + idx, clamped_bounds=t_clamp, max_z=z0 + 0.320)
-        bm_add_vcol_fern_rosette(bm_grass, grass_col, (bx - sx * 0.36, by + sy * 0.36, z0), scale=0.60, fronds=4, base_hex="#335726", seed=950 + idx, clamped_bounds=t_clamp, max_z=z0 + 0.320)
+        bm_add_boulder(bm_rock, (bx - sx * 0.36, by - sy * 0.36, z0 + 0.044), (0.078, 0.068, 0.056), seed=940 + idx, clamped_bounds=t_clamp, max_z=z0 + 0.320)
+        bm_add_vcol_fern_rosette(bm_grass, grass_col, (bx - sx * 0.36, by + sy * 0.36, z0), scale=0.56, fronds=4, base_hex="#335726", seed=950 + idx, clamped_bounds=t_clamp, max_z=z0 + 0.320)
 
-    # 4. 4 Mesa-Approach Carved Dwarf Walls + Crystal/Brazier Accents
-    approach_cfg = [
-        ((7, 6), "-X", "crystal"),
-        ((12, 7), "+X", "crystal"),
-        ((9, 4), "-X", "brazier"),
-        ((10, 9), "+X", "brazier"),
-    ]
-    for idx, ((gx, gy), ed, accent) in enumerate(approach_cfg):
+    # 2. 12 Carved Warm-Sandstone Wakandan Chevron Dwarf Walls (exact concept-art orientations!)
+    wall_orient = {
+        (4, 5):  "+Y",
+        (5, 6):  "+Y",
+        (5, 9):  "-Y",
+        (4, 11): "+Y",
+        (8, 10): "+Y",
+        (11, 3): "-Y",
+        (14, 4): "+Y",
+        (15, 8): "-Y",
+        (14, 8): "+Y",
+        (15, 2): "-Y",
+        (7, 4):  "+Y",
+        (12, 9): "-Y",
+    }
+    for idx, (gx, gy) in enumerate(HIND_WALL_TILES):
         bx, by = tile_xy(gx, gy, W, H)
-        _add_tribal_wall(bx, by, ed, length=0.74, seed=1000 + idx * 19)
-        ax = bx + (0.348 if ed == "-X" else -0.348)
-        ay = by + (0.346 if by >= 0 else -0.346)
-        if accent == "crystal":
-            _add_crystal_cluster_at(ax, ay, main_h=0.244, seed=1100 + idx * 13, tile_center=(bx, by))
-        else:
-            bm_add_brazier(bm_bronze, bm_gold, bm_flame_o, bm_flame_y, bm_obs, (ax, ay, z0), scale=0.72, seed=1150 + idx)
+        _add_tribal_wall(bx, by, wall_orient[(gx, gy)], length=0.82, seed=800 + idx * 17)
 
     return [o for o in [
-        finish_bm("Cover_TribalWalls", bm_wall_body, mats["sandstone_pbr"], box_uv_ao=1.4, ground_z=z0, ao_range=0.22, ao_dark=0.32, tint_srgb=(1.14, 0.90, 0.62)),
+        finish_bm("Cover_TribalWalls", bm_wall_body, mats["sandstone_pbr"], box_uv_ao=1.4, ground_z=z0, ao_range=0.22, ao_dark=0.32, tint_srgb=(1.15, 0.91, 0.62)),
         finish_bm("Cover_TribalReliefs", bm_wall_relief, mats["sandstone_pbr"], box_uv_ao=1.4, ground_z=z0, ao_range=0.22, ao_dark=0.36, tint_srgb=(0.74, 0.50, 0.28)),
-        finish_bm("Cover_VibCrystals", bm_crys, mats["vib_crystal"]),
-        finish_bm("Cover_VibCrystalHi", bm_crys_hi, mats["vib_crystal_hi"]),
         finish_bm("Cover_DesertRocks", bm_rock, mats["vcol_desert_rk"], bake_ao_hex="#5c564e", ground_z=z0, ao_range=0.14, ao_dark=0.34),
         finish_bm("Cover_BrazierBronze", bm_bronze, mats["vcol_bronze"], bake_ao_hex="#7c5628", ground_z=z0),
         finish_bm("Cover_BrazierGold", bm_gold, mats["vcol_gold"], bake_ao_hex="#cfa03e", ground_z=z0),
@@ -1510,25 +1646,22 @@ def build_hindering_cover(mats):
 
 
 # ---------------------------------------------------------------------------
-# 6. Heavily Sculpted Stratified Terracotta Canyon Cliffs, 4 Waterfall Coves,
-#    8 Real Branching Savanna Acacia Trees & 6 Afrofuturist Bronze-Gold Spires
+# 7. Sleek Matte-Black Display Plinth, Continuous Boundary-Flush Outer Cliffs,
+#    4 Corner Waterfalls + 2 Mid-Side Cascades, 6 Fin-Spires & 8 Acacia Trees
 # ---------------------------------------------------------------------------
 
 def build_outer_canyon_rim_and_landmarks(mats):
     """
-    Sculpts the breathtaking sunlit Wakanda Citadel Basin outer savanna canyon rim
-    strictly outside |bx| > 10.06 or |by| > 7.06, keeping South front edge
-    strictly low (by < -7.04 => z <= 0.14m):
-      - Sleek matte dark-basalt collector display slab (`shared_black_marble` + AO)
-      - Heavily sculpted multi-tiered displaced sedimentary sandstone canyon cliffs
-        (`shared_wakanda_cliff` PBR + baked AO!) with subtle glowing violet
-        Vibranium cliff strata veins (`emission=1.45`)
-      - 4 carved rocky corner waterfall amphitheaters (NW, NE, SW, SE) with deep
-        irregular glossy turquoise plunge pools, curved ribbed foamy waterfalls,
-        wet dark boulders, and arched dark-emerald riverside fern tufts!
-      - 8 realistic twisting branching African Savanna Acacia Trees with broad
-        flat-topped multi-cluster umbrella foliage canopies (ZERO green blobs!)
-      - 6 sleek tapered dark-bronze/obsidian & antique-gold Afrofuturist fin-spires!
+    Sculpts the sunlit Wakanda Citadel Basin outer rim strictly outside [-10,+10] x [-7,+7]:
+      - Sleek matte-black beveled collector display plinth (`shared_black_marble` + AO)
+      - OPEN & LOW central North (x=4..15) and South (x=4..15) entrance plazas!
+      - Boundary-flush West & East stratified terracotta canyon escarpments rising
+        seamlessly off the matte-black base directly behind x=0 and x=19 (ZERO gap!)
+      - 4 Dramatic Corner Waterfall Coves (NW, NE, SW, SE) + 2 Mid-Side Cliff Cascades
+        (mid-West near (0,3) & mid-East near (19,10)) with curved translucent aqua
+        waterfalls, frothy white foam ribbons, glossy turquoise pools, wet boulders & ferns
+      - 6 Sleek Tapered Gilded-Bronze & Obsidian Oval Wakandan Fin-Spires
+      - 8 Branching Flat-Topped African Savanna Acacia Trees
     """
     bm_tray = bmesh.new()
     bm_cliff = bmesh.new()
@@ -1547,152 +1680,128 @@ def build_outer_canyon_rim_and_landmarks(mats):
 
     hw = W * 0.5  # 10.0
     hh = H * 0.5  # 7.0
-    rim_x_out = 12.10
-    rim_yn_out = 8.84
-    rim_ys_out = 7.86
+    rim_x_out = 11.88
+    rim_yn_out = 8.18
+    rim_ys_out = 7.62
 
-    # 1. Sleek Matte-Black Collector Base Display Slab (`SLAB_BOT_Z = -0.380 .. -0.200`)
+    # 1. Sleek Matte-Black Collector Display Plinth (`SLAB_BOT_Z = -0.380 .. -0.180`)
     tray_cy = (rim_yn_out - rim_ys_out) * 0.5
-    tray_w = rim_x_out * 2.0 + 0.22
-    tray_d = rim_yn_out + rim_ys_out + 0.22
-    bm_add_box(bm_tray, (0.0, tray_cy, SLAB_BOT_Z + 0.090), (tray_w, tray_d, 0.180), bevel=0.028)
-    # Recessed sub-slab connecting under outer cliffs so zero gap ever shows beneath cliffs or pools
-    bm_add_box(bm_tray, (0.0,  (hh + 0.06 + rim_yn_out) * 0.5, -0.215), (tray_w - 0.14, rim_yn_out - hh - 0.06, 0.14))
-    bm_add_box(bm_tray, (0.0, -(hh + 0.06 + rim_ys_out) * 0.5, -0.215), (tray_w - 0.14, rim_ys_out - hh - 0.06, 0.14))
-    bm_add_box(bm_tray, ( (hw + 0.06 + rim_x_out) * 0.5, 0.0, -0.215), (rim_x_out - hw - 0.06, H + 0.12, 0.14))
-    bm_add_box(bm_tray, (-(hw + 0.06 + rim_x_out) * 0.5, 0.0, -0.215), (rim_x_out - hw - 0.06, H + 0.12, 0.14))
+    tray_w = rim_x_out * 2.0 + 0.24
+    tray_d = rim_yn_out + rim_ys_out + 0.24
+    bm_add_box(bm_tray, (0.0, tray_cy, SLAB_BOT_Z + 0.095), (tray_w, tray_d, 0.190), bevel=0.030)
 
-    # Exact regional XY clamping bounds so ZERO cliff/rock/tree vertices ever intrude onto playable grid!
-    NORTH_CLAMP = (-rim_x_out, +rim_x_out, +7.08, rim_yn_out)
-    WEST_CLAMP  = (-rim_x_out, -10.08, -6.96, rim_yn_out)
-    EAST_CLAMP  = (+10.08, +rim_x_out, -6.96, rim_yn_out)
-    SOUTH_CLAMP = (-rim_x_out, +rim_x_out, -rim_ys_out, -7.08)
+    # Clean dark-basalt stepped display apron framing open North & South edges + under cliff wings
+    bm_add_box(bm_tray, (0.0,  (hh + 0.02 + rim_yn_out) * 0.5, -0.145), (tray_w - 0.14, rim_yn_out - hh - 0.02, 0.165), bevel=0.015)
+    bm_add_box(bm_tray, (0.0, -(hh + 0.02 + rim_ys_out) * 0.5, -0.145), (tray_w - 0.14, rim_ys_out - hh - 0.02, 0.165), bevel=0.015)
+    bm_add_box(bm_tray, ( (hw + 0.02 + rim_x_out) * 0.5, 0.0, -0.145), (rim_x_out - hw - 0.02, H + 0.08, 0.165), bevel=0.015)
+    bm_add_box(bm_tray, (-(hw + 0.02 + rim_x_out) * 0.5, 0.0, -0.145), (rim_x_out - hw - 0.02, H + 0.08, 0.165), bevel=0.015)
 
-    # 2. Heavily Sculpted Multi-Tiered Displaced Stratified Sandstone Canyon Cliffs!
-    # -- NORTH CANYON ESCARPMENT (tall craggy NW & NE waterfall peaks sweeping down to low center vista!) --
-    north_crags = [
-        # (cx, cy, sx, sy, z_top, tiers, yaw, seed, cap_h)
-        (-11.35, +8.32, 1.85, 1.30, 1.24, 4, +9.0,  1001, 0.15),  # NW Waterfall High Bastion
-        (-9.80,  +8.08, 2.05, 1.50, 0.98, 4, -6.0,  1002, 0.12),
-        (-8.20,  +8.04, 2.25, 1.62, 0.90, 4, +5.0,  1003, 0.10),  # NW Afrofuturist Fin-Spire Crest
-        (-6.45,  +7.94, 2.10, 1.52, 0.76, 3, -8.0,  1004, 0.09),
-        (-4.95,  +7.96, 2.05, 1.50, 0.64, 3, +6.0,  1005, 0.07),  # NW Acacia Terrace
-        (-3.40,  +7.78, 1.85, 1.26, 0.42, 3, -7.0,  1006, 0.00),
-        # Low open weathered sandstone sill framing North Royal Avenue vista
-        (-1.80,  +7.60, 2.10, 0.98, 0.21, 2, +4.0,  1007, 0.00),
-        ( 0.00,  +7.58, 2.25, 0.96, 0.16, 2,  0.0,  1008, 0.00),
-        (+1.80,  +7.60, 2.10, 0.98, 0.21, 2, -4.0,  1009, 0.00),
-        # NE Ridge rising symmetrically to NE Spire & NE Waterfall Bastion
-        (+3.40,  +7.78, 1.85, 1.26, 0.44, 3, +7.0,  1010, 0.00),
-        (+5.05,  +7.96, 2.05, 1.50, 0.66, 3, -6.0,  1011, 0.07),  # NE Acacia Terrace
-        (+6.55,  +7.94, 2.10, 1.52, 0.78, 3, +8.0,  1012, 0.09),
-        (+8.20,  +8.04, 2.25, 1.62, 0.90, 4, -5.0,  1013, 0.10),  # NE Afrofuturist Fin-Spire Crest
-        (+9.80,  +8.08, 2.05, 1.50, 1.00, 4, +6.0,  1014, 0.12),
-        (+11.35, +8.32, 1.85, 1.30, 1.22, 4, -9.0,  1015, 0.15),  # NE Waterfall High Bastion
-    ]
-    for cx, cy, sx, sy, zt, ntiers, yaw, sd, ch in north_crags:
-        bm_add_stratified_crag(
-            bm_cliff, (cx, cy), sx, sy, -0.22, zt,
-            tiers=ntiers, segs=12, rot_yaw=yaw, top_scale=0.72, overhang=0.09,
-            crown_relief=0.045, seed=sd, clamped_bounds=NORTH_CLAMP,
-        )
-        if ch > 0.0:
+    # Sleek matte-black upper bezel lip right along the OPEN central North & South plazas (z = -0.048, crisp!)
+    bm_add_box(bm_tray, (0.0, +7.34, -0.095), (10.6, 0.62, 0.092), bevel=0.016)
+    bm_add_box(bm_tray, (0.0, -7.28, -0.095), (11.6, 0.50, 0.092), bevel=0.016)
+
+    # Exact regional XY clamping bounds (ZERO intrusion into [-10,+10] x [-7,+7], ZERO gap at West/East cliffs!)
+    NORTH_NW_CLAMP = (-rim_x_out, -4.60, +7.03, rim_yn_out)
+    NORTH_NE_CLAMP = (+4.60, +rim_x_out, +7.03, rim_yn_out)
+    WEST_CLAMP     = (-rim_x_out, -10.02, -rim_ys_out, rim_yn_out)
+    EAST_CLAMP     = (+10.02, +rim_x_out, -rim_ys_out, rim_yn_out)
+    SOUTH_SW_CLAMP = (-rim_x_out, -5.60, -rim_ys_out, -7.03)
+    SOUTH_SE_CLAMP = (+5.60, +rim_x_out, -rim_ys_out, -7.03)
+
+    # 2. NW & NE CORNER WATERFALL HEADLANDS (OPEN CENTRAL NORTH PLAZA bx in [-4.6, +4.6]!)
+    for side_s, clamp_n, sd_base in [(-1.0, NORTH_NW_CLAMP, 1000), (+1.0, NORTH_NE_CLAMP, 1100)]:
+        headland_crags = [
+            # (abs_x, cy, sx, sy, z_top, tiers, yaw, cap_h)
+            (11.35, +7.75, 1.50, 1.15, 1.24, 3, +8.0,  0.14),  # High corner waterfall bastion
+            (9.95,  +7.62, 1.85, 1.12, 1.02, 3, -6.0,  0.11),
+            (8.35,  +7.58, 2.05, 1.12, 0.88, 3, +5.0,  0.09),  # Fin-Spire rocky promontory
+            (6.65,  +7.55, 1.95, 1.06, 0.62, 3, -7.0,  0.06),  # Acacia terrace
+            (5.30,  +7.42, 1.45, 0.82, 0.30, 2, +6.0,  0.00),  # Natural rocky taper into open North plaza
+        ]
+        for idx, (xa, cy, sx_c, sy_c, zt, nt, yaw, ch) in enumerate(headland_crags):
+            cx_c = side_s * xa
             bm_add_stratified_crag(
-                bm_cliff_cap, (cx, cy + 0.16), sx * 0.62, sy * 0.58, zt - 0.06, zt + ch,
-                tiers=2, segs=10, rot_yaw=-yaw * 0.6, top_scale=0.74, overhang=0.06,
-                crown_relief=0.030, seed=sd + 50, clamped_bounds=NORTH_CLAMP,
+                bm_cliff, (cx_c, cy), sx_c, sy_c, -0.20, zt,
+                tiers=nt, segs=10, rot_yaw=yaw * side_s, top_scale=0.72, overhang=0.09,
+                crown_relief=0.036, seed=sd_base + idx, clamped_bounds=clamp_n,
             )
+            if ch > 0.0:
+                bm_add_stratified_crag(
+                    bm_cliff_cap, (cx_c, cy + 0.10), sx_c * 0.60, sy_c * 0.56, zt - 0.05, zt + ch,
+                    tiers=2, segs=8, rot_yaw=-yaw * side_s * 0.5, top_scale=0.74, overhang=0.06,
+                    crown_relief=0.025, seed=sd_base + 50 + idx, clamped_bounds=clamp_n,
+                )
 
-    # -- WEST & EAST STRATIFIED CANYON WALLS (craggy layered escarpments with recessed waterfall coves!) --
+    # 3. BOUNDARY-FLUSH WEST & EAST STRATIFIED CANYON WALLS (flush behind x=0 & x=19!)
+    #    Recessed waterfall coves at NW/NE (+6.35), SW/SE (-6.25), AND mid-West (+3.25) / mid-East (-3.25)!
     for side_s, clamp_b, sd_off in [(-1.0, WEST_CLAMP, 2000), (+1.0, EAST_CLAMP, 3000)]:
+        # Asymmetric cascade pocket: West has mid-cascade at +3.25, East has mid-cascade at -3.25 (180-deg symmetric!)
         flank_crags = [
-            # (by, sy, z_top, x_center_abs, sx, tiers, yaw, cap_h)
-            (+7.72, 1.50, 1.22, 11.62, 1.05, 4, +8.0,  0.14),  # High headwall behind NW/NE waterfall
-            (+5.05, 1.85, 0.78, 11.18, 1.82, 3, -6.0,  0.08),  # Upper Acacia cliff terrace
-            (+3.55, 1.95, 0.94, 11.20, 1.85, 4, +6.0,  0.11),
-            (+2.15, 1.95, 0.92, 11.18, 1.86, 4, -5.0,  0.10),  # North Fin-Spire cliff bastion
-            (+0.40, 2.15, 1.08, 11.24, 1.88, 4, +7.0,  0.13),  # Monumental central canyon peak
-            (-1.15, 1.95, 0.92, 11.20, 1.85, 4, -6.0,  0.10),
-            (-2.35, 1.85, 0.86, 11.18, 1.84, 4, +5.0,  0.09),  # South Fin-Spire cliff bastion
-            (-3.95, 1.90, 0.68, 11.16, 1.78, 3, -7.0,  0.07),  # Lower Acacia cliff terrace
-            (-5.82, 1.75, 0.84, 11.66, 0.98, 3, +6.0,  0.10),  # SW/SE Outer Waterfall Headwall Crag!
+            # (by, sy, z_top, x_abs, sx, tiers, yaw, cap_h)
+            (+7.45, 1.35, 1.24, 11.42, 1.15, 3, +7.0,  0.14),  # NW/NE Waterfall Headwall
+            (+5.05, 1.55, 0.86, 11.02, 1.78, 3, -6.0,  0.09),  # Upper cliff Acacia terrace
+            # Mid-North shoulder: on West this is the headwall behind mid-West cascade (+3.55), on East it's full cliff
+            (+3.65, 1.35, 1.00, 11.40 if side_s < 0 else 11.00, 1.10 if side_s < 0 else 1.75, 3, +5.0, 0.10),
+            # Continuous Boundary-Flush Tier-2 Canyon Rim Backdrop (by in [-2.4 .. +2.4], z = 0.96 .. 1.18!)
+            (+2.20, 1.65, 1.06, 10.96, 1.85, 3, -5.0,  0.11),  # North Fin-Spire bastion
+            (+0.75, 1.80, 1.16, 10.98, 1.88, 3, +6.0,  0.12),  # High central cliff crest
+            (-0.75, 1.80, 1.16, 10.98, 1.88, 3, -6.0,  0.12),
+            (-2.20, 1.65, 1.04, 10.96, 1.85, 3, +5.0,  0.11),  # South Fin-Spire bastion
+            # Mid-South shoulder: on East this is the headwall behind mid-East cascade (-3.55), on West it's full cliff
+            (-3.65, 1.35, 0.98, 11.40 if side_s > 0 else 11.00, 1.10 if side_s > 0 else 1.75, 3, -5.0, 0.09),
+            (-4.95, 1.40, 0.82, 11.12, 1.58, 3, +6.0,  0.08),  # SW/SE Waterfall Shoulder + Acacia perch
+            (-6.35, 1.40, 0.72, 11.48, 0.92, 3, -6.0,  0.06),  # Outer SW/SE Waterfall Headwall Crag
         ]
         for idx, (by_c, sy_c, zt, xa, sx_c, ntiers, yaw, ch) in enumerate(flank_crags):
             cx_c = side_s * xa
             bm_add_stratified_crag(
-                bm_cliff, (cx_c, by_c), sx_c, sy_c, -0.22, zt,
-                tiers=ntiers, segs=12, rot_yaw=yaw * side_s, top_scale=0.72, overhang=0.09,
-                crown_relief=0.045, seed=sd_off + idx, clamped_bounds=clamp_b,
+                bm_cliff, (cx_c, by_c), sx_c, sy_c, -0.20, zt,
+                tiers=ntiers, segs=10, rot_yaw=yaw * side_s, top_scale=0.74, overhang=0.09,
+                crown_relief=0.040, seed=sd_off + idx, clamped_bounds=clamp_b,
             )
             if ch > 0.0:
                 bm_add_stratified_crag(
-                    bm_cliff_cap, (cx_c + side_s * 0.16, by_c), sx_c * 0.58, sy_c * 0.60, zt - 0.06, zt + ch,
-                    tiers=2, segs=10, rot_yaw=-yaw * side_s * 0.5, top_scale=0.74, overhang=0.06,
-                    crown_relief=0.030, seed=sd_off + 50 + idx, clamped_bounds=clamp_b,
+                    bm_cliff_cap, (cx_c + side_s * 0.14, by_c), sx_c * 0.58, sy_c * 0.58, zt - 0.05, zt + ch,
+                    tiers=2, segs=8, rot_yaw=-yaw * side_s * 0.5, top_scale=0.74, overhang=0.06,
+                    crown_relief=0.025, seed=sd_off + 50 + idx, clamped_bounds=clamp_b,
                 )
 
-    # Scattered fractured sandstone talus scree boulders along inner cliff toes (natural erosion transition!)
-    talus_spots = [
-        (-9.1, +7.26, 0.14, NORTH_CLAMP, 2401), (-6.8, +7.24, 0.16, NORTH_CLAMP, 2402),
-        (-4.1, +7.22, 0.12, NORTH_CLAMP, 2403), (+4.1, +7.22, 0.12, NORTH_CLAMP, 2404),
-        (+6.8, +7.24, 0.16, NORTH_CLAMP, 2405), (+9.1, +7.26, 0.14, NORTH_CLAMP, 2406),
-        (-10.28, +3.9, 0.18, WEST_CLAMP, 2407), (-10.28, +0.9, 0.20, WEST_CLAMP, 2408),
-        (-10.28, -2.9, 0.16, WEST_CLAMP, 2409), (+10.28, +3.9, 0.18, EAST_CLAMP, 2410),
-        (+10.28, +0.9, 0.20, EAST_CLAMP, 2411), (+10.28, -2.9, 0.16, EAST_CLAMP, 2412),
-    ]
-    for tx_b, ty_b, tr_b, cl_b, sd in talus_spots:
-        bm_add_boulder(bm_cliff, (tx_b, ty_b, tr_b * 0.42), (tr_b * 1.45, tr_b * 1.15, tr_b * 0.92), seed=sd, clamped_bounds=cl_b)
+    # 4. LOW SCULPTED SW & SE CORNER WATERFALL SHORES (OPEN CENTRAL SOUTH PLAZA bx in [-5.6, +5.6]!)
+    for side_s, clamp_s, sd_s in [(-1.0, SOUTH_SW_CLAMP, 4000), (+1.0, SOUTH_SE_CLAMP, 4100)]:
+        south_corner_crags = [
+            # (abs_x, sx, z_top, yaw) — strictly low <= 0.28m so tabletop camera sightline stays crisp!
+            (11.10, 1.65, 0.28, +6.0),
+            (9.45,  1.85, 0.26, -5.0),
+            (7.85,  1.85, 0.22, +4.0),
+            (6.45,  1.45, 0.14, -4.0),  # Smooth rocky taper into open South entrance plaza!
+        ]
+        for idx, (xa, sw_c, zt_s, yaw) in enumerate(south_corner_crags):
+            bm_add_stratified_crag(
+                bm_cliff, (side_s * xa, -7.32), sw_c, 0.58, -0.20, zt_s,
+                tiers=2, segs=8, rot_yaw=yaw * side_s, top_scale=0.78, overhang=0.05,
+                crown_relief=0.014, seed=sd_s + idx, clamped_bounds=clamp_s, max_z=0.28,
+            )
 
-    # -- LOW SCULPTED STRATIFIED SOUTH FRONT CANYON LIP (by in [-7.84 .. -7.08], STRICTLY z <= 0.132m!) --
-    south_crags = [
-        (-11.05, 2.05, 0.124, +6.0, 4001),
-        (-9.00,  2.30, 0.130, -5.0, 4002),
-        (-6.70,  2.50, 0.122, +4.0, 4003),
-        (-4.30,  2.45, 0.106, -4.0, 4004),
-        (-1.95,  2.35, 0.088, +3.0, 4005),
-        ( 0.00,  2.20, 0.076,  0.0, 4006),
-        (+1.95,  2.35, 0.088, -3.0, 4007),
-        (+4.30,  2.45, 0.106, +4.0, 4008),
-        (+6.70,  2.50, 0.122, -4.0, 4009),
-        (+9.00,  2.30, 0.130, +5.0, 4010),
-        (+11.05, 2.05, 0.124, -6.0, 4011),
-    ]
-    for sx_c, sw_c, zt_s, yaw, sd in south_crags:
-        bm_add_stratified_crag(
-            bm_cliff, (sx_c, -7.47), sw_c, 0.72, -0.22, zt_s,
-            tiers=2, segs=10, rot_yaw=yaw, top_scale=0.78, overhang=0.06,
-            crown_relief=0.014, seed=sd, clamped_bounds=SOUTH_CLAMP, max_z=0.132,
-        )
+    # 5. Glowing Violet Vibranium Cliff Veins (`em=1.45`) Threading Outer Headlands, Side Cliffs & Corner Rocks!
+    for p0, p1, nxy, sd in [
+        ((-9.6, +7.08, 0.44), (-7.8, +7.08, 0.56), (0, -1), 701),
+        ((-7.3, +7.10, 0.34), (-5.6, +7.10, 0.22), (0, -1), 702),
+        ((+5.6, +7.10, 0.22), (+7.3, +7.10, 0.34), (0, -1), 703),
+        ((+7.8, +7.08, 0.56), (+9.6, +7.08, 0.44), (0, -1), 704),
+        ((-9.8, -7.54, 0.11), (-8.2, -7.54, 0.14), (0, -1), 705),
+        ((-7.6, -7.54, 0.10), (-6.3, -7.54, 0.06), (0, -1), 706),
+        ((+6.3, -7.54, 0.06), (+7.6, -7.54, 0.10), (0, -1), 707),
+        ((+8.2, -7.54, 0.14), (+9.8, -7.54, 0.11), (0, -1), 708),
+        # Side cliff flanks near upper & lower acacia terraces (strictly |x| >= 10.08 > 10.005!)
+        ((-10.14, +5.45, 0.42), (-10.14, +4.25, 0.54), (+1, 0), 709),
+        ((-10.14, -3.55, 0.46), (-10.14, -4.85, 0.34), (+1, 0), 710),
+        ((+10.14, +4.85, 0.42), (+10.14, +3.55, 0.54), (-1, 0), 711),
+        ((+10.14, -4.25, 0.46), (+10.14, -5.45, 0.34), (-1, 0), 712),
+    ]:
+        bm_add_jagged_vein_crack(bm_vein, p0, p1, nxy, amp_z=0.045, width=0.013, branch=True, seed=sd)
 
-    # 3. Subtle Forked Jagged Glowing Violet Vibranium Rock Veins (`emission=1.45`!)
-    # Threading horizontally along the dark sedimentary strata crevices of the canyon walls!
-    north_cracks = [
-        ((-9.6, +7.24, 0.44), (-8.0, +7.24, 0.56), (0, -1), 701),
-        ((-7.4, +7.26, 0.34), (-5.8, +7.26, 0.44), (0, -1), 702),
-        ((-4.6, +7.28, 0.24), (-3.3, +7.28, 0.30), (0, -1), 703),
-        ((+3.3, +7.28, 0.30), (+4.6, +7.28, 0.24), (0, -1), 704),
-        ((+5.8, +7.26, 0.44), (+7.4, +7.26, 0.34), (0, -1), 705),
-        ((+8.0, +7.24, 0.56), (+9.6, +7.24, 0.44), (0, -1), 706),
-    ]
-    for p0, p1, nxy, sd in north_cracks:
-        bm_add_jagged_vein_crack(bm_vein, p0, p1, nxy, amp_z=0.068, width=0.015, branch=True, seed=sd)
-
-    for side_s, sd_b in [(-1.0, 720), (+1.0, 740)]:
-        ix = side_s * 10.22
-        nx = -side_s
-        for (y0, z0_c), (y1, z1_c), k in [
-            ((+4.4, 0.38), (+3.0, 0.50), 0),
-            ((+1.8, 0.48), (+0.1, 0.60), 1),
-            ((-0.9, 0.48), (-2.5, 0.36), 2),
-            ((-3.2, 0.32), (-4.4, 0.24), 3),
-        ]:
-            bm_add_jagged_vein_crack(bm_vein, (ix, y0, z0_c), (ix, y1, z1_c), (nx, 0), amp_z=0.062, width=0.014, branch=True, seed=sd_b + k * 5)
-
-    for (x0, x1, sd) in [(-9.4, -8.3, 761), (-7.0, -6.1, 762), (+6.1, +7.0, 763), (+8.3, +9.4, 764)]:
-        bm_add_jagged_vein_crack(bm_vein, (x0, -7.72, 0.048), (x1, -7.72, 0.070), (0, -1), amp_z=0.012, width=0.010, branch=False, seed=sd)
-
-    # 4. 4 Dramatic Corner Cascading Waterfalls & Deep Rock-Rimmed Turquoise Plunge Pools!
-    def _build_corner_waterfall(top_pos, pool_pos, pool_rx, pool_ry, drop_dir_xy, clamp_b, seed=1):
+    # 6. 4 DRAMATIC CORNER WATERFALLS + 2 MID-SIDE CLIFF CASCADES & TURQUOISE POOLS!
+    def _build_waterfall_cove(top_pos, pool_pos, pool_rx, pool_ry, drop_dir_xy, clamp_b, w_half=0.34, seed=1):
         rng = random.Random(seed)
         tx, ty, tz = top_pos
         px, py = pool_pos
@@ -1701,28 +1810,25 @@ def build_outer_canyon_rim_and_landmarks(mats):
         ux, uy = dx / d_len, dy / d_len
         vx, vy = -uy, ux
 
-        # Irregular organic rock-rimmed cove plunge pool (NOT a uniform round cylinder!)
-        segs_p = 14
+        # Organic dark-rock-rimmed emerald-turquoise plunge pool
+        segs_p = 12
         tmp_bed = bmesh.new()
         tmp_surf = bmesh.new()
         bed_bot, bed_top = [], []
         srf_bot, srf_top = [], []
         p_ang0 = rng.uniform(0, 6.28)
+        mnx, mxx, mny, mxy = clamp_b
         for i in range(segs_p):
             a = 2.0 * math.pi * i / segs_p
             wob = 1.0 + 0.14 * math.sin(a * 2.0 + p_ang0) + 0.08 * math.cos(a * 3.0 - p_ang0)
-            wx_o = px + math.cos(a) * pool_rx * wob
-            wy_o = py + math.sin(a) * pool_ry * wob
-            mnx, mxx, mny, mxy = clamp_b
-            wx_o = max(mnx + 0.05, min(mxx - 0.05, wx_o))
-            wy_o = max(mny + 0.05, min(mxy - 0.05, wy_o))
-            bed_bot.append(tmp_bed.verts.new(Vector((wx_o, wy_o, -0.19))))
-            bed_top.append(tmp_bed.verts.new(Vector((wx_o, wy_o, -0.15))))
-            # Surface inset slightly inside rock rim & 14cm above bed -> ZERO Z-fighting!
+            wx_o = max(mnx + 0.04, min(mxx - 0.04, px + math.cos(a) * pool_rx * wob))
+            wy_o = max(mny + 0.04, min(mxy - 0.04, py + math.sin(a) * pool_ry * wob))
+            bed_bot.append(tmp_bed.verts.new(Vector((wx_o, wy_o, -0.18))))
+            bed_top.append(tmp_bed.verts.new(Vector((wx_o, wy_o, -0.14))))
             wx_s = px + (wx_o - px) * 0.94
             wy_s = py + (wy_o - py) * 0.94
-            srf_bot.append(tmp_surf.verts.new(Vector((wx_s, wy_s, -0.036))))
-            srf_top.append(tmp_surf.verts.new(Vector((wx_s, wy_s, -0.012))))
+            srf_bot.append(tmp_surf.verts.new(Vector((wx_s, wy_s, -0.032))))
+            srf_top.append(tmp_surf.verts.new(Vector((wx_s, wy_s, -0.010))))
         for tmp_m, rb, rt, dst in [(tmp_bed, bed_bot, bed_top, bm_wbed), (tmp_surf, srf_bot, srf_top, bm_wpool)]:
             tmp_m.faces.new(list(reversed(rb)))
             tmp_m.faces.new(rt)
@@ -1735,48 +1841,46 @@ def build_outer_canyon_rim_and_landmarks(mats):
                 dst.faces.new([vm[v.index] for v in f.verts])
             tmp_m.free()
 
-        # Upper turquoise feed pool perched inside the rocky waterfall cleft!
-        bm_add_cyl(bm_wpool, (tx - ux * 0.14, ty - uy * 0.14, tz - 0.024), 0.34, 0.36, 0.036, segs=10)
+        # Upper turquoise feed pool perched in cliff cleft
+        bm_add_cyl(bm_wpool, (tx - ux * 0.12, ty - uy * 0.12, tz - 0.022), w_half * 0.88, w_half * 0.92, 0.034, segs=8)
 
-        # Dark wet boulders & arched dark-emerald riverside fern tufts ringing the rocky plunge cove!
-        for k in range(11):
-            a = 2.0 * math.pi * k / 11.0 + rng.uniform(-0.14, 0.14)
+        # Wet dark rocks & arched dark-emerald riverside fern tufts ringing the plunge cove
+        n_rk = 9
+        for k in range(n_rk):
+            a = 2.0 * math.pi * k / n_rk + rng.uniform(-0.14, 0.14)
             wob = 1.0 + 0.12 * math.sin(a * 2.0 + p_ang0)
             rx_k = px + math.cos(a) * (pool_rx * wob + 0.06)
             ry_k = py + math.sin(a) * (pool_ry * wob + 0.06)
-            if abs(rx_k) < 10.18 and abs(ry_k) < 7.16:
+            if abs(rx_k) < 10.10 and abs(ry_k) < 7.10:
                 continue
-            r_h = 0.092 if ry_k < -6.92 else rng.uniform(0.13, 0.25)
-            bm_add_boulder(bm_wet_rock, (rx_k, ry_k, r_h * 0.42), (0.19, 0.16, r_h * 0.78), seed=seed + 30 + k, clamped_bounds=clamp_b)
-            if k % 2 == 0 and ry_k > -6.88:
+            r_h = 0.11 if ry_k < -6.85 else rng.uniform(0.14, 0.24)
+            bm_add_boulder(bm_wet_rock, (rx_k, ry_k, r_h * 0.42), (0.18, 0.15, r_h * 0.78), seed=seed + 30 + k, clamped_bounds=clamp_b)
+            if k % 2 == 0 and ry_k > -6.80:
                 bm_add_vcol_fern_rosette(
-                    bm_foliage, fol_col, (rx_k - math.cos(a) * 0.04, ry_k - math.sin(a) * 0.04, r_h * 0.65),
-                    scale=rng.uniform(0.95, 1.32), fronds=6, base_hex="#1f4419", seed=seed + 100 + k, clamped_bounds=clamp_b,
+                    bm_foliage, fol_col, (rx_k - math.cos(a) * 0.03, ry_k - math.sin(a) * 0.03, r_h * 0.65),
+                    scale=rng.uniform(0.85, 1.18), fronds=5, base_hex="#1f4419", seed=seed + 100 + k, clamped_bounds=clamp_b,
                 )
 
-        # Sculpted Curved Horizontally-Ribbed Cascading Turquoise Waterfall Sheet!
-        w_half = 0.36
-        thick = 0.046
-        v_steps = 7
-        u_cols = 7
+        # Sculpted Curved Fluted Translucent Aqua Waterfall Sheet
+        thick = 0.042
+        v_steps = 6
+        u_cols = 6
         tmp_wf = bmesh.new()
-        front_grid = []
-        back_grid = []
+        front_grid, back_grid = [], []
         span_xy = math.hypot(px - tx, py - ty) * 0.78
         for i in range(v_steps + 1):
             t = i / float(v_steps)
             horiz = span_xy * (0.06 + 0.94 * t)
-            cz = tz * (1.0 - (t ** 1.72)) + (-0.028) * (t ** 1.72)
-            wh = w_half * (0.76 + 0.48 * t)
+            cz = tz * (1.0 - (t ** 1.72)) + (-0.026) * (t ** 1.72)
+            wh = w_half * (0.76 + 0.46 * t)
             frow, brow = [], []
             for j in range(u_cols + 1):
                 s_u = -1.0 + 2.0 * (j / float(u_cols))
-                # Sculpted vertical cascading water flutes/ribs + curved arch bow!
-                flute = 0.022 * math.sin(j * 2.15 + seed) * math.sin(t * math.pi)
-                bow = 0.032 * (1.0 - s_u * s_u)
+                flute = 0.020 * math.sin(j * 2.15 + seed) * math.sin(t * math.pi)
+                bow = 0.028 * (1.0 - s_u * s_u)
                 lat = s_u * wh
-                cx_i = tx + ux * (horiz + bow + flute) + vx * lat
-                cy_i = ty + uy * (horiz + bow + flute) + vy * lat
+                cx_i = max(mnx + 0.02, min(mxx - 0.02, tx + ux * (horiz + bow + flute) + vx * lat))
+                cy_i = max(mny + 0.02, min(mxy - 0.02, ty + uy * (horiz + bow + flute) + vy * lat))
                 frow.append(tmp_wf.verts.new(Vector((cx_i + ux * thick * 0.5, cy_i + uy * thick * 0.5, cz))))
                 brow.append(tmp_wf.verts.new(Vector((cx_i - ux * thick * 0.5, cy_i - uy * thick * 0.5, cz))))
             front_grid.append(frow)
@@ -1786,7 +1890,6 @@ def build_outer_canyon_rim_and_landmarks(mats):
             for j in range(u_cols):
                 tmp_wf.faces.new((front_grid[i][j], front_grid[i][j + 1], front_grid[i + 1][j + 1], front_grid[i + 1][j]))
                 tmp_wf.faces.new((back_grid[i][j + 1], back_grid[i][j], back_grid[i + 1][j], back_grid[i + 1][j + 1]))
-        # Stitch left, right, top, bottom edges
         for i in range(v_steps):
             tmp_wf.faces.new((back_grid[i][0], front_grid[i][0], front_grid[i + 1][0], back_grid[i + 1][0]))
             tmp_wf.faces.new((front_grid[i][-1], back_grid[i][-1], back_grid[i + 1][-1], front_grid[i + 1][-1]))
@@ -1799,51 +1902,48 @@ def build_outer_canyon_rim_and_landmarks(mats):
             bm_wfall.faces.new([vmap[v.index] for v in f.verts])
         tmp_wf.free()
 
-        # 5 Curved Frothy White-Turquoise Foam Cascade Ribbons riding >= 20mm proud of waterfall face!
-        for fi, sv_frac in enumerate((-0.74, -0.38, 0.0, +0.38, +0.74)):
-            f_pts = []
-            f_rads = []
+        # 5 Curved Frothy White-Foam Cascade Ribbons riding proud of waterfall face
+        for fi, sv_frac in enumerate((-0.72, -0.36, 0.0, +0.36, +0.72)):
+            f_pts, f_rads = [], []
             for i in range(v_steps + 1):
                 t = i / float(v_steps)
-                horiz = span_xy * (0.06 + 0.94 * t) + thick * 0.5 + 0.028
-                bow = 0.032 * (1.0 - sv_frac * sv_frac)
-                cz = tz * (1.0 - (t ** 1.72)) + (-0.012) * (t ** 1.72)
-                wh = w_half * (0.76 + 0.48 * t)
+                horiz = span_xy * (0.06 + 0.94 * t) + thick * 0.5 + 0.024
+                bow = 0.028 * (1.0 - sv_frac * sv_frac)
+                cz = tz * (1.0 - (t ** 1.72)) + (-0.010) * (t ** 1.72)
+                wh = w_half * (0.76 + 0.46 * t)
                 lat = sv_frac * wh
-                f_pts.append((tx + ux * (horiz + bow) + vx * lat, ty + uy * (horiz + bow) + vy * lat, cz))
-                f_rads.append(0.024 * (0.85 + 0.35 * t) * (1.12 if fi == 2 else 0.88))
+                fx_p = max(mnx + 0.02, min(mxx - 0.02, tx + ux * (horiz + bow) + vx * lat))
+                fy_p = max(mny + 0.02, min(mxy - 0.02, ty + uy * (horiz + bow) + vy * lat))
+                f_pts.append((fx_p, fy_p, cz))
+                f_rads.append(0.022 * (0.85 + 0.35 * t) * (1.12 if fi == 2 else 0.86))
             bm_add_tube(bm_wfoam, f_pts, f_rads, segs=4, cap_ends=True)
 
-        # Foamy lip crest + bubbling splash-foam halo & mist billows exploding across the plunge pool!
-        imp_x = tx + ux * span_xy
-        imp_y = ty + uy * span_xy
-        bm_add_boulder(bm_wfoam, (tx + ux * 0.05, ty + uy * 0.05, tz + 0.012), (0.32, 0.18, 0.058), seed=seed + 70, clamped_bounds=clamp_b)
-        bm_add_torus(bm_wfoam, (imp_x, imp_y, 0.010), 0.32, 0.26, 0.044, major_seg=14, minor_seg=5)
-        bm_add_torus(bm_wfoam, (imp_x + ux * 0.08, imp_y + uy * 0.08, 0.004), 0.48, 0.40, 0.020, major_seg=14, minor_seg=4)
-        for k in range(6):
-            a = k * (2.0 * math.pi / 6.0) + 0.25
+        # Foamy crest lip + bubbling splash-foam halo & mist billows
+        imp_x = max(mnx + 0.14, min(mxx - 0.14, tx + ux * span_xy))
+        imp_y = max(mny + 0.14, min(mxy - 0.14, ty + uy * span_xy))
+        bm_add_boulder(bm_wfoam, (tx + ux * 0.04, ty + uy * 0.04, tz + 0.010), (w_half * 0.85, 0.15, 0.052), seed=seed + 70, clamped_bounds=clamp_b)
+        bm_add_torus(bm_wfoam, (imp_x, imp_y, 0.012), w_half * 0.82, w_half * 0.68, 0.038, major_seg=12, minor_seg=4)
+        for k in range(5):
+            a = k * (2.0 * math.pi / 5.0) + 0.25
             bm_add_boulder(
                 bm_wfoam,
-                (imp_x + math.cos(a) * 0.22, imp_y + math.sin(a) * 0.18, 0.055),
-                (0.12, 0.10, 0.068), seed=seed + 80 + k, clamped_bounds=clamp_b,
+                (imp_x + math.cos(a) * w_half * 0.56, imp_y + math.sin(a) * w_half * 0.48, 0.050),
+                (0.10, 0.09, 0.060), seed=seed + 80 + k, clamped_bounds=clamp_b,
             )
 
-    # All 4 Corner Waterfalls pour INWARD from carved sandstone clefts into turquoise plunge coves!
-    _build_corner_waterfall((-11.42, +7.82, 1.14), (-10.88, +6.62), 0.72, 0.70, (+0.48, -1.0), WEST_CLAMP, seed=510)
-    _build_corner_waterfall((+11.42, +7.82, 1.12), (+10.88, +6.62), 0.72, 0.70, (-0.48, -1.0), EAST_CLAMP, seed=520)
-    _build_corner_waterfall((-11.48, -5.72, 0.78), (-10.76, -6.16), 0.68, 0.64, (+1.0, -0.50), WEST_CLAMP, seed=530)
-    _build_corner_waterfall((+11.48, -5.72, 0.76), (+10.76, -6.16), 0.68, 0.64, (-1.0, -0.50), EAST_CLAMP, seed=540)
+    # 4 Dramatic Corner Waterfall Coves (NW, NE, SW, SE)
+    _build_waterfall_cove((-11.30, +7.22, 1.16), (-10.82, +6.28), 0.68, 0.72, (+0.48, -1.00), WEST_CLAMP, w_half=0.35, seed=510)
+    _build_waterfall_cove((+11.30, +7.22, 1.16), (+10.82, +6.28), 0.68, 0.72, (-0.48, -1.00), EAST_CLAMP, w_half=0.35, seed=520)
+    _build_waterfall_cove((-11.30, -5.45, 0.74), (-10.78, -6.32), 0.66, 0.68, (+0.52, -0.88), WEST_CLAMP, w_half=0.32, seed=530)
+    _build_waterfall_cove((+11.30, -5.45, 0.74), (+10.78, -6.32), 0.66, 0.68, (-0.52, -0.88), EAST_CLAMP, w_half=0.32, seed=540)
 
-    # 5. 8 REALISTIC BRANCHING WAKANDAN SAVANNA ACACIA TREES (ZERO GREEN BLOBS!)
+    # 2 Mid-Side Cliff Cascades (mid-West near (0,3) [by=+3.5] & mid-East near (19,10) [by=-3.5]!)
+    _build_waterfall_cove((-11.24, +3.65, 0.96), (-10.58, +3.28), 0.46, 0.50, (+0.92, -0.45), WEST_CLAMP, w_half=0.24, seed=550)
+    _build_waterfall_cove((+11.24, -3.65, 0.96), (+10.58, -3.28), 0.46, 0.50, (-0.92, +0.45), EAST_CLAMP, w_half=0.24, seed=560)
+
+    # 7. 8 BRANCHING FLAT-TOPPED AFRICAN SAVANNA ACACIA TREES (MATCHING CONCEPT ART 8-FOR-8!)
     def _build_acacia_tree(cx, cy, z_base, outward_dir, clamp_b, scale=1.0, seed=1):
-        """
-        Natural twisting African Savanna Acacia Tree matching the concept art 100%:
-          - Gnarled dark-umber root buttresses + twisting tapered trunk (`#3d281a`)
-          - Splits cleanly into 4-5 angled spreading primary branches + secondary Y-forks!
-          - Crowned by 15-18 broad, flat-topped, irregularly layered multi-cluster
-            organic leaf tufts in varied natural savanna olive & deep forest greens
-            (`#25401b`, `#335726`, `#456e2d`) with baked botanical AO!
-        """
+        """Natural gnarled African Savanna Acacia Tree with multi-branch Y-forks & flat umbrella foliage."""
         rng = random.Random(seed)
         s = scale
         ox, oy = outward_dir
@@ -1851,121 +1951,110 @@ def build_outer_canyon_rim_and_landmarks(mats):
         mnx, mxx, mny, mxy = clamp_b
 
         def _cl_pt(v):
-            return Vector((max(mnx + 0.09, min(mxx - 0.09, v.x)), max(mny + 0.09, min(mxy - 0.09, v.y)), v.z))
+            return Vector((max(mnx + 0.08, min(mxx - 0.08, v.x)), max(mny + 0.08, min(mxy - 0.08, v.y)), v.z))
 
-        # 3 Gnarled root buttresses gripping the sandstone cliff terrace
         for rk in range(3):
-            ra = math.radians(rk * 120.0 + rng.uniform(-22, 22))
-            rp0 = _cl_pt(Vector((cx + math.cos(ra) * 0.16 * s, cy + math.sin(ra) * 0.16 * s, z_base - 0.07)))
-            rp1 = _cl_pt(Vector((cx + math.cos(ra) * 0.06 * s, cy + math.sin(ra) * 0.06 * s, z_base + 0.08 * s)))
-            bm_add_tube(bm_bark, [rp0, rp1], [0.032 * s, 0.044 * s], segs=5, cap_ends=True)
+            ra = math.radians(rk * 120.0 + rng.uniform(-20, 20))
+            rp0 = _cl_pt(Vector((cx + math.cos(ra) * 0.15 * s, cy + math.sin(ra) * 0.15 * s, z_base - 0.06)))
+            rp1 = _cl_pt(Vector((cx + math.cos(ra) * 0.05 * s, cy + math.sin(ra) * 0.05 * s, z_base + 0.08 * s)))
+            bm_add_tube(bm_bark, [rp0, rp1], [0.030 * s, 0.042 * s], segs=5, cap_ends=True)
 
-        # Twisting gnarled dark-umber trunk leaning organically outward
         twist = rng.uniform(-0.07, 0.07) * s
         trunk_pts = [
             _cl_pt(Vector((cx, cy, z_base - 0.06))),
             _cl_pt(Vector((cx + ox * 0.04 * s + px_o * twist, cy + oy * 0.04 * s + py_o * twist, z_base + 0.18 * s))),
-            _cl_pt(Vector((cx + ox * 0.12 * s - px_o * twist * 0.6, cy + oy * 0.12 * s - py_o * twist * 0.6, z_base + 0.38 * s))),
-            _cl_pt(Vector((cx + ox * 0.16 * s, cy + oy * 0.16 * s, z_base + 0.54 * s))),
+            _cl_pt(Vector((cx + ox * 0.11 * s - px_o * twist * 0.6, cy + oy * 0.11 * s - py_o * twist * 0.6, z_base + 0.36 * s))),
+            _cl_pt(Vector((cx + ox * 0.15 * s, cy + oy * 0.15 * s, z_base + 0.50 * s))),
         ]
-        bm_add_tube(bm_bark, trunk_pts, [0.076 * s, 0.058 * s, 0.044 * s, 0.034 * s], segs=6, cap_ends=True)
+        bm_add_tube(bm_bark, trunk_pts, [0.074 * s, 0.056 * s, 0.042 * s, 0.032 * s], segs=6, cap_ends=True)
 
         fork_p = trunk_pts[-1]
-        savanna_greens = ["#25401b", "#2f5022", "#335726", "#3d6329", "#456e2d"]
-
-        # 5 Angled Spreading Primary Branches + Secondary Y-Fork Sub-Twigs!
+        savanna_greens = ["#25401b", "#2f5022", "#355c25", "#3f6a29", "#4b762f"]
         canopy_nodes = []
         n_branches = 5
         for k in range(n_branches):
             ang = math.radians(k * (360.0 / n_branches) + rng.uniform(-18, 18))
             dx_b, dy_b = math.cos(ang), math.sin(ang)
             inward_dot = -(dx_b * ox + dy_b * oy)
-            reach = (0.30 if inward_dot > 0.30 else 0.50) * s * rng.uniform(0.88, 1.10)
-            dh = rng.uniform(0.18, 0.25) * s
-            # Gently arched gnarled branch curve
+            reach = (0.28 if inward_dot > 0.30 else 0.48) * s * rng.uniform(0.88, 1.08)
+            dh = rng.uniform(0.16, 0.23) * s
             mid_p = _cl_pt(fork_p + Vector((dx_b * reach * 0.52, dy_b * reach * 0.52, dh * 0.62)))
             tip_p = _cl_pt(fork_p + Vector((dx_b * reach, dy_b * reach, dh)))
-            bm_add_tube(bm_bark, [fork_p, mid_p, tip_p], [0.028 * s, 0.020 * s, 0.012 * s], segs=5, cap_ends=True)
+            bm_add_tube(bm_bark, [fork_p, mid_p, tip_p], [0.026 * s, 0.018 * s, 0.011 * s], segs=4, cap_ends=True)
             canopy_nodes.append((tip_p, 1.0))
 
-            # Secondary Y-fork twig splitting off mid-branch for authentic sprawling umbrella structure!
-            if k % 2 == 0 or reach > 0.40 * s:
+            if k % 2 == 0:
                 side_ang = ang + (0.48 if (k % 2 == 0) else -0.48)
-                sub_reach = reach * 0.56
-                sub_tip = _cl_pt(mid_p + Vector((math.cos(side_ang) * sub_reach, math.sin(side_ang) * sub_reach, rng.uniform(0.08, 0.14) * s)))
-                bm_add_tube(bm_bark, [mid_p, sub_tip], [0.017 * s, 0.010 * s], segs=4, cap_ends=True)
-                canopy_nodes.append((sub_tip, 0.85))
+                sub_reach = reach * 0.54
+                sub_tip = _cl_pt(mid_p + Vector((math.cos(side_ang) * sub_reach, math.sin(side_ang) * sub_reach, rng.uniform(0.08, 0.13) * s)))
+                bm_add_tube(bm_bark, [mid_p, sub_tip], [0.016 * s, 0.009 * s], segs=4, cap_ends=True)
+                canopy_nodes.append((sub_tip, 0.84))
 
-        # Broad Flat-Topped Irregularly Layered Multi-Cluster Umbrella Foliage Canopy (16+ tufts per tree!)
-        # Central crown clusters bridging branch tops
-        top_z_base = fork_p.z + 0.23 * s
-        for ci in range(4):
-            ca = math.radians(ci * 90.0 + rng.uniform(-25, 25))
-            cr = rng.uniform(0.06, 0.18) * s
-            cp = _cl_pt(Vector((fork_p.x + math.cos(ca) * cr, fork_p.y + math.sin(ca) * cr, top_z_base + rng.uniform(-0.015, 0.045) * s)))
-            col_h = savanna_greens[2 + (ci % 3)]
+        # Flat-topped layered savanna umbrella leaf clusters (12-14 rich tufts per tree!)
+        top_z_base = fork_p.z + 0.21 * s
+        for ci in range(3):
+            ca = math.radians(ci * 120.0 + rng.uniform(-25, 25))
+            cr = rng.uniform(0.06, 0.16) * s
+            cp = _cl_pt(Vector((fork_p.x + math.cos(ca) * cr, fork_p.y + math.sin(ca) * cr, top_z_base + rng.uniform(-0.01, 0.04) * s)))
             bm_add_vcol_leaf_tuft(
                 bm_foliage, fol_col, (cp.x, cp.y, cp.z),
-                rx=rng.uniform(0.20, 0.27) * s, ry=rng.uniform(0.18, 0.25) * s, rz=rng.uniform(0.062, 0.088) * s,
-                base_hex=col_h, seed=seed * 31 + ci, clamped_bounds=clamp_b,
+                rx=rng.uniform(0.20, 0.27) * s, ry=rng.uniform(0.18, 0.24) * s, rz=rng.uniform(0.056, 0.078) * s,
+                base_hex=savanna_greens[2 + (ci % 3)], seed=seed * 31 + ci, clamped_bounds=clamp_b,
             )
 
-        # Layered outer & mid leaf-tuft clusters perched over EVERY branch & sub-fork tip!
         for ni, (node_p, w_sc) in enumerate(canopy_nodes):
-            # Lower shaded leaf cushion hugging branch fork
             bm_add_vcol_leaf_tuft(
-                bm_foliage, fol_col, (node_p.x, node_p.y, node_p.z + 0.015 * s),
-                rx=rng.uniform(0.18, 0.25) * s * w_sc, ry=rng.uniform(0.16, 0.23) * s * w_sc, rz=rng.uniform(0.052, 0.072) * s,
+                bm_foliage, fol_col, (node_p.x, node_p.y, node_p.z + 0.016 * s),
+                rx=rng.uniform(0.18, 0.25) * s * w_sc, ry=rng.uniform(0.16, 0.23) * s * w_sc, rz=rng.uniform(0.048, 0.068) * s,
                 base_hex=savanna_greens[ni % 2], seed=seed * 53 + ni * 7, clamped_bounds=clamp_b,
             )
-            # Upper sunlit slightly offset olive crown tuft (flat-topped layered savanna silhouette!)
-            off_a = rng.uniform(0, 6.28)
-            up_p = _cl_pt(Vector((node_p.x + math.cos(off_a) * 0.07 * s, node_p.y + math.sin(off_a) * 0.07 * s, node_p.z + 0.052 * s)))
-            bm_add_vcol_leaf_tuft(
-                bm_foliage, fol_col, (up_p.x, up_p.y, up_p.z),
-                rx=rng.uniform(0.15, 0.22) * s * w_sc, ry=rng.uniform(0.14, 0.20) * s * w_sc, rz=rng.uniform(0.048, 0.068) * s,
-                base_hex=savanna_greens[2 + (ni % 3)], seed=seed * 71 + ni * 11, clamped_bounds=clamp_b,
-            )
+            if ni < 5:
+                off_a = rng.uniform(0, 6.28)
+                up_p = _cl_pt(Vector((node_p.x + math.cos(off_a) * 0.06 * s, node_p.y + math.sin(off_a) * 0.06 * s, node_p.z + 0.048 * s)))
+                bm_add_vcol_leaf_tuft(
+                    bm_foliage, fol_col, (up_p.x, up_p.y, up_p.z),
+                    rx=rng.uniform(0.15, 0.21) * s * w_sc, ry=rng.uniform(0.14, 0.19) * s * w_sc, rz=rng.uniform(0.044, 0.060) * s,
+                    base_hex=savanna_greens[2 + (ni % 3)], seed=seed * 71 + ni * 11, clamped_bounds=clamp_b,
+                )
 
-    # 8 Natural Twisting Savanna Acacia Trees perched organically along the canyon rim terraces!
     acacia_defs = [
-        (-11.20, +5.05, 0.78, (-1.0,  0.0), WEST_CLAMP,  1.12, 601),  # 1. NW Upper Cliff Terrace
-        (-9.65,  +8.15, 0.98, ( 0.0, +1.0), NORTH_CLAMP, 1.02, 602),  # 2. NW Waterfall Crest Acacia
-        (-4.95,  +8.02, 0.64, ( 0.0, +1.0), NORTH_CLAMP, 1.15, 603),  # 3. North-West Ridge Terrace
-        (+5.05,  +8.02, 0.66, ( 0.0, +1.0), NORTH_CLAMP, 1.15, 604),  # 4. North-East Ridge Terrace
-        (+9.65,  +8.15, 1.00, ( 0.0, +1.0), NORTH_CLAMP, 1.02, 605),  # 5. NE Waterfall Crest Acacia
-        (+11.20, +5.05, 0.78, (+1.0,  0.0), EAST_CLAMP,  1.12, 606),  # 6. NE Upper Cliff Terrace
-        (-11.18, -3.95, 0.68, (-1.0,  0.0), WEST_CLAMP,  1.10, 607),  # 7. SW Canyon Cliff Terrace
-        (+11.18, -3.95, 0.68, (+1.0,  0.0), EAST_CLAMP,  1.10, 608),  # 8. SE Canyon Cliff Terrace
+        # 1. NW North ridge (east of NW spire)
+        (-6.50,  +7.58, 0.62, ( 0.0, +1.0), NORTH_NW_CLAMP, 1.06, 601),
+        # 2. NW West cliff (between NW waterfall & mid-West cascade)
+        (-11.00, +5.05, 0.86, (-1.0,  0.0), WEST_CLAMP,     1.10, 602),
+        # 3. SW West cliff (above SW waterfall cove)
+        (-11.08, -4.75, 0.80, (-1.0,  0.0), WEST_CLAMP,     1.06, 603),
+        # 4. SW South corner rocky shore (compact framing acacia far left!)
+        (-8.60,  -7.32, 0.24, (-0.3, -1.0), SOUTH_SW_CLAMP, 0.78, 604),
+        # 5. NE North ridge (west of NE spire)
+        (+6.50,  +7.58, 0.62, ( 0.0, +1.0), NORTH_NE_CLAMP, 1.06, 605),
+        # 6. NE East cliff (below NE waterfall cove)
+        (+11.00, +4.95, 0.86, (+1.0,  0.0), EAST_CLAMP,     1.10, 606),
+        # 7. SE East cliff (above SE waterfall cove)
+        (+11.08, -4.95, 0.80, (+1.0,  0.0), EAST_CLAMP,     1.06, 607),
+        # 8. SE South corner rocky shore (compact framing acacia far right!)
+        (+8.60,  -7.32, 0.24, (+0.3, -1.0), SOUTH_SE_CLAMP, 0.78, 608),
     ]
     for ax, ay, az, odir, cl_b, asc, asd in acacia_defs:
         _build_acacia_tree(ax, ay, az, outward_dir=odir, clamp_b=cl_b, scale=asc, seed=asd)
 
-    # 6. 6 Sleek Tapered Dark-Bronze & Antique-Gold Afrofuturist Wakandan Fin-Spires!
-    def _build_afrofuturist_fin_spire(cx, cy, z_base, height=1.48, yaw_deg=0.0):
-        """
-        Sleek architectural Afrofuturist Wakandan perimeter fin-spire matching the
-        concept art 100%: twin curved obsidian/dark-bronze crescent blades framing
-        a slender antique-gold vertical central core over a stepped bronze plinth!
-        """
+    # 8. 6 SLEEK TAPERED GILDED-BRONZE & OBSIDIAN OVAL WAKANDAN FIN-SPIRES!
+    def _build_afrofuturist_fin_spire(cx, cy, z_base, height=1.45, yaw_deg=0.0):
         rm = rot_deg(0.0, 0.0, yaw_deg)
 
         def lp(lx, ly, lz):
             return Vector((cx, cy, z_base)) + rm @ Vector((lx, ly, lz))
 
-        # Stepped dark-bronze pedestal + antique-gold collar ring
-        bm_add_cyl(bm_spire_dark, (cx, cy, z_base + 0.025), 0.31, 0.25, 0.14, segs=8)
-        bm_add_cyl(bm_spire_gold, (cx, cy, z_base + 0.105), 0.26, 0.24, 0.028, segs=8)
+        bm_add_cyl(bm_spire_dark, (cx, cy, z_base + 0.025), 0.30, 0.24, 0.14, segs=8)
+        bm_add_cyl(bm_spire_gold, (cx, cy, z_base + 0.105), 0.25, 0.23, 0.028, segs=8)
 
-        # Twin curved outer obsidian-bronze crescent fin-blades framing a vertical central slot!
         fin_levels = [
-            # (t_h, inner_x, outer_x, half_y)
-            (0.06, 0.048, 0.220, 0.135),
-            (0.22, 0.056, 0.250, 0.150),
-            (0.45, 0.052, 0.222, 0.132),
-            (0.68, 0.040, 0.165, 0.100),
-            (0.86, 0.022, 0.092, 0.056),
-            (1.00, 0.004, 0.020, 0.016),
+            (0.06, 0.046, 0.215, 0.130),
+            (0.22, 0.054, 0.245, 0.145),
+            (0.45, 0.050, 0.218, 0.128),
+            (0.68, 0.038, 0.162, 0.096),
+            (0.86, 0.020, 0.090, 0.054),
+            (1.00, 0.004, 0.018, 0.014),
         ]
         for sx in (-1.0, 1.0):
             tmp_f = bmesh.new()
@@ -1996,14 +2085,11 @@ def build_outer_canyon_rim_and_landmarks(mats):
                 bm_spire_dark.faces.new([vm[v.index] for v in f.verts])
             tmp_f.free()
 
-            # Sleek gleaming antique-gold outer curved trim spine + inner slot edge highlight!
-            outer_pts = [lp(sx * (x_out + 0.016), 0.0, t_h * height) for t_h, _, x_out, _ in fin_levels]
+            outer_pts = [lp(sx * (x_out + 0.015), 0.0, t_h * height) for t_h, _, x_out, _ in fin_levels]
             bm_add_tube(bm_spire_gold, outer_pts, [0.024, 0.028, 0.024, 0.018, 0.014, 0.008], segs=4, cap_ends=True)
-
             inner_pts = [lp(sx * (x_in - 0.006), 0.0, t_h * height) for t_h, x_in, _, _ in fin_levels[:-1]]
             bm_add_tube(bm_spire_gold, inner_pts, [0.012, 0.013, 0.012, 0.010, 0.008], segs=4, cap_ends=True)
 
-        # Slender antique-gold central vertical blade-core standing tall inside the twin obsidian fins!
         core_pts = [
             lp(0.0, 0.0, 0.06 * height),
             lp(0.0, 0.0, 0.35 * height),
@@ -2011,54 +2097,42 @@ def build_outer_canyon_rim_and_landmarks(mats):
             lp(0.0, 0.0, 0.94 * height),
             lp(0.0, 0.0, 1.03 * height),
         ]
-        bm_add_tube(bm_spire_gold, core_pts, [0.038, 0.036, 0.028, 0.016, 0.006], segs=6, cap_ends=True)
+        bm_add_tube(bm_spire_gold, core_pts, [0.036, 0.034, 0.026, 0.015, 0.006], segs=6, cap_ends=True)
 
     spire_defs = [
-        (-8.20,  +8.08, 0.90, 1.48,  18.0),  # 1. North-NW Peak
-        (+8.20,  +8.08, 0.90, 1.48, -18.0),  # 2. North-NE Peak
-        (-11.24, +2.15, 0.92, 1.44,  90.0),  # 3. West-North Cliff Bastion
-        (-11.24, -2.35, 0.86, 1.36,  90.0),  # 4. West-South Cliff Bastion
-        (+11.24, +2.15, 0.92, 1.44, -90.0),  # 5. East-North Cliff Bastion
-        (+11.24, -2.35, 0.86, 1.36, -90.0),  # 6. East-South Cliff Bastion
+        (-8.40,  +7.60, 0.88, 1.46,  16.0),  # 1. NW North Promontory
+        (+8.40,  +7.60, 0.88, 1.46, -16.0),  # 2. NE North Promontory
+        (-11.05, +2.35, 1.06, 1.42,  90.0),  # 3. West-North Cliff Rim (right beside mid-West cascade!)
+        (-11.05, -2.05, 1.04, 1.38,  90.0),  # 4. West-South Cliff Rim
+        (+11.05, +2.05, 1.06, 1.42, -90.0),  # 5. East-North Cliff Rim
+        (+11.05, -2.35, 1.04, 1.38, -90.0),  # 6. East-South Cliff Rim (right beside mid-East cascade!)
     ]
     for sx, sy, sz, sh, syaw in spire_defs:
         _build_afrofuturist_fin_spire(sx, sy, sz, height=sh, yaw_deg=syaw)
 
-    # 7. Arched Dark-Emerald Cliffside Fern Rosettes & Low Natural Savanna Moss Clusters!
+    # 9. Arched Dark-Emerald Cliffside Ferns & Corner Grass Tufts
     fern_spots = [
-        (-10.52, +7.26, 0.22, 1.25, WEST_CLAMP,  1201),
-        (-10.46, +5.75, 0.28, 1.30, WEST_CLAMP,  1202),
-        (+10.52, +7.26, 0.22, 1.25, EAST_CLAMP,  1203),
-        (+10.46, +5.75, 0.28, 1.30, EAST_CLAMP,  1204),
-        (-10.48, -5.18, 0.24, 1.22, WEST_CLAMP,  1205),
-        (+10.48, -5.18, 0.24, 1.22, EAST_CLAMP,  1206),
-        (-6.75,  +7.42, 0.72, 1.20, NORTH_CLAMP, 1207),
-        (+6.75,  +7.42, 0.72, 1.20, NORTH_CLAMP, 1208),
-        (-3.85,  +7.36, 0.42, 1.15, NORTH_CLAMP, 1209),
-        (+3.85,  +7.36, 0.42, 1.15, NORTH_CLAMP, 1210),
-        (-10.45, +0.42, 0.96, 1.18, WEST_CLAMP,  1211),
-        (+10.45, +0.42, 0.96, 1.18, EAST_CLAMP,  1212),
-        (-10.42, +3.35, 0.84, 1.10, WEST_CLAMP,  1213),
-        (-10.42, -0.90, 0.84, 1.10, WEST_CLAMP,  1214),
-        (+10.42, +3.35, 0.84, 1.10, EAST_CLAMP,  1215),
-        (+10.42, -0.90, 0.84, 1.10, EAST_CLAMP,  1216),
+        (-10.42, +7.05, 0.24, 1.15, WEST_CLAMP,     1201),
+        (-10.42, +5.55, 0.28, 1.18, WEST_CLAMP,     1202),
+        (+10.42, +7.05, 0.24, 1.15, EAST_CLAMP,     1203),
+        (+10.42, +5.55, 0.28, 1.18, EAST_CLAMP,     1204),
+        (-10.42, -5.20, 0.24, 1.12, WEST_CLAMP,     1205),
+        (+10.42, -5.20, 0.24, 1.12, EAST_CLAMP,     1206),
+        (-7.30,  +7.18, 0.72, 1.10, NORTH_NW_CLAMP, 1207),
+        (+7.30,  +7.18, 0.72, 1.10, NORTH_NE_CLAMP, 1208),
+        (-10.38, +0.40, 1.08, 1.10, WEST_CLAMP,     1209),
+        (+10.38, -0.40, 1.08, 1.10, EAST_CLAMP,     1210),
+        (-7.35,  -7.24, 0.20, 0.80, SOUTH_SW_CLAMP, 1211),
+        (+7.35,  -7.24, 0.20, 0.80, SOUTH_SE_CLAMP, 1212),
     ]
     for bx_s, by_s, bz_s, fsc, cl_b, sd in fern_spots:
-        bm_add_vcol_fern_rosette(bm_foliage, fol_col, (bx_s, by_s, bz_s), scale=fsc, fronds=6, base_hex="#26471d", seed=sd, clamped_bounds=cl_b)
-        bm_add_vcol_leaf_tuft(bm_foliage, fol_col, (bx_s + 0.08, by_s - 0.05, bz_s + 0.05), 0.14 * fsc, 0.12 * fsc, 0.065 * fsc, "#335726", seed=sd + 9, clamped_bounds=cl_b)
-
-    # Low savanna grass tufts strictly <= 0.132m along the South front rocky lip
-    for idx, (gx_p, gy_p, gz_p) in enumerate([
-        (-9.6, -7.26, 0.05), (-6.2, -7.26, 0.05), (-3.1, -7.26, 0.04),
-        (+3.1, -7.26, 0.04), (+6.2, -7.26, 0.05), (+9.6, -7.26, 0.05),
-    ]):
-        bm_add_vcol_fern_rosette(bm_foliage, fol_col, (gx_p, gy_p, gz_p), scale=0.60, fronds=5, base_hex="#335726", seed=1300 + idx, clamped_bounds=SOUTH_CLAMP, max_z=0.130)
+        bm_add_vcol_fern_rosette(bm_foliage, fol_col, (bx_s, by_s, bz_s), scale=fsc, fronds=5, base_hex="#26471d", seed=sd, clamped_bounds=cl_b)
 
     return [o for o in [
-        finish_bm("Rim_BasaltTray", bm_tray, mats["tray_pbr"], box_uv_ao=2.4, ground_z=SLAB_BOT_Z, ao_range=0.16, ao_dark=0.28, tint_srgb=(0.24, 0.25, 0.30)),
-        finish_bm("Rim_TerracottaCliffs", bm_cliff, mats["cliff_pbr"], box_uv_ao=2.4, ground_z=0.0, ao_range=0.45, ao_dark=0.38, underside_dark=0.32, top_lift=0.09),
-        finish_bm("Rim_TerracottaCaps", bm_cliff_cap, mats["cliff_pbr"], box_uv_ao=2.2, ground_z=0.40, ao_range=0.30, ao_dark=0.28, underside_dark=0.26, top_lift=0.12, tint_srgb=(1.08, 0.96, 0.86)),
-        finish_bm("Rim_WetPoolRocks", bm_wet_rock, mats["cliff_pbr"], box_uv_ao=1.8, ground_z=-0.12, ao_range=0.26, ao_dark=0.40, tint_srgb=(0.64, 0.56, 0.50)),
+        finish_bm("Rim_BasaltTray", bm_tray, mats["tray_pbr"], box_uv_ao=2.4, ground_z=SLAB_BOT_Z, ao_range=0.16, ao_dark=0.28, tint_srgb=(0.15, 0.16, 0.20)),
+        finish_bm("Rim_TerracottaCliffs", bm_cliff, mats["cliff_pbr"], box_uv_ao=2.4, ground_z=0.0, ao_range=0.45, ao_dark=0.38, underside_dark=0.32, top_lift=0.09, tint_srgb=(1.05, 0.90, 0.78)),
+        finish_bm("Rim_TerracottaCaps", bm_cliff_cap, mats["cliff_pbr"], box_uv_ao=2.2, ground_z=0.40, ao_range=0.30, ao_dark=0.28, underside_dark=0.26, top_lift=0.12, tint_srgb=(1.12, 0.98, 0.86)),
+        finish_bm("Rim_WetPoolRocks", bm_wet_rock, mats["cliff_pbr"], box_uv_ao=1.8, ground_z=-0.12, ao_range=0.26, ao_dark=0.40, tint_srgb=(0.62, 0.54, 0.48)),
         finish_bm("Rim_VibraniumVeins", bm_vein, mats["vib_vein"]),
         finish_bm("Rim_WaterBeds", bm_wbed, mats["water_bed"]),
         finish_bm("Rim_WaterPools", bm_wpool, mats["water_pool"], smooth=True),
@@ -2078,21 +2152,23 @@ def build_outer_canyon_rim_and_landmarks(mats):
 def verify_tactical_grid(objs):
     bpy.context.view_layer.update()
     z0 = elev_z(0)
-    z1 = elev_z(1)
+    z2 = elev_z(2)
 
     rim_intrusion = 0.0
-    south_max_z = -99.0
+    south_center_max_z = -99.0
     talon_max_off = 0.0
+    crystal_max_off = 0.0
     obelisk_max_off = 0.0
     hind_max_z = -99.0
     hind_min_r = 99.0
     hind_max_off = 0.0
-    elev_trim_min_r = 99.0
+    summit_trim_min_r = 99.0
 
     talon_centers = [tile_xy(gx, gy, W, H) for gx, gy in TALON_TILES]
+    crystal_centers = [tile_xy(gx, gy, W, H) for gx, gy in CRYSTAL_BLOCK_TILES]
     obelisk_centers = [tile_xy(gx, gy, W, H) for gx, gy in OBELISK_TILES]
     hind_centers = [tile_xy(gx, gy, W, H) for gx, gy in HINDERING_TILES]
-    elev_centers = [tile_xy(gx, gy, W, H) for gx, gy in ELEV_TILES]
+    summit_centers = [tile_xy(gx, gy, W, H) for gx, gy in MESA_T2_TILES]
 
     for o in objs:
         if o is None or o.type != 'MESH':
@@ -2101,14 +2177,17 @@ def verify_tactical_grid(objs):
         for v in o.data.vertices:
             wp = mw @ v.co
             if o.name.startswith("Rim_"):
-                if wp.z > SLAB_BOT_Z + 0.195 and abs(wp.x) < W * 0.5 + 0.03 and abs(wp.y) < H * 0.5 + 0.03:
-                    intr = min(W * 0.5 + 0.03 - abs(wp.x), H * 0.5 + 0.03 - abs(wp.y))
+                if wp.z > SLAB_BOT_Z + 0.195 and abs(wp.x) < W * 0.5 + 0.005 and abs(wp.y) < H * 0.5 + 0.005:
+                    intr = min(W * 0.5 + 0.005 - abs(wp.x), H * 0.5 + 0.005 - abs(wp.y))
                     rim_intrusion = max(rim_intrusion, intr)
-                if wp.y < -(H * 0.5 + 0.04):
-                    south_max_z = max(south_max_z, wp.z)
+                if wp.y < -(H * 0.5 + 0.02) and abs(wp.x) <= 5.5:
+                    south_center_max_z = max(south_center_max_z, wp.z)
             elif o.name.startswith("Talon_"):
                 best_off = min(max(abs(wp.x - cx), abs(wp.y - cy)) for cx, cy in talon_centers)
                 talon_max_off = max(talon_max_off, best_off)
+            elif o.name.startswith("CrystalBlock_"):
+                best_off = min(max(abs(wp.x - cx), abs(wp.y - cy)) for cx, cy in crystal_centers)
+                crystal_max_off = max(crystal_max_off, best_off)
             elif o.name.startswith("Obelisks_"):
                 best_off = min(max(abs(wp.x - cx), abs(wp.y - cy)) for cx, cy in obelisk_centers)
                 obelisk_max_off = max(obelisk_max_off, best_off)
@@ -2119,25 +2198,27 @@ def verify_tactical_grid(objs):
                 if wp.z > z0 + 0.012:
                     best_r = min(math.hypot(wp.x - cx, wp.y - cy) for cx, cy in hind_centers)
                     hind_min_r = min(hind_min_r, best_r)
-            elif o.name.startswith("Mesa_") and "Stair" not in o.name and wp.z > z1 + 0.005:
-                best_r = min(math.hypot(wp.x - cx, wp.y - cy) for cx, cy in elev_centers)
-                elev_trim_min_r = min(elev_trim_min_r, best_r)
+            elif o.name.startswith("Mesa_") and "Stair" not in o.name and wp.z > z2 + 0.005:
+                best_r = min(math.hypot(wp.x - cx, wp.y - cy) for cx, cy in summit_centers)
+                summit_trim_min_r = min(summit_trim_min_r, best_r)
 
     print(f"[QA CHECK] Outer Rim playable intrusion   = {rim_intrusion:.4f} (contract == 0.0000)")
-    print(f"[QA CHECK] South Front Edge max Z         = {south_max_z:.4f} (contract <= 0.1400)")
+    print(f"[QA CHECK] South Open Center Rim max Z    = {south_center_max_z:.4f} (contract <= 0.0500)")
     print(f"[QA CHECK] Royal Talon max half-extent    = {talon_max_off:.4f} (contract <= 0.4800)")
+    print(f"[QA CHECK] Amethyst Crystal max extent    = {crystal_max_off:.4f} (contract <= 0.4800)")
     print(f"[QA CHECK] Obelisks max half-extent       = {obelisk_max_off:.4f} (contract <= 0.4800)")
     print(f"[QA CHECK] Hindering height               = {hind_max_z - z0:.4f} (<= 0.3400), min r = {hind_min_r:.4f} (>= 0.2800), max off = {hind_max_off:.4f} (<= 0.4900)")
-    print(f"[QA CHECK] Elevated Mesa trim min r       = {elev_trim_min_r:.4f} (contract >= 0.4300)")
+    print(f"[QA CHECK] Tier-2 Summit trim min r       = {summit_trim_min_r:.4f} (contract >= 0.4400)")
 
     assert rim_intrusion == 0.0, f"Rim intrudes into playable grid by {rim_intrusion:.4f}m!"
-    assert south_max_z <= 0.140, f"South rim too tall! max Z = {south_max_z:.4f}m"
+    assert south_center_max_z <= 0.050, f"Open South center rim too tall! max Z = {south_center_max_z:.4f}m"
     assert talon_max_off <= 0.480, f"Talon Fighter spills outside blocking tile! {talon_max_off:.4f}m"
+    assert crystal_max_off <= 0.480, f"Amethyst Crystal spills outside blocking tile! {crystal_max_off:.4f}m"
     assert obelisk_max_off <= 0.480, f"Obelisk spills outside blocking tile! {obelisk_max_off:.4f}m"
     assert (hind_max_z - z0) <= 0.340, f"Hindering cover too tall! {hind_max_z - z0:.4f}m"
     assert hind_min_r >= 0.280, f"Hindering cover clips tile center! r = {hind_min_r:.4f}m"
     assert hind_max_off <= 0.490, f"Hindering cover spills outside tile! {hind_max_off:.4f}m"
-    assert elev_trim_min_r >= 0.430, f"Elevated Mesa trim clips tile center! r = {elev_trim_min_r:.4f}m"
+    assert summit_trim_min_r >= 0.440, f"Tier-2 Summit trim clips tile center! r = {summit_trim_min_r:.4f}m"
 
 
 # ---------------------------------------------------------------------------
@@ -2149,21 +2230,28 @@ def main():
     mats = build_materials()
 
     sections = {
-        "board":   build_board_surface(mats),
-        "elev":    build_elevated_mesa_and_ridges(mats),
-        "talons":  build_royal_talon_fighters(mats),
-        "obelisk": build_vibranium_obelisks(mats),
-        "cover":   build_hindering_cover(mats),
-        "rim":     build_outer_canyon_rim_and_landmarks(mats),
+        "board":    build_board_surface(mats),
+        "elev":     build_elevated_mesa_and_cliffs(mats),
+        "talons":   build_royal_talon_fighters(mats),
+        "crystals": build_amethyst_crystal_formations(mats),
+        "obelisk":  build_vibranium_obelisks(mats),
+        "cover":    build_hindering_cover(mats),
+        "rim":      build_outer_canyon_rim_and_landmarks(mats),
     }
 
     objs = []
+    tot_verts = 0
+    tot_tris = 0
     for sname, slist in sections.items():
         clean = [o for o in slist if o is not None]
         nv = sum(len(o.data.vertices) for o in clean if o.type == 'MESH')
         nt = sum(sum(max(1, len(p.vertices) - 2) for p in o.data.polygons) for o in clean if o.type == 'MESH')
+        tot_verts += nv
+        tot_tris += nt
         print(f"  [BUDGET] {sname:10s}: {nv:6d} verts, {nt:6d} tris ({len(clean):2d} meshes)")
         objs.extend(clean)
+    print(f"  [TOTAL ] {'ALL':10s}: {tot_verts:6d} verts, {tot_tris:6d} tris ({len(objs):2d} meshes)")
+    assert tot_verts < 58000, f"Desktop vertex count {tot_verts} exceeds 58,000 budget!"
 
     verify_tactical_grid(objs)
 
@@ -2188,12 +2276,14 @@ def main():
         mobile_keep_exact_prefixes=(
             "Floor_",
             "Mesa_Stair",
-            "Mesa_Combat",
+            "Mesa_Summit",
             "Mesa_Brazier",
             "Mesa_Flame",
             "Mesa_Vibranium",
-            "Ridge",
+            "CliffW_Stair",
+            "CliffE_Stair",
             "Talon_",
+            "CrystalBlock_",
             "Obelisks_",
             "Cover_",
             "Rim_Basalt",
@@ -2201,14 +2291,14 @@ def main():
             "Rim_Water",
             "Rim_Vibranium",
         ),
-        mobile_max_verts=19500,
+        mobile_max_verts=21500,
     )
 
     mob_json = os.path.join(mobile_dir, "diorama_wakanda.json")
     with open(mob_json, "r", encoding="utf-8") as mf:
         md = json.load(mf)
-    print(f"[WAKANDA MOBILE] vCount={md['vCount']} (<62000 Uint16-safe), tCount={md['tCount']}")
-    assert md["vCount"] < 62000, f"Mobile vertex count {md['vCount']} exceeds 62,000 Uint16-safe limit!"
+    print(f"[WAKANDA MOBILE] vCount={md['vCount']} (<58000 Uint16-safe), tCount={md['tCount']}")
+    assert md["vCount"] < 58000, f"Mobile vertex count {md['vCount']} exceeds 58,000 Uint16-safe limit!"
 
     p0, p1, b0, b1 = optimize_one(glb_path)
     print(
@@ -2217,11 +2307,11 @@ def main():
     )
 
     sample_markers = [
-        (9, 13, 0, "#3b82f6"),  # Hero South Royal Avenue spawn
-        (9, 6,  1, "#a855f7"),  # Central Warrior's Mesa Plateau
-        (1, 6,  1, "#f59e0b"),  # West Flank Cliff Ridge
-        (18, 7, 1, "#10b981"),  # East Flank Cliff Ridge
-        (4, 5,  0, "#ec4899"),  # Hindering Vibranium Crystal Cover check
+        (9, 13, 0, "#3b82f6"),  # Hero South Royal Avenue spawn (elev 0)
+        (9, 6,  2, "#a855f7"),  # Central Warrior's Mesa Tier-2 Summit (elev 2!)
+        (8, 6,  1, "#f59e0b"),  # Central Mesa Tier-1 Ring (elev 1)
+        (0, 6,  2, "#ec4899"),  # West Boundary-Flush Tier-2 Cliff Rim (elev 2!)
+        (18, 7, 1, "#10b981"),  # East Boundary-Flush Tier-1 Cliff Terrace (elev 1)
     ]
     render_diorama_audit_sheet(glb_path, audit_png, W, H, sample_markers=sample_markers)
 
