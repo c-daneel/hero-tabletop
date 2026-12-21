@@ -1934,12 +1934,39 @@ btnStepArena.onclick = () => {
 };
 btnRematchAi.onclick = () => startNewMatch('vs_ai');
 btnRematchHotseat.onclick = () => startNewMatch('hotseat');
-btnVictoryMenu.onclick = () => {
+function returnToStudio(): void {
+  matchStarted = false;
+  actionMode = 'idle';
+  activeReachable.clear();
+  validTargetIds.clear();
+  selectedFigureId = null;
+  inspectedClickPreview = null;
+  if (diceBannerTimer !== null) {
+    window.clearTimeout(diceBannerTimer);
+    diceBannerTimer = null;
+  }
+  closeHeroCardModal();
+  tabletop.clearHighlights();
+  tabletop.clearLoS();
+  tabletop.setTargetHighlights([]);
+  tabletop.setSelectedFigure(null);
+
+  // Hide EVERY in-game HUD overlay so zero match UI leaks behind the transparent Studio stage!
+  topBar.classList.add('hidden');
+  figureCard.classList.add('hidden');
+  actionDock.classList.add('hidden');
+  combatLogPanel.classList.add('hidden');
+  modeBanner.classList.add('hidden');
+  diceBanner.classList.add('hidden');
   victoryOverlay.classList.add('hidden');
+  calloutsLayer.innerHTML = '';
+
   startOverlay.classList.remove('hidden');
   renderSquadDraft();
   setStudioStep('heroes');
-};
+}
+
+btnVictoryMenu.onclick = () => returnToStudio();
 btnEndTurn.onclick = () => handleEndTurn();
 btnTopCards.onclick = () => {
   if (!matchStarted) return;
@@ -1952,10 +1979,7 @@ heroCardModal.onclick = (e) => {
 btnResetCam.onclick = () => tabletop.resetCamera();
 btnNewMatch.onclick = () => {
   if (isAnimating || isComboLocked()) return;
-  closeHeroCardModal();
-  startOverlay.classList.remove('hidden');
-  renderSquadDraft();
-  setStudioStep('heroes');
+  returnToStudio();
 };
 
 btnEditP1.onclick = () => {

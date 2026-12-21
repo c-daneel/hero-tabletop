@@ -1188,6 +1188,7 @@ export class TabletopScene {
 
   public clearHighlights(): void {
     this.highlightedTileKeys.clear();
+    this.hoverTileMesh.visible = false;
     if (this.highlightInstMesh) {
       this.highlightInstMesh.count = 0;
       this.highlightInstMesh.visible = false;
