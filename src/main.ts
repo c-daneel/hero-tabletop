@@ -1822,6 +1822,19 @@ function setStudioStep(step: 'heroes' | 'arena'): void {
 }
 
 let studioStageReqSeq = 0;
+let showcaseFetchInFlightBpId: string | null = null;
+
+function setFocusedCardIndex(idx: number): void {
+  const count: number = ALL_ROSTER_IDS.length;
+  if (!Number.isFinite(idx) || count <= 0) return;
+  focusedCardIdx = ((Math.trunc(idx) % count) + count) % count;
+}
+
+function focusHeroById(bpId: string | undefined): void {
+  if (!bpId) return;
+  const idx = ALL_ROSTER_IDS.indexOf(bpId as (typeof ALL_ROSTER_IDS)[number]);
+  if (idx >= 0) focusedCardIdx = idx;
+}
 
 function updateStudio3DStage(resetArenaDist = false): void {
   if (!assetsLoaded) return;
@@ -1829,6 +1842,7 @@ function updateStudio3DStage(resetArenaDist = false): void {
   syncAutoRotateButton();
 
   if (!overlayVisible) {
+    showcaseFetchInFlightBpId = null;
     tabletop.setArenaPreviewFraming(null);
     tabletop.setShowcaseModel(null);
     return;
@@ -1842,12 +1856,30 @@ function updateStudio3DStage(resetArenaDist = false): void {
     const bpId = ALL_ROSTER_IDS[focusedCardIdx];
     const bp = ROSTER[bpId];
     studioStagePill.textContent = `${autoOn ? '⟳' : '✋'} ${bp.name} (#${bp.collectorNumber})`;
-    void tabletop.ensureHeroLoaded(bpId).then(() => {
-      if (reqId !== studioStageReqSeq || studioStep !== 'heroes' || startOverlay.classList.contains('hidden')) return;
-      tabletop.setShowcaseModel(bpId);
-      requestAnimationFrame(() => syncStudioViewportFraming(false));
-    });
+    if (tabletop.getShowcaseState().blueprintId === bpId) {
+      showcaseFetchInFlightBpId = null;
+      return;
+    }
+    showcaseFetchInFlightBpId = bpId;
+    void tabletop
+      .ensureHeroLoaded(bpId)
+      .then(() => {
+        if (showcaseFetchInFlightBpId === bpId) showcaseFetchInFlightBpId = null;
+        if (reqId !== studioStageReqSeq || studioStep !== 'heroes' || startOverlay.classList.contains('hidden')) return;
+        // Self-heal if focusedCardIdx changed while this hero GLB was downloading
+        if (ALL_ROSTER_IDS[focusedCardIdx] !== bpId) {
+          updateStudio3DStage();
+          return;
+        }
+        tabletop.setShowcaseModel(bpId);
+        requestAnimationFrame(() => syncStudioViewportFraming(false));
+      })
+      .catch((err) => {
+        if (showcaseFetchInFlightBpId === bpId) showcaseFetchInFlightBpId = null;
+        console.error('Failed to load showcase hero:', bpId, err);
+      });
   } else {
+    showcaseFetchInFlightBpId = null;
     tabletop.setShowcaseModel(null);
     const m = getMapDefinition(selectedMapId);
     arenaStagePill.textContent = `${autoOn ? '⟳' : '✋'} ${m.name} (${m.sizeLabel})`;
@@ -2043,7 +2075,7 @@ function renderCardHand(): void {
 
   cardHandFan.querySelectorAll<HTMLButtonElement>('[data-hand-idx]').forEach((btn) => {
     btn.onclick = () => {
-      focusedCardIdx = Number(btn.dataset.handIdx);
+      setFocusedCardIndex(Number(btn.dataset.handIdx));
       sound.playUiSelect();
       renderCardHand();
       updateStudio3DStage();
@@ -2053,6 +2085,17 @@ function renderCardHand(): void {
   const draftBtn = document.getElementById('btn-card-draft-toggle');
   if (draftBtn) {
     draftBtn.onclick = () => toggleCardInEditingSquad(focusedId);
+  }
+
+  // Structural invariant: keep the displayed 3D hero & pill strictly in sync with the focused card
+  if (
+    assetsLoaded &&
+    studioStep === 'heroes' &&
+    !startOverlay.classList.contains('hidden') &&
+    tabletop.getShowcaseState().blueprintId !== focusedId &&
+    showcaseFetchInFlightBpId !== focusedId
+  ) {
+    updateStudio3DStage();
   }
 }
 
@@ -2434,13 +2477,13 @@ btnAutoRotate.onclick = () => {
 };
 
 btnHandPrev.onclick = () => {
-  focusedCardIdx = (focusedCardIdx - 1 + ALL_ROSTER_IDS.length) % ALL_ROSTER_IDS.length;
+  setFocusedCardIndex(focusedCardIdx - 1);
   sound.playUiSelect();
   renderCardHand();
   updateStudio3DStage();
 };
 btnHandNext.onclick = () => {
-  focusedCardIdx = (focusedCardIdx + 1) % ALL_ROSTER_IDS.length;
+  setFocusedCardIndex(focusedCardIdx + 1);
   sound.playUiSelect();
   renderCardHand();
   updateStudio3DStage();
@@ -2750,9 +2793,10 @@ btnPresetClassic.onclick = () => {
   selectedHeroes = [...HERO_SQUAD_IDS];
   selectedVillains = [...VILLAIN_SQUAD_IDS];
   aiDynamicEnemy = false;
+  focusHeroById(selectedHeroes[0]);
   sound.playUiSelect();
   renderSquadDraft();
-  if (studioStep === 'arena') refreshPreviewDiorama();
+  updateStudio3DStage();
 };
 btnPresetWave2.onclick = () => {
   heroPointLimit = Math.max(350, heroPointLimit);
@@ -2760,9 +2804,10 @@ btnPresetWave2.onclick = () => {
   selectedHeroes = [...WAVE2_HERO_IDS];
   selectedVillains = [...WAVE2_VILLAIN_IDS];
   aiDynamicEnemy = false;
+  focusHeroById(selectedHeroes[0]);
   sound.playUiSelect();
   renderSquadDraft();
-  if (studioStep === 'arena') refreshPreviewDiorama();
+  updateStudio3DStage();
 };
 if (btnPresetXmen) {
   btnPresetXmen.onclick = () => {
@@ -2771,10 +2816,10 @@ if (btnPresetXmen) {
     selectedHeroes = [...XMEN_HERO_IDS];
     selectedVillains = ['villain_magneto', 'villain_mystique', 'villain_doc_ock'];
     aiDynamicEnemy = false;
-    focusedCardIdx = ALL_ROSTER_IDS.indexOf('hero_cyclops');
+    focusHeroById(selectedHeroes[0]);
     sound.playUiSelect();
     renderSquadDraft();
-    if (studioStep === 'arena') refreshPreviewDiorama();
+    updateStudio3DStage();
   };
 }
 if (btnPresetGuardians) {
@@ -2784,10 +2829,10 @@ if (btnPresetGuardians) {
     selectedHeroes = [...GUARDIANS_HERO_IDS];
     selectedVillains = ['villain_thanos', 'villain_loki', 'villain_mystique'];
     aiDynamicEnemy = false;
-    focusedCardIdx = ALL_ROSTER_IDS.indexOf('hero_starlord');
+    focusHeroById(selectedHeroes[0]);
     sound.playUiSelect();
     renderSquadDraft();
-    if (studioStep === 'arena') refreshPreviewDiorama();
+    updateStudio3DStage();
   };
 }
 btnPresetRandom.onclick = () => {
@@ -2798,9 +2843,10 @@ btnPresetRandom.onclick = () => {
   });
   selectedVillains = aiPick.ids;
   enemyStrategyLabel = `${aiPick.strategyLabel} • ${aiPick.totalPoints}/${villainPointLimit}pt`;
+  focusHeroById(selectedHeroes[0]);
   sound.playUiSelect();
   renderSquadDraft();
-  if (studioStep === 'arena') refreshPreviewDiorama();
+  updateStudio3DStage();
 };
 
 // Seed initial varied AI enemy preview on boot

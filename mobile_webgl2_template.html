@@ -6747,6 +6747,12 @@
     });
   }
 
+  function focusMobileHeroById(bpId) {
+    if (!bpId) return;
+    const idx = ALL_ROSTER_IDS.indexOf(bpId);
+    if (idx >= 0) mFocusedIdx = idx;
+  }
+
   function renderMobileCardHand() {
     const count = ALL_ROSTER_IDS.length;
     const bpId = ALL_ROSTER_IDS[mFocusedIdx];
@@ -6850,6 +6856,12 @@
         updateMobileStudioStage();
       };
     });
+
+    // Structural invariant: keep the displayed 3D hero & pill strictly in sync with the focused card
+    const startVisible = !document.getElementById('start-modal').classList.contains('hidden');
+    if (!started && startVisible && mStageMode === 'hero' && showcaseBpId !== bpId) {
+      updateMobileStudioStage();
+    }
   }
 
   function renderMapPicker() {
@@ -7069,7 +7081,8 @@
     selectedHeroes = ['hero_thor', 'hero_ironman', 'hero_spiderman'];
     selectedVillains = ['villain_doom', 'villain_magneto', 'villain_venom'];
     aiDynamicEnemy = false;
-    sound.select(); renderSquadDraft(); if (mStageMode === 'arena') updateMobileStudioStage();
+    focusMobileHeroById(selectedHeroes[0]);
+    sound.select(); renderSquadDraft(); updateMobileStudioStage();
   };
   document.getElementById('btn-m-wave2').onclick = () => {
     heroPointLimit = Math.max(350, heroPointLimit);
@@ -7077,7 +7090,8 @@
     selectedHeroes = ['hero_hulk', 'hero_captain_america', 'hero_wolverine'];
     selectedVillains = ['villain_thanos', 'villain_goblin', 'villain_loki'];
     aiDynamicEnemy = false;
-    sound.select(); renderSquadDraft(); if (mStageMode === 'arena') updateMobileStudioStage();
+    focusMobileHeroById(selectedHeroes[0]);
+    sound.select(); renderSquadDraft(); updateMobileStudioStage();
   };
   document.getElementById('btn-m-xmen').onclick = () => {
     heroPointLimit = Math.max(300, heroPointLimit);
@@ -7085,15 +7099,16 @@
     selectedHeroes = ['hero_cyclops', 'hero_jean_grey', 'hero_storm'];
     selectedVillains = ['villain_magneto', 'villain_mystique', 'villain_doc_ock'];
     aiDynamicEnemy = false;
-    mFocusedIdx = ALL_ROSTER_IDS.indexOf('hero_cyclops');
-    sound.select(); renderSquadDraft(); if (mStageMode === 'arena') updateMobileStudioStage();
+    focusMobileHeroById(selectedHeroes[0]);
+    sound.select(); renderSquadDraft(); updateMobileStudioStage();
   };
   document.getElementById('btn-m-random').onclick = () => {
     selectedHeroes = buildRandomSquad(heroPointLimit);
     const pick = chooseAiSquad(selectedHeroes, selectedVillains, villainPointLimit);
     selectedVillains = pick.ids;
     enemyStrategyLabel = `${pick.strategyLabel} • ${pick.totalPoints}/${villainPointLimit}pt`;
-    sound.select(); renderSquadDraft(); if (mStageMode === 'arena') updateMobileStudioStage();
+    focusMobileHeroById(selectedHeroes[0]);
+    sound.select(); renderSquadDraft(); updateMobileStudioStage();
   };
   document.getElementById('btn-m-edit-p1').onclick = () => { mEditingTeam = 'heroes'; sound.select(); renderSquadDraft(); };
   document.getElementById('btn-m-edit-p2').onclick = () => { aiDynamicEnemy = false; mEditingTeam = 'villains'; sound.select(); renderSquadDraft(); };
