@@ -139,6 +139,24 @@ export interface TileData {
 
 export type StatKey = 'speed' | 'attack' | 'defense' | 'damage';
 
+export type ExpertSplit = 'balanced' | 'atk' | 'dmg';
+
+export interface MultiTargetHit {
+  targetId: string;
+  attackTotal: number;
+  defenseTotal: number;
+  hit: boolean;
+  evadedBy?: PowerId;
+  imperviousRoll?: number;
+  rawDamage: number;
+  finalDamage: number;
+  clicksDealt: number;
+  knockbackTo?: GridCoord;
+  knockbackWallSlam?: boolean;
+  knockbackFall?: boolean;
+  ko: boolean;
+}
+
 export interface StatModifier {
   id: string;
   sourceId: string;
@@ -217,7 +235,15 @@ export interface CombatEvent {
   path?: GridCoord[];
   isTeleport?: boolean;
   isLeap?: boolean;
+  isFlight?: boolean;
+  breakAwayRoll?: number;
+  breakAwayFailed?: boolean;
   isRanged?: boolean;
+  useBlades?: boolean;
+  useEnergyExplosion?: boolean;
+  expertSplit?: ExpertSplit;
+  indomitableProtected?: boolean;
+  outwittedPowerId?: PowerId;
   dice?: [number, number];
   isCritHit?: boolean;
   isCritMiss?: boolean;
@@ -234,6 +260,7 @@ export interface CombatEvent {
   knockbackTo?: GridCoord;
   knockbackWallSlam?: boolean;
   knockbackFall?: boolean;
+  multiTargetHits?: MultiTargetHit[];
   splashHits?: Array<{ targetId: string; damage: number; ko: boolean }>;
   koTargets?: string[];
   summary: string;
@@ -273,10 +300,13 @@ export type ActionMode =
   | 'idle'
   | 'move'
   | 'close_attack'
+  | 'blades_attack'
   | 'ranged_attack'
+  | 'energy_explosion_attack'
   | 'charge_move'
   | 'charge_attack'
   | 'running_shot_move'
   | 'running_shot_attack'
   | 'perplex_target'
-  | 'outwit_target';
+  | 'outwit_target'
+  | 'outwit_power';

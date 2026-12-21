@@ -415,6 +415,12 @@ body,
   color: #fde68a;
 }
 
+.token-badge.indom {
+  background: rgba(37, 99, 235, 0.28);
+  border-color: #60a5fa;
+  color: #bfdbfe;
+}
+
 .token-badge.max {
   background: rgba(220, 38, 38, 0.3);
   border-color: #ef4444;
@@ -591,6 +597,77 @@ body,
 .act-btn.free-power {
   border-color: rgba(132, 204, 22, 0.6);
   background: rgba(54, 83, 20, 0.45);
+}
+
+.act-btn.power-bcf {
+  border-color: rgba(56, 189, 248, 0.7);
+  background: rgba(12, 74, 110, 0.55);
+}
+
+.act-btn.power-eex {
+  border-color: rgba(249, 115, 22, 0.72);
+  background: rgba(124, 45, 18, 0.55);
+}
+
+.act-btn.power-qke {
+  border-color: rgba(234, 179, 8, 0.7);
+  background: rgba(113, 63, 18, 0.55);
+}
+
+.dock-subbar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+  margin-top: 2px;
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.dock-subbar-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+  text-transform: uppercase;
+  margin-right: 3px;
+}
+
+.dock-chip {
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  background: rgba(15, 23, 42, 0.9);
+  color: #e2e8f0;
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.dock-chip:hover {
+  border-color: #38bdf8;
+  transform: translateY(-1px);
+}
+
+.dock-chip.active {
+  border-color: var(--gold);
+  background: rgba(234, 179, 8, 0.24);
+  color: #fef08a;
+}
+
+.dock-chip.buff.active {
+  border-color: #84cc16;
+  background: rgba(132, 204, 22, 0.24);
+  color: #d9f99d;
+}
+
+.dock-chip.debuff.active {
+  border-color: #f97316;
+  background: rgba(249, 115, 22, 0.26);
+  color: #fed7aa;
 }
 
 .act-btn:disabled {

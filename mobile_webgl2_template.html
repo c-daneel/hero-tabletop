@@ -98,6 +98,8 @@
   <footer id="bottom-deck" class="hidden shrink-0 bg-[var(--card)] border-t border-[var(--border)] px-2.5 py-2 space-y-2 z-20">
     <!-- Action buttons row -->
     <div id="action-row" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+    <!-- Inline tactical sub-options row (Perplex ±stat, CCE/RCE split, Outwit power picker) -->
+    <div id="action-subrow" class="hidden flex items-center gap-1 overflow-x-auto no-scrollbar"></div>
 
     <!-- Selected Miniature Hero-Tabletop Card & Interactive Click-Dial -->
     <div id="unit-panel" class="space-y-1.5"></div>
@@ -489,10 +491,10 @@
     phasing:          { name: 'Phasing/Teleport', tag: 'PHS', bg: '#facc15', fg: '#422006', desc: 'Move full Speed ignoring blocking, elevation & figures.' },
     leap_climb:       { name: 'Leap/Climb', tag: 'LEP', bg: '#a855f7', fg: '#ffffff', desc: 'Web-zip/leap across rooftops, rubble & adjacent foes freely.' },
     stealth:          { name: 'Stealth', tag: 'STL', bg: '#1e293b', fg: '#f8fafc', desc: 'Untargetable at range while standing in rubble.' },
-    blades:           { name: 'Blades/Claws/Fangs', tag: 'BCF', bg: '#38bdf8', fg: '#082f49', desc: 'On close hit, roll 1d6 for damage.' },
-    energy_explosion: { name: 'Energy Explosion', tag: 'EEX', bg: '#f97316', fg: '#ffffff', desc: 'Ranged hit splashes 2 damage to adjacent enemies.' },
+    blades:           { name: 'Blades/Claws/Fangs', tag: 'BCF', bg: '#38bdf8', fg: '#082f49', desc: 'Optional CLOSE strike: roll 1d6 as damage instead of printed Damage.' },
+    energy_explosion: { name: 'Energy Explosion', tag: 'EEX', bg: '#f97316', fg: '#ffffff', desc: 'Special RANGE action: 2 dmg to hit target(s) + 2 splash to adjacent foes.' },
     psychic_blast:    { name: 'Psychic Blast', tag: 'PSY', bg: '#2563eb', fg: '#ffffff', desc: 'Ranged penetrating damage (ignores armor reducers).' },
-    quake:            { name: 'Quake', tag: 'QKE', bg: '#a16207', fg: '#ffffff', desc: 'AoE thunderclap smash all adjacent foes for 2 dmg + 2-sq KB.' },
+    quake:            { name: 'Quake', tag: 'QKE', bg: '#a16207', fg: '#ffffff', desc: 'CLOSE action (standalone or after Charge): 2 dmg + 2-sq KB to adjacent foes.' },
     super_strength:   { name: 'Super Strength', tag: 'STR', bg: '#ef4444', fg: '#ffffff', desc: 'Close attacks deal +1 damage and 2-sq Knockback.' },
     poison:           { name: 'Poison', tag: 'PSN', bg: '#84cc16', fg: '#1a2e05', desc: 'FREE action: 1 penetrating dmg to adjacent foes.' },
     toughness:        { name: 'Toughness', tag: 'TGH', bg: '#f97316', fg: '#ffffff', desc: 'Reduce non-penetrating damage taken by 1.' },
@@ -501,11 +503,11 @@
     super_senses:     { name: 'Super Senses', tag: 'SNS', bg: '#ef4444', fg: '#ffffff', desc: 'Roll 1d6 when attacked: 5-6 evades completely.' },
     energy_shield:    { name: 'Energy Shield', tag: 'ESD', bg: '#84cc16', fg: '#1a2e05', desc: '+2 Defense against ranged attacks.' },
     combat_reflexes:  { name: 'Combat Reflexes', tag: 'CRX', bg: '#facc15', fg: '#422006', desc: '+2 Defense vs close attacks & Knockback immune.' },
-    perplex:          { name: 'Perplex', tag: 'PPX', bg: '#84cc16', fg: '#1a2e05', desc: 'FREE (Rng 6): +1 ATK ally or -1 DEF enemy.' },
+    perplex:          { name: 'Perplex', tag: 'PPX', bg: '#84cc16', fg: '#1a2e05', desc: 'FREE (Rng 6): ±1 any stat (SPD/ATK/DEF/DMG) on ally or enemy.' },
     exploit_weakness: { name: 'Exploit Weakness', tag: 'EXP', bg: '#38bdf8', fg: '#082f49', desc: 'Close attacks deal penetrating damage.' },
-    ranged_expert:    { name: 'Ranged Expert', tag: 'RCE', bg: '#f97316', fg: '#ffffff', desc: '+1 Attack and +1 Damage on Ranged attacks.' },
-    close_expert:     { name: 'Close Expert', tag: 'CCE', bg: '#ef4444', fg: '#ffffff', desc: '+1 Attack and +1 Damage on Close attacks.' },
-    outwit:           { name: 'Outwit', tag: 'OUT', bg: '#1e293b', fg: '#f8fafc', desc: 'FREE (Rng 6): Cancel enemy defense power.' },
+    ranged_expert:    { name: 'Ranged Expert', tag: 'RCE', bg: '#f97316', fg: '#ffffff', desc: 'Split +2 between ATK & DMG (+1/+1, +2 ATK, or +2 DMG) on Ranged attacks.' },
+    close_expert:     { name: 'Close Expert', tag: 'CCE', bg: '#ef4444', fg: '#ffffff', desc: 'Split +2 between ATK & DMG (+1/+1, +2 ATK, or +2 DMG) on Close attacks.' },
+    outwit:           { name: 'Outwit', tag: 'OUT', bg: '#1e293b', fg: '#f8fafc', desc: 'FREE (Rng 6): Choose & cancel any active power on an enemy.' },
   };
 
   // 300pt AVENGERS (85 + 100 + 115) vs 300pt MASTERS OF DOOM (110 + 100 + 90)
@@ -1375,6 +1377,12 @@
   const getFigAt = (st, c) => st.figures.find(f => !f.ko && f.pos.x === c.x && f.pos.y === c.y);
   const getClick = (f) => f.ko ? null : (ROSTER[f.bpId].dial[f.click] || null);
   const isOutwitted = (st, f, pid) => st.outwits.some(o => o.targetId === f.id && o.powerId === pid);
+  const hasFlight = (f) => ROSTER[f.bpId]?.moveSymbol === 'wing';
+  const isIndomitable = (f) => ROSTER[f.bpId]?.defenseSymbol === 'indomitable';
+  const isGiant = (f) => ROSTER[f.bpId]?.damageSymbol === 'giant';
+  const getCloseReach = (f) => isGiant(f) ? 2 : 1;
+  const getMaxTargets = (f) => Math.max(1, ROSTER[f.bpId]?.targets || 1);
+  const needsBreakAway = (st, f) => !f.ko && adjToEnemy(st, f) && !hasPower(st, f, 'phasing') && !hasPower(st, f, 'leap_climb');
 
   function hasPower(st, f, pid) {
     const c = getClick(f);
@@ -1447,9 +1455,12 @@
     const stats = effStats(st, f);
     const phase = hasPower(st, f, 'phasing');
     const leap = hasPower(st, f, 'leap_climb');
-    const engaged = !phase && !leap && adjToEnemy(st, f);
-    let budget = maxOverride !== null ? maxOverride : stats.speed;
-    if (engaged && maxOverride === null) budget = Math.max(2, Math.ceil(budget / 2));
+    const fly = hasFlight(f);
+    const giant = isGiant(f);
+    const ignoreElevHinder = leap || fly || giant;
+    const ignoreEnemies = leap || fly;
+    // Authentic Break Away: engaged figures roll 1d6 (4-6 succeeds at FULL speed; 1-3 fails and stays put)
+    const budget = maxOverride !== null ? maxOverride : stats.speed;
 
     const paths = new Map();
     if (phase) {
@@ -1475,8 +1486,8 @@
         const nt = st.tiles[nxt.y][nxt.x];
         if (nt.terrain === 'blocking') continue;
         const occ = getFigAt(st, nxt);
-        if (occ && occ.team !== f.team && !leap) continue;
-        const stepCost = 1 + (!leap && Math.abs(nt.elev - ct.elev) > 0 ? 1 : 0);
+        if (occ && occ.team !== f.team && !ignoreEnemies) continue;
+        const stepCost = 1 + (!ignoreElevHinder && Math.abs(nt.elev - ct.elev) > 0 ? 1 : 0);
         const nc = cur.cost + stepCost;
         if (nc > budget) continue;
         const nk = keyOf(nxt);
@@ -1484,14 +1495,26 @@
         best.set(nk, nc);
         const np = [...cur.path, nxt];
         if (!occ) paths.set(nk, np);
-        const hinderStop = !leap && nt.terrain === 'hindering';
+        const hinderStop = !ignoreElevHinder && nt.terrain === 'hindering';
         if (!hinderStop && nc < budget) q.push({ pos: nxt, cost: nc, path: np });
       }
     }
     return paths;
   }
 
-  const getCloseTargets = (st, f) => f.ko ? [] : st.figures.filter(o => !o.ko && o.team !== f.team && areAdj(st, f.pos, o.pos));
+  function getCloseTargets(st, f, opts = {}) {
+    if (f.ko) return [];
+    const giantReach = !opts.ignoreGiantReach && isGiant(f);
+    if (!giantReach) return st.figures.filter(o => !o.ko && o.team !== f.team && areAdj(st, f.pos, o.pos));
+    const ignoreNonGiants = new Set(st.figures.filter(u => u.id === f.id || !isGiant(u)).map(u => u.id));
+    return st.figures.filter(o => {
+      if (o.ko || o.team === f.team) return false;
+      if (areAdj(st, f.pos, o.pos)) return true;
+      const d = gDist(f.pos, o.pos);
+      if (d < 1 || d > 2) return false;
+      return checkLoS(st, f.pos, o.pos, ignoreNonGiants).clear;
+    });
+  }
 
   function getRangedTargets(st, f) {
     if (f.ko) return [];
@@ -1524,17 +1547,22 @@
     });
   }
 
-  function getFirstOutwitPower(st, t) {
+  function getOutwitPowers(st, t) {
     const c = getClick(t);
-    if (!c) return null;
+    if (!c) return [];
+    const out = [];
     for (const pid of [c.dp, c.ap, c.gp, c.sp]) {
-      if (pid && !isOutwitted(st, t, pid)) return pid;
+      if (pid && !isOutwitted(st, t, pid) && !out.includes(pid)) out.push(pid);
     }
-    return null;
+    return out;
+  }
+
+  function getFirstOutwitPower(st, t) {
+    return getOutwitPowers(st, t)[0] || null;
   }
 
   function getOutwitTargets(st, f) {
-    return getSupportTargets(st, f, true).filter(t => !!getFirstOutwitPower(st, t));
+    return getSupportTargets(st, f, true).filter(t => getOutwitPowers(st, t).length > 0);
   }
 
   function hasUsableCosted(st, f) {
@@ -1553,7 +1581,7 @@
   function hasRemainingFigActions(st, f) {
     if (st.winner || !f || f.ko || f.team !== st.activeTeam) return false;
     if (hasUsableCosted(st, f)) return true;
-    if (!f.poisonUsed && !f.acted && hasPower(st, f, 'poison') && getCloseTargets(st, f).length > 0) return true;
+    if (!f.poisonUsed && !f.acted && hasPower(st, f, 'poison') && getCloseTargets(st, f, { ignoreGiantReach: true }).length > 0) return true;
     if (!f.freeUsed && hasPower(st, f, 'perplex') && getSupportTargets(st, f, false).length > 0) return true;
     if (!f.freeUsed && hasPower(st, f, 'outwit') && getOutwitTargets(st, f).length > 0) return true;
     return false;
@@ -1563,6 +1591,20 @@
     if (st.winner) return false;
     if (hasRemainingCosted(st)) return true;
     return st.figures.some(f => !f.ko && f.team === st.activeTeam && hasRemainingFigActions(st, f));
+  }
+
+  function hasTacticalFreeActions(st) {
+    if (st.winner) return false;
+    const allies = st.figures.filter(f => !f.ko && f.team === st.activeTeam);
+    const enemies = st.figures.filter(f => !f.ko && f.team !== st.activeTeam);
+    if (!enemies.length) return false;
+    const inActiveCombat = allies.some(a => enemies.some(e => gDist(a.pos, e.pos) <= 3));
+    for (const f of allies) {
+      if (!f.poisonUsed && !f.acted && hasPower(st, f, 'poison') && getCloseTargets(st, f, { ignoreGiantReach: true }).length > 0) return true;
+      if (!f.freeUsed && hasPower(st, f, 'outwit') && getOutwitTargets(st, f).length > 0) return true;
+      if (inActiveCombat && !f.freeUsed && hasPower(st, f, 'perplex') && getSupportTargets(st, f, false).length > 0) return true;
+    }
+    return false;
   }
 
   function getNextActionableFig(st, currentId = null) {
@@ -1611,6 +1653,12 @@
     const rig = rigs.get(actor.id);
     if (rig && actor.tokens >= 1) rig.tokenBounce[actor.tokens - 1] = 1.0;
     if (actor.tokens === 2 && !actor.ko) {
+      if (isIndomitable(actor)) {
+        const summary = `${actor.name} pushed to 2 tokens — INDOMITABLE (0 pushing damage)!`;
+        events.push({ type: 'push', actorId: actor.id, dealt: 0, indomitableProtected: true, fromClick: actor.click, toClick: actor.click, actorKo: false, ko: false, summary });
+        st.log.unshift(summary);
+        return;
+      }
       const r = dealClicks(st, actor, 1);
       const summary = r.ko ? `${actor.name} PUSHED and collapsed (KO)!` : `${actor.name} PUSHED (2nd token) — 1 click damage!`;
       events.push({ type: 'push', actorId: actor.id, dealt: r.dealt, fromClick: r.before, toClick: r.after, actorKo: r.ko, ko: r.ko, summary });
@@ -1641,104 +1689,202 @@
     const paths = getReachable(st, actor, opts.maxSteps ?? null);
     const path = paths.get(keyOf(dest));
     if (!path || path.length < 2) return [];
+
+    let breakAwayRoll = null;
+    if (needsBreakAway(st, actor)) {
+      breakAwayRoll = d6();
+      if (breakAwayRoll < 4) {
+        const summary = `${actor.name} rolled ${breakAwayRoll} to Break Away — FAILED (stayed engaged)!`;
+        const evts = [{ type: 'move', actorId, path: [{ ...actor.pos }], breakAwayRoll, breakAwayFailed: true, summary }];
+        st.log.unshift(summary);
+        spendTokenAndPush(st, actor, evts);
+        return evts;
+      }
+    }
+
     const prev = path[path.length - 2];
     actor.pos = { ...dest };
     actor.facing = faceAngle(prev, dest);
     const isTeleport = hasPower(st, actor, 'phasing');
     const isLeap = hasPower(st, actor, 'leap_climb');
-    const verb = isTeleport ? 'phased' : isLeap ? (ROSTER[actor.bpId].visual === 'spiderman' ? 'web-swung' : 'leapt') : 'moved';
-    const summary = `${actor.name} ${verb} to (${dest.x+1},${dest.y+1}).`;
-    const evts = [{ type: 'move', actorId, path, isTeleport, isLeap, summary }];
+    const isFlight = !isTeleport && !isLeap && hasFlight(actor);
+    const verb = isTeleport ? 'phased' : isLeap ? (ROSTER[actor.bpId].visual === 'spiderman' ? 'web-swung' : 'leapt') : isFlight ? 'flew' : 'moved';
+    const baTag = breakAwayRoll !== null ? ` (Break Away ${breakAwayRoll}!)` : '';
+    const summary = `${actor.name} ${verb} to (${dest.x+1},${dest.y+1})${baTag}.`;
+    const evts = [{ type: 'move', actorId, path, isTeleport, isLeap, isFlight, breakAwayRoll, breakAwayFailed: false, summary }];
     st.log.unshift(summary);
     if (!opts.skipToken) spendTokenAndPush(st, actor, evts);
     return evts;
   }
 
-  function resolveAttack(st, atkId, defId, opts = {}) {
-    const atk = getFig(st, atkId), def = getFig(st, defId);
-    if (!atk || !def || atk.ko || def.ko) return [];
-    atk.facing = faceAngle(atk.pos, def.pos);
-    const as = effStats(st, atk), ds = effStats(st, def);
-    const at = st.tiles[atk.pos.y][atk.pos.x], dt = st.tiles[def.pos.y][def.pos.x];
-    const los = opts.isRanged ? checkLoS(st, atk.pos, def.pos, new Set([atk.id])) : { clear: true, hindered: false };
+  function resolveAttack(st, atkId, defIdOrIds, opts = {}) {
+    const atk = getFig(st, atkId);
+    if (!atk || atk.ko) return [];
+    const maxT = opts.isRanged ? getMaxTargets(atk) : 1;
+    const reqIds = Array.isArray(defIdOrIds) ? defIdOrIds : [defIdOrIds];
+    const defenders = [];
+    const seenDef = new Set();
+    for (const id of reqIds) {
+      if (seenDef.has(id) || defenders.length >= maxT) continue;
+      const f = getFig(st, id);
+      if (!f || f.ko || f.team === atk.team) continue;
+      seenDef.add(id);
+      defenders.push(f);
+    }
+    if (!defenders.length) return [];
 
-    let aMod = at.elev > dt.elev ? 1 : 0, dMod = 0, dmgBonus = 0;
+    const def = defenders[0];
+    atk.facing = faceAngle(atk.pos, def.pos);
+    const as = effStats(st, atk);
+    const at = st.tiles[atk.pos.y][atk.pos.x];
+
+    const usingBlades = !opts.isRanged && !!opts.useBlades && hasPower(st, atk, 'blades');
+    const usingEE = !!opts.isRanged && !!opts.useEnergyExplosion && hasPower(st, atk, 'energy_explosion');
+    const split = opts.expertSplit || 'balanced';
+
+    let baseAMod = 0, baseDmgBonus = 0;
     if (opts.isRanged) {
-      if (los.hindered) dMod += 1;
-      if (hasPower(st, def, 'energy_shield')) dMod += 2;
-      if (hasPower(st, atk, 'ranged_expert')) { aMod += 1; dmgBonus += 1; }
+      if (!usingEE && hasPower(st, atk, 'ranged_expert')) {
+        if (split === 'atk') baseAMod += 2;
+        else if (split === 'dmg') baseDmgBonus += 2;
+        else { baseAMod += 1; baseDmgBonus += 1; }
+      }
     } else {
-      if (hasPower(st, def, 'combat_reflexes')) dMod += 2;
-      if (hasPower(st, atk, 'close_expert')) { aMod += 1; dmgBonus += 1; }
-      if (hasPower(st, atk, 'super_strength')) dmgBonus += 1;
+      if (hasPower(st, atk, 'close_expert')) {
+        if (split === 'atk') baseAMod += 2;
+        else if (split === 'dmg') baseDmgBonus += 2;
+        else { baseAMod += 1; baseDmgBonus += 1; }
+      }
+      if (!usingBlades && hasPower(st, atk, 'super_strength')) baseDmgBonus += 1;
     }
 
     const r1 = d6(), r2 = d6();
     const critHit = r1 === 6 && r2 === 6, critMiss = r1 === 1 && r2 === 1, doubles = r1 === r2;
-    const atkTot = r1 + r2 + as.attack + aMod;
-    const defTot = ds.defense + dMod;
-    let hit = !critMiss && (critHit || atkTot >= defTot);
-    let evaded = false, bladesRoll = null, impRoll = null, clicksDealt = 0, kb = null;
+    const pen = !usingEE && ((opts.isRanged && hasPower(st, atk, 'psychic_blast')) || (!opts.isRanged && hasPower(st, atk, 'exploit_weakness')));
+    let bladesRoll = null;
     let fromClick = atk.click, toClick = atk.click, actorKo = false;
     const splashes = [];
 
-    if (hit && !critHit && hasPower(st, def, 'super_senses') && d6() >= 5) {
-      hit = false; evaded = true;
-    }
+    const evaluated = defenders.map(dFig => {
+      const ds = effStats(st, dFig);
+      const dt = st.tiles[dFig.pos.y][dFig.pos.x];
+      const los = opts.isRanged ? checkLoS(st, atk.pos, dFig.pos, new Set([atk.id])) : { clear: true, hindered: false };
+      let aMod = baseAMod + (at.elev > dt.elev ? 1 : 0);
+      let dMod = 0;
+      if (opts.isRanged) {
+        if (los.hindered) dMod += 1;
+        if (hasPower(st, dFig, 'energy_shield')) dMod += 2;
+      } else {
+        if (hasPower(st, dFig, 'combat_reflexes')) dMod += 2;
+      }
+      const atkTot = r1 + r2 + as.attack + aMod;
+      const defTot = ds.defense + dMod;
+      let hit = !critMiss && (critHit || atkTot >= defTot);
+      let evaded = false;
+      if (hit && !critHit && hasPower(st, dFig, 'super_senses') && d6() >= 5) { hit = false; evaded = true; }
+      return { dFig, atkTot, defTot, hit, evaded, impactPos: { ...dFig.pos } };
+    });
 
-    if (hit) {
-      let raw = as.damage + dmgBonus + (critHit ? 1 : 0);
-      if (!opts.isRanged && hasPower(st, atk, 'blades')) {
-        bladesRoll = d6();
-        raw = Math.max(1, bladesRoll) + (critHit ? 1 : 0);
-      }
-      const pen = (opts.isRanged && hasPower(st, atk, 'psychic_blast')) || (!opts.isRanged && hasPower(st, atk, 'exploit_weakness'));
-      let fin = raw;
-      if (!pen) {
-        if (hasPower(st, def, 'impervious')) { impRoll = d6(); fin = impRoll >= 5 ? 0 : Math.max(0, raw - 2); }
-        else if (hasPower(st, def, 'invulnerability')) fin = Math.max(0, raw - 2);
-        else if (hasPower(st, def, 'toughness')) fin = Math.max(0, raw - 1);
-      }
-      const impactPos = { ...def.pos };
-      const r = dealClicks(st, def, fin);
-      clicksDealt = r.dealt;
+    const hitList = evaluated.filter(e => e.hit);
+    const multiResults = [];
 
-      if (!def.ko && !hasPower(st, def, 'combat_reflexes') && ((!opts.isRanged && hasPower(st, atk, 'super_strength')) || doubles)) {
-        const dist = (!opts.isRanged && hasPower(st, atk, 'super_strength')) ? 2 : 1;
-        kb = computeKB(st, atk, def, dist);
-        const kbDmg = (kb.wall ? 1 : 0) + (kb.fall ? 1 : 0);
-        if (kbDmg > 0) clicksDealt += dealClicks(st, def, kbDmg).dealt;
-      }
-
-      if (opts.isRanged && hasPower(st, atk, 'energy_explosion')) {
-        for (const o of st.figures) {
-          if (o.ko || o.team === atk.team || o.id === def.id || !areAdj(st, impactPos, o.pos)) continue;
-          let sd = 2;
-          if (hasPower(st, o, 'impervious')) sd = d6() >= 5 ? 0 : Math.max(0, sd - 2);
-          else if (hasPower(st, o, 'invulnerability')) sd = Math.max(0, sd - 2);
-          else if (hasPower(st, o, 'toughness')) sd = Math.max(0, sd - 1);
-          const sr = dealClicks(st, o, sd);
-          splashes.push({ targetId: o.id, damage: sr.dealt, ko: sr.ko });
-        }
-      }
-    } else if (critMiss) {
+    if (critMiss) {
       const mr = dealClicks(st, atk, 1);
       fromClick = mr.before; toClick = mr.after; actorKo = mr.ko;
+      for (const ev of evaluated) {
+        multiResults.push({ targetId: ev.dFig.id, atkTot: ev.atkTot, defTot: ev.defTot, hit: false, evaded: false, impRoll: null, clicksDealt: 0, kb: null, ko: false });
+      }
+    } else {
+      const rawMap = new Map();
+      if (hitList.length) {
+        if (usingEE) {
+          const eeDmg = 2 + (critHit ? 1 : 0);
+          hitList.forEach(h => rawMap.set(h.dFig.id, eeDmg));
+        } else if (usingBlades) {
+          bladesRoll = d6();
+          rawMap.set(hitList[0].dFig.id, Math.max(1, bladesRoll) + (critHit ? 1 : 0));
+        } else {
+          const pool = as.damage + baseDmgBonus + (critHit ? 1 : 0);
+          if (hitList.length === 1) rawMap.set(hitList[0].dFig.id, pool);
+          else {
+            const baseShare = Math.floor(pool / hitList.length);
+            let rem = pool % hitList.length;
+            for (const h of hitList) { rawMap.set(h.dFig.id, baseShare + (rem > 0 ? 1 : 0)); if (rem > 0) rem--; }
+          }
+        }
+      }
+
+      const eeImpacts = [];
+      const directHitIds = new Set(hitList.map(h => h.dFig.id));
+
+      for (const ev of evaluated) {
+        if (!ev.hit) {
+          multiResults.push({ targetId: ev.dFig.id, atkTot: ev.atkTot, defTot: ev.defTot, hit: false, evaded: ev.evaded, impRoll: null, clicksDealt: 0, kb: null, ko: false });
+          continue;
+        }
+        const raw = rawMap.get(ev.dFig.id) || 0;
+        let impRoll = null, fin = raw;
+        if (!pen && raw > 0) {
+          if (hasPower(st, ev.dFig, 'impervious')) { impRoll = d6(); fin = impRoll >= 5 ? 0 : Math.max(0, raw - 2); }
+          else if (hasPower(st, ev.dFig, 'invulnerability')) fin = Math.max(0, raw - 2);
+          else if (hasPower(st, ev.dFig, 'toughness')) fin = Math.max(0, raw - 1);
+        }
+        const r = dealClicks(st, ev.dFig, fin);
+        let dealt = r.dealt;
+        if (usingEE) eeImpacts.push(ev.impactPos);
+
+        let kb = null;
+        if (!ev.dFig.ko && !hasPower(st, ev.dFig, 'combat_reflexes') && ((!opts.isRanged && hasPower(st, atk, 'super_strength')) || doubles)) {
+          const dist = (!opts.isRanged && hasPower(st, atk, 'super_strength')) ? 2 : 1;
+          kb = computeKB(st, atk, ev.dFig, dist);
+          const kbDmg = (kb.wall ? 1 : 0) + (kb.fall ? 1 : 0);
+          if (kbDmg > 0) dealt += dealClicks(st, ev.dFig, kbDmg).dealt;
+        }
+        multiResults.push({ targetId: ev.dFig.id, atkTot: ev.atkTot, defTot: ev.defTot, hit: true, evaded: false, impRoll, clicksDealt: dealt, kb, ko: ev.dFig.ko });
+      }
+
+      if (usingEE && eeImpacts.length) {
+        const splashed = new Set();
+        for (const impactPos of eeImpacts) {
+          for (const o of st.figures) {
+            if (o.ko || o.team === atk.team || directHitIds.has(o.id) || splashed.has(o.id) || !areAdj(st, impactPos, o.pos)) continue;
+            splashed.add(o.id);
+            let sd = 2;
+            if (hasPower(st, o, 'impervious')) sd = d6() >= 5 ? 0 : Math.max(0, sd - 2);
+            else if (hasPower(st, o, 'invulnerability')) sd = Math.max(0, sd - 2);
+            else if (hasPower(st, o, 'toughness')) sd = Math.max(0, sd - 1);
+            const sr = dealClicks(st, o, sd);
+            splashes.push({ targetId: o.id, damage: sr.dealt, ko: sr.ko });
+          }
+        }
+      }
     }
 
-    const kbTag = kb?.wall ? ' + Wall Slam!' : kb?.fall ? ' + Rooftop Fall!' : '';
-    const summary = critMiss
-      ? `${atk.name} rolled CRIT MISS (1+1) — 1 click recoil!`
-      : evaded
-      ? `${def.name} evaded with Super Senses!`
-      : !hit
-      ? `${atk.name} missed ${def.name} (${r1}+${r2} → ${atkTot} vs ${defTot}).`
-      : `${critHit ? 'CRIT! ' : ''}${atk.name} hit ${def.name} (${atkTot} vs ${defTot}) for ${clicksDealt} click${clicksDealt===1?'':'s'}${kbTag}${def.ko?' — KO!':''}`;
+    const pRes = multiResults[0];
+    let summary;
+    if (critMiss) summary = `${atk.name} rolled CRIT MISS (1+1) — 1 click recoil!`;
+    else if (multiResults.length > 1) {
+      const mTag = usingEE ? 'ENERGY EXPLOSION' : 'MULTI-BLAST';
+      const parts = multiResults.map(m => {
+        const nm = getFig(st, m.targetId)?.name || m.targetId;
+        return m.evaded ? `${nm} evaded` : !m.hit ? `${nm} missed` : `${nm} -${m.clicksDealt}${m.ko ? ' KO!' : ''}`;
+      });
+      summary = `${critHit ? 'CRIT! ' : ''}${atk.name} ${mTag} (${pRes.atkTot}): ${parts.join(' & ')}`;
+    } else if (pRes.evaded) summary = `${def.name} evaded with Super Senses!`;
+    else if (!pRes.hit) summary = `${atk.name} missed ${def.name} (${r1}+${r2} → ${pRes.atkTot} vs ${pRes.defTot}).`;
+    else {
+      const kbTag = pRes.kb?.wall ? ' + Wall Slam!' : pRes.kb?.fall ? ' + Rooftop Fall!' : '';
+      const modeTag = usingEE ? ' [EEX]' : usingBlades ? ` [Blades ${bladesRoll}]` : '';
+      summary = `${critHit ? 'CRIT! ' : ''}${atk.name} hit ${def.name} (${pRes.atkTot} vs ${pRes.defTot}) for ${pRes.clicksDealt} click${pRes.clicksDealt===1?'':'s'}${modeTag}${kbTag}${def.ko?' — KO!':''}`;
+    }
 
     const evts = [{
-      type: 'attack', actorId: atkId, targetId: defId, isRanged: !!opts.isRanged,
-      dice: [r1, r2], critHit, critMiss, hit, evaded, bladesRoll, impRoll,
-      atkTot, defTot, clicksDealt, kb, splashes, fromClick, toClick, actorKo, summary,
+      type: 'attack', actorId: atkId, targetId: def.id, isRanged: !!opts.isRanged,
+      useBlades: usingBlades, useEnergyExplosion: usingEE, expertSplit: split,
+      dice: [r1, r2], critHit, critMiss, hit: pRes.hit, evaded: pRes.evaded, bladesRoll, impRoll: pRes.impRoll,
+      atkTot: pRes.atkTot, defTot: pRes.defTot, clicksDealt: pRes.clicksDealt, kb: pRes.kb,
+      multiResults: multiResults.length > 1 ? multiResults : null,
+      splashes, fromClick, toClick, actorKo, summary,
     }];
     st.log.unshift(summary);
     spendTokenAndPush(st, atk, evts);
@@ -1747,7 +1893,7 @@
 
   function resolveQuake(st, actorId) {
     const actor = getFig(st, actorId);
-    const tgts = getCloseTargets(st, actor);
+    const tgts = getCloseTargets(st, actor, { ignoreGiantReach: true });
     if (!actor || actor.ko || !hasPower(st, actor, 'quake') || !tgts.length) return [];
     const as = effStats(st, actor), r1 = d6(), r2 = d6(), atkTot = r1 + r2 + as.attack;
     const critHit = r1 === 6 && r2 === 6, critMiss = r1 === 1 && r2 === 1;
@@ -1786,7 +1932,7 @@
 
   function resolvePoison(st, actorId) {
     const actor = getFig(st, actorId);
-    const tgts = getCloseTargets(st, actor);
+    const tgts = getCloseTargets(st, actor, { ignoreGiantReach: true });
     // Official Hero-Tabletop timing: Poison activates before the character has moved/acted this turn
     if (!actor || actor.ko || actor.poisonUsed || actor.acted || !hasPower(st, actor, 'poison') || !tgts.length) return [];
     actor.poisonUsed = true;
@@ -1807,17 +1953,18 @@
     return [{ type: 'perplex', actorId, targetId, summary }];
   }
 
-  function resolveOutwit(st, actorId, targetId) {
+  function resolveOutwit(st, actorId, targetId, chosenPowerId = null) {
     const a = getFig(st, actorId), t = getFig(st, targetId);
     if (!a || !t || a.ko || t.ko || a.freeUsed || !hasPower(st, a, 'outwit')) return [];
     if (!getSupportTargets(st, a, true).some(v => v.id === t.id)) return [];
-    const p = getFirstOutwitPower(st, t);
+    const avail = getOutwitPowers(st, t);
+    const p = chosenPowerId ? (avail.includes(chosenPowerId) ? chosenPowerId : null) : avail[0];
     if (!p) return [];
     a.freeUsed = true;
     st.outwits.push({ targetId, powerId: p, expTeam: a.team });
     const summary = `${a.name} OUTWITTED ${t.name}'s ${POWERS[p].name}!`;
     st.log.unshift(summary);
-    return [{ type: 'outwit', actorId, targetId, summary }];
+    return [{ type: 'outwit', actorId, targetId, outwittedPowerId: p, summary }];
   }
 
   function endTurn(st) {
@@ -1856,7 +2003,7 @@
     };
 
     for (const f of allies) {
-      if (!f.poisonUsed && !f.acted && hasPower(st, f, 'poison') && getCloseTargets(st, f).length) return () => resolvePoison(st, f.id);
+      if (!f.poisonUsed && !f.acted && hasPower(st, f, 'poison') && getCloseTargets(st, f, { ignoreGiantReach: true }).length) return () => resolvePoison(st, f.id);
       if (!f.freeUsed && hasPower(st, f, 'outwit')) {
         const tgts = getOutwitTargets(st, f);
         if (tgts.length) { tgts.sort((a, b) => scoreTgt(b) - scoreTgt(a)); return () => resolveOutwit(st, f.id, tgts[0].id); }
@@ -1868,31 +2015,69 @@
     }
 
     if (st.actions <= 0) return null;
+    const pickSplit = (atk, def) => (def - atk >= 9 ? 'atk' : def - atk <= 5 ? 'dmg' : 'balanced');
     const cands = [];
     for (const f of allies) {
       if (!canCosted(st, f)) continue;
       const bp = ROSTER[f.bpId], stats = effStats(st, f);
       const nearKo = f.click >= bp.dial.length - 1;
-      const pushPen = f.tokens === 1 ? (nearKo ? 80 : 24) : 0;
+      const pushPen = f.tokens === 1 && !isIndomitable(f) ? (nearKo ? 80 : 24) : 0;
+      const hasBlades = hasPower(st, f, 'blades'), hasEE = hasPower(st, f, 'energy_explosion');
+      const normalCloseDmg = stats.damage + (hasPower(st, f, 'super_strength') ? 1 : 0) + (hasPower(st, f, 'close_expert') ? 1 : 0);
+      const useBlades = hasBlades && normalCloseDmg <= 3;
+      const baPen = needsBreakAway(st, f) ? 18 : 0;
 
+      const adjT = getCloseTargets(st, f, { ignoreGiantReach: true });
       const closeT = getCloseTargets(st, f);
-      if (hasPower(st, f, 'quake') && closeT.length >= 2) {
-        cands.push({ s: 90 + closeT.length * 15 - pushPen, run: () => resolveQuake(st, f.id) });
+      if (hasPower(st, f, 'quake') && adjT.length >= 2) {
+        cands.push({ s: 90 + adjT.length * 15 - pushPen, run: () => resolveQuake(st, f.id) });
       }
       for (const t of closeT) {
-        const meleeBonus = bp.brawler || hasPower(st, f, 'blades') || hasPower(st, f, 'super_strength') ? 20 : 5;
-        cands.push({ s: 62 + meleeBonus + scoreTgt(t) - pushPen, run: () => resolveAttack(st, f.id, t.id, { isRanged: false }) });
+        const ts = effStats(st, t);
+        const split = pickSplit(stats.attack, ts.defense + (hasPower(st, t, 'combat_reflexes') ? 2 : 0));
+        const meleeBonus = bp.brawler || hasBlades || hasPower(st, f, 'super_strength') ? 20 : 5;
+        cands.push({ s: 62 + meleeBonus + scoreTgt(t) - pushPen, run: () => resolveAttack(st, f.id, t.id, { isRanged: false, useBlades, expertSplit: split }) });
       }
-      for (const { target, los } of getRangedTargets(st, f)) {
-        cands.push({ s: 64 + (bp.brawler ? -6 : 6) + scoreTgt(target) - (los.hindered?8:0) - pushPen, run: () => resolveAttack(st, f.id, target.id, { isRanged: true }) });
+      const rTgts = getRangedTargets(st, f);
+      for (const { target, los } of rTgts) {
+        const ts = effStats(st, target);
+        const split = pickSplit(stats.attack, ts.defense + (los.hindered ? 1 : 0) + (hasPower(st, target, 'energy_shield') ? 2 : 0));
+        cands.push({ s: 64 + (bp.brawler ? -6 : 6) + scoreTgt(target) - (los.hindered?8:0) - pushPen, run: () => resolveAttack(st, f.id, target.id, { isRanged: true, expertSplit: split }) });
+        if (hasEE) {
+          const adjSp = enemies.filter(e => e.id !== target.id && areAdj(st, target.pos, e.pos)).length;
+          if (adjSp >= 1) {
+            cands.push({ s: 68 + adjSp * 22 + scoreTgt(target) - (los.hindered?8:0) - pushPen, run: () => resolveAttack(st, f.id, target.id, { isRanged: true, useEnergyExplosion: true }) });
+          }
+        }
+      }
+      if (getMaxTargets(f) >= 2 && rTgts.length >= 2) {
+        const sr = [...rTgts].sort((a, b) => scoreTgt(b.target) - scoreTgt(a.target));
+        const useEeM = hasEE && stats.damage <= 2;
+        cands.push({ s: (useEeM ? 76 : 68) + (scoreTgt(sr[0].target) + scoreTgt(sr[1].target)) * 0.62 - pushPen, run: () => resolveAttack(st, f.id, [sr[0].target.id, sr[1].target.id], { isRanged: true, useEnergyExplosion: useEeM }) });
       }
       if (hasPower(st, f, 'charge') && !closeT.length) {
         const half = Math.ceil(stats.speed / 2);
+        const giantR = isGiant(f), hasQ = hasPower(st, f, 'quake');
         for (const path of getReachable(st, f, half).values()) {
           const dest = path[path.length - 1];
+          if (hasQ) {
+            const adjE = enemies.filter(e => areAdj(st, dest, e.pos));
+            if (adjE.length >= 2) {
+              cands.push({ s: 92 + adjE.length * 16 - pushPen - baPen, run: () => {
+                const mv = resolveMove(st, f.id, dest, { maxSteps: half, skipToken: true });
+                if (mv[0]?.breakAwayFailed) return mv;
+                return [...mv, ...resolveQuake(st, f.id)];
+              }});
+            }
+          }
           for (const e of enemies) {
-            if (!areAdj(st, dest, e.pos)) continue;
-            cands.push({ s: 82 + scoreTgt(e) - pushPen, run: () => [...resolveMove(st, f.id, dest, { maxSteps: half, skipToken: true }), ...resolveAttack(st, f.id, e.id, { isRanged: false })] });
+            const inR = giantR ? (gDist(dest, e.pos) <= 2 && (areAdj(st, dest, e.pos) || checkLoS(st, dest, e.pos, new Set([f.id])).clear)) : areAdj(st, dest, e.pos);
+            if (!inR) continue;
+            cands.push({ s: 82 + scoreTgt(e) - pushPen - baPen, run: () => {
+              const mv = resolveMove(st, f.id, dest, { maxSteps: half, skipToken: true });
+              if (mv[0]?.breakAwayFailed) return mv;
+              return [...mv, ...resolveAttack(st, f.id, e.id, { isRanged: false, useBlades })];
+            }});
           }
         }
       }
@@ -1908,19 +2093,25 @@
             if (st.tiles[e.pos.y][e.pos.x].terrain === 'hindering' && hasPower(st, e, 'stealth')) continue;
             const los = checkLoS(st, dest, e.pos, ignore);
             if (!los.clear) continue;
-            cands.push({ s: 78 + scoreTgt(e) + (st.tiles[dest.y][dest.x].elev?14:0) - pushPen, run: () => [...resolveMove(st, f.id, dest, { maxSteps: half, skipToken: true }), ...resolveAttack(st, f.id, e.id, { isRanged: true })] });
+            const adjSp = hasEE ? enemies.filter(o => o.id !== e.id && areAdj(st, e.pos, o.pos)).length : 0;
+            const useEe = hasEE && adjSp >= 1;
+            cands.push({ s: 78 + (useEe ? adjSp * 20 : 0) + scoreTgt(e) + (st.tiles[dest.y][dest.x].elev?14:0) - pushPen - baPen, run: () => {
+              const mv = resolveMove(st, f.id, dest, { maxSteps: half, skipToken: true });
+              if (mv[0]?.breakAwayFailed) return mv;
+              return [...mv, ...resolveAttack(st, f.id, e.id, { isRanged: true, useEnergyExplosion: useEe })];
+            }});
           }
         }
       }
-      if (f.tokens === 0) {
+      if (f.tokens === 0 || (f.tokens === 1 && isIndomitable(f))) {
         let bestDest = null, bestS = -999;
         for (const path of getReachable(st, f).values()) {
           const dest = path[path.length - 1];
           const minD = Math.min(...enemies.map(e => gDist(dest, e.pos)));
           const curD = Math.min(...enemies.map(e => gDist(f.pos, e.pos)));
-          let s = 26;
+          let s = 26 - baPen;
           if (bp.brawler) {
-            s += (curD - minD) * 9 + (minD === 1 ? 16 : 0) + (hasPower(st, f, 'stealth') && st.tiles[dest.y][dest.x].terrain === 'hindering' ? 12 : 0);
+            s += (curD - minD) * 9 + (minD === 1 || (isGiant(f) && minD === 2) ? 16 : 0) + (hasPower(st, f, 'stealth') && st.tiles[dest.y][dest.x].terrain === 'hindering' ? 12 : 0);
           } else {
             const ideal = Math.max(3, bp.range - 1);
             s += (Math.abs(curD - ideal) - Math.abs(minD - ideal)) * 6 + (st.tiles[dest.y][dest.x].elev ? 18 : 0) + (st.tiles[dest.y][dest.x].terrain === 'hindering' ? 10 : 0) - (minD === 1 ? 16 : 0);
@@ -3784,6 +3975,11 @@
   let inspectMode = false;
   let lastInspectDragTs = 0;
   let perplexOpt = { stat: 'attack', delta: 1 };
+  let expertSplit = 'balanced';
+  let selectedMultiTargets = [];
+  let comboUseBlades = false;
+  let comboUseEE = false;
+  let pendingOutwitTargetId = null;
   let reachablePaths = new Map();
   let targetSet = new Set();
   let hoveredFigId = null;
@@ -5194,26 +5390,50 @@
   // =========================================================================
   let diceTimer = null;
   function showDice(evt) {
+    const verdict = document.getElementById('dice-verdict');
+    const math = document.getElementById('dice-math');
+    const b = document.getElementById('dice-banner');
+    if (evt.type === 'move' && evt.breakAwayRoll !== null && evt.breakAwayRoll !== undefined) {
+      document.getElementById('die-1').textContent = evt.breakAwayRoll;
+      document.getElementById('die-2').textContent = '4+';
+      math.textContent = 'BREAK AWAY (1d6)';
+      if (evt.breakAwayFailed) { verdict.textContent = 'BREAK AWAY FAILED!'; verdict.style.color = '#f87171'; }
+      else { verdict.textContent = 'BREAK AWAY SUCCEEDED!'; verdict.style.color = '#4ade80'; }
+      b.classList.remove('hidden');
+      if (diceTimer) clearTimeout(diceTimer);
+      diceTimer = setTimeout(() => b.classList.add('hidden'), 2100);
+      return;
+    }
     if (!evt.dice) return;
     const [d1, d2] = evt.dice;
     document.getElementById('die-1').textContent = d1;
     document.getElementById('die-2').textContent = d2;
-    const verdict = document.getElementById('dice-verdict');
-    const math = document.getElementById('dice-math');
     if (evt.type === 'quake') {
       math.textContent = `→ ${evt.atkTot} QUAKE`;
       if (evt.critMiss) { verdict.textContent = 'CRIT MISS! (-1 RECOIL)'; verdict.style.color = '#f87171'; }
       else if (evt.critHit) { verdict.textContent = `CRIT QUAKE! HIT ${evt.splashes.length} FOE(S)!`; verdict.style.color = '#facc15'; }
       else { verdict.textContent = `HIT ${evt.splashes.length} FOE(S)!`; verdict.style.color = '#38bdf8'; }
+    } else if (evt.multiResults && evt.multiResults.length > 1) {
+      const hits = evt.multiResults.filter(m => m.hit).length;
+      const totC = evt.multiResults.reduce((s, m) => s + m.clicksDealt, 0);
+      math.textContent = `→ ${evt.atkTot} (${evt.multiResults.length} TARGETS)`;
+      if (evt.critMiss) { verdict.textContent = 'CRIT MISS! (-1 RECOIL)'; verdict.style.color = '#f87171'; }
+      else if (hits > 0) {
+        verdict.textContent = `${evt.useEnergyExplosion ? 'ENERGY EXP' : 'MULTI-BLAST'}: ${hits}/${evt.multiResults.length} HIT (-${totC})`;
+        verdict.style.color = evt.critHit ? '#facc15' : '#4ade80';
+      } else { verdict.textContent = 'ALL SHOTS MISSED!'; verdict.style.color = '#94a3b8'; }
     } else {
       math.textContent = `→ ${evt.atkTot} vs ${evt.defTot} DEF`;
       if (evt.critHit) { verdict.textContent = `CRIT HIT! -${evt.clicksDealt} CLICKS`; verdict.style.color = '#facc15'; }
       else if (evt.critMiss) { verdict.textContent = 'CRIT MISS! (-1 RECOIL)'; verdict.style.color = '#f87171'; }
       else if (evt.evaded) { verdict.textContent = 'SUPER SENSES! EVADED'; verdict.style.color = '#38bdf8'; }
-      else if (evt.hit) { verdict.textContent = `HIT! -${evt.clicksDealt} CLICK${evt.clicksDealt===1?'':'S'}`; verdict.style.color = '#4ade80'; }
+      else if (evt.hit) {
+        const tag = evt.useEnergyExplosion ? ' [EEX]' : evt.useBlades ? ` [BCF ${evt.bladesRoll}]` : '';
+        verdict.textContent = `HIT! -${evt.clicksDealt} CLICK${evt.clicksDealt===1?'':'S'}${tag}`;
+        verdict.style.color = '#4ade80';
+      }
       else { verdict.textContent = 'MISSED!'; verdict.style.color = '#94a3b8'; }
     }
-    const b = document.getElementById('dice-banner');
     b.classList.remove('hidden');
     if (diceTimer) clearTimeout(diceTimer);
     diceTimer = setTimeout(() => b.classList.add('hidden'), 2250);
@@ -5254,12 +5474,22 @@
     renderUI();
 
     for (const evt of events) {
-      if (evt.dice) showDice(evt);
+      if (evt.dice || (evt.type === 'move' && evt.breakAwayRoll !== null && evt.breakAwayRoll !== undefined)) showDice(evt);
       if (evt.type === 'move') {
         const rig = rigs.get(evt.actorId);
         const fig = getFig(state, evt.actorId);
+        if (!rig || !fig) continue;
+        if (evt.breakAwayFailed) {
+          sound.dice();
+          spawnCallout(rig.x, rig.y + 1.48, rig.z, `BREAK AWAY FAILED (${evt.breakAwayRoll})`, '#f87171', true);
+          await sleep(260);
+          continue;
+        }
         const path = evt.path;
-        if (!rig || !fig || !path) continue;
+        if (!path || path.length < 2) continue;
+        if (evt.breakAwayRoll !== null && evt.breakAwayRoll !== undefined) {
+          spawnCallout(rig.x, rig.y + 1.48, rig.z, `BREAK AWAY! (${evt.breakAwayRoll})`, '#4ade80', true);
+        }
         const bp = ROSTER[fig.bpId];
         const heavy = bp.visual === 'thor' || bp.visual === 'venom' || bp.visual === 'doom';
         if (evt.isTeleport) {
@@ -5290,13 +5520,14 @@
           spawnRing(d0.x, d0.y, d0.z, bp.visual === 'spiderman' ? '#ffffff' : bp.ring, 1.15);
         } else {
           rig.pose = 'walk';
+          const isFly = !!(bp.hover || evt.isFlight);
           for (let i = 1; i < path.length; i++) {
             const a = gridToWorld(path[i-1], state.tiles[path[i-1].y][path[i-1].x].elev);
             const b = gridToWorld(path[i], state.tiles[path[i].y][path[i].x].elev);
             rig.facing = faceAngle(path[i-1], path[i]);
-            if (!bp.hover) sound.step(heavy);
-            const jump = bp.hover ? 0.14 : (Math.abs(b.y - a.y) > 0.05 ? 0.36 : 0.08);
-            await tween(150, p => {
+            if (!isFly) sound.step(heavy);
+            const jump = isFly ? (Math.abs(b.y - a.y) > 0.05 ? 0.45 : 0.16) : (Math.abs(b.y - a.y) > 0.05 ? 0.36 : 0.08);
+            await tween(isFly ? 130 : 150, p => {
               rig.x = a.x + (b.x - a.x) * p; rig.z = a.z + (b.z - a.z) * p;
               rig.y = a.y + (b.y - a.y) * p + Math.sin(p * Math.PI) * jump;
             });
@@ -5346,6 +5577,39 @@
           spawnCallout(ar.x, ar.y + 1.45, ar.z, 'CRIT MISS! -1', '#f87171', true);
           await clickDialSteps(ar, evt.fromClick ?? Math.max(0, af.click - 1), evt.toClick ?? af.click, !!evt.actorKo);
           if (evt.actorKo) await animateKO(ar, abp);
+        } else if (evt.multiResults && evt.multiResults.length > 1) {
+          for (let i = 1; i < evt.multiResults.length; i++) {
+            const mh = evt.multiResults[i];
+            const mr = rigs.get(mh.targetId);
+            if (mr) spawnSignatureAttackVFX(abp, ar, mr, true, mh.hit);
+          }
+          await sleep(160);
+          for (const mh of evt.multiResults) {
+            const mr = rigs.get(mh.targetId), mf = getFig(state, mh.targetId);
+            if (!mr || !mf) continue;
+            if (mh.evaded) { sound.power(false); spawnCallout(mr.x, mr.y + 1.45, mr.z, 'SUPER SENSES!', '#38bdf8', true); continue; }
+            if (!mh.hit) { spawnCallout(mr.x, mr.y + 1.45, mr.z, 'MISS', '#94a3b8'); continue; }
+            mr.pose = 'hit';
+            if (evt.useEnergyExplosion) spawnRing(mr.x, mr.y, mr.z, '#f97316', 1.55);
+            if (mh.impRoll !== null && mh.impRoll >= 5) spawnCallout(mr.x, mr.y + 1.45, mr.z, `IMPERVIOUS (${mh.impRoll})`, '#c084fc', true);
+            else spawnCallout(mr.x, mr.y + 1.40, mr.z, mh.clicksDealt > 0 ? `-${mh.clicksDealt} CLICK${mh.clicksDealt===1?'':'S'}` : 'BLOCKED', mh.clicksDealt > 0 ? '#fb7185' : '#cbd5e1', mh.clicksDealt >= 3);
+            if (mh.kb) {
+              const kbW = gridToWorld(mh.kb.to, state.tiles[mh.kb.to.y][mh.kb.to.x].elev);
+              const sx = mr.x, sy = mr.y, sz = mr.z;
+              await tween(200, p => { mr.x = sx + (kbW.x - sx) * p; mr.z = sz + (kbW.z - sz) * p; mr.y = sy + (kbW.y - sy) * p + Math.sin(p * Math.PI) * 0.22; });
+              mr.x = kbW.x; mr.y = kbW.y; mr.z = kbW.z;
+            }
+            if (mh.clicksDealt > 0) await clickDialSteps(mr, Math.max(0, mf.click - mh.clicksDealt), mf.click, mf.ko);
+            if (mf.ko) await animateKO(mr, ROSTER[mf.bpId]); else mr.pose = 'idle';
+          }
+          for (const sh of evt.splashes || []) {
+            const sr = rigs.get(sh.targetId), sf = getFig(state, sh.targetId);
+            if (!sr || !sf) continue;
+            spawnRing(sr.x, sr.y, sr.z, '#f97316', 1.35);
+            spawnCallout(sr.x, sr.y + 1.35, sr.z, `SPLASH -${sh.damage}`, '#fb923c');
+            if (sh.damage > 0) await clickDialSteps(sr, Math.max(0, sf.click - sh.damage), sf.click, sf.ko);
+            if (sf.ko) await animateKO(sr, ROSTER[sf.bpId]);
+          }
         } else if (evt.evaded) {
           sound.power(false);
           spawnCallout(dr.x, dr.y + 1.45, dr.z, 'SUPER SENSES!', '#38bdf8', true);
@@ -5438,14 +5702,24 @@
         const tr = rigs.get(evt.targetId);
         const col = evt.type === 'outwit' ? '#f43f5e' : '#a3e635';
         sound.power(evt.type === 'outwit');
-        if (tr) { spawnRing(tr.x, tr.y, tr.z, col, 1.45); spawnCallout(tr.x, tr.y + 1.45, tr.z, evt.type === 'outwit' ? 'OUTWITTED!' : 'PERPLEXED!', col, true); }
+        const oLbl = evt.type === 'outwit'
+          ? (evt.outwittedPowerId && POWERS[evt.outwittedPowerId] ? `OUTWITTED ${POWERS[evt.outwittedPowerId].tag}!` : 'OUTWITTED!')
+          : 'PERPLEXED!';
+        if (tr) { spawnRing(tr.x, tr.y, tr.z, col, 1.45); spawnCallout(tr.x, tr.y + 1.45, tr.z, oLbl, col, true); }
         await sleep(300);
       } else if (evt.type === 'push') {
         const r = rigs.get(evt.actorId), f = getFig(state, evt.actorId);
         if (r && f) {
-          spawnCallout(r.x, r.y + 1.45, r.z, 'PUSH! -1', '#fb923c', true);
-          await clickDialSteps(r, evt.fromClick ?? Math.max(0, f.click - 1), evt.toClick ?? f.click, !!evt.actorKo);
-          if (evt.actorKo) await animateKO(r, ROSTER[f.bpId]);
+          if (evt.indomitableProtected || !evt.dealt) {
+            sound.power(false);
+            spawnRing(r.x, r.y, r.z, '#60a5fa', 1.35);
+            spawnCallout(r.x, r.y + 1.45, r.z, 'INDOMITABLE! 0 DMG', '#60a5fa', true);
+            await sleep(220);
+          } else {
+            spawnCallout(r.x, r.y + 1.45, r.z, 'PUSH! -1', '#fb923c', true);
+            await clickDialSteps(r, evt.fromClick ?? Math.max(0, f.click - 1), evt.toClick ?? f.click, !!evt.actorKo);
+            if (evt.actorKo) await animateKO(r, ROSTER[f.bpId]);
+          }
         }
       } else if (evt.type === 'clear') {
         const r = rigs.get(evt.actorId);
@@ -5469,6 +5743,8 @@
     if (newMode !== 'idle' && inspectMode) exitInspectMode(true);
     if (newMode !== 'idle') previewClick = null;
     mode = newMode;
+    selectedMultiTargets = [];
+    if (newMode !== 'outwit_power') pendingOutwitTargetId = null;
     reachablePaths.clear();
     targetSet.clear();
     reachableVersion++;
@@ -5478,10 +5754,11 @@
 
     if (mode === 'move') reachablePaths = getReachable(state, f);
     else if (mode === 'charge_move' || mode === 'running_shot_move') reachablePaths = getReachable(state, f, Math.ceil(stats.speed / 2));
-    else if (mode === 'close_attack' || mode === 'charge_attack') getCloseTargets(state, f).forEach(t => targetSet.add(t.id));
-    else if (mode === 'ranged_attack' || mode === 'running_shot_attack') getRangedTargets(state, f).forEach(({ target }) => targetSet.add(target.id));
+    else if (mode === 'close_attack' || mode === 'blades_attack' || mode === 'charge_attack') getCloseTargets(state, f).forEach(t => targetSet.add(t.id));
+    else if (mode === 'ranged_attack' || mode === 'energy_explosion_attack' || mode === 'running_shot_attack') getRangedTargets(state, f).forEach(({ target }) => targetSet.add(target.id));
     else if (mode === 'perplex_target') getSupportTargets(state, f, perplexOpt.delta < 0).forEach(t => targetSet.add(t.id));
     else if (mode === 'outwit_target') getOutwitTargets(state, f).forEach(t => targetSet.add(t.id));
+    else if (mode === 'outwit_power' && pendingOutwitTargetId) targetSet.add(pendingOutwitTargetId);
     reachableVersion++;
     renderUI();
   }
@@ -5579,7 +5856,7 @@
 
     const stillHasMoves = () => (opts.afterFreePower || opts.restTurn)
       ? hasRemainingTeamActions(state)
-      : hasRemainingCosted(state);
+      : (hasRemainingCosted(state) || hasTacticalFreeActions(state));
 
     if (stillHasMoves()) {
       autoSelectNextUnitIfDone();
@@ -5617,17 +5894,63 @@
     const { figureId, coord } = pickAt(sx, sy);
     const active = selectedId ? getFig(state, selectedId) : null;
 
-    if (figureId && active && targetSet.has(figureId)) {
-      const prevMode = mode;
-      let evts = [];
-      if (mode === 'close_attack' || mode === 'charge_attack') evts = resolveAttack(state, active.id, figureId, { isRanged: false });
-      else if (mode === 'ranged_attack' || mode === 'running_shot_attack') evts = resolveAttack(state, active.id, figureId, { isRanged: true });
-      else if (mode === 'perplex_target') evts = resolvePerplex(state, active.id, figureId, perplexOpt.stat, perplexOpt.delta);
-      else if (mode === 'outwit_target') evts = resolveOutwit(state, active.id, figureId);
+    async function fireMobileRanged(activeFig, targetIds, useEE) {
+      const evts = resolveAttack(state, activeFig.id, targetIds, { isRanged: true, useEnergyExplosion: useEE, expertSplit });
       setMode('idle');
       await playEvents(evts);
-      await maybeAutoEndTurn({ afterFreePower: prevMode === 'perplex_target' || prevMode === 'outwit_target' });
-      return;
+      await maybeAutoEndTurn();
+    }
+
+    if (figureId && active && targetSet.has(figureId)) {
+      const prevMode = mode;
+      if (mode === 'close_attack' || mode === 'blades_attack' || mode === 'charge_attack') {
+        const useBlades = mode === 'blades_attack' || (mode === 'charge_attack' && comboUseBlades);
+        const evts = resolveAttack(state, active.id, figureId, { isRanged: false, useBlades, expertSplit });
+        setMode('idle');
+        await playEvents(evts);
+        await maybeAutoEndTurn();
+        return;
+      }
+      if (mode === 'ranged_attack' || mode === 'energy_explosion_attack' || mode === 'running_shot_attack') {
+        const useEE = mode === 'energy_explosion_attack' || (mode === 'running_shot_attack' && comboUseEE);
+        const maxT = getMaxTargets(active);
+        if (maxT >= 2 && targetSet.size >= 2) {
+          if (selectedMultiTargets.includes(figureId)) {
+            await fireMobileRanged(active, [...selectedMultiTargets], useEE);
+            return;
+          }
+          selectedMultiTargets.push(figureId);
+          sound.select();
+          if (selectedMultiTargets.length < maxT) { renderUI(); return; }
+          await fireMobileRanged(active, [...selectedMultiTargets], useEE);
+          return;
+        }
+        await fireMobileRanged(active, [figureId], useEE);
+        return;
+      }
+      if (mode === 'perplex_target') {
+        const evts = resolvePerplex(state, active.id, figureId, perplexOpt.stat, perplexOpt.delta);
+        setMode('idle');
+        await playEvents(evts);
+        await maybeAutoEndTurn({ afterFreePower: true });
+        return;
+      }
+      if (mode === 'outwit_target') {
+        const tgt = getFig(state, figureId);
+        const avail = tgt ? getOutwitPowers(state, tgt) : [];
+        if (avail.length >= 2) {
+          pendingOutwitTargetId = figureId;
+          sound.select();
+          setMode('outwit_power');
+          return;
+        }
+        const evts = resolveOutwit(state, active.id, figureId, avail[0]);
+        setMode('idle');
+        await playEvents(evts);
+        await maybeAutoEndTurn({ afterFreePower: true });
+        return;
+      }
+      void prevMode;
     }
 
     if (coord && active && reachablePaths.has(keyOf(coord))) {
@@ -5644,7 +5967,8 @@
         const half = Math.ceil(effStats(state, active).speed / 2);
         const evts = resolveMove(state, active.id, coord, { maxSteps: half, skipToken: true });
         await playEvents(evts);
-        if (getCloseTargets(state, active).length && !active.ko) setMode('charge_attack');
+        if (evts[0]?.breakAwayFailed) { setMode('idle'); await maybeAutoEndTurn(); return; }
+        if (getCloseTargets(state, active).length && !active.ko) { comboUseBlades = false; setMode('charge_attack'); }
         else { const pe = []; spendTokenAndPush(state, active, pe); setMode('idle'); await playEvents(pe); await maybeAutoEndTurn(); }
         return;
       }
@@ -5652,7 +5976,8 @@
         const half = Math.ceil(effStats(state, active).speed / 2);
         const evts = resolveMove(state, active.id, coord, { maxSteps: half, skipToken: true });
         await playEvents(evts);
-        if (getRangedTargets(state, active).length && !active.ko) setMode('running_shot_attack');
+        if (evts[0]?.breakAwayFailed) { setMode('idle'); await maybeAutoEndTurn(); return; }
+        if (getRangedTargets(state, active).length && !active.ko) { comboUseEE = false; setMode('running_shot_attack'); }
         else { const pe = []; spendTokenAndPush(state, active, pe); setMode('idle'); await playEvents(pe); await maybeAutoEndTurn(); }
         return;
       }
@@ -5788,16 +6113,24 @@
       pill.classList.add('hidden');
     } else {
       inspectBanner.classList.add('hidden');
+      const activeF = selectedId ? getFig(state, selectedId) : null;
+      const baTxt = activeF && needsBreakAway(state, activeF) ? ' (Break Away 4+!)' : '';
+      const multiTxt = activeF && getMaxTargets(activeF) >= 2 && targetSet.size >= 2
+        ? (selectedMultiTargets.length > 0 ? `Locked ${selectedMultiTargets.length}/${getMaxTargets(activeF)} — Tap 2nd foe or Fire Now!` : `Tap up to ${getMaxTargets(activeF)} foes (tap 1st 2× for full dmg)`)
+        : null;
       const hints = {
-        move: 'Tap a glowing tile to move',
-        charge_move: 'CHARGE: Tap a gold tile, then strike!',
-        charge_attack: 'CHARGE: Tap pulsing adjacent foe to strike!',
-        running_shot_move: 'RUNNING SHOT: Tap a cyan tile, then fire!',
-        running_shot_attack: 'RUNNING SHOT: Tap a glowing target to fire!',
-        close_attack: 'Tap a pulsing adjacent enemy to clash!',
-        ranged_attack: 'Tap a glowing enemy in Line of Sight!',
-        perplex_target: perplexOpt.delta > 0 ? 'Tap any figure for +1 ATK!' : 'Tap enemy for -1 DEF!',
-        outwit_target: 'Tap enemy to strip their defense power!',
+        move: `Tap a glowing tile to move${baTxt}`,
+        charge_move: `CHARGE: Tap gold tile, then Strike/Quake!${baTxt}`,
+        charge_attack: comboUseBlades ? 'CHARGE BLADES: Tap foe to roll 1d6!' : 'CHARGE: Tap foe (or pick Blades/Quake)!',
+        running_shot_move: `RUNNING SHOT: Tap cyan tile, then fire!${baTxt}`,
+        running_shot_attack: multiTxt || (comboUseEE ? 'RUN SHOT EEX: Tap target (2 dmg + splash)!' : 'RUN SHOT: Tap target in LoS!'),
+        close_attack: 'Tap a pulsing enemy in reach to clash!',
+        blades_attack: 'BLADES: Tap foe to roll 1d6 damage!',
+        ranged_attack: multiTxt || 'Tap a glowing enemy in Line of Sight!',
+        energy_explosion_attack: multiTxt || 'ENERGY EXP: Tap foe (2 dmg + 2 adj splash)!',
+        perplex_target: `${perplexOpt.delta > 0 ? '+' : '-'}${perplexOpt.stat.slice(0,3).toUpperCase()}: Tap ${perplexOpt.delta > 0 ? 'ally/self' : 'enemy'} in LoS!`,
+        outwit_target: 'OUTWIT: Tap enemy in LoS to pick power!',
+        outwit_power: 'OUTWIT: Tap power below to cancel!',
       };
       const msg = autoEndingTurn
         ? (autoEndReason === 'rest' ? 'Surviving heroes resting — clearing tokens...' : 'All moves complete — ending turn...')
@@ -5808,51 +6141,147 @@
       else pill.classList.add('hidden');
     }
 
-    // Action Buttons Row
+    // Action Buttons Row + Inline Tactical Sub-Row
     const ar = document.getElementById('action-row');
+    const subRow = document.getElementById('action-subrow');
     ar.innerHTML = '';
+    subRow.innerHTML = '';
+    subRow.classList.add('hidden');
     const fig = selectedId ? getFig(state, selectedId) : null;
     if (!inspectMode && fig && !fig.ko && fig.team === state.activeTeam && !isAiTurn && !state.winner) {
       const ok = canCosted(state, fig) && !animating;
-      const push = fig.tokens === 1;
+      const push = fig.tokens === 1 && !isIndomitable(fig);
+      const baRisk = needsBreakAway(state, fig);
       const stats = effStats(state, fig);
       const bp = ROSTER[fig.bpId];
-      const cT = getCloseTargets(state, fig), rT = getRangedTargets(state, fig);
+      const cT = getCloseTargets(state, fig), adjT = getCloseTargets(state, fig, { ignoreGiantReach: true });
+      const rT = getRangedTargets(state, fig), maxT = getMaxTargets(fig);
 
-      const addBtn = (label, sub, disabled, active, onClick, free = false) => {
+      const addBtn = (label, sub, disabled, active, onClick, styleKind = '') => {
         const b = document.createElement('button');
         b.disabled = disabled;
-        b.className = `shrink-0 min-h-[42px] px-3 py-1 rounded-xl border text-xs flex flex-col items-center justify-center leading-tight active:scale-95 transition ${
-          active ? 'border-[var(--warning)] bg-[var(--primary)] text-[var(--primary-foreground)]'
-          : free ? 'border-[#84cc16] bg-[var(--secondary)] text-[var(--secondary-foreground)]'
-          : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]'
-        } ${disabled ? 'opacity-35' : ''}`;
-        b.innerHTML = `<span class="font-extrabold">${label}</span><span class="text-xs opacity-75">${sub}</span>`;
+        const themeCls = active
+          ? 'border-[var(--warning)] bg-[var(--primary)] text-[var(--primary-foreground)]'
+          : styleKind === 'free' ? 'border-[#84cc16] bg-[var(--secondary)] text-[var(--secondary-foreground)]'
+          : styleKind === 'bcf' ? 'border-[#38bdf8] bg-[#0c4a6e]/70 text-[#e0f2fe]'
+          : styleKind === 'eex' ? 'border-[#f97316] bg-[#7c2d12]/70 text-[#ffedd5]'
+          : styleKind === 'qke' ? 'border-[#eab308] bg-[#713f12]/70 text-[#fef9c3]'
+          : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]';
+        b.className = `shrink-0 min-h-[42px] px-2.5 py-1 rounded-xl border text-xs flex flex-col items-center justify-center leading-tight active:scale-95 transition ${themeCls} ${disabled ? 'opacity-35' : ''}`;
+        b.innerHTML = `<span class="font-extrabold whitespace-nowrap">${label}</span><span class="text-[10px] opacity-80 whitespace-nowrap">${sub}</span>`;
         b.onclick = onClick;
         ar.appendChild(b);
       };
 
-      if (mode === 'charge_attack' || mode === 'running_shot_attack') {
+      const renderSubExpert = (kind) => {
+        subRow.classList.remove('hidden');
+        subRow.innerHTML = `<span class="text-[10px] font-extrabold text-[var(--muted-foreground)] shrink-0 mr-0.5">${kind}:</span>`;
+        for (const [id, lbl] of [['balanced', '+1/+1'], ['atk', '+2 ATK'], ['dmg', '+2 DMG']]) {
+          const c = document.createElement('button');
+          c.className = `shrink-0 px-2 py-1 rounded-lg border text-[11px] font-extrabold ${expertSplit === id ? 'border-[var(--warning)] bg-[var(--warning)]/25 text-[var(--warning)]' : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]'}`;
+          c.textContent = lbl;
+          c.onclick = () => { expertSplit = id; sound.select(); renderUI(); };
+          subRow.appendChild(c);
+        }
+      };
+
+      if (mode === 'charge_attack') {
+        addBtn('Close', 'Strike foe', animating || !cT.length, !comboUseBlades, () => { comboUseBlades = false; setMode('charge_attack'); });
+        if (hasPower(state, fig, 'blades')) addBtn('Blades', '1d6 Dmg', animating || !cT.length, comboUseBlades, () => { comboUseBlades = true; setMode('charge_attack'); }, 'bcf');
+        if (hasPower(state, fig, 'quake') && adjT.length) addBtn('Quake', `AoE ${adjT.length} + KB`, animating, false, async () => { setMode('idle'); await playEvents(resolveQuake(state, fig.id)); await maybeAutoEndTurn(); }, 'qke');
         addBtn('Skip Attack', 'Finish', animating, false, async () => {
           const pe = []; spendTokenAndPush(state, fig, pe); setMode('idle'); await playEvents(pe); await maybeAutoEndTurn();
         });
+        if (hasPower(state, fig, 'close_expert')) renderSubExpert('CCE');
+      } else if (mode === 'running_shot_attack') {
+        addBtn('Blast', maxT > 1 ? `⚡${maxT} LoS` : 'Fire LoS', animating || !rT.length, !comboUseEE, () => { comboUseEE = false; setMode('running_shot_attack'); });
+        if (hasPower(state, fig, 'energy_explosion')) addBtn('Energy Exp', '2+2 Splash', animating || !rT.length, comboUseEE, () => { comboUseEE = true; setMode('running_shot_attack'); }, 'eex');
+        if (selectedMultiTargets.length > 0) {
+          addBtn(`Fire (${selectedMultiTargets.length})`, 'Full Dmg', animating, true, async () => {
+            const evts = resolveAttack(state, fig.id, [...selectedMultiTargets], { isRanged: true, useEnergyExplosion: comboUseEE, expertSplit });
+            setMode('idle'); await playEvents(evts); await maybeAutoEndTurn();
+          });
+        }
+        addBtn('Skip Attack', 'Finish', animating, false, async () => {
+          const pe = []; spendTokenAndPush(state, fig, pe); setMode('idle'); await playEvents(pe); await maybeAutoEndTurn();
+        });
+        if (!comboUseEE && hasPower(state, fig, 'ranged_expert')) renderSubExpert('RCE');
+      } else if (mode === 'outwit_power' && pendingOutwitTargetId) {
+        const tgt = getFig(state, pendingOutwitTargetId);
+        const avail = tgt ? getOutwitPowers(state, tgt) : [];
+        subRow.classList.remove('hidden');
+        subRow.innerHTML = `<span class="text-[10px] font-extrabold text-[#f87171] shrink-0 mr-0.5">OUTWIT:</span>`;
+        for (const pid of avail) {
+          const pm = POWERS[pid];
+          const b = document.createElement('button');
+          b.className = 'shrink-0 px-2.5 py-1.5 rounded-lg border border-white/40 text-xs font-extrabold active:scale-95';
+          b.style.background = pm.bg; b.style.color = pm.fg;
+          b.textContent = `${pm.tag} ${pm.name}`;
+          b.onclick = async () => {
+            const evts = resolveOutwit(state, fig.id, pendingOutwitTargetId, pid);
+            setMode('idle'); await playEvents(evts); await maybeAutoEndTurn({ afterFreePower: true });
+          };
+          subRow.appendChild(b);
+        }
+        const cancel = document.createElement('button');
+        cancel.className = 'shrink-0 px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-bold';
+        cancel.textContent = 'Cancel';
+        cancel.onclick = () => setMode('outwit_target');
+        subRow.appendChild(cancel);
       } else {
-        const mLbl = hasPower(state, fig, 'phasing') ? 'Phase' : hasPower(state, fig, 'leap_climb') ? (bp.visual === 'spiderman' ? 'Web-Zip' : 'Leap') : 'Move';
-        addBtn(mLbl, push ? `Spd ${stats.speed} • PUSH` : `Spd ${stats.speed}`, !ok, mode === 'move', () => setMode(mode === 'move' ? 'idle' : 'move'));
-        if (hasPower(state, fig, 'charge')) addBtn('Charge', `½Spd + Hit`, !ok, mode === 'charge_move', () => setMode(mode === 'charge_move' ? 'idle' : 'charge_move'));
-        if (hasPower(state, fig, 'running_shot') && bp.range > 0) addBtn('Run Shot', `½Spd + Rng`, !ok, mode === 'running_shot_move', () => setMode(mode === 'running_shot_move' ? 'idle' : 'running_shot_move'));
-        addBtn('Close', cT.length ? `${cT.length} in reach` : 'No adj', !ok || !cT.length, mode === 'close_attack', () => setMode(mode === 'close_attack' ? 'idle' : 'close_attack'));
-        if (bp.range > 0) addBtn('Blast', rT.length ? `${rT.length} LoS` : `Rng ${bp.range}`, !ok || !rT.length, mode === 'ranged_attack', () => setMode(mode === 'ranged_attack' ? 'idle' : 'ranged_attack'));
-        if (hasPower(state, fig, 'quake')) addBtn('Quake', 'AoE KB', !ok || !cT.length, false, async () => { setMode('idle'); await playEvents(resolveQuake(state, fig.id)); await maybeAutoEndTurn(); });
-        if (hasPower(state, fig, 'poison')) addBtn('Poison', fig.acted ? 'Pre-move' : 'FREE Adj', animating || fig.poisonUsed || fig.acted || !cT.length, false, async () => { setMode('idle'); await playEvents(resolvePoison(state, fig.id)); await maybeAutoEndTurn({ afterFreePower: true }); }, true);
+        const mLbl = hasPower(state, fig, 'phasing') ? 'Phase Move' : hasPower(state, fig, 'leap_climb') ? (bp.visual === 'spiderman' ? 'Web-Zip' : 'Leap Move') : hasFlight(fig) ? 'Fly Move' : 'Move';
+        const mSub = [`Spd ${stats.speed}`, baRisk ? '4+' : '', push ? 'PUSH' : ''].filter(Boolean).join('•');
+        addBtn(mLbl, mSub, !ok, mode === 'move', () => setMode(mode === 'move' ? 'idle' : 'move'));
+        if (hasPower(state, fig, 'charge')) addBtn('Charge', `½Spd+Hit${baRisk?'•4+':''}`, !ok, mode === 'charge_move', () => setMode(mode === 'charge_move' ? 'idle' : 'charge_move'));
+        if (hasPower(state, fig, 'running_shot') && bp.range > 0) addBtn('Run Shot', `½Spd+Rng${baRisk?'•4+':''}`, !ok, mode === 'running_shot_move', () => setMode(mode === 'running_shot_move' ? 'idle' : 'running_shot_move'));
+        const cTags = [hasPower(state, fig, 'super_strength') ? 'STR' : '', hasPower(state, fig, 'exploit_weakness') ? 'EXP' : '', hasPower(state, fig, 'close_expert') ? 'CCE' : '', getCloseReach(fig) > 1 ? 'R2' : ''].filter(Boolean).join('+');
+        addBtn('Close', cT.length ? (cTags ? `[${cTags}] ${cT.length}` : `${cT.length} reach`) : 'No reach', !ok || !cT.length, mode === 'close_attack', () => setMode(mode === 'close_attack' ? 'idle' : 'close_attack'));
+        if (hasPower(state, fig, 'blades')) addBtn('Blades', cT.length ? '1d6 Dmg' : 'No adj', !ok || !cT.length, mode === 'blades_attack', () => setMode(mode === 'blades_attack' ? 'idle' : 'blades_attack'), 'bcf');
+        if (bp.range > 0) {
+          const rTags = [hasPower(state, fig, 'psychic_blast') ? 'PSY' : '', hasPower(state, fig, 'ranged_expert') ? 'RCE' : '', maxT > 1 ? `⚡${maxT}` : ''].filter(Boolean).join('+');
+          addBtn('Blast', rT.length ? (rTags ? `[${rTags}] ${rT.length}` : `${rT.length} LoS`) : `Rng ${bp.range}`, !ok || !rT.length, mode === 'ranged_attack', () => setMode(mode === 'ranged_attack' ? 'idle' : 'ranged_attack'));
+          if (hasPower(state, fig, 'energy_explosion')) addBtn('Energy Exp', rT.length ? '2+2 AoE' : `Rng ${bp.range}`, !ok || !rT.length, mode === 'energy_explosion_attack', () => setMode(mode === 'energy_explosion_attack' ? 'idle' : 'energy_explosion_attack'), 'eex');
+        }
+        if (hasPower(state, fig, 'quake')) addBtn('Quake', adjT.length ? `AoE ${adjT.length}` : 'No adj', !ok || !adjT.length, false, async () => { setMode('idle'); await playEvents(resolveQuake(state, fig.id)); await maybeAutoEndTurn(); }, 'qke');
+        if (hasPower(state, fig, 'poison')) addBtn('Poison', fig.acted ? 'Pre-move' : 'FREE Adj', animating || fig.poisonUsed || fig.acted || !adjT.length, false, async () => { setMode('idle'); await playEvents(resolvePoison(state, fig.id)); await maybeAutoEndTurn({ afterFreePower: true }); }, 'free');
         if (hasPower(state, fig, 'perplex')) {
-          const pEnemyT = getSupportTargets(state, fig, true);
-          addBtn('Perplex+', 'FREE +ATK', animating || fig.freeUsed, mode === 'perplex_target' && perplexOpt.delta > 0, () => { perplexOpt = { stat: 'attack', delta: 1 }; setMode(mode === 'perplex_target' ? 'idle' : 'perplex_target'); }, true);
-          addBtn('Perplex-', pEnemyT.length ? 'FREE -DEF' : 'No LoS', animating || fig.freeUsed || !pEnemyT.length, mode === 'perplex_target' && perplexOpt.delta < 0, () => { perplexOpt = { stat: 'defense', delta: -1 }; setMode(mode === 'perplex_target' ? 'idle' : 'perplex_target'); }, true);
+          addBtn('Perplex', fig.freeUsed ? 'Used' : 'FREE ±Stat', animating || fig.freeUsed, mode === 'perplex_target', () => setMode(mode === 'perplex_target' ? 'idle' : 'perplex_target'), 'free');
         }
         if (hasPower(state, fig, 'outwit')) {
           const oT = getOutwitTargets(state, fig);
-          addBtn('Outwit', oT.length ? 'FREE Strip' : 'No LoS', animating || fig.freeUsed || !oT.length, mode === 'outwit_target', () => setMode(mode === 'outwit_target' ? 'idle' : 'outwit_target'), true);
+          addBtn('Outwit', oT.length ? 'FREE Pick' : 'No LoS', animating || fig.freeUsed || !oT.length, mode === 'outwit_target', () => setMode(mode === 'outwit_target' ? 'idle' : 'outwit_target'), 'free');
+        }
+        if (selectedMultiTargets.length > 0 && (mode === 'ranged_attack' || mode === 'energy_explosion_attack')) {
+          addBtn(`Fire (${selectedMultiTargets.length})`, 'Full Dmg', animating, true, async () => {
+            const evts = resolveAttack(state, fig.id, [...selectedMultiTargets], { isRanged: true, useEnergyExplosion: mode === 'energy_explosion_attack', expertSplit });
+            setMode('idle'); await playEvents(evts); await maybeAutoEndTurn();
+          });
+        }
+        if (mode === 'perplex_target') {
+          const pEnemyT = getSupportTargets(state, fig, true);
+          subRow.classList.remove('hidden');
+          subRow.innerHTML = `<span class="text-[10px] font-extrabold text-[var(--muted-foreground)] shrink-0">STAT:</span>`;
+          for (const [stK, lbl] of [['speed','SPD'],['attack','ATK'],['defense','DEF'],['damage','DMG']]) {
+            const b = document.createElement('button');
+            const act = perplexOpt.delta > 0 && perplexOpt.stat === stK;
+            b.className = `shrink-0 px-2 py-1 rounded-lg border text-[11px] font-extrabold ${act ? 'border-[#84cc16] bg-[#84cc16]/25 text-[#bef264]' : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]'}`;
+            b.textContent = `+${lbl}`;
+            b.onclick = () => { perplexOpt = { stat: stK, delta: 1 }; setMode('perplex_target'); };
+            subRow.appendChild(b);
+          }
+          for (const [stK, lbl] of [['speed','SPD'],['attack','ATK'],['defense','DEF'],['damage','DMG']]) {
+            const b = document.createElement('button');
+            const act = perplexOpt.delta < 0 && perplexOpt.stat === stK;
+            b.disabled = !pEnemyT.length;
+            b.className = `shrink-0 px-2 py-1 rounded-lg border text-[11px] font-extrabold ${act ? 'border-[#f97316] bg-[#f97316]/25 text-[#fed7aa]' : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]'} ${b.disabled ? 'opacity-35' : ''}`;
+            b.textContent = `-${lbl}`;
+            b.onclick = () => { perplexOpt = { stat: stK, delta: -1 }; setMode('perplex_target'); };
+            subRow.appendChild(b);
+          }
+        } else if ((mode === 'close_attack' || mode === 'blades_attack') && hasPower(state, fig, 'close_expert')) {
+          renderSubExpert('CCE');
+        } else if (mode === 'ranged_attack' && hasPower(state, fig, 'ranged_expert')) {
+          renderSubExpert('RCE');
         }
       }
     }
@@ -5887,11 +6316,12 @@
           return `<span title="${isCur ? `Opponent live Click #${d.n}` : isPast ? 'Damage taken' : 'Hidden click (opponent dial locked)'}" class="inline-flex items-center justify-center w-5 h-5 rounded text-xs font-extrabold border select-none ${isCur ? 'border-[#ef4444] bg-[#ef4444]/20 text-[#f87171]' : 'border-[var(--border)] text-[var(--muted-foreground)]'} ${isPast ? 'opacity-35 line-through' : !isCur ? 'opacity-45' : ''}">${isCur ? d.n : isPast ? '×' : '•'}</span>`;
         }).join('');
 
+    const symTag = [hasFlight(fig) ? '✈' : '', isIndomitable(fig) ? '🛡' : '', isGiant(fig) ? 'R2' : '', bp.targets > 1 ? `⚡${bp.targets}` : ''].filter(Boolean).join('');
     const statusBadge = !isOwned
       ? `<span class="shrink-0 px-1.5 py-0.5 rounded bg-[#ef4444]/20 text-[#f87171] font-extrabold text-xs">FOE</span>`
       : isPrev
         ? `<span class="shrink-0 px-1.5 py-0.5 rounded bg-[var(--warning)]/20 text-[var(--warning)] font-extrabold text-xs">PEEK #${dispIdx + 1} (Live #${fig.click + 1})</span>`
-        : `<span class="text-[var(--muted-foreground)] font-normal truncate">${bp.points}pt • Rng ${bp.range}</span>`;
+        : `<span class="text-[var(--muted-foreground)] font-normal truncate">${bp.points}pt • Rng ${bp.range}${symTag ? ` • ${symTag}` : ''}</span>`;
 
     up.innerHTML = `
       <div class="flex items-center justify-between gap-1 text-xs">
@@ -6826,11 +7256,16 @@
     started = false;
     inspectMode = false;
     mode = 'idle';
+    selectedMultiTargets = [];
+    pendingOutwitTargetId = null;
+    comboUseBlades = false;
+    comboUseEE = false;
     hoveredFigId = null;
     previewClick = null;
     reachablePaths.clear();
     targetSet.clear();
     reachableVersion++;
+    document.getElementById('action-subrow')?.classList.add('hidden');
     closeHeroCardModal();
     document.getElementById('victory-modal').classList.add('hidden');
     document.getElementById('top-hud-bar').classList.add('hidden');

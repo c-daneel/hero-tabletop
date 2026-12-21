@@ -56,7 +56,7 @@ export const POWERS: Record<PowerId, PowerMeta> = {
     color: '#38bdf8',
     textColor: '#082f49',
     shortTag: 'BCF',
-    description: 'When a close attack hits, roll 1d6 and deal that roll as damage (massive spike potential).',
+    description: 'Optional CLOSE strike: on hit, roll 1d6 and deal that result as damage instead of printed Damage.',
   },
   energy_explosion: {
     id: 'energy_explosion',
@@ -65,7 +65,7 @@ export const POWERS: Record<PowerId, PowerMeta> = {
     color: '#f97316',
     textColor: '#ffffff',
     shortTag: 'EEX',
-    description: 'On a ranged hit, splash 2 energy damage to all other enemies adjacent to the target.',
+    description: 'Special RANGE action: deals 2 energy damage to each hit target and splashes 2 damage to all adjacent enemies.',
   },
   psychic_blast: {
     id: 'psychic_blast',
@@ -83,7 +83,7 @@ export const POWERS: Record<PowerId, PowerMeta> = {
     color: '#a16207',
     textColor: '#ffffff',
     shortTag: 'QKE',
-    description: 'Smash the board: attack all adjacent enemies for 2 damage and knock them back 2 squares.',
+    description: 'CLOSE action (usable standalone or after Charge): hit all adjacent foes for 2 damage + 2-sq knockback.',
   },
   super_strength: {
     id: 'super_strength',
@@ -168,7 +168,7 @@ export const POWERS: Record<PowerId, PowerMeta> = {
     color: '#84cc16',
     textColor: '#1a2e05',
     shortTag: 'PPX',
-    description: 'FREE action (range 6, LoS): buff an ally (+1 Atk/Def/Dmg) or debuff an enemy (-1 Def) until next turn.',
+    description: 'FREE action (range 6, LoS): modify any stat (SPD, ATK, DEF, or DMG) of an ally (+1) or enemy (-1) until next turn.',
   },
   exploit_weakness: {
     id: 'exploit_weakness',
@@ -186,7 +186,7 @@ export const POWERS: Record<PowerId, PowerMeta> = {
     color: '#f97316',
     textColor: '#ffffff',
     shortTag: 'RCE',
-    description: '+1 Attack and +1 Damage on all Ranged Attacks.',
+    description: 'On standard Ranged Attacks, split +2 between Attack and Damage (+1/+1, +2 ATK, or +2 DMG).',
   },
   close_expert: {
     id: 'close_expert',
@@ -195,7 +195,7 @@ export const POWERS: Record<PowerId, PowerMeta> = {
     color: '#ef4444',
     textColor: '#ffffff',
     shortTag: 'CCE',
-    description: '+1 Attack and +1 Damage on all Close Attacks.',
+    description: 'On Close Attacks, split +2 between Attack and Damage (+1/+1, +2 ATK, or +2 DMG).',
   },
   outwit: {
     id: 'outwit',
@@ -204,6 +204,6 @@ export const POWERS: Record<PowerId, PowerMeta> = {
     color: '#1e293b',
     textColor: '#f8fafc',
     shortTag: 'OUT',
-    description: 'FREE action (range 6, LoS): shut down an enemy figure’s active Defense power until your next turn.',
+    description: 'FREE action (range 6, LoS): choose and shut down any active power on an opposing figure until your next turn.',
   },
 };

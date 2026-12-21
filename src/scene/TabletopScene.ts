@@ -2123,11 +2123,40 @@ export class TabletopScene {
 
   private async animateMove(state: GameState, evt: CombatEvent): Promise<void> {
     const rig = this.rigs.get(evt.actorId);
+    if (!rig) return;
+
+    // Authentic Break Away failure animation (stayed engaged!)
+    if (evt.breakAwayFailed) {
+      sound.playDiceRoll();
+      this.emitCallout(
+        rig.root.position.clone().add(new THREE.Vector3(0, 1.48, 0)),
+        `BREAK AWAY FAILED (${evt.breakAwayRoll})!`,
+        '#f87171',
+        true,
+      );
+      await this.tween(240, (t) => {
+        rig.figureGroup.position.x = Math.sin(t * Math.PI * 4) * 0.14 * (1 - t);
+      });
+      rig.figureGroup.position.x = 0;
+      return;
+    }
+
     const path = evt.path;
-    if (!rig || !path || path.length < 2) return;
+    if (!path || path.length < 2) return;
+
+    if (evt.breakAwayRoll !== undefined) {
+      this.emitCallout(
+        rig.root.position.clone().add(new THREE.Vector3(0, 1.48, 0)),
+        `BREAK AWAY! (${evt.breakAwayRoll})`,
+        '#4ade80',
+        true,
+      );
+    }
 
     const heavy =
       rig.blueprint.id === 'hero_thor' ||
+      rig.blueprint.id === 'hero_hulk' ||
+      rig.blueprint.id === 'villain_thanos' ||
       rig.blueprint.id === 'villain_doom' ||
       rig.blueprint.id === 'villain_venom';
     const isMagneto = rig.blueprint.id === 'villain_magneto';
@@ -2191,11 +2220,13 @@ export class TabletopScene {
       return;
     }
 
-    // Iron Man & Magneto: Sleek Banking Hover-Flight Glide!
-    if (rig.isFlyer) {
+    // Winged Flyers (Iron Man, Thor, Magneto, Storm, Silver Surfer, etc.): Sleek Hover-Flight Glide!
+    if (rig.isFlyer || evt.isFlight) {
       rig.setPose('fly');
       sound.playFlightWhoosh(isMagneto);
-      const trailColors = isMagneto ? ['#d946ef', '#dc2626', '#cbd5e1'] : ['#22d3ee', '#facc15', '#ffffff'];
+      const trailColors = isMagneto
+        ? ['#d946ef', '#dc2626', '#cbd5e1']
+        : [rig.blueprint.accentColor, rig.blueprint.secondaryColor, '#ffffff'];
       for (let i = 1; i < path.length; i++) {
         const a = path[i - 1];
         const b = path[i];
@@ -2547,8 +2578,8 @@ export class TabletopScene {
       attackerRig.root.position.copy(atkPos);
     }
 
-    // 2. Outcome Callouts & Defender Reaction!
-    const calloutPos = defenderRig.root.position.clone().add(new THREE.Vector3(0, 1.42, 0));
+    // 2. Outcome Callouts & Defender Reaction! (Supports single AND multi-target ranged volleys!)
+    const multiHits = evt.multiTargetHits && evt.multiTargetHits.length > 1 ? evt.multiTargetHits : null;
 
     if (evt.isCritMiss) {
       this.emitCallout(attackerRig.root.position.clone().add(new THREE.Vector3(0, 1.45, 0)), 'CRIT MISS! -1', '#f87171', true);
@@ -2557,6 +2588,107 @@ export class TabletopScene {
       attackerRig.setPose('idle');
       return;
     }
+
+    if (multiHits) {
+      // Fire bonus projectile volley to secondary target(s)!
+      for (let i = 1; i < multiHits.length; i++) {
+        const mh = multiHits[i];
+        const secRig = this.rigs.get(mh.targetId);
+        if (!secRig) continue;
+        const startPt = attackerRig.getWorldEmitterPosition();
+        const endPt = secRig.getWorldChestPosition();
+        if (!mh.hit) {
+          endPt.x += 0.48;
+          endPt.y += 0.22;
+        }
+        await this.fireProjectile(
+          startPt,
+          endPt,
+          attackerRig.blueprint.accentColor,
+          attackerRig.blueprint.secondaryColor,
+          0.22,
+          true,
+        );
+      }
+
+      for (const mh of multiHits) {
+        const tRig = this.rigs.get(mh.targetId);
+        const tFig = getFigure(state, mh.targetId);
+        if (!tRig || !tFig) continue;
+        const cPos = tRig.root.position.clone().add(new THREE.Vector3(0, 1.42, 0));
+
+        if (mh.evadedBy) {
+          sound.playPowerCue(false);
+          this.emitCallout(cPos, 'SUPER SENSES! EVADED', '#38bdf8', true);
+          continue;
+        }
+        if (!mh.hit) {
+          this.emitCallout(cPos, `MISS (${mh.attackTotal} vs ${mh.defenseTotal})`, '#94a3b8');
+          continue;
+        }
+
+        tRig.setPose('hit_flinch');
+        if (evt.useEnergyExplosion) {
+          this.spawnShockwave(tRig.root.position, '#f97316', 1.65, 0.4);
+          this.spawnSparks(tRig.getWorldChestPosition(), ['#f97316', '#fde047', '#ffffff'], 16, 3.6);
+        }
+        if (mh.imperviousRoll !== undefined && mh.imperviousRoll >= 5) {
+          this.emitCallout(cPos, `IMPERVIOUS! (${mh.imperviousRoll}) — 0 DMG`, '#c084fc', true);
+        } else {
+          this.emitCallout(
+            cPos,
+            mh.clicksDealt > 0 ? `-${mh.clicksDealt} CLICK${mh.clicksDealt === 1 ? '' : 'S'}` : 'BLOCKED (0 DMG)',
+            mh.clicksDealt > 0 ? '#fb7185' : '#cbd5e1',
+            mh.clicksDealt >= 3,
+          );
+        }
+
+        if (mh.knockbackTo) {
+          const kbElev = state.tiles[mh.knockbackTo.y][mh.knockbackTo.x].elevation;
+          const kbWorld = this.gridToWorld(mh.knockbackTo, kbElev);
+          const startKb = tRig.root.position.clone();
+          await this.tween(220, (t) => {
+            const ease = 1 - Math.pow(1 - t, 3);
+            tRig.root.position.lerpVectors(startKb, kbWorld, ease);
+            tRig.root.position.y = THREE.MathUtils.lerp(startKb.y, kbWorld.y, ease) + Math.sin(t * Math.PI) * 0.22;
+          });
+          tRig.root.position.copy(kbWorld);
+          if (mh.knockbackWallSlam) {
+            sound.playMeleeImpact(true);
+            this.emitCallout(kbWorld.clone().add(new THREE.Vector3(0, 1.5, 0)), 'WALL SLAM! +1', '#fb923c', true);
+          } else if (mh.knockbackFall) {
+            this.emitCallout(kbWorld.clone().add(new THREE.Vector3(0, 1.5, 0)), 'ROOFTOP FALL! +1', '#fb923c', true);
+          }
+        }
+
+        if (mh.clicksDealt > 0) {
+          await this.animateDialClicks(tRig, Math.max(0, tFig.clickIndex - mh.clicksDealt), tFig.clickIndex, tFig.ko);
+        }
+        if (tFig.ko) await this.animateKO(state, tRig);
+        else tRig.setPose('idle');
+      }
+
+      if (evt.splashHits && evt.splashHits.length > 0) {
+        for (const sh of evt.splashHits) {
+          const sRig = this.rigs.get(sh.targetId);
+          const sFig = getFigure(state, sh.targetId);
+          if (!sRig || !sFig) continue;
+          this.spawnShockwave(sRig.root.position, '#f97316', 1.3, 0.35);
+          this.spawnSparks(sRig.getWorldChestPosition(), ['#f97316', '#fde047'], 12, 3.0);
+          this.emitCallout(sRig.root.position.clone().add(new THREE.Vector3(0, 1.35, 0)), `SPLASH -${sh.damage}`, '#fb923c');
+          if (sh.damage > 0) {
+            await this.animateDialClicks(sRig, Math.max(0, sFig.clickIndex - sh.damage), sFig.clickIndex, sFig.ko);
+          }
+          if (sFig.ko) await this.animateKO(state, sRig);
+        }
+      }
+
+      attackerRig.setPose('idle');
+      await sleep(180);
+      return;
+    }
+
+    const calloutPos = defenderRig.root.position.clone().add(new THREE.Vector3(0, 1.42, 0));
 
     if (evt.evadedBy) {
       sound.playPowerCue(false);
@@ -2746,9 +2878,14 @@ export class TabletopScene {
     const color = isOutwit ? '#f43f5e' : '#a3e635';
     this.spawnShockwave(tRig.root.position, color, 1.45, 0.45);
     this.spawnSparks(tRig.getWorldChestPosition(), [color, '#ffffff'], 14, 2.6, 0.045);
+    const label = isOutwit
+      ? evt.outwittedPowerId
+        ? `OUTWITTED ${evt.outwittedPowerId.replace(/_/g, ' ').toUpperCase()}!`
+        : 'OUTWITTED!'
+      : 'PERPLEXED!';
     this.emitCallout(
       tRig.root.position.clone().add(new THREE.Vector3(0, 1.45, 0)),
-      isOutwit ? 'OUTWITTED!' : 'PERPLEXED!',
+      label,
       color,
       true,
     );
@@ -2760,7 +2897,14 @@ export class TabletopScene {
     const fig = getFigure(state, evt.actorId);
     if (!rig || !fig) return;
     rig.syncActionTokens(fig.actionTokens, true);
-    await sleep(180);
+    await sleep(160);
+    if (evt.indomitableProtected || (evt.clicksDealt ?? 0) <= 0) {
+      sound.playPowerCue(false);
+      this.spawnShockwave(rig.root.position, '#60a5fa', 1.35, 0.42);
+      this.emitCallout(rig.root.position.clone().add(new THREE.Vector3(0, 1.45, 0)), 'INDOMITABLE! (0 DMG)', '#60a5fa', true);
+      await sleep(240);
+      return;
+    }
     this.emitCallout(rig.root.position.clone().add(new THREE.Vector3(0, 1.42, 0)), 'PUSHING! -1 CLICK', '#fb923c', true);
     await this.animateDialClicks(rig, Math.max(0, fig.clickIndex - 1), fig.clickIndex, fig.ko);
     if (fig.ko) {

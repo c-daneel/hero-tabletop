@@ -621,14 +621,16 @@ async function runMobileSuite(browser, baseUrl) {
   });
 
   await runCase('mobile', '08c_support_powers_and_hud_chrome', async () => {
-    // Test Spider-Man free Perplex +1 ATK on Thor (Iron Man at (2,2) is blocked by pillar (4,3)!), plus HUD chrome controls
+    // Test Spider-Man free Perplex (full 4-stat picker!) +1 ATK on Thor (Iron Man at (2,2) is blocked by pillar (4,3)!), plus HUD chrome controls
     await page.locator('#squad-bar button', { hasText: 'Spidey' }).click();
     await waitFrames(page, 3);
-    await page.locator('#action-row button', { hasText: 'Perplex+' }).click();
+    await page.locator('#action-row button', { hasText: 'Perplex' }).click();
     await waitFrames(page, 3);
+    const subTxt = await page.locator('#action-subrow').innerText();
+    assert(subTxt.includes('+SPD') && subTxt.includes('+ATK') && subTxt.includes('+DEF') && subTxt.includes('+DMG'), `Perplex stat picker missing stats: ${subTxt}`);
     const pState = await page.evaluate(() => window.__CLIX_QA__.getState());
     assert(!pState.targets.includes('hero_ironman_1'), 'Iron Man behind blocking pillar (4,3) should NOT be in Perplex LoS');
-    assert(pState.mode === 'perplex_target' && pState.targets.includes('hero_thor_1'), `Expected Thor in Perplex+ targets: ${JSON.stringify(pState.targets)}`);
+    assert(pState.mode === 'perplex_target' && pState.targets.includes('hero_thor_1'), `Expected Thor in Perplex targets: ${JSON.stringify(pState.targets)}`);
     const thorPt = await page.evaluate(() => window.__CLIX_QA__.figureToClient('hero_thor_1'));
     await page.mouse.click(thorPt.clientX, thorPt.clientY);
     await waitForIdle(page);
@@ -636,7 +638,7 @@ async function runMobileSuite(browser, baseUrl) {
 
     const postPerplex = await page.evaluate(() => window.__CLIX_QA__.getState());
     assert(postPerplex.log.some((l) => l.includes('Perplex')), `Perplex missing from combat log: ${JSON.stringify(postPerplex.log)}`);
-    assert(await page.locator('#action-row button', { hasText: 'Perplex+' }).isDisabled(), 'Perplex+ must disable after use');
+    assert(await page.locator('#action-row button', { hasText: 'Perplex' }).isDisabled(), 'Perplex must disable after use');
 
     // Toggle Log drawer, Clash Cam, Mute, Zoom In/Out/Reset
     await page.click('#btn-log-toggle');
@@ -682,17 +684,21 @@ async function runMobileSuite(browser, baseUrl) {
     const doomDialBtns = await page.locator('#unit-panel [data-dial]').count();
     assert(doomDialBtns === 6, `Doctor Doom should have 6 own-team peek buttons on Villains' 2P turn, got ${doomDialBtns}`);
 
-    // Test Doctor Doom free Outwit against Spider-Man (clear LoS across alley!)
+    // Test Doctor Doom free Outwit power picker against Spider-Man (clear LoS across alley!)
     await page.locator('#action-row button', { hasText: 'Outwit' }).click();
     await waitFrames(page, 3);
     const oSt = await page.evaluate(() => window.__CLIX_QA__.getState());
     assert(oSt.mode === 'outwit_target' && oSt.targets.includes('hero_spiderman_1'), `Expected Spidey in Doom Outwit targets: ${JSON.stringify(oSt.targets)}`);
     const spPt = await page.evaluate(() => window.__CLIX_QA__.figureToClient('hero_spiderman_1'));
     await page.mouse.click(spPt.clientX, spPt.clientY);
+    await waitFrames(page, 4);
+    const oPick = await page.evaluate(() => window.__CLIX_QA__.getState());
+    assert(oPick.mode === 'outwit_power', `Expected outwit_power picker mode, got ${oPick.mode}`);
+    await page.locator('#action-subrow button', { hasText: 'Super Senses' }).click();
     await waitForIdle(page);
     await waitFrames(page, 4);
     const afterOutwit = await page.evaluate(() => window.__CLIX_QA__.getState());
-    assert(afterOutwit.log.some((l) => l.includes('OUTWITTED')), `Outwit missing from log: ${JSON.stringify(afterOutwit.log)}`);
+    assert(afterOutwit.log.some((l) => l.includes('OUTWITTED') && l.includes('Super Senses')), `Outwit missing from log: ${JSON.stringify(afterOutwit.log)}`);
 
     // Verify Avengers' Thor is locked FOE on Villains' turn
     await page.locator('#squad-bar button', { hasText: 'Thor' }).click();
@@ -1001,10 +1007,12 @@ async function runDesktopSuite(browser, baseUrl) {
     await waitFrames(page, 4);
     const spPt = await page.evaluate(() => window.__CLIX_QA__.figureToClient('hero_spiderman_1'));
     await page.mouse.click(spPt.clientX, spPt.clientY);
+    await waitFrames(page, 4);
+    await page.locator('#action-dock button', { hasText: 'Super Senses' }).click();
     await waitForIdle(page);
     await waitFrames(page, 4);
     const afterOut = await page.evaluate(() => window.__CLIX_QA__.getState());
-    assert(afterOut.log.some((l) => l.includes('OUTWIT')), `Desktop Outwit missing from log: ${JSON.stringify(afterOut.log)}`);
+    assert(afterOut.log.some((l) => l.includes('OUTWIT') && l.includes('Super Senses')), `Desktop Outwit missing from log: ${JSON.stringify(afterOut.log)}`);
 
     await page.locator('#heroes-strip .squad-pill', { hasText: 'Thor' }).click();
     await waitFrames(page, 3);

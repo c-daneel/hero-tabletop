@@ -4,6 +4,7 @@ import {
   checkLineOfSight,
   getBlueprint,
   getEffectiveStats,
+  getMaxTargets,
   getReachableTiles,
   getValidCloseTargets,
   getValidOutwitTargets,
@@ -11,6 +12,9 @@ import {
   getValidSupportTargets,
   gridDistance,
   hasActivePower,
+  isGiant,
+  isIndomitable,
+  needsBreakAway,
   resolveAttack,
   resolveMove,
   resolveOutwit,
@@ -19,7 +23,14 @@ import {
   resolveQuake,
 } from './engine';
 import { ALL_ROSTER_IDS, ROSTER } from './roster';
-import { clampTeamPoints, type CombatEvent, type FigureState, type GameState, type GridCoord } from './types';
+import {
+  clampTeamPoints,
+  type CombatEvent,
+  type ExpertSplit,
+  type FigureState,
+  type GameState,
+  type GridCoord,
+} from './types';
 
 export interface AiSquadChoice {
   ids: string[];
@@ -238,7 +249,7 @@ export function chooseNextAiAction(state: GameState): AiDecision | null {
   // 1. FREE POWERS FIRST: Poison, Outwit, Perplex
   for (const fig of allies) {
     if (!fig.poisonUsedThisTurn && !fig.actedThisTurn && hasActivePower(state, fig, 'poison')) {
-      const adj = getValidCloseTargets(state, fig);
+      const adj = getValidCloseTargets(state, fig, { ignoreGiantReach: true });
       if (adj.length > 0) {
         return {
           description: `${fig.name} triggers Poison`,
@@ -283,24 +294,40 @@ export function chooseNextAiAction(state: GameState): AiDecision | null {
 
   const candidates: Candidate[] = [];
 
+  const pickExpertSplit = (atk: number, targetDef: number): ExpertSplit => {
+    const needed = targetDef - atk;
+    if (needed >= 9) return 'atk';
+    if (needed <= 5) return 'dmg';
+    return 'balanced';
+  };
+
   for (const fig of allies) {
     if (!canFigureTakeCostedAction(state, fig)) continue;
 
-    // Pushing penalty: strongly avoid pushing on last click unless desperate/lethal
-    const pushPenalty = fig.actionTokens === 1 ? (isNearKo(fig) ? 75 : 22) : 0;
+    // Indomitable characters suffer ZERO pushing damage on their 2nd token!
+    const pushPenalty =
+      fig.actionTokens === 1 && !isIndomitable(fig) ? (isNearKo(fig) ? 75 : 22) : 0;
     const bp = getBlueprint(fig);
     const stats = getEffectiveStats(state, fig);
+    const hasBlades = hasActivePower(state, fig, 'blades');
+    const hasEE = hasActivePower(state, fig, 'energy_explosion');
+    const hasCCE = hasActivePower(state, fig, 'close_expert');
+    const hasSS = hasActivePower(state, fig, 'super_strength');
+    const normalCloseDmg = stats.damage + (hasSS ? 1 : 0) + (hasCCE ? 1 : 0);
+    const shouldUseBlades = hasBlades && normalCloseDmg <= 3;
+    const breakAwayRiskPenalty = needsBreakAway(state, fig) ? 18 : 0;
+
     const isCloseSpecialist =
       bp.range === 0 ||
       (!hasActivePower(state, fig, 'running_shot') &&
         (hasActivePower(state, fig, 'charge') ||
-          hasActivePower(state, fig, 'blades') ||
+          hasBlades ||
           hasActivePower(state, fig, 'poison') ||
-          hasActivePower(state, fig, 'super_strength')));
+          hasSS));
 
-    // 2a. Quake if adjacent to 2+ enemies
+    // 2a. Quake if adjacent (same elevation) to 2+ enemies
     if (hasActivePower(state, fig, 'quake')) {
-      const adj = getValidCloseTargets(state, fig);
+      const adj = getValidCloseTargets(state, fig, { ignoreGiantReach: true });
       if (adj.length >= 2) {
         candidates.push({
           score: 85 + adj.length * 18 - pushPenalty,
@@ -312,54 +339,140 @@ export function chooseNextAiAction(state: GameState): AiDecision | null {
       }
     }
 
-    // 2b. Direct Close Attack
+    // 2b. Direct Close Attack (supports Giant Reach 2, optional Blades, and CCE split!)
     const closeTargets = getValidCloseTargets(state, fig);
     for (const target of closeTargets) {
+      const tStats = getEffectiveStats(state, target);
+      const split = pickExpertSplit(stats.attack, tStats.defense + (hasActivePower(state, target, 'combat_reflexes') ? 2 : 0));
       const bonus = isCloseSpecialist ? 24 : 6;
-      const lethalBonus = getBlueprint(target).dial.length - target.clickIndex <= stats.damage ? 45 : 0;
+      const lethalBonus = getBlueprint(target).dial.length - target.clickIndex <= normalCloseDmg ? 45 : 0;
       candidates.push({
         score: 58 + bonus + scoreTarget(state, target) + lethalBonus - pushPenalty,
         decision: {
           description: `${fig.name} strikes ${target.name}`,
-          execute: (s) => resolveAttack(s, fig.instanceId, target.instanceId, { isRanged: false }),
+          execute: (s) =>
+            resolveAttack(s, fig.instanceId, target.instanceId, {
+              isRanged: false,
+              useBlades: shouldUseBlades,
+              expertSplit: split,
+            }),
         },
       });
     }
 
-    // 2c. Direct Ranged Attack
+    // 2c. Direct Ranged Attack (normal blast, distinct Energy Explosion AoE, and Multi-Target!)
     const rangedTargets = getValidRangedTargets(state, fig);
     for (const { target, los } of rangedTargets) {
+      const tStats = getEffectiveStats(state, target);
+      const tDef = tStats.defense + (los.hindered ? 1 : 0) + (hasActivePower(state, target, 'energy_shield') ? 2 : 0);
+      const split = pickExpertSplit(stats.attack, tDef);
       const lethalBonus = getBlueprint(target).dial.length - target.clickIndex <= stats.damage ? 45 : 0;
       const hinderPenalty = los.hindered ? 8 : 0;
-      const highGroundBonus = state.tiles[fig.pos.y][fig.pos.x].elevation > state.tiles[target.pos.y][target.pos.x].elevation ? 12 : 0;
+      const highGroundBonus =
+        state.tiles[fig.pos.y][fig.pos.x].elevation > state.tiles[target.pos.y][target.pos.x].elevation ? 12 : 0;
       candidates.push({
         score: 62 + scoreTarget(state, target) + lethalBonus + highGroundBonus - hinderPenalty - pushPenalty,
         decision: {
           description: `${fig.name} fires at ${target.name}`,
-          execute: (s) => resolveAttack(s, fig.instanceId, target.instanceId, { isRanged: true }),
+          execute: (s) =>
+            resolveAttack(s, fig.instanceId, target.instanceId, {
+              isRanged: true,
+              expertSplit: split,
+            }),
+        },
+      });
+
+      // Distinct Energy Explosion if enemies are clustered adjacent to target
+      if (hasEE) {
+        const adjSplash = enemies.filter(
+          (e) => e.instanceId !== target.instanceId && areAdjacentOnBoard(state, target.pos, e.pos),
+        ).length;
+        if (adjSplash >= 1) {
+          candidates.push({
+            score: 66 + adjSplash * 22 + scoreTarget(state, target) + highGroundBonus - hinderPenalty - pushPenalty,
+            decision: {
+              description: `${fig.name} Energy Explosions ${target.name}`,
+              execute: (s) =>
+                resolveAttack(s, fig.instanceId, target.instanceId, {
+                  isRanged: true,
+                  useEnergyExplosion: true,
+                }),
+            },
+          });
+        }
+      }
+    }
+
+    // Multi-Target Ranged Blast (2 targets when bp.targets >= 2!)
+    if (getMaxTargets(fig) >= 2 && rangedTargets.length >= 2) {
+      const sortedR = [...rangedTargets].sort((a, b) => scoreTarget(state, b.target) - scoreTarget(state, a.target));
+      const [t1, t2] = sortedR;
+      const useEeMulti = hasEE && stats.damage <= 2;
+      const multiScore =
+        (useEeMulti ? 76 : 68) +
+        (scoreTarget(state, t1.target) + scoreTarget(state, t2.target)) * 0.62 -
+        pushPenalty;
+      candidates.push({
+        score: multiScore,
+        decision: {
+          description: `${fig.name} Multi-Blasts ${t1.target.name} & ${t2.target.name}`,
+          execute: (s) =>
+            resolveAttack(s, fig.instanceId, [t1.target.instanceId, t2.target.instanceId], {
+              isRanged: true,
+              useEnergyExplosion: useEeMulti,
+            }),
         },
       });
     }
 
-    // 2d. CHARGE (move half speed + free close attack!)
+    // 2d. CHARGE (move half speed + free Close Attack, Blades, OR Quake! Handles Break Away failure!)
     if (hasActivePower(state, fig, 'charge') && closeTargets.length === 0) {
       const halfSpeed = Math.ceil(stats.speed / 2);
       const reach = getReachableTiles(state, fig, { maxSteps: halfSpeed });
+      const giantReach = isGiant(fig);
+      const hasQuake = hasActivePower(state, fig, 'quake');
+
       for (const path of reach.paths.values()) {
         const dest = path[path.length - 1];
+
+        // Charge -> Quake into 2+ adjacent enemies!
+        if (hasQuake) {
+          const adjEnemies = enemies.filter((e) => areAdjacentOnBoard(state, dest, e.pos));
+          if (adjEnemies.length >= 2) {
+            candidates.push({
+              score: 92 + adjEnemies.length * 18 - pushPenalty - breakAwayRiskPenalty,
+              decision: {
+                description: `${fig.name} Charges + Quakes ${adjEnemies.length} foes`,
+                execute: (s) => {
+                  const evts = resolveMove(s, fig.instanceId, dest, { maxSteps: halfSpeed, skipPushForCombo: true });
+                  if (evts[0]?.breakAwayFailed) return evts;
+                  const qEvts = resolveQuake(s, fig.instanceId, undefined, { isFree: true, fromComboAction: true });
+                  return [...evts, ...qEvts];
+                },
+              },
+            });
+          }
+        }
+
         for (const enemy of enemies) {
-          if (!areAdjacentOnBoard(state, dest, enemy.pos)) continue;
-          const lethalBonus = getBlueprint(enemy).dial.length - enemy.clickIndex <= stats.damage + 1 ? 45 : 0;
+          const inReach = giantReach
+            ? gridDistance(dest, enemy.pos) <= 2 &&
+              (areAdjacentOnBoard(state, dest, enemy.pos) || checkLineOfSight(state, dest, enemy.pos, new Set([fig.instanceId])).clear)
+            : areAdjacentOnBoard(state, dest, enemy.pos);
+          if (!inReach) continue;
+          const lethalBonus = getBlueprint(enemy).dial.length - enemy.clickIndex <= normalCloseDmg ? 45 : 0;
           candidates.push({
-            score: 78 + scoreTarget(state, enemy) + lethalBonus - pushPenalty,
+            score: 78 + scoreTarget(state, enemy) + lethalBonus - pushPenalty - breakAwayRiskPenalty,
             decision: {
               description: `${fig.name} Charges ${enemy.name}`,
               execute: (s) => {
                 const evts = resolveMove(s, fig.instanceId, dest, { maxSteps: halfSpeed, skipPushForCombo: true });
+                if (evts[0]?.breakAwayFailed) return evts;
                 const atkEvts = resolveAttack(s, fig.instanceId, enemy.instanceId, {
                   isRanged: false,
                   isFree: true,
                   fromComboAction: true,
+                  useBlades: shouldUseBlades,
                 });
                 return [...evts, ...atkEvts];
               },
@@ -369,7 +482,7 @@ export function chooseNextAiAction(state: GameState): AiDecision | null {
       }
     }
 
-    // 2e. RUNNING SHOT (move half speed + free ranged attack!)
+    // 2e. RUNNING SHOT (move half speed + free Ranged Attack or Energy Explosion! Handles Break Away failure!)
     if (hasActivePower(state, fig, 'running_shot') && bp.range > 0) {
       const halfSpeed = Math.ceil(stats.speed / 2);
       const reach = getReachableTiles(state, fig, { maxSteps: halfSpeed });
@@ -386,19 +499,34 @@ export function chooseNextAiAction(state: GameState): AiDecision | null {
           const los = checkLineOfSight(state, dest, enemy.pos, ignore);
           if (!los.clear) continue;
 
+          const adjSplash = hasEE
+            ? enemies.filter((e) => e.instanceId !== enemy.instanceId && areAdjacentOnBoard(state, enemy.pos, e.pos)).length
+            : 0;
+          const useEe = hasEE && adjSplash >= 1;
           const elevBonus = tile.elevation > enemyTile.elevation ? 16 : 0;
           const coverBonus = tile.terrain === 'hindering' ? 8 : 0;
           const distBonus = Math.min(dist, 5) * 2;
           candidates.push({
-            score: 74 + scoreTarget(state, enemy) + elevBonus + coverBonus + distBonus - (los.hindered ? 8 : 0) - pushPenalty,
+            score:
+              74 +
+              (useEe ? adjSplash * 20 : 0) +
+              scoreTarget(state, enemy) +
+              elevBonus +
+              coverBonus +
+              distBonus -
+              (los.hindered ? 8 : 0) -
+              pushPenalty -
+              breakAwayRiskPenalty,
             decision: {
               description: `${fig.name} Running Shots ${enemy.name}`,
               execute: (s) => {
                 const evts = resolveMove(s, fig.instanceId, dest, { maxSteps: halfSpeed, skipPushForCombo: true });
+                if (evts[0]?.breakAwayFailed) return evts;
                 const atkEvts = resolveAttack(s, fig.instanceId, enemy.instanceId, {
                   isRanged: true,
                   isFree: true,
                   fromComboAction: true,
+                  useEnergyExplosion: useEe,
                 });
                 return [...evts, ...atkEvts];
               },
@@ -408,8 +536,8 @@ export function chooseNextAiAction(state: GameState): AiDecision | null {
       }
     }
 
-    // 2f. Tactical Repositioning (only if 0 tokens — don't push just to walk!)
-    if (fig.actionTokens === 0) {
+    // 2f. Tactical Repositioning (act if 0 tokens, OR Indomitable with 1 token and no attack yet!)
+    if (fig.actionTokens === 0 || (fig.actionTokens === 1 && isIndomitable(fig))) {
       const reach = getReachableTiles(state, fig);
       let bestTile: GridCoord | null = null;
       let bestTileScore = -999;
@@ -420,15 +548,13 @@ export function chooseNextAiAction(state: GameState): AiDecision | null {
         const minEnemyDist = Math.min(...enemies.map((e) => gridDistance(dest, e.pos)));
         const curEnemyDist = Math.min(...enemies.map((e) => gridDistance(fig.pos, e.pos)));
 
-        let s = 25;
+        let s = 25 - breakAwayRiskPenalty;
         if (isCloseSpecialist) {
-          // Close-combat bruisers & symbiotes want to close distance toward enemies
           s += (curEnemyDist - minEnemyDist) * 9;
-          if (minEnemyDist === 1) s += 16;
+          if (minEnemyDist === 1 || (isGiant(fig) && minEnemyDist === 2)) s += 16;
           if (minEnemyDist <= 4) s += 8;
           if (tile.terrain === 'hindering' && hasActivePower(state, fig, 'stealth')) s += 14;
         } else {
-          // Ranged / flankers want optimal range (3..range), high ground, or hindering stealth cover
           const ideal = Math.max(3, bp.range - 1);
           s += (Math.abs(curEnemyDist - ideal) - Math.abs(minEnemyDist - ideal)) * 6;
           if (tile.elevation > 0) s += 18;

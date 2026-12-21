@@ -70,24 +70,29 @@ Every miniature sits on a rotating combat dial with **5 to 7 health clicks** (Cl
 ### 3. Turn Structure, Action Tokens & Pushing Damage
 - **3 Actions Per Turn**: Each turn grants **3 costed actions** (Move, Close Attack, Ranged Attack, Charge, Running Shot, or Quake).
 - **One Costed Action Per Miniature**: Each miniature may take at most **1 costed action per turn**.
-- **Action Tokens & Pushing**:
+- **Action Tokens, Indomitable & Pushing**:
   - Taking a costed action places **1 Action Token** on that miniature.
-  - Taking a costed action while already holding **1 Action Token** **Pushes** the miniature: it receives a 2nd token and suffers **1 unavoidable click of Pushing Damage** immediately after resolving the action (which can KO a figure on its last click!).
+  - Taking a costed action while already holding **1 Action Token** **Pushes** the miniature: it receives a 2nd token and suffers **1 unavoidable click of Pushing Damage** immediately after resolving the action (which can KO a figure on its last click!) — **UNLESS** the figure has the **Indomitable** (double-shield) defense symbol, in which case it suffers **0 pushing damage**!
   - A miniature holding **2 Action Tokens** is exhausted and **cannot** take costed actions until it rests.
 - **Clearing Tokens**: At the end of your turn, every friendly miniature that did **not** act during that turn clears all of its Action Tokens.
 - **Free Actions**: `Poison`, `Perplex`, and `Outwit` do not cost team actions or add Action Tokens (each usable once per turn per eligible miniature).
-- **Auto-End Turn**: Once your team has no remaining eligible costed actions, your turn ends automatically (never interrupting a mid-combo `Charge` or `Running Shot` follow-up attack).
+- **Auto-End Turn**: Once your team has no remaining eligible costed actions or tactical free powers (`Poison`/`Outwit`/active-combat `Perplex`), your turn ends automatically (never interrupting a mid-combo `Charge` or `Running Shot` follow-up attack).
 
-### 4. Movement, Elevation & Adjacency
+### 4. Movement, Combat Symbols, Elevation & Break Away
 - **8-Way Grid Distance**: Movement, range, and adjacency use Chebyshev grid distance (orthogonal and diagonal steps both cost **1 square**).
 - **Same-Elevation Adjacency**: Two miniatures are adjacent only when within 1 square **and** on the **same elevation level** (a figure on a street tile is not adjacent to a figure on an elevated rooftop).
-- **Break-Away Pressure**: Grounded miniatures starting adjacent to an enemy move at **half Speed (rounded up, minimum 2)** unless they have `Leap / Climb` or `Phasing / Teleport`.
+- **Break Away (`1d6`)**: Starting a move (`Move`, `Charge`, or `Running Shot`) adjacent to an opposing miniature requires a **Break Away roll (`1d6`)**: **`4–6`** succeeds at full Speed; **`1–3`** fails (the miniature stays engaged and still spends its action token). `Leap / Climb` and `Phasing / Teleport` automatically break away without rolling.
+- **Combat Symbols (Base & Card)**:
+  - **Flight (`✈ Wing`)**: Ignores hindering terrain stops, elevation climb penalties, and characters along the flight path (still blocked by blocking terrain and must roll Break Away if engaged).
+  - **Indomitable (`🛡 Double-Shield`)**: Immune to pushing damage when taking a 2nd action token.
+  - **Giant (`👊 Giant Reach: 2`)**: May make Close Attacks against targets up to **2 squares away** with clear LoS (seeing over standard-sized figures) and ignores hindering/elevation movement penalties (`Quake` and `Poison` still require distance-1 adjacency).
+  - **Multi-Target (`⚡2`)**: May target up to 2 enemies in LoS with a single Ranged Attack or `Energy Explosion`, splitting damage across all hit targets (or dealing full damage if only 1 hits).
 - **Terrain Movement**:
   - **Clear**: Standard movement (1 step).
-  - **Hindering (Rubble)**: Entering hindering terrain immediately **stops** grounded movement for that action (ignored by `Leap / Climb` and `Phasing / Teleport`).
-  - **Elevated (Rooftops, Elevation 1)**: Climbing onto or dropping off an elevated tile costs **+1 extra movement step** for grounded figures (ignored by `Leap / Climb` and `Phasing / Teleport`).
+  - **Hindering (Rubble)**: Entering hindering terrain immediately **stops** standard grounded movement for that action (ignored by `Flight`, `Giant`, `Leap / Climb`, and `Phasing / Teleport`).
+  - **Elevated (Rooftops, Elevation 1)**: Climbing onto or dropping off an elevated tile costs **+1 extra movement step** for standard grounded figures (ignored by `Flight`, `Giant`, `Leap / Climb`, and `Phasing / Teleport`).
   - **Blocking (Pillars & Vans)**: Impassable and cannot be occupied. Only `Phasing / Teleport` can pass *through* blocking terrain.
-  - Grounded figures cannot move through enemy-occupied squares (`Leap / Climb` and `Phasing / Teleport` ignore characters along the path).
+  - Standard grounded figures cannot move through enemy-occupied squares (`Flight`, `Leap / Climb`, and `Phasing / Teleport` pass over them).
 
 ### 5. Line of Sight (LoS) & Cover
 - Ranged attacks, `Perplex`, and `Outwit` trace a center-to-center Line of Sight ray:
@@ -111,10 +116,10 @@ Every miniature sits on a rotating combat dial with **5 to 7 health clicks** (Cl
   - Rolling **doubles** on a hitting attack knocks the target back **1 square**; `Super Strength` close attacks and `Quake` knock targets back **2 squares** (ignored if the defender has `Combat Reflexes`).
   - Knocking a miniature into the **board edge**, **blocking terrain**, **higher elevation**, or **another miniature** stops movement and deals **+1 Wall Slam damage**.
   - Knocking a miniature off an **elevated rooftop** down to ground level deals **+1 Rooftop Fall damage**.
-- **Combo Actions (`Charge` & `Running Shot`)**: Move up to half Speed (rounded up), then immediately make a FREE Close (`Charge`) or Ranged (`Running Shot`) attack. Once the move begins, the miniature is combo-locked until you resolve the attack or choose **Skip Attack** (which still spends the action token).
+- **Combo Actions (`Charge` & `Running Shot`)**: Move up to half Speed (rounded up; must succeed on Break Away if engaged), then immediately make a FREE Close action (`Charge`: `Close Attack`, `Blades`, or `Quake`) or Ranged action (`Running Shot`: `Ranged Blast`, Multi-Target, or `Energy Explosion`). Once the move succeeds, the miniature is combo-locked until you resolve the attack or choose **Skip Attack** (which still spends the action token).
 - **Support Timing (`Poison`, `Perplex`, `Outwit`)**:
   - `Poison` can only be triggered **before** the miniature has moved or acted this turn.
-  - `Perplex` (+1 Ally ATK/DEF/DMG or −1 Enemy DEF) and `Outwit` (cancels the target's highest-priority un-cancelled active power in order `Defense → Attack → Damage → Speed`) have Range 6 + clear LoS and last until the start of the caster's next turn.
+  - `Perplex` (`±1` to **any** stat: `SPD`, `ATK`, `DEF`, or `DMG`) and `Outwit` (pick **any** active power on an opposing miniature to cancel) have Range 6 + clear LoS and last until the start of the caster's next turn.
 
 ---
 
@@ -132,10 +137,10 @@ Every miniature sits on a rotating combat dial with **5 to 7 health clicks** (Cl
 ### Attack Powers
 | Tag | Power | Effect |
 | :--- | :--- | :--- |
-| `BCF` | **Blades / Claws / Fangs** | On a Close hit, roll `1d6` and deal that result as damage (massive spike potential). |
-| `EEX` | **Energy Explosion** | On a Ranged hit, splash 2 damage to all other enemies adjacent to the original impact square (same elevation). |
+| `BCF` | **Blades / Claws / Fangs** | Optional CLOSE strike: on hit, roll `1d6` and deal that result as damage instead of printed Damage. |
+| `EEX` | **Energy Explosion** | Special RANGE action: deals 2 energy damage to each hit target and splashes 2 damage to all other enemies adjacent to each hit impact square (same elevation). |
 | `PSY` | **Psychic Blast** | Ranged attacks deal **penetrating** damage, bypassing `Toughness`, `Invulnerability`, and `Impervious`. |
-| `QKE` | **Quake** | Costed Close attack against **all** adjacent enemies simultaneously for 2 damage + 2-square knockback. |
+| `QKE` | **Quake** | CLOSE action (standalone or after `Charge`): hit **all** adjacent enemies simultaneously for 2 damage + 2-square knockback. |
 | `STR` | **Super Strength** | Close attacks deal **+1 damage** and automatically knock targets back **2 squares**. |
 | `PSN` | **Poison** | FREE action (before moving/acting): deal **1 penetrating click** to every adjacent enemy. |
 
@@ -152,11 +157,11 @@ Every miniature sits on a rotating combat dial with **5 to 7 health clicks** (Cl
 ### Damage Powers
 | Tag | Power | Effect |
 | :--- | :--- | :--- |
-| `PPX` | **Perplex** | FREE action (Range 6, LoS): modify an ally (+1 ATK/DEF/DMG) or enemy (−1 DEF) until your next turn. |
+| `PPX` | **Perplex** | FREE action (Range 6, LoS): modify any stat (`SPD`, `ATK`, `DEF`, or `DMG`) of an ally (`+1`) or enemy (`−1`) until your next turn. |
 | `EXP` | **Exploit Weakness** | Close attacks deal **penetrating** damage, bypassing damage reducers. |
-| `RCE` | **Ranged Combat Expert** | **+1 Attack** and **+1 Damage** on all Ranged Attacks. |
-| `CCE` | **Close Combat Expert** | **+1 Attack** and **+1 Damage** on all Close Attacks. |
-| `OUT` | **Outwit** | FREE action (Range 6, LoS): cancel an enemy's active power (`DEF → ATK → DMG → SPD`) until your next turn. |
+| `RCE` | **Ranged Combat Expert** | On standard Ranged Attacks, allocate `+2` between Attack and Damage (`+1/+1`, `+2 ATK`, or `+2 DMG`). |
+| `CCE` | **Close Combat Expert** | On Close Attacks, allocate `+2` between Attack and Damage (`+1/+1`, `+2 ATK`, or `+2 DMG`). |
+| `OUT` | **Outwit** | FREE action (Range 6, LoS): choose and shut down any active power on an opposing miniature until your next turn. |
 
 ---
 

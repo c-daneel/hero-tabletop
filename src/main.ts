@@ -8,10 +8,13 @@ import {
   endTurn,
   finishComboWithoutAttack,
   getBlueprint,
+  getCloseReach,
   getCurrentClick,
   getEffectiveStats,
   getFigure,
+  getMaxTargets,
   getNextActionableFigure,
+  getOutwittablePowers,
   getReachableTiles,
   getTeamTurnActionLimit,
   getValidCloseTargets,
@@ -19,10 +22,15 @@ import {
   getValidRangedTargets,
   getValidSupportTargets,
   hasActivePower,
+  hasFlight,
   hasRemainingCostedActions,
   hasRemainingFigureActions,
   hasRemainingTeamActions,
+  hasTacticalFreeActions,
+  isGiant,
+  isIndomitable,
   isPowerOutwitted,
+  needsBreakAway,
   resolveAttack,
   resolveMove,
   resolveOutwit,
@@ -53,6 +61,7 @@ import {
   TEAM_POINT_STEP,
   type ActionMode,
   type CombatEvent,
+  type ExpertSplit,
   type FigureState,
   type GameMode,
   type GameState,
@@ -182,6 +191,11 @@ let selectedFigureId: string | null = null;
 let inspectedClickPreview: number | null = null;
 let actionMode: ActionMode = 'idle';
 let perplexSelection: { stat: StatKey; delta: 1 | -1 } = { stat: 'attack', delta: 1 };
+let expertSplit: ExpertSplit = 'balanced';
+let selectedMultiTargets: string[] = [];
+let comboUseBlades = false;
+let comboUseEE = false;
+let pendingOutwitTargetId: string | null = null;
 let activeReachable = new Map<string, GridCoord[]>();
 let validTargetIds = new Set<string>();
 let isAnimating = false;
@@ -212,6 +226,25 @@ tabletop.onFloatingCallout = (callout) => {
 };
 
 function showDiceBannerForEvent(evt: CombatEvent): void {
+  if (evt.type === 'move' && evt.breakAwayRoll !== undefined) {
+    die1El.textContent = String(evt.breakAwayRoll);
+    die2El.textContent = '4+';
+    diceMathEl.textContent = 'BREAK AWAY (1d6)';
+    if (evt.breakAwayFailed) {
+      diceVerdictEl.textContent = 'BREAK AWAY FAILED — STAYED ENGAGED!';
+      diceVerdictEl.style.color = '#f87171';
+    } else {
+      diceVerdictEl.textContent = 'BREAK AWAY SUCCEEDED!';
+      diceVerdictEl.style.color = '#4ade80';
+    }
+    diceBanner.classList.remove('hidden');
+    if (diceBannerTimer !== null) window.clearTimeout(diceBannerTimer);
+    diceBannerTimer = window.setTimeout(() => {
+      diceBanner.classList.add('hidden');
+    }, 2200);
+    return;
+  }
+
   if (!evt.dice) return;
   const [d1, d2] = evt.dice;
   die1El.textContent = String(d1);
@@ -229,6 +262,22 @@ function showDiceBannerForEvent(evt: CombatEvent): void {
       diceVerdictEl.textContent = `SHOCKWAVE HIT ${evt.splashHits?.length ?? 0} FOE(S)!`;
       diceVerdictEl.style.color = '#facc15';
     }
+  } else if (evt.multiTargetHits && evt.multiTargetHits.length > 1) {
+    const bonus = (evt.attackTotal ?? 0) - (d1 + d2);
+    const hitsCount = evt.multiTargetHits.filter((m) => m.hit).length;
+    const totalClicks = evt.multiTargetHits.reduce((s, m) => s + m.clicksDealt, 0);
+    diceMathEl.textContent = `+ ${bonus} ATK = ${evt.attackTotal} (${evt.multiTargetHits.length} TARGETS)`;
+    if (evt.isCritMiss) {
+      diceVerdictEl.textContent = 'CRITICAL MISS! (1 CLICK RECOIL)';
+      diceVerdictEl.style.color = '#f87171';
+    } else if (hitsCount > 0) {
+      const tag = evt.useEnergyExplosion ? 'ENERGY EXPLOSION' : 'MULTI-BLAST';
+      diceVerdictEl.textContent = `${tag}: ${hitsCount}/${evt.multiTargetHits.length} HIT (${totalClicks} CLICKS)`;
+      diceVerdictEl.style.color = evt.isCritHit ? '#facc15' : '#4ade80';
+    } else {
+      diceVerdictEl.textContent = 'ALL SHOTS MISSED';
+      diceVerdictEl.style.color = '#94a3b8';
+    }
   } else {
     const bonus = (evt.attackTotal ?? 0) - (d1 + d2);
     diceMathEl.textContent = `+ ${bonus} ATK = ${evt.attackTotal} vs ${evt.defenseTotal} DEF`;
@@ -242,7 +291,8 @@ function showDiceBannerForEvent(evt: CombatEvent): void {
       diceVerdictEl.textContent = 'EVADED — SUPER SENSES!';
       diceVerdictEl.style.color = '#38bdf8';
     } else if (evt.hit) {
-      diceVerdictEl.textContent = `HIT! ${evt.clicksDealt ?? 0} CLICK${evt.clicksDealt === 1 ? '' : 'S'} DEALT`;
+      const modeTag = evt.useEnergyExplosion ? ' [EEX]' : evt.useBlades ? ` [BLADES ${evt.bladesRoll}]` : '';
+      diceVerdictEl.textContent = `HIT! ${evt.clicksDealt ?? 0} CLICK${evt.clicksDealt === 1 ? '' : 'S'}${modeTag}`;
       diceVerdictEl.style.color = '#4ade80';
     } else {
       diceVerdictEl.textContent = 'ATTACK MISSED';
@@ -263,6 +313,8 @@ function showDiceBannerForEvent(evt: CombatEvent): void {
 
 function setActionMode(mode: ActionMode): void {
   actionMode = mode;
+  selectedMultiTargets = [];
+  if (mode !== 'outwit_power') pendingOutwitTargetId = null;
   activeReachable.clear();
   validTargetIds.clear();
   tabletop.clearHighlights();
@@ -295,22 +347,26 @@ function setActionMode(mode: ActionMode): void {
     activeReachable = reach.paths;
     const coords = Array.from(reach.paths.values()).map((p) => p[p.length - 1]);
     tabletop.showTileHighlights(coords, '#38bdf8', 0.42);
-  } else if (mode === 'close_attack' || mode === 'charge_attack') {
+  } else if (mode === 'close_attack' || mode === 'blades_attack' || mode === 'charge_attack') {
     const targets = getValidCloseTargets(state, fig);
     targets.forEach((t) => validTargetIds.add(t.instanceId));
-    tabletop.setTargetHighlights(Array.from(validTargetIds), '#ef4444');
-  } else if (mode === 'ranged_attack' || mode === 'running_shot_attack') {
+    const col = mode === 'blades_attack' || (mode === 'charge_attack' && comboUseBlades) ? '#38bdf8' : '#ef4444';
+    tabletop.setTargetHighlights(Array.from(validTargetIds), col);
+  } else if (mode === 'ranged_attack' || mode === 'energy_explosion_attack' || mode === 'running_shot_attack') {
     const targets = getValidRangedTargets(state, fig);
     targets.forEach(({ target }) => validTargetIds.add(target.instanceId));
-    tabletop.setTargetHighlights(Array.from(validTargetIds), '#f97316');
+    const col = mode === 'energy_explosion_attack' || (mode === 'running_shot_attack' && comboUseEE) ? '#f97316' : '#fb923c';
+    tabletop.setTargetHighlights(Array.from(validTargetIds), col);
   } else if (mode === 'perplex_target') {
     const targets = getValidSupportTargets(state, fig, perplexSelection.delta < 0);
     targets.forEach((t) => validTargetIds.add(t.instanceId));
-    tabletop.setTargetHighlights(Array.from(validTargetIds), '#84cc16');
+    tabletop.setTargetHighlights(Array.from(validTargetIds), perplexSelection.delta > 0 ? '#84cc16' : '#f97316');
   } else if (mode === 'outwit_target') {
     const targets = getValidOutwitTargets(state, fig);
     targets.forEach((t) => validTargetIds.add(t.instanceId));
     tabletop.setTargetHighlights(Array.from(validTargetIds), '#f43f5e');
+  } else if (mode === 'outwit_power' && pendingOutwitTargetId) {
+    tabletop.setTargetHighlights([pendingOutwitTargetId], '#f43f5e');
   }
 
   renderHud();
@@ -340,7 +396,7 @@ async function playAndSync(events: CombatEvent[]): Promise<void> {
   renderHud();
 
   for (const evt of events) {
-    if (evt.dice) showDiceBannerForEvent(evt);
+    if (evt.dice || (evt.type === 'move' && evt.breakAwayRoll !== undefined)) showDiceBannerForEvent(evt);
     await tabletop.playEvents(state, [evt]);
   }
 
@@ -375,7 +431,7 @@ async function maybeAutoEndTurn(opts?: { afterFreePower?: boolean; restTurn?: bo
   const checkStillHasMoves = () =>
     opts?.afterFreePower || opts?.restTurn
       ? hasRemainingTeamActions(state)
-      : hasRemainingCostedActions(state);
+      : hasRemainingCostedActions(state) || hasTacticalFreeActions(state);
 
   if (checkStillHasMoves()) {
     autoSelectNextHeroIfDone();
@@ -442,7 +498,7 @@ async function runAiTurn(): Promise<void> {
     consecutiveRestAutoEnds = 0;
 
     for (const evt of events) {
-      if (evt.dice) showDiceBannerForEvent(evt);
+      if (evt.dice || (evt.type === 'move' && evt.breakAwayRoll !== undefined)) showDiceBannerForEvent(evt);
       await tabletop.playEvents(state, [evt]);
     }
     tabletop.syncFiguresFromState(state);
@@ -500,6 +556,7 @@ tabletop.onHoverTile = (coord, hoveredFigId) => {
     hoveredFigId &&
     hoveredFigId !== activeFig.instanceId &&
     (actionMode === 'ranged_attack' ||
+      actionMode === 'energy_explosion_attack' ||
       actionMode === 'running_shot_attack' ||
       actionMode === 'perplex_target' ||
       actionMode === 'outwit_target')
@@ -529,9 +586,16 @@ tabletop.onTileClick = async (coord) => {
     const half = Math.ceil(getEffectiveStats(state, fig).speed / 2);
     const moveEvts = resolveMove(state, fig.instanceId, coord, { maxSteps: half, skipPushForCombo: true });
     await playAndSync(moveEvts);
-    // Automatically transition to FREE Charge Close Attack if adjacent targets exist!
+    if (moveEvts[0]?.breakAwayFailed) {
+      setActionMode('idle');
+      tabletop.syncFiguresFromState(state);
+      await maybeAutoEndTurn();
+      return;
+    }
+    // Automatically transition to FREE Charge Close Attack (Close / Blades / Quake) if targets exist!
     const closeTargets = getValidCloseTargets(state, fig);
     if (closeTargets.length > 0 && !fig.ko) {
+      comboUseBlades = false;
       setActionMode('charge_attack');
     } else {
       const finishEvts = finishComboWithoutAttack(state, fig.instanceId);
@@ -544,8 +608,15 @@ tabletop.onTileClick = async (coord) => {
     const half = Math.ceil(getEffectiveStats(state, fig).speed / 2);
     const moveEvts = resolveMove(state, fig.instanceId, coord, { maxSteps: half, skipPushForCombo: true });
     await playAndSync(moveEvts);
+    if (moveEvts[0]?.breakAwayFailed) {
+      setActionMode('idle');
+      tabletop.syncFiguresFromState(state);
+      await maybeAutoEndTurn();
+      return;
+    }
     const rangedTargets = getValidRangedTargets(state, fig);
     if (rangedTargets.length > 0 && !fig.ko) {
+      comboUseEE = false;
       setActionMode('running_shot_attack');
     } else {
       const finishEvts = finishComboWithoutAttack(state, fig.instanceId);
@@ -557,14 +628,31 @@ tabletop.onTileClick = async (coord) => {
   }
 };
 
+async function fireRangedSelection(activeFig: FigureState, targetIds: string[], isCombo: boolean, useEE: boolean): Promise<void> {
+  const evts = resolveAttack(state, activeFig.instanceId, targetIds, {
+    isRanged: true,
+    isFree: isCombo || undefined,
+    fromComboAction: isCombo || undefined,
+    useEnergyExplosion: useEE,
+    expertSplit,
+  });
+  setActionMode('idle');
+  await playAndSync(evts);
+  await maybeAutoEndTurn();
+}
+
 tabletop.onFigureClick = async (clickedId) => {
   if (isAnimating || !matchStarted || state.winner) return;
   const activeFig = selectedFigureId ? getFigure(state, selectedFigureId) : undefined;
 
   // If currently targeting an enemy/ally for an attack or power, resolve it!
   if (activeFig && validTargetIds.has(clickedId)) {
-    if (actionMode === 'close_attack') {
-      const evts = resolveAttack(state, activeFig.instanceId, clickedId, { isRanged: false });
+    if (actionMode === 'close_attack' || actionMode === 'blades_attack') {
+      const evts = resolveAttack(state, activeFig.instanceId, clickedId, {
+        isRanged: false,
+        useBlades: actionMode === 'blades_attack',
+        expertSplit,
+      });
       setActionMode('idle');
       await playAndSync(evts);
       await maybeAutoEndTurn();
@@ -575,28 +663,39 @@ tabletop.onFigureClick = async (clickedId) => {
         isRanged: false,
         isFree: true,
         fromComboAction: true,
+        useBlades: comboUseBlades,
+        expertSplit,
       });
       setActionMode('idle');
       await playAndSync(evts);
       await maybeAutoEndTurn();
       return;
     }
-    if (actionMode === 'ranged_attack') {
-      const evts = resolveAttack(state, activeFig.instanceId, clickedId, { isRanged: true });
-      setActionMode('idle');
-      await playAndSync(evts);
-      await maybeAutoEndTurn();
-      return;
-    }
-    if (actionMode === 'running_shot_attack') {
-      const evts = resolveAttack(state, activeFig.instanceId, clickedId, {
-        isRanged: true,
-        isFree: true,
-        fromComboAction: true,
-      });
-      setActionMode('idle');
-      await playAndSync(evts);
-      await maybeAutoEndTurn();
+    if (
+      actionMode === 'ranged_attack' ||
+      actionMode === 'energy_explosion_attack' ||
+      actionMode === 'running_shot_attack'
+    ) {
+      const isCombo = actionMode === 'running_shot_attack';
+      const useEE = actionMode === 'energy_explosion_attack' || (isCombo && comboUseEE);
+      const maxT = getMaxTargets(activeFig);
+      if (maxT >= 2 && validTargetIds.size >= 2) {
+        if (selectedMultiTargets.includes(clickedId)) {
+          // Clicking already-locked target immediately fires single-target full-damage shot!
+          await fireRangedSelection(activeFig, [...selectedMultiTargets], isCombo, useEE);
+          return;
+        }
+        selectedMultiTargets.push(clickedId);
+        sound.playUiSelect();
+        if (selectedMultiTargets.length < maxT) {
+          tabletop.setTargetHighlights(Array.from(validTargetIds), '#facc15');
+          renderHud();
+          return;
+        }
+        await fireRangedSelection(activeFig, [...selectedMultiTargets], isCombo, useEE);
+        return;
+      }
+      await fireRangedSelection(activeFig, [clickedId], isCombo, useEE);
       return;
     }
     if (actionMode === 'perplex_target') {
@@ -613,7 +712,15 @@ tabletop.onFigureClick = async (clickedId) => {
       return;
     }
     if (actionMode === 'outwit_target') {
-      const evts = resolveOutwit(state, activeFig.instanceId, clickedId);
+      const targetFig = getFigure(state, clickedId);
+      const availPowers = targetFig ? getOutwittablePowers(state, targetFig) : [];
+      if (availPowers.length >= 2) {
+        pendingOutwitTargetId = clickedId;
+        sound.playUiSelect();
+        setActionMode('outwit_power');
+        return;
+      }
+      const evts = resolveOutwit(state, activeFig.instanceId, clickedId, availPowers[0]);
       setActionMode('idle');
       await playAndSync(evts);
       await maybeAutoEndTurn({ afterFreePower: true });
@@ -683,13 +790,16 @@ function renderFigureCard(): void {
   const click = bp.dial[displayIdx] ?? null;
   const eff = getEffectiveStats(state, fig);
 
-  const tokenClass = fig.actionTokens >= 2 ? 'max' : fig.actionTokens === 1 ? 'warn' : '';
+  const indom = isIndomitable(fig);
+  const tokenClass = fig.actionTokens >= 2 ? 'max' : fig.actionTokens === 1 ? (indom ? 'indom' : 'warn') : '';
   const tokenText = fig.ko
     ? 'KNOCKED OUT'
     : fig.actionTokens >= 2
     ? '2/2 TOKENS (REST)'
     : fig.actionTokens === 1
-    ? '1/2 TOKEN (PUSH RISK)'
+    ? indom
+      ? '1/2 TOKEN (INDOMITABLE)'
+      : '1/2 TOKEN (PUSH RISK)'
     : '0/2 TOKENS (FRESH)';
 
   const statCells = click
@@ -759,11 +869,20 @@ function renderFigureCard(): void {
     : `HEALTH DIAL (Live Click #${Math.min(bp.dial.length, fig.clickIndex + 1)})`;
   const dialLabelRight = !isOwned ? 'Read-only (hidden clicks)' : 'Tap # to peek only';
 
+  const symBadges = [
+    hasFlight(fig) ? '✈ Fly' : '',
+    indom ? '🛡 Indom' : '',
+    isGiant(fig) ? '👊 Reach 2' : '',
+    bp.targets > 1 ? `⚡${bp.targets}` : '',
+  ]
+    .filter(Boolean)
+    .join(' • ');
+
   figureCard.innerHTML = `
     <div class="card-head">
       <div>
         <div class="card-name" style="color:${fig.team === 'heroes' ? '#93c5fd' : '#fca5a5'}">${fig.name}</div>
-        <div class="card-meta">${bp.title} • ${bp.points} pts • Range ${bp.range > 0 ? bp.range : 'Melee'}</div>
+        <div class="card-meta">${bp.points}pt • Rng ${bp.range > 0 ? bp.range : 'Melee'}${symBadges ? ` • ${symBadges}` : ''}</div>
       </div>
       <span class="token-badge ${tokenClass}">${tokenText}</span>
     </div>
@@ -808,11 +927,14 @@ function renderActionDock(): void {
   actionDock.innerHTML = '';
 
   const canCosted = canFigureTakeCostedAction(state, fig) && !isAnimating;
-  const willPush = fig.actionTokens === 1;
+  const willPush = fig.actionTokens === 1 && !isIndomitable(fig);
+  const baRisk = needsBreakAway(state, fig);
   const stats = getEffectiveStats(state, fig);
   const bp = getBlueprint(fig);
   const closeTargets = getValidCloseTargets(state, fig);
+  const adjTargets = getValidCloseTargets(state, fig, { ignoreGiantReach: true });
   const rangedTargets = getValidRangedTargets(state, fig);
+  const maxTargets = getMaxTargets(fig);
 
   const addActionBtn = (opts: {
     label: string;
@@ -821,18 +943,86 @@ function renderActionDock(): void {
     active?: boolean;
     isFree?: boolean;
     pushRisk?: boolean;
+    extraClass?: string;
     onClick: () => void;
   }) => {
     const b = document.createElement('button');
-    b.className = `act-btn${opts.active ? ' active' : ''}${opts.isFree ? ' free-power' : ''}${opts.pushRisk && !opts.disabled ? ' push-risk' : ''}`;
+    b.className = `act-btn${opts.active ? ' active' : ''}${opts.isFree ? ' free-power' : ''}${opts.pushRisk && !opts.disabled ? ' push-risk' : ''}${opts.extraClass ? ` ${opts.extraClass}` : ''}`;
     b.disabled = opts.disabled;
     b.innerHTML = `<strong>${opts.label}</strong><span>${opts.sub}</span>`;
     b.onclick = opts.onClick;
     actionDock.appendChild(b);
   };
 
-  // Combo follow-up step lock (Charge Attack / Running Shot Attack)
+  const renderExpertSplitSubbar = (kind: 'CCE' | 'RCE') => {
+    const bar = document.createElement('div');
+    bar.className = 'dock-subbar';
+    bar.innerHTML = `<span class="dock-subbar-label">${kind} (+2 Split):</span>`;
+    const choices: Array<{ id: ExpertSplit; label: string }> = [
+      { id: 'balanced', label: '+1 ATK / +1 DMG' },
+      { id: 'atk', label: '+2 ATK' },
+      { id: 'dmg', label: '+2 DMG' },
+    ];
+    for (const ch of choices) {
+      const chip = document.createElement('button');
+      chip.className = `dock-chip${expertSplit === ch.id ? ' active' : ''}`;
+      chip.textContent = ch.label;
+      chip.onclick = () => {
+        expertSplit = ch.id;
+        sound.playUiSelect();
+        renderActionDock();
+      };
+      bar.appendChild(chip);
+    }
+    actionDock.appendChild(bar);
+  };
+
+  // Combo follow-up step lock (Charge Attack: Close / Blades / Quake; Running Shot Attack: Blast / Energy Exp / Multi-Target)
   if (actionMode === 'charge_attack') {
+    const hasBlades = hasActivePower(state, fig, 'blades');
+    const hasQuake = hasActivePower(state, fig, 'quake');
+    const closeTags = [
+      hasActivePower(state, fig, 'super_strength') ? 'STR' : '',
+      hasActivePower(state, fig, 'exploit_weakness') ? 'EXP' : '',
+      hasActivePower(state, fig, 'close_expert') ? 'CCE' : '',
+    ].filter(Boolean);
+    addActionBtn({
+      label: 'Close Strike',
+      sub: closeTags.length ? `[${closeTags.join('+')}] Click foe` : 'Click adjacent foe',
+      disabled: isAnimating || closeTargets.length === 0,
+      active: !comboUseBlades,
+      onClick: () => {
+        comboUseBlades = false;
+        setActionMode('charge_attack');
+      },
+    });
+    if (hasBlades) {
+      addActionBtn({
+        label: 'Blades (1d6)',
+        sub: hasActivePower(state, fig, 'exploit_weakness') ? '1d6 Penetrating' : 'Roll 1d6 Dmg',
+        disabled: isAnimating || closeTargets.length === 0,
+        active: comboUseBlades,
+        extraClass: 'power-bcf',
+        onClick: () => {
+          comboUseBlades = true;
+          setActionMode('charge_attack');
+        },
+      });
+    }
+    if (hasQuake && adjTargets.length > 0) {
+      addActionBtn({
+        label: 'Quake (AoE)',
+        sub: `Hit all ${adjTargets.length} adj + KB`,
+        disabled: isAnimating,
+        extraClass: 'power-qke',
+        onClick: async () => {
+          const evts = resolveQuake(state, fig.instanceId, undefined, { isFree: true, fromComboAction: true });
+          setActionMode('idle');
+          await playAndSync(evts);
+          await maybeAutoEndTurn();
+        },
+      });
+    }
     addActionBtn({
       label: 'Skip Attack',
       sub: 'Finish Charge',
@@ -845,9 +1035,53 @@ function renderActionDock(): void {
         await maybeAutoEndTurn();
       },
     });
+    if (hasActivePower(state, fig, 'close_expert')) {
+      renderExpertSplitSubbar('CCE');
+    }
     return;
   }
+
   if (actionMode === 'running_shot_attack') {
+    const hasEE = hasActivePower(state, fig, 'energy_explosion');
+    const rangedTags = [
+      hasActivePower(state, fig, 'psychic_blast') ? 'PSY' : '',
+      hasActivePower(state, fig, 'ranged_expert') ? 'RCE' : '',
+      maxTargets > 1 ? `⚡${maxTargets}` : '',
+    ].filter(Boolean);
+    addActionBtn({
+      label: 'Ranged Blast',
+      sub: rangedTags.length ? `[${rangedTags.join('+')}] Click foe` : 'Click foe in LoS',
+      disabled: isAnimating || rangedTargets.length === 0,
+      active: !comboUseEE,
+      onClick: () => {
+        comboUseEE = false;
+        setActionMode('running_shot_attack');
+      },
+    });
+    if (hasEE) {
+      addActionBtn({
+        label: 'Energy Exp',
+        sub: '2 Dmg + 2 Adj Splash',
+        disabled: isAnimating || rangedTargets.length === 0,
+        active: comboUseEE,
+        extraClass: 'power-eex',
+        onClick: () => {
+          comboUseEE = true;
+          setActionMode('running_shot_attack');
+        },
+      });
+    }
+    if (selectedMultiTargets.length > 0) {
+      addActionBtn({
+        label: `Fire Now (${selectedMultiTargets.length})`,
+        sub: 'Full dmg on locked',
+        disabled: isAnimating,
+        active: true,
+        onClick: async () => {
+          await fireRangedSelection(fig, [...selectedMultiTargets], true, comboUseEE);
+        },
+      });
+    }
     addActionBtn({
       label: 'Skip Shot',
       sub: 'Finish Running Shot',
@@ -860,29 +1094,73 @@ function renderActionDock(): void {
         await maybeAutoEndTurn();
       },
     });
+    if (!comboUseEE && hasActivePower(state, fig, 'ranged_expert')) {
+      renderExpertSplitSubbar('RCE');
+    }
     return;
   }
 
-  // 1. Move
+  // Outwit Power Picker (choose exact visible power on enemy dial to shut down!)
+  if (actionMode === 'outwit_power' && pendingOutwitTargetId) {
+    const tgt = getFigure(state, pendingOutwitTargetId);
+    const avail = tgt ? getOutwittablePowers(state, tgt) : [];
+    const bar = document.createElement('div');
+    bar.className = 'dock-subbar';
+    bar.style.borderTop = 'none';
+    bar.style.paddingTop = '0';
+    bar.style.marginTop = '0';
+    bar.innerHTML = `<span class="dock-subbar-label">OUTWIT ON ${tgt ? tgt.name.toUpperCase() : 'FOE'}:</span>`;
+    for (const pid of avail) {
+      const pm = POWERS[pid];
+      const chip = document.createElement('button');
+      chip.className = 'dock-chip';
+      chip.style.background = pm.color;
+      chip.style.color = pm.textColor;
+      chip.style.borderColor = 'rgba(255,255,255,0.45)';
+      chip.textContent = `${pm.shortTag} ${pm.name}`;
+      chip.onclick = async () => {
+        const evts = resolveOutwit(state, fig.instanceId, pendingOutwitTargetId!, pid);
+        setActionMode('idle');
+        await playAndSync(evts);
+        await maybeAutoEndTurn({ afterFreePower: true });
+      };
+      bar.appendChild(chip);
+    }
+    const cancel = document.createElement('button');
+    cancel.className = 'dock-chip';
+    cancel.textContent = 'Cancel';
+    cancel.onclick = () => setActionMode('outwit_target');
+    bar.appendChild(cancel);
+    actionDock.appendChild(bar);
+    return;
+  }
+
+  // 1. Move (Phase / Leap / Fly / Walk + Break Away 4+ & Push indicators)
   const moveLabel = hasActivePower(state, fig, 'phasing')
     ? 'Phase Move'
     : hasActivePower(state, fig, 'leap_climb')
     ? 'Leap Move'
+    : hasFlight(fig)
+    ? 'Fly Move'
     : 'Move';
+  const moveSubParts = [`Spd ${stats.speed}`];
+  if (baRisk) moveSubParts.push('Break 4+');
+  if (willPush) moveSubParts.push('PUSH!');
   addActionBtn({
     label: moveLabel,
-    sub: willPush ? `Spd ${stats.speed} • PUSH!` : `Spd ${stats.speed}`,
+    sub: moveSubParts.join(' • '),
     disabled: !canCosted,
     active: actionMode === 'move',
     pushRisk: willPush,
     onClick: () => setActionMode(actionMode === 'move' ? 'idle' : 'move'),
   });
 
-  // 2. Charge (Move half + Free Close Attack!)
+  // 2. Charge (Move half + Free Close / Blades / Quake!)
   if (hasActivePower(state, fig, 'charge')) {
+    const chgExtras = hasActivePower(state, fig, 'quake') ? '+ Strike/Quake' : '+ Strike';
     addActionBtn({
       label: 'Charge',
-      sub: `Move ${Math.ceil(stats.speed / 2)} + Strike`,
+      sub: `Move ${Math.ceil(stats.speed / 2)} ${chgExtras}${baRisk ? ' • 4+' : ''}`,
       disabled: !canCosted,
       active: actionMode === 'charge_move',
       pushRisk: willPush,
@@ -890,11 +1168,11 @@ function renderActionDock(): void {
     });
   }
 
-  // 3. Running Shot (Move half + Free Ranged Attack!)
+  // 3. Running Shot (Move half + Free Ranged / Energy Explosion!)
   if (hasActivePower(state, fig, 'running_shot') && bp.range > 0) {
     addActionBtn({
       label: 'Running Shot',
-      sub: `Move ${Math.ceil(stats.speed / 2)} + Blast`,
+      sub: `Move ${Math.ceil(stats.speed / 2)} + Blast${baRisk ? ' • 4+' : ''}`,
       disabled: !canCosted,
       active: actionMode === 'running_shot_move',
       pushRisk: willPush,
@@ -902,21 +1180,54 @@ function renderActionDock(): void {
     });
   }
 
-  // 4. Close Attack
+  // 4. Standard Close Attack (shows active STR / EXP / CCE / Giant Reach tags!)
+  const closeModTags = [
+    hasActivePower(state, fig, 'super_strength') ? 'STR' : '',
+    hasActivePower(state, fig, 'exploit_weakness') ? 'EXP' : '',
+    hasActivePower(state, fig, 'close_expert') ? 'CCE' : '',
+    getCloseReach(fig) > 1 ? 'Rch 2' : '',
+  ].filter(Boolean);
   addActionBtn({
     label: 'Close Attack',
-    sub: closeTargets.length > 0 ? `${closeTargets.length} in reach` : 'No adj foes',
+    sub:
+      closeTargets.length > 0
+        ? `${closeModTags.length ? `[${closeModTags.join('+')}] ` : ''}${closeTargets.length} in reach`
+        : getCloseReach(fig) > 1
+        ? 'No foes ≤2'
+        : 'No adj foes',
     disabled: !canCosted || closeTargets.length === 0,
     active: actionMode === 'close_attack',
     pushRisk: willPush,
     onClick: () => setActionMode(actionMode === 'close_attack' ? 'idle' : 'close_attack'),
   });
 
-  // 5. Ranged Attack
+  // 4b. Blades / Claws / Fangs (Optional 1d6 Close Attack button when on current click!)
+  if (hasActivePower(state, fig, 'blades')) {
+    const penTag = hasActivePower(state, fig, 'exploit_weakness') ? ' • Pen' : '';
+    addActionBtn({
+      label: 'Blades (1d6)',
+      sub: closeTargets.length > 0 ? `Roll 1d6${penTag}` : 'No adj foes',
+      disabled: !canCosted || closeTargets.length === 0,
+      active: actionMode === 'blades_attack',
+      pushRisk: willPush,
+      extraClass: 'power-bcf',
+      onClick: () => setActionMode(actionMode === 'blades_attack' ? 'idle' : 'blades_attack'),
+    });
+  }
+
+  // 5. Standard Ranged Blast (shows active PSY / RCE / Multi-Target tags!)
   if (bp.range > 0) {
+    const rangedModTags = [
+      hasActivePower(state, fig, 'psychic_blast') ? 'PSY' : '',
+      hasActivePower(state, fig, 'ranged_expert') ? 'RCE' : '',
+      maxTargets > 1 ? `⚡${maxTargets}` : '',
+    ].filter(Boolean);
     addActionBtn({
       label: 'Ranged Blast',
-      sub: rangedTargets.length > 0 ? `${rangedTargets.length} in LoS` : `Rng ${bp.range}`,
+      sub:
+        rangedTargets.length > 0
+          ? `${rangedModTags.length ? `[${rangedModTags.join('+')}] ` : ''}${rangedTargets.length} in LoS`
+          : `Rng ${bp.range}`,
       disabled: !canCosted || rangedTargets.length === 0,
       active: actionMode === 'ranged_attack',
       pushRisk: willPush,
@@ -924,13 +1235,27 @@ function renderActionDock(): void {
     });
   }
 
-  // 6. Quake Power Action
+  // 5b. Energy Explosion (Distinct AoE Ranged Action when on current click!)
+  if (bp.range > 0 && hasActivePower(state, fig, 'energy_explosion')) {
+    addActionBtn({
+      label: 'Energy Exp',
+      sub: rangedTargets.length > 0 ? `2 Dmg + 2 Splash${maxTargets > 1 ? ` • ⚡${maxTargets}` : ''}` : `Rng ${bp.range}`,
+      disabled: !canCosted || rangedTargets.length === 0,
+      active: actionMode === 'energy_explosion_attack',
+      pushRisk: willPush,
+      extraClass: 'power-eex',
+      onClick: () => setActionMode(actionMode === 'energy_explosion_attack' ? 'idle' : 'energy_explosion_attack'),
+    });
+  }
+
+  // 6. Quake Power Action (adjacent same-elevation foes!)
   if (hasActivePower(state, fig, 'quake')) {
     addActionBtn({
       label: 'Quake',
-      sub: `AoE 2 Dmg + KB`,
-      disabled: !canCosted || closeTargets.length === 0,
+      sub: adjTargets.length > 0 ? `AoE ${adjTargets.length} adj + KB` : 'No adj foes',
+      disabled: !canCosted || adjTargets.length === 0,
       pushRisk: willPush,
+      extraClass: 'power-qke',
       onClick: async () => {
         const evts = resolveQuake(state, fig.instanceId);
         setActionMode('idle');
@@ -940,12 +1265,12 @@ function renderActionDock(): void {
     });
   }
 
-  // 7. Free Powers: Poison, Perplex, Outwit
+  // 7. Free Powers: Poison, Perplex (full 4-stat picker!), Outwit (power picker!)
   if (hasActivePower(state, fig, 'poison')) {
     addActionBtn({
       label: 'Poison',
       sub: fig.actedThisTurn ? 'Before moving' : 'FREE • 1 Adj Dmg',
-      disabled: isAnimating || fig.poisonUsedThisTurn || fig.actedThisTurn || closeTargets.length === 0,
+      disabled: isAnimating || fig.poisonUsedThisTurn || fig.actedThisTurn || adjTargets.length === 0,
       isFree: true,
       onClick: async () => {
         const evts = resolvePoison(state, fig.instanceId);
@@ -957,28 +1282,13 @@ function renderActionDock(): void {
   }
 
   if (hasActivePower(state, fig, 'perplex')) {
-    const perplexEnemyTargets = getValidSupportTargets(state, fig, true);
     addActionBtn({
-      label: 'Perplex +ATK',
-      sub: 'FREE • Buff Ally',
+      label: 'Perplex',
+      sub: fig.freePowerUsedThisTurn ? 'Used' : 'FREE • ±1 Stat',
       disabled: isAnimating || fig.freePowerUsedThisTurn,
-      active: actionMode === 'perplex_target' && perplexSelection.delta > 0,
+      active: actionMode === 'perplex_target',
       isFree: true,
-      onClick: () => {
-        perplexSelection = { stat: 'attack', delta: 1 };
-        setActionMode(actionMode === 'perplex_target' ? 'idle' : 'perplex_target');
-      },
-    });
-    addActionBtn({
-      label: 'Perplex -DEF',
-      sub: perplexEnemyTargets.length > 0 ? 'FREE • Debuff Foe' : 'No LoS',
-      disabled: isAnimating || fig.freePowerUsedThisTurn || perplexEnemyTargets.length === 0,
-      active: actionMode === 'perplex_target' && perplexSelection.delta < 0,
-      isFree: true,
-      onClick: () => {
-        perplexSelection = { stat: 'defense', delta: -1 };
-        setActionMode(actionMode === 'perplex_target' ? 'idle' : 'perplex_target');
-      },
+      onClick: () => setActionMode(actionMode === 'perplex_target' ? 'idle' : 'perplex_target'),
     });
   }
 
@@ -986,29 +1296,104 @@ function renderActionDock(): void {
     const outwitTargets = getValidOutwitTargets(state, fig);
     addActionBtn({
       label: 'Outwit',
-      sub: outwitTargets.length > 0 ? 'FREE • Strip Power' : 'No LoS',
+      sub: outwitTargets.length > 0 ? 'FREE • Pick Power' : 'No LoS',
       disabled: isAnimating || fig.freePowerUsedThisTurn || outwitTargets.length === 0,
       active: actionMode === 'outwit_target',
       isFree: true,
       onClick: () => setActionMode(actionMode === 'outwit_target' ? 'idle' : 'outwit_target'),
     });
   }
+
+  // Fire Now button when Multi-Target has 1st target locked
+  if (
+    selectedMultiTargets.length > 0 &&
+    (actionMode === 'ranged_attack' || actionMode === 'energy_explosion_attack')
+  ) {
+    addActionBtn({
+      label: `Fire Now (${selectedMultiTargets.length})`,
+      sub: 'Full dmg on locked',
+      disabled: isAnimating,
+      active: true,
+      onClick: async () => {
+        await fireRangedSelection(fig, [...selectedMultiTargets], false, actionMode === 'energy_explosion_attack');
+      },
+    });
+  }
+
+  // Inline sub-bars for Perplex (±SPD/ATK/DEF/DMG) and CCE/RCE (+2 split)
+  if (actionMode === 'perplex_target') {
+    const pEnemyTargets = getValidSupportTargets(state, fig, true);
+    const bar = document.createElement('div');
+    bar.className = 'dock-subbar';
+    bar.innerHTML = `<span class="dock-subbar-label">STAT:</span>`;
+    const statsList: StatKey[] = ['speed', 'attack', 'defense', 'damage'];
+    const labels: Record<StatKey, string> = { speed: 'SPD', attack: 'ATK', defense: 'DEF', damage: 'DMG' };
+    for (const st of statsList) {
+      const b = document.createElement('button');
+      b.className = `dock-chip buff${perplexSelection.delta > 0 && perplexSelection.stat === st ? ' active' : ''}`;
+      b.textContent = `+${labels[st]}`;
+      b.onclick = () => {
+        perplexSelection = { stat: st, delta: 1 };
+        setActionMode('perplex_target');
+      };
+      bar.appendChild(b);
+    }
+    for (const st of statsList) {
+      const b = document.createElement('button');
+      b.className = `dock-chip debuff${perplexSelection.delta < 0 && perplexSelection.stat === st ? ' active' : ''}`;
+      b.disabled = pEnemyTargets.length === 0;
+      b.style.opacity = b.disabled ? '0.35' : '1';
+      b.textContent = `-${labels[st]}`;
+      b.onclick = () => {
+        perplexSelection = { stat: st, delta: -1 };
+        setActionMode('perplex_target');
+      };
+      bar.appendChild(b);
+    }
+    actionDock.appendChild(bar);
+  } else if (
+    (actionMode === 'close_attack' || actionMode === 'blades_attack') &&
+    hasActivePower(state, fig, 'close_expert')
+  ) {
+    renderExpertSplitSubbar('CCE');
+  } else if (actionMode === 'ranged_attack' && hasActivePower(state, fig, 'ranged_expert')) {
+    renderExpertSplitSubbar('RCE');
+  }
 }
 
 function renderModeBanner(): void {
+  const activeFig = selectedFigureId ? getFigure(state, selectedFigureId) : undefined;
+  const baNote = activeFig && needsBreakAway(state, activeFig) ? ' • ENGAGED: Roll 4–6 to Break Away!' : '';
+  const multiNote =
+    activeFig && getMaxTargets(activeFig) >= 2 && validTargetIds.size >= 2
+      ? selectedMultiTargets.length > 0
+        ? `TARGET ${selectedMultiTargets.length}/${getMaxTargets(activeFig)} LOCKED — Click 2nd foe to split damage, or click Fire Now!`
+        : `Click up to ${getMaxTargets(activeFig)} enemies in LoS (click 1st twice for full single-target damage)!`
+      : null;
+
   const hints: Partial<Record<ActionMode, string>> = {
-    move: 'Select a glowing square to march across the board (Esc to cancel)',
-    charge_move: 'CHARGE: Select a golden tile up to half speed, then strike!',
-    charge_attack: 'CHARGE STRIKE: Click a pulsing adjacent enemy for your FREE Close Attack!',
-    running_shot_move: 'RUNNING SHOT: Select a cyan tile up to half speed, then fire!',
-    running_shot_attack: 'RUNNING SHOT: Click a target enemy in Line of Sight for your FREE Ranged Blast!',
-    close_attack: 'CLOSE ATTACK: Click a pulsing adjacent enemy to clash!',
-    ranged_attack: 'RANGED ATTACK: Hover enemies to check 3D Line of Sight, click to fire!',
+    move: `Select a glowing square to move${baNote} (Esc to cancel)`,
+    charge_move: `CHARGE: Select a golden tile up to half speed, then strike or Quake!${baNote}`,
+    charge_attack: comboUseBlades
+      ? 'CHARGE BLADES (1d6): Click a pulsing enemy to roll 1d6 damage!'
+      : 'CHARGE STRIKE: Click a pulsing enemy for your FREE Close Attack (or choose Blades/Quake below)!',
+    running_shot_move: `RUNNING SHOT: Select a cyan tile up to half speed, then fire!${baNote}`,
+    running_shot_attack:
+      multiNote ??
+      (comboUseEE
+        ? 'RUNNING SHOT ENERGY EXPLOSION: Click target in LoS for 2 Dmg + 2 Adj Splash!'
+        : 'RUNNING SHOT: Click a target enemy in Line of Sight for your FREE Ranged Blast!'),
+    close_attack: 'CLOSE ATTACK: Click a pulsing enemy in reach to clash!',
+    blades_attack: 'BLADES / CLAWS / FANGS: Click a pulsing enemy to roll 1d6 damage on hit!',
+    ranged_attack: multiNote ?? 'RANGED ATTACK: Hover enemies to check 3D Line of Sight, click to fire!',
+    energy_explosion_attack:
+      multiNote ?? 'ENERGY EXPLOSION: Click target in LoS — 2 energy dmg + 2 splash to all adjacent enemies!',
     perplex_target:
       perplexSelection.delta > 0
-        ? 'PERPLEX (+1 ATK): Click any figure within 6 squares & LoS!'
-        : 'PERPLEX (-1 DEF): Click an enemy within 6 squares & LoS!',
-    outwit_target: 'OUTWIT: Click an enemy within 6 squares & LoS to cancel their defense power!',
+        ? `PERPLEX (+1 ${perplexSelection.stat.toUpperCase()}): Click any ally or self within 6 squares & LoS!`
+        : `PERPLEX (-1 ${perplexSelection.stat.toUpperCase()}): Click an enemy within 6 squares & LoS!`,
+    outwit_target: 'OUTWIT: Click an enemy within 6 squares & LoS to pick which power to shut down!',
+    outwit_power: 'OUTWIT: Choose which active power to shut down in the dock below!',
   };
 
   const msg = autoEndingTurn
@@ -1937,6 +2322,10 @@ btnRematchHotseat.onclick = () => startNewMatch('hotseat');
 function returnToStudio(): void {
   matchStarted = false;
   actionMode = 'idle';
+  selectedMultiTargets = [];
+  pendingOutwitTargetId = null;
+  comboUseBlades = false;
+  comboUseEE = false;
   activeReachable.clear();
   validTargetIds.clear();
   selectedFigureId = null;

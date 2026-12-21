@@ -7,11 +7,13 @@ import {
   type CharacterBlueprint,
   type CombatEvent,
   type DialClick,
+  type ExpertSplit,
   type FigureState,
   type GameMode,
   type GameState,
   type GridCoord,
   type MapId,
+  type MultiTargetHit,
   type PowerId,
   type StatKey,
   type TeamId,
@@ -46,6 +48,32 @@ export function getBlueprint(fig: FigureState): CharacterBlueprint {
   const bp = ROSTER[fig.blueprintId];
   if (!bp) throw new Error(`Unknown blueprint: ${fig.blueprintId}`);
   return bp;
+}
+
+export function hasFlight(fig: FigureState): boolean {
+  return getBlueprint(fig).moveSymbol === 'wing';
+}
+
+export function isIndomitable(fig: FigureState): boolean {
+  return getBlueprint(fig).defenseSymbol === 'indomitable';
+}
+
+export function isGiant(fig: FigureState): boolean {
+  return getBlueprint(fig).damageSymbol === 'giant';
+}
+
+export function getCloseReach(fig: FigureState): number {
+  return isGiant(fig) ? 2 : 1;
+}
+
+export function getMaxTargets(fig: FigureState): number {
+  return Math.max(1, getBlueprint(fig).targets);
+}
+
+export function needsBreakAway(state: GameState, fig: FigureState): boolean {
+  if (fig.ko) return false;
+  if (!isAdjacentToEnemy(state, fig)) return false;
+  return !hasActivePower(state, fig, 'phasing') && !hasActivePower(state, fig, 'leap_climb');
 }
 
 export function getFigure(state: GameState, id: string): FigureState | undefined {
@@ -154,7 +182,7 @@ export function hasRemainingFigureActions(state: GameState, fig: FigureState): b
     !fig.poisonUsedThisTurn &&
     !fig.actedThisTurn &&
     hasActivePower(state, fig, 'poison') &&
-    getValidCloseTargets(state, fig).length > 0
+    getValidCloseTargets(state, fig, { ignoreGiantReach: true }).length > 0
   ) {
     return true;
   }
@@ -179,6 +207,47 @@ export function hasRemainingTeamActions(state: GameState): boolean {
   if (state.winner) return false;
   if (hasRemainingCostedActions(state)) return true;
   return state.figures.some((f) => !f.ko && f.team === state.activeTeam && hasRemainingFigureActions(state, f));
+}
+
+/**
+ * Checks whether the active team still has any high-impact free power ready after costed actions are spent
+ * (Poison next to an enemy, Outwit with a valid target in LoS, or Perplex during active close-quarters combat).
+ * Keeps auto-end turn crisp on Turn 1 opening moves while never cutting off free powers in live combat.
+ */
+export function hasTacticalFreeActions(state: GameState): boolean {
+  if (state.winner) return false;
+  const allies = state.figures.filter((f) => !f.ko && f.team === state.activeTeam);
+  const enemies = state.figures.filter((f) => !f.ko && f.team !== state.activeTeam);
+  if (enemies.length === 0) return false;
+
+  const inActiveCombat = allies.some((a) => enemies.some((e) => gridDistance(a.pos, e.pos) <= 3));
+
+  for (const fig of allies) {
+    if (
+      !fig.poisonUsedThisTurn &&
+      !fig.actedThisTurn &&
+      hasActivePower(state, fig, 'poison') &&
+      getValidCloseTargets(state, fig, { ignoreGiantReach: true }).length > 0
+    ) {
+      return true;
+    }
+    if (
+      !fig.freePowerUsedThisTurn &&
+      hasActivePower(state, fig, 'outwit') &&
+      getValidOutwitTargets(state, fig).length > 0
+    ) {
+      return true;
+    }
+    if (
+      inActiveCombat &&
+      !fig.freePowerUsedThisTurn &&
+      hasActivePower(state, fig, 'perplex') &&
+      getValidSupportTargets(state, fig, false).length > 0
+    ) {
+      return true;
+    }
+  }
+  return false;
 }
 
 export function getNextActionableFigure(
@@ -427,6 +496,7 @@ export function checkLineOfSight(
 export interface ReachableMap {
   paths: Map<string, GridCoord[]>;
   engagedPenalty: boolean;
+  needsBreakAway: boolean;
   effectiveRange: number;
 }
 
@@ -449,17 +519,18 @@ export function getReachableTiles(
   const stats = getEffectiveStats(state, fig);
   const canPhase = hasActivePower(state, fig, 'phasing');
   const canLeap = hasActivePower(state, fig, 'leap_climb');
-  const engaged = !canPhase && !canLeap && isAdjacentToEnemy(state, fig);
+  const canFly = hasFlight(fig);
+  const giant = isGiant(fig);
+  const ignoreElevAndHindering = canLeap || canFly || giant;
+  const ignoreEnemyPassThrough = canLeap || canFly;
+  const engaged = needsBreakAway(state, fig);
 
-  let budget = opts?.maxSteps ?? stats.speed;
-  if (engaged && opts?.maxSteps === undefined) {
-    // Break-away pressure slows normal grounded figures to half speed (min 2)
-    budget = Math.max(2, Math.ceil(budget / 2));
-  }
+  // Authentic Break Away: engaged figures roll 1d6 (4-6 succeeds at FULL speed; 1-3 fails and stays put)
+  const budget = opts?.maxSteps ?? stats.speed;
 
   const paths = new Map<string, GridCoord[]>();
 
-  // Phasing / Teleport: ignore terrain & figures!
+  // Phasing / Teleport: ignore blocking terrain, hindering terrain, elevation & figures!
   if (canPhase) {
     for (let y = 0; y < state.height; y++) {
       for (let x = 0; x < state.width; x++) {
@@ -471,10 +542,10 @@ export function getReachableTiles(
         paths.set(coordKey(c), [{ ...fig.pos }, c]);
       }
     }
-    return { paths, engagedPenalty: false, effectiveRange: budget };
+    return { paths, engagedPenalty: false, needsBreakAway: false, effectiveRange: budget };
   }
 
-  // Dijkstra / BFS supporting hindering stop & elevation climb cost
+  // Dijkstra / BFS supporting Flight, Leap/Climb, Giant Stride, hindering stop & elevation climb cost
   interface Node {
     pos: GridCoord;
     cost: number;
@@ -502,12 +573,12 @@ export function getReachableTiles(
       if (nextTile.terrain === 'blocking') continue;
 
       const occ = getFigureAt(state, next);
-      // Cannot walk through enemy figures unless leaping
-      if (occ && occ.team !== fig.team && !canLeap) continue;
+      // Grounded figures cannot walk through enemies; Flight & Leap/Climb pass over them
+      if (occ && occ.team !== fig.team && !ignoreEnemyPassThrough) continue;
 
-      // Elevation climbing costs +1 extra step for grounded characters; Leap/Climb ignores it
+      // Elevation climbing costs +1 extra step for standard grounded figures; Flight, Leap/Climb & Giants ignore it
       const elevDiff = Math.abs(nextTile.elevation - curTile.elevation);
-      const stepCost = 1 + (!canLeap && elevDiff > 0 ? 1 : 0);
+      const stepCost = 1 + (!ignoreElevAndHindering && elevDiff > 0 ? 1 : 0);
       const newCost = cur.cost + stepCost;
       if (newCost > budget) continue;
 
@@ -518,8 +589,8 @@ export function getReachableTiles(
       const nextPath = [...cur.path, next];
       bestCost.set(nKey, newCost);
 
-      // Entering hindering terrain ends movement for grounded figures
-      const entersHinderingStop = !canLeap && nextTile.terrain === 'hindering';
+      // Entering hindering terrain ends movement for standard walkers; Flight, Leap/Climb & Giants ignore it
+      const entersHinderingStop = !ignoreElevAndHindering && nextTile.terrain === 'hindering';
 
       if (!occ) {
         paths.set(nKey, nextPath);
@@ -531,18 +602,36 @@ export function getReachableTiles(
     }
   }
 
-  return { paths, engagedPenalty: engaged, effectiveRange: budget };
+  return { paths, engagedPenalty: engaged, needsBreakAway: engaged, effectiveRange: budget };
 }
 
 // ---------------------------------------------------------------------------
-// Target Queries (Close, Ranged, Perplex, Outwit)
+// Target Queries (Close + Giant Reach, Ranged, Perplex, Outwit)
 // ---------------------------------------------------------------------------
 
-export function getValidCloseTargets(state: GameState, fig: FigureState): FigureState[] {
+export function getValidCloseTargets(
+  state: GameState,
+  fig: FigureState,
+  opts?: { ignoreGiantReach?: boolean },
+): FigureState[] {
   if (fig.ko) return [];
-  return state.figures.filter(
-    (other) => !other.ko && other.team !== fig.team && areAdjacentOnBoard(state, fig.pos, other.pos),
+  const giantReach = !opts?.ignoreGiantReach && isGiant(fig);
+  if (!giantReach) {
+    return state.figures.filter(
+      (other) => !other.ko && other.team !== fig.team && areAdjacentOnBoard(state, fig.pos, other.pos),
+    );
+  }
+  // Giant Reach: 2 — strike adjacent foes OR enemies within 2 squares with clear LoS (seeing over non-Giants)
+  const ignoreNonGiants = new Set<string>(
+    state.figures.filter((f) => f.instanceId === fig.instanceId || !isGiant(f)).map((f) => f.instanceId),
   );
+  return state.figures.filter((other) => {
+    if (other.ko || other.team === fig.team) return false;
+    if (areAdjacentOnBoard(state, fig.pos, other.pos)) return true;
+    const dist = gridDistance(fig.pos, other.pos);
+    if (dist < 1 || dist > 2) return false;
+    return checkLineOfSight(state, fig.pos, other.pos, ignoreNonGiants).clear;
+  });
 }
 
 export function getValidRangedTargets(state: GameState, fig: FigureState): Array<{ target: FigureState; los: LoSResult }> {
@@ -596,19 +685,26 @@ export function getValidSupportTargets(state: GameState, fig: FigureState, enemi
   });
 }
 
-export function getFirstOutwittablePower(state: GameState, target: FigureState): PowerId | null {
+export function getOutwittablePowers(state: GameState, target: FigureState): PowerId[] {
   const click = getCurrentClick(target);
-  if (!click) return null;
+  if (!click) return [];
   const order: Array<PowerId | undefined> = [
     click.defensePower,
     click.attackPower,
     click.damagePower,
     click.speedPower,
   ];
+  const out: PowerId[] = [];
   for (const pid of order) {
-    if (pid && !isPowerOutwitted(state, target, pid)) return pid;
+    if (pid && !isPowerOutwitted(state, target, pid) && !out.includes(pid)) {
+      out.push(pid);
+    }
   }
-  return null;
+  return out;
+}
+
+export function getFirstOutwittablePower(state: GameState, target: FigureState): PowerId | null {
+  return getOutwittablePowers(state, target)[0] ?? null;
 }
 
 export function getValidOutwitTargets(state: GameState, fig: FigureState): FigureState[] {
@@ -651,8 +747,23 @@ function applyActionCostAndPush(state: GameState, actor: FigureState, events: Co
   actor.actionTokens = Math.min(2, actor.actionTokens + 1);
   state.actionsRemaining = Math.max(0, state.actionsRemaining - 1);
 
-  // Classic Hero-Tabletop Pushing Damage: taking a 2nd action token deals 1 click of pushing damage!
+  // Tabletop Pushing Damage: 2nd action token deals 1 click UNLESS character has Indomitable!
   if (actor.actionTokens === 2 && !actor.ko) {
+    if (isIndomitable(actor)) {
+      const indomEvent: CombatEvent = {
+        type: 'push_damage',
+        actorId: actor.instanceId,
+        targetId: actor.instanceId,
+        clicksDealt: 0,
+        indomitableProtected: true,
+        koTargets: [],
+        summary: `${actor.name} pushed to 2 tokens — INDOMITABLE (0 pushing damage)!`,
+      };
+      events.push(indomEvent);
+      state.log.unshift(indomEvent.summary);
+      return;
+    }
+
     const res = applyDamageClicks(state, actor, 1);
     const pushEvent: CombatEvent = {
       type: 'push_damage',
@@ -728,7 +839,7 @@ export function resolveMove(
   state: GameState,
   actorId: string,
   destination: GridCoord,
-  opts?: { maxSteps?: number; isFree?: boolean; skipPushForCombo?: boolean },
+  opts?: { maxSteps?: number; isFree?: boolean; skipPushForCombo?: boolean; rng?: () => number },
 ): CombatEvent[] {
   const actor = getFigure(state, actorId);
   if (!actor || actor.ko) return [];
@@ -736,21 +847,51 @@ export function resolveMove(
   const path = reachable.paths.get(coordKey(destination));
   if (!path || path.length < 2) return [];
 
+  const rng = opts?.rng ?? defaultRng;
+  const mustBreakAway = needsBreakAway(state, actor);
+  let breakAwayRoll: number | undefined;
+
+  if (mustBreakAway) {
+    breakAwayRoll = rollD6(rng);
+    if (breakAwayRoll < 4) {
+      // Failed Break Away (1–3): stays in place, still spends the action token (and cancels Charge/Running Shot)!
+      const failEvent: CombatEvent = {
+        type: 'move',
+        actorId: actor.instanceId,
+        path: [{ ...actor.pos }],
+        breakAwayRoll,
+        breakAwayFailed: true,
+        summary: `${actor.name} rolled ${breakAwayRoll} to Break Away — FAILED (stayed engaged)!`,
+      };
+      const events: CombatEvent[] = [failEvent];
+      state.log.unshift(failEvent.summary);
+      if (!opts?.isFree) {
+        applyActionCostAndPush(state, actor, events);
+      }
+      return events;
+    }
+  }
+
   const prev = path[path.length - 2];
   actor.pos = { ...destination };
   actor.facing = faceToward(prev, destination);
 
   const isTeleport = hasActivePower(state, actor, 'phasing');
   const isLeap = hasActivePower(state, actor, 'leap_climb');
+  const isFlight = !isTeleport && !isLeap && hasFlight(actor);
 
-  const verb = isTeleport ? 'phased to' : isLeap ? 'leapt to' : 'moved to';
+  const verb = isTeleport ? 'phased to' : isLeap ? 'leapt to' : isFlight ? 'flew to' : 'moved to';
+  const baTag = breakAwayRoll !== undefined ? ` (Break Away ${breakAwayRoll}!)` : '';
   const moveEvent: CombatEvent = {
     type: 'move',
     actorId: actor.instanceId,
     path,
     isTeleport,
     isLeap,
-    summary: `${actor.name} ${verb} (${destination.x + 1}, ${destination.y + 1}).`,
+    isFlight,
+    breakAwayRoll,
+    breakAwayFailed: false,
+    summary: `${actor.name} ${verb} (${destination.x + 1}, ${destination.y + 1})${baTag}.`,
   };
   const events: CombatEvent[] = [moveEvent];
   state.log.unshift(moveEvent.summary);
@@ -772,46 +913,68 @@ export function finishComboWithoutAttack(state: GameState, actorId: string): Com
 export function resolveAttack(
   state: GameState,
   attackerId: string,
-  targetId: string,
-  opts: { isRanged: boolean; isFree?: boolean; fromComboAction?: boolean; rng?: () => number },
+  targetIdOrIds: string | string[],
+  opts: {
+    isRanged: boolean;
+    isFree?: boolean;
+    fromComboAction?: boolean;
+    useBlades?: boolean;
+    useEnergyExplosion?: boolean;
+    expertSplit?: ExpertSplit;
+    rng?: () => number;
+  },
 ): CombatEvent[] {
   const rng = opts.rng ?? defaultRng;
   const attacker = getFigure(state, attackerId);
-  const defender = getFigure(state, targetId);
-  if (!attacker || !defender || attacker.ko || defender.ko) return [];
+  if (!attacker || attacker.ko) return [];
 
-  attacker.facing = faceToward(attacker.pos, defender.pos);
+  const maxTargets = opts.isRanged ? getMaxTargets(attacker) : 1;
+  const requestedIds = Array.isArray(targetIdOrIds) ? targetIdOrIds : [targetIdOrIds];
+  const uniqueDefenders: FigureState[] = [];
+  const seenDef = new Set<string>();
+  for (const tid of requestedIds) {
+    if (seenDef.has(tid) || uniqueDefenders.length >= maxTargets) continue;
+    const f = getFigure(state, tid);
+    if (!f || f.ko || f.team === attacker.team) continue;
+    seenDef.add(tid);
+    uniqueDefenders.push(f);
+  }
+  if (uniqueDefenders.length === 0) return [];
+
+  const primaryDefender = uniqueDefenders[0];
+  attacker.facing = faceToward(attacker.pos, primaryDefender.pos);
 
   const aStats = getEffectiveStats(state, attacker);
-  const dStats = getEffectiveStats(state, defender);
   const aTile = state.tiles[attacker.pos.y][attacker.pos.x];
-  const dTile = state.tiles[defender.pos.y][defender.pos.x];
 
-  const los = opts.isRanged
-    ? checkLineOfSight(state, attacker.pos, defender.pos, new Set([attacker.instanceId]))
-    : { clear: true, hindered: false };
+  const usingBlades = !opts.isRanged && Boolean(opts.useBlades) && hasActivePower(state, attacker, 'blades');
+  const usingEE = opts.isRanged && Boolean(opts.useEnergyExplosion) && hasActivePower(state, attacker, 'energy_explosion');
+  const split: ExpertSplit = opts.expertSplit ?? 'balanced';
 
-  let attackMod = 0;
-  let defenseMod = 0;
-  let damageBonus = 0;
-
-  if (aTile.elevation > dTile.elevation) attackMod += 1;
+  let baseAttackMod = 0;
+  let baseDamageBonus = 0;
 
   if (opts.isRanged) {
-    if (los.hindered) defenseMod += 1;
-    if (hasActivePower(state, defender, 'energy_shield')) defenseMod += 2;
-    if (hasActivePower(state, attacker, 'ranged_expert')) {
-      attackMod += 1;
-      damageBonus += 1;
+    // Ranged Combat Expert applies to standard ranged blasts (not Energy Explosion)
+    if (!usingEE && hasActivePower(state, attacker, 'ranged_expert')) {
+      if (split === 'atk') baseAttackMod += 2;
+      else if (split === 'dmg') baseDamageBonus += 2;
+      else {
+        baseAttackMod += 1;
+        baseDamageBonus += 1;
+      }
     }
   } else {
-    if (hasActivePower(state, defender, 'combat_reflexes')) defenseMod += 2;
     if (hasActivePower(state, attacker, 'close_expert')) {
-      attackMod += 1;
-      damageBonus += 1;
+      if (split === 'atk') baseAttackMod += 2;
+      else if (split === 'dmg') baseDamageBonus += 2;
+      else {
+        baseAttackMod += 1;
+        baseDamageBonus += 1;
+      }
     }
-    if (hasActivePower(state, attacker, 'super_strength')) {
-      damageBonus += 1;
+    if (!usingBlades && hasActivePower(state, attacker, 'super_strength')) {
+      baseDamageBonus += 1;
     }
   }
 
@@ -821,151 +984,276 @@ export function resolveAttack(
   const isCritMiss = d1 === 1 && d2 === 1;
   const isDoubles = d1 === d2;
 
-  const attackTotal = d1 + d2 + aStats.attack + attackMod;
-  const defenseTotal = dStats.defense + defenseMod;
-
-  let hit = !isCritMiss && (isCritHit || attackTotal >= defenseTotal);
-  let evadedBy: PowerId | undefined;
-  let bladesRoll: number | undefined;
-  let imperviousRoll: number | undefined;
-  let rawDamage = 0;
-  let finalDamage = 0;
-  let clicksDealt = 0;
-  let penetrating = false;
-  let knockbackTo: GridCoord | undefined;
-  let knockbackWallSlam = false;
-  let knockbackFall = false;
   const koTargets: string[] = [];
   const splashHits: Array<{ targetId: string; damage: number; ko: boolean }> = [];
+  let bladesRoll: number | undefined;
+  const penetrating =
+    !usingEE &&
+    ((opts.isRanged && hasActivePower(state, attacker, 'psychic_blast')) ||
+      (!opts.isRanged && hasActivePower(state, attacker, 'exploit_weakness')));
 
-  // Super Senses evasion check on non-crit miss hits
-  if (hit && !isCritHit && hasActivePower(state, defender, 'super_senses')) {
-    const ssRoll = rollD6(rng);
-    if (ssRoll >= 5) {
-      hit = false;
-      evadedBy = 'super_senses';
-    }
+  interface EvalTarget {
+    defender: FigureState;
+    attackTotal: number;
+    defenseTotal: number;
+    hit: boolean;
+    evadedBy?: PowerId;
+    impactPos: GridCoord;
   }
 
-  if (hit) {
-    rawDamage = aStats.damage + damageBonus + (isCritHit ? 1 : 0);
+  const evaluated: EvalTarget[] = uniqueDefenders.map((def) => {
+    const dStats = getEffectiveStats(state, def);
+    const dTile = state.tiles[def.pos.y][def.pos.x];
+    const los = opts.isRanged
+      ? checkLineOfSight(state, attacker.pos, def.pos, new Set([attacker.instanceId]))
+      : { clear: true, hindered: false };
 
-    // Blades/Claws/Fangs on close hit
-    if (!opts.isRanged && hasActivePower(state, attacker, 'blades')) {
-      bladesRoll = rollD6(rng);
-      rawDamage = Math.max(bladesRoll, 1) + (isCritHit ? 1 : 0);
+    let atkMod = baseAttackMod;
+    let defMod = 0;
+    if (aTile.elevation > dTile.elevation) atkMod += 1;
+    if (opts.isRanged) {
+      if (los.hindered) defMod += 1;
+      if (hasActivePower(state, def, 'energy_shield')) defMod += 2;
+    } else {
+      if (hasActivePower(state, def, 'combat_reflexes')) defMod += 2;
     }
 
-    penetrating =
-      (opts.isRanged && hasActivePower(state, attacker, 'psychic_blast')) ||
-      (!opts.isRanged && hasActivePower(state, attacker, 'exploit_weakness'));
-
-    let reduced = rawDamage;
-    if (!penetrating) {
-      if (hasActivePower(state, defender, 'impervious')) {
-        imperviousRoll = rollD6(rng);
-        reduced = imperviousRoll >= 5 ? 0 : Math.max(0, rawDamage - 2);
-      } else if (hasActivePower(state, defender, 'invulnerability')) {
-        reduced = Math.max(0, rawDamage - 2);
-      } else if (hasActivePower(state, defender, 'toughness')) {
-        reduced = Math.max(0, rawDamage - 1);
+    const attackTotal = d1 + d2 + aStats.attack + atkMod;
+    const defenseTotal = dStats.defense + defMod;
+    let hit = !isCritMiss && (isCritHit || attackTotal >= defenseTotal);
+    let evadedBy: PowerId | undefined;
+    if (hit && !isCritHit && hasActivePower(state, def, 'super_senses')) {
+      const ssRoll = rollD6(rng);
+      if (ssRoll >= 5) {
+        hit = false;
+        evadedBy = 'super_senses';
       }
     }
+    return { defender: def, attackTotal, defenseTotal, hit, evadedBy, impactPos: { ...def.pos } };
+  });
 
-    finalDamage = reduced;
-    const impactPos = { ...defender.pos };
-    const dmgRes = applyDamageClicks(state, defender, finalDamage);
-    clicksDealt = dmgRes.clicksDealt;
-    if (dmgRes.ko) koTargets.push(defender.instanceId);
+  const hitTargets = evaluated.filter((e) => e.hit);
+  const targetResults: MultiTargetHit[] = [];
 
-    // Knockback check (doubles or Super Strength, unless defender has Combat Reflexes)
-    const triggersKb =
-      !defender.ko &&
-      !hasActivePower(state, defender, 'combat_reflexes') &&
-      ((!opts.isRanged && hasActivePower(state, attacker, 'super_strength')) || isDoubles);
-
-    if (triggersKb) {
-      const kbDist = !opts.isRanged && hasActivePower(state, attacker, 'super_strength') ? 2 : 1;
-      const kb = computeKnockback(state, attacker, defender, kbDist);
-      knockbackTo = kb.to;
-      knockbackWallSlam = kb.wallSlam;
-      knockbackFall = kb.fallDamage;
-      const bonusKbDmg = (kb.wallSlam ? 1 : 0) + (kb.fallDamage ? 1 : 0);
-      if (bonusKbDmg > 0) {
-        const kbDmgRes = applyDamageClicks(state, defender, bonusKbDmg);
-        clicksDealt += kbDmgRes.clicksDealt;
-        finalDamage += bonusKbDmg;
-        if (kbDmgRes.ko && !koTargets.includes(defender.instanceId)) {
-          koTargets.push(defender.instanceId);
-        }
-      }
-    }
-
-    // Energy Explosion splash damage on ranged hit around the original impact square (same elevation!)
-    if (opts.isRanged && hasActivePower(state, attacker, 'energy_explosion')) {
-      const adjacentEnemies = state.figures.filter(
-        (other) =>
-          !other.ko &&
-          other.team !== attacker.team &&
-          other.instanceId !== defender.instanceId &&
-          areAdjacentOnBoard(state, impactPos, other.pos),
-      );
-      for (const adj of adjacentEnemies) {
-        let splashDmg = 2;
-        if (hasActivePower(state, adj, 'impervious')) {
-          splashDmg = rollD6(rng) >= 5 ? 0 : Math.max(0, splashDmg - 2);
-        } else if (hasActivePower(state, adj, 'invulnerability')) {
-          splashDmg = Math.max(0, splashDmg - 2);
-        } else if (hasActivePower(state, adj, 'toughness')) {
-          splashDmg = Math.max(0, splashDmg - 1);
-        }
-        const sRes = applyDamageClicks(state, adj, splashDmg);
-        splashHits.push({ targetId: adj.instanceId, damage: sRes.clicksDealt, ko: sRes.ko });
-        if (sRes.ko) koTargets.push(adj.instanceId);
-      }
-    }
-  } else if (isCritMiss) {
-    // Critical Miss: attacker takes 1 unavoidable click of feedback damage
+  if (isCritMiss) {
     const missRes = applyDamageClicks(state, attacker, 1);
     if (missRes.ko) koTargets.push(attacker.instanceId);
+    for (const ev of evaluated) {
+      targetResults.push({
+        targetId: ev.defender.instanceId,
+        attackTotal: ev.attackTotal,
+        defenseTotal: ev.defenseTotal,
+        hit: false,
+        rawDamage: 0,
+        finalDamage: 0,
+        clicksDealt: 0,
+        ko: false,
+      });
+    }
+  } else {
+    // Compute damage allocation per hit target
+    const rawPerHit = new Map<string, number>();
+    if (hitTargets.length > 0) {
+      if (usingEE) {
+        // Authentic Energy Explosion: 2 energy damage to each hit target (+1 on Crit Hit)
+        const eeDmg = 2 + (isCritHit ? 1 : 0);
+        for (const h of hitTargets) rawPerHit.set(h.defender.instanceId, eeDmg);
+      } else if (usingBlades) {
+        bladesRoll = rollD6(rng);
+        const bDmg = Math.max(1, bladesRoll) + (isCritHit ? 1 : 0);
+        rawPerHit.set(hitTargets[0].defender.instanceId, bDmg);
+      } else {
+        const totalPool = aStats.damage + baseDamageBonus + (isCritHit ? 1 : 0);
+        if (hitTargets.length === 1) {
+          rawPerHit.set(hitTargets[0].defender.instanceId, totalPool);
+        } else {
+          // Authentic Multi-Target Damage Split across all hit targets
+          const baseShare = Math.floor(totalPool / hitTargets.length);
+          let rem = totalPool % hitTargets.length;
+          for (const h of hitTargets) {
+            const share = baseShare + (rem > 0 ? 1 : 0);
+            if (rem > 0) rem--;
+            rawPerHit.set(h.defender.instanceId, share);
+          }
+        }
+      }
+    }
+
+    const eeImpactSquares: GridCoord[] = [];
+    const directHitIds = new Set<string>(hitTargets.map((h) => h.defender.instanceId));
+
+    for (const ev of evaluated) {
+      if (!ev.hit) {
+        targetResults.push({
+          targetId: ev.defender.instanceId,
+          attackTotal: ev.attackTotal,
+          defenseTotal: ev.defenseTotal,
+          hit: false,
+          evadedBy: ev.evadedBy,
+          rawDamage: 0,
+          finalDamage: 0,
+          clicksDealt: 0,
+          ko: false,
+        });
+        continue;
+      }
+
+      const rawDamage = rawPerHit.get(ev.defender.instanceId) ?? 0;
+      let imperviousRoll: number | undefined;
+      let reduced = rawDamage;
+      if (!penetrating && rawDamage > 0) {
+        if (hasActivePower(state, ev.defender, 'impervious')) {
+          imperviousRoll = rollD6(rng);
+          reduced = imperviousRoll >= 5 ? 0 : Math.max(0, rawDamage - 2);
+        } else if (hasActivePower(state, ev.defender, 'invulnerability')) {
+          reduced = Math.max(0, rawDamage - 2);
+        } else if (hasActivePower(state, ev.defender, 'toughness')) {
+          reduced = Math.max(0, rawDamage - 1);
+        }
+      }
+
+      let finalDamage = reduced;
+      const dmgRes = applyDamageClicks(state, ev.defender, finalDamage);
+      let clicksDealt = dmgRes.clicksDealt;
+      if (dmgRes.ko && !koTargets.includes(ev.defender.instanceId)) {
+        koTargets.push(ev.defender.instanceId);
+      }
+
+      if (usingEE) {
+        eeImpactSquares.push(ev.impactPos);
+      }
+
+      let knockbackTo: GridCoord | undefined;
+      let knockbackWallSlam = false;
+      let knockbackFall = false;
+
+      const triggersKb =
+        !ev.defender.ko &&
+        !hasActivePower(state, ev.defender, 'combat_reflexes') &&
+        ((!opts.isRanged && hasActivePower(state, attacker, 'super_strength')) || isDoubles);
+
+      if (triggersKb) {
+        const kbDist = !opts.isRanged && hasActivePower(state, attacker, 'super_strength') ? 2 : 1;
+        const kb = computeKnockback(state, attacker, ev.defender, kbDist);
+        knockbackTo = kb.to;
+        knockbackWallSlam = kb.wallSlam;
+        knockbackFall = kb.fallDamage;
+        const bonusKbDmg = (kb.wallSlam ? 1 : 0) + (kb.fallDamage ? 1 : 0);
+        if (bonusKbDmg > 0) {
+          const kbDmgRes = applyDamageClicks(state, ev.defender, bonusKbDmg);
+          clicksDealt += kbDmgRes.clicksDealt;
+          finalDamage += bonusKbDmg;
+          if (kbDmgRes.ko && !koTargets.includes(ev.defender.instanceId)) {
+            koTargets.push(ev.defender.instanceId);
+          }
+        }
+      }
+
+      targetResults.push({
+        targetId: ev.defender.instanceId,
+        attackTotal: ev.attackTotal,
+        defenseTotal: ev.defenseTotal,
+        hit: true,
+        imperviousRoll,
+        rawDamage,
+        finalDamage,
+        clicksDealt,
+        knockbackTo,
+        knockbackWallSlam,
+        knockbackFall,
+        ko: ev.defender.ko,
+      });
+    }
+
+    // Authentic Energy Explosion splash: 2 damage to every other opposing character adjacent to any hit impact square (at most once each)
+    if (usingEE && eeImpactSquares.length > 0) {
+      const splashed = new Set<string>();
+      for (const impactPos of eeImpactSquares) {
+        const adjacentEnemies = state.figures.filter(
+          (other) =>
+            !other.ko &&
+            other.team !== attacker.team &&
+            !directHitIds.has(other.instanceId) &&
+            !splashed.has(other.instanceId) &&
+            areAdjacentOnBoard(state, impactPos, other.pos),
+        );
+        for (const adj of adjacentEnemies) {
+          splashed.add(adj.instanceId);
+          let splashDmg = 2;
+          if (hasActivePower(state, adj, 'impervious')) {
+            splashDmg = rollD6(rng) >= 5 ? 0 : Math.max(0, splashDmg - 2);
+          } else if (hasActivePower(state, adj, 'invulnerability')) {
+            splashDmg = Math.max(0, splashDmg - 2);
+          } else if (hasActivePower(state, adj, 'toughness')) {
+            splashDmg = Math.max(0, splashDmg - 1);
+          }
+          const sRes = applyDamageClicks(state, adj, splashDmg);
+          splashHits.push({ targetId: adj.instanceId, damage: sRes.clicksDealt, ko: sRes.ko });
+          if (sRes.ko && !koTargets.includes(adj.instanceId)) {
+            koTargets.push(adj.instanceId);
+          }
+        }
+      }
+    }
   }
 
+  const primaryRes = targetResults[0];
   let summary: string;
   if (isCritMiss) {
-    summary = `${attacker.name} rolled CRIT MISS (1+1) vs ${defender.name} — took 1 click recoil!`;
-  } else if (evadedBy) {
-    summary = `${defender.name} evaded ${attacker.name}'s attack with ${POWERS[evadedBy].name}!`;
-  } else if (!hit) {
-    summary = `${attacker.name} rolled ${d1}+${d2} (${attackTotal} vs ${defenseTotal} DEF) — MISSED ${defender.name}.`;
+    summary = `${attacker.name} rolled CRIT MISS (1+1) vs ${primaryDefender.name} — took 1 click recoil!`;
+  } else if (targetResults.length > 1) {
+    const critTag = isCritHit ? 'CRIT HIT! ' : '';
+    const modeTag = usingEE ? 'ENERGY EXPLOSION' : 'MULTI-BLAST';
+    const parts = targetResults.map((tr) => {
+      const f = getFigure(state, tr.targetId);
+      const nm = f?.name ?? tr.targetId;
+      if (tr.evadedBy) return `${nm} evaded`;
+      if (!tr.hit) return `${nm} missed`;
+      return `${nm} -${tr.clicksDealt}${tr.ko ? ' KO!' : ''}`;
+    });
+    summary = `${critTag}${attacker.name} ${modeTag} (${d1}+${d2} → ${primaryRes.attackTotal}): ${parts.join(' & ')}`;
+  } else if (primaryRes.evadedBy) {
+    summary = `${primaryDefender.name} evaded ${attacker.name}'s attack with ${POWERS[primaryRes.evadedBy].name}!`;
+  } else if (!primaryRes.hit) {
+    summary = `${attacker.name} rolled ${d1}+${d2} (${primaryRes.attackTotal} vs ${primaryRes.defenseTotal} DEF) — MISSED ${primaryDefender.name}.`;
   } else {
     const critTag = isCritHit ? 'CRIT HIT! ' : '';
+    const modeTag = usingEE ? ' [Energy Exp]' : usingBlades ? ` [Blades ${bladesRoll}]` : '';
     const penTag = penetrating ? ' [Penetrating]' : '';
-    const kbTag = knockbackWallSlam ? ' + Wall Slam!' : knockbackFall ? ' + Rooftop Fall!' : '';
-    const koTag = koTargets.includes(defender.instanceId) ? ' — KO!' : '';
-    summary = `${critTag}${attacker.name} hit ${defender.name} (${d1}+${d2} → ${attackTotal} vs ${defenseTotal}) for ${clicksDealt} click${clicksDealt === 1 ? '' : 's'}${penTag}${kbTag}${koTag}`;
+    const kbTag = primaryRes.knockbackWallSlam
+      ? ' + Wall Slam!'
+      : primaryRes.knockbackFall
+      ? ' + Rooftop Fall!'
+      : '';
+    const koTag = koTargets.includes(primaryDefender.instanceId) ? ' — KO!' : '';
+    summary = `${critTag}${attacker.name} hit ${primaryDefender.name} (${d1}+${d2} → ${primaryRes.attackTotal} vs ${primaryRes.defenseTotal}) for ${primaryRes.clicksDealt} click${primaryRes.clicksDealt === 1 ? '' : 's'}${modeTag}${penTag}${kbTag}${koTag}`;
   }
 
   const attackEvent: CombatEvent = {
     type: 'attack',
     actorId: attacker.instanceId,
-    targetId: defender.instanceId,
+    targetId: primaryDefender.instanceId,
     isRanged: opts.isRanged,
+    useBlades: usingBlades || undefined,
+    useEnergyExplosion: usingEE || undefined,
+    expertSplit: split,
     dice: [d1, d2],
     isCritHit,
     isCritMiss,
-    hit,
-    evadedBy,
+    hit: primaryRes.hit,
+    evadedBy: primaryRes.evadedBy,
     bladesRoll,
-    imperviousRoll,
-    attackTotal,
-    defenseTotal,
-    rawDamage,
-    finalDamage,
-    clicksDealt,
+    imperviousRoll: primaryRes.imperviousRoll,
+    attackTotal: primaryRes.attackTotal,
+    defenseTotal: primaryRes.defenseTotal,
+    rawDamage: primaryRes.rawDamage,
+    finalDamage: primaryRes.finalDamage,
+    clicksDealt: primaryRes.clicksDealt,
     penetrating,
-    knockbackTo,
-    knockbackWallSlam,
-    knockbackFall,
+    knockbackTo: primaryRes.knockbackTo,
+    knockbackWallSlam: primaryRes.knockbackWallSlam,
+    knockbackFall: primaryRes.knockbackFall,
+    multiTargetHits: targetResults.length > 1 ? targetResults : undefined,
     splashHits: splashHits.length > 0 ? splashHits : undefined,
     koTargets,
     summary,
@@ -980,11 +1268,16 @@ export function resolveAttack(
   return events;
 }
 
-export function resolveQuake(state: GameState, actorId: string, rng: () => number = defaultRng): CombatEvent[] {
+export function resolveQuake(
+  state: GameState,
+  actorId: string,
+  rng: () => number = defaultRng,
+  opts?: { isFree?: boolean; fromComboAction?: boolean },
+): CombatEvent[] {
   const actor = getFigure(state, actorId);
   if (!actor || actor.ko || !hasActivePower(state, actor, 'quake')) return [];
 
-  const targets = getValidCloseTargets(state, actor);
+  const targets = getValidCloseTargets(state, actor, { ignoreGiantReach: true });
   if (targets.length === 0) return [];
 
   const aStats = getEffectiveStats(state, actor);
@@ -1049,7 +1342,9 @@ export function resolveQuake(state: GameState, actorId: string, rng: () => numbe
   };
   const events: CombatEvent[] = [evt];
   state.log.unshift(summary);
-  applyActionCostAndPush(state, actor, events);
+  if (!opts?.isFree || opts?.fromComboAction) {
+    applyActionCostAndPush(state, actor, events);
+  }
   return events;
 }
 
@@ -1057,7 +1352,7 @@ export function resolvePoison(state: GameState, actorId: string): CombatEvent[] 
   const actor = getFigure(state, actorId);
   // Official Hero-Tabletop timing: Poison triggers before the character has moved/acted this turn
   if (!actor || actor.ko || actor.poisonUsedThisTurn || actor.actedThisTurn || !hasActivePower(state, actor, 'poison')) return [];
-  const targets = getValidCloseTargets(state, actor);
+  const targets = getValidCloseTargets(state, actor, { ignoreGiantReach: true });
   if (targets.length === 0) return [];
 
   actor.poisonUsedThisTurn = true;
@@ -1119,14 +1414,24 @@ export function resolvePerplex(
   return [evt];
 }
 
-export function resolveOutwit(state: GameState, actorId: string, targetId: string): CombatEvent[] {
+export function resolveOutwit(
+  state: GameState,
+  actorId: string,
+  targetId: string,
+  chosenPowerId?: PowerId,
+): CombatEvent[] {
   const actor = getFigure(state, actorId);
   const target = getFigure(state, targetId);
   if (!actor || !target || actor.ko || target.ko || actor.freePowerUsedThisTurn) return [];
   if (!hasActivePower(state, actor, 'outwit')) return [];
   if (!getValidSupportTargets(state, actor, true).some((v) => v.instanceId === target.instanceId)) return [];
 
-  const powerToCancel = getFirstOutwittablePower(state, target);
+  const available = getOutwittablePowers(state, target);
+  const powerToCancel = chosenPowerId
+    ? available.includes(chosenPowerId)
+      ? chosenPowerId
+      : null
+    : available[0] ?? null;
   if (!powerToCancel) return [];
 
   actor.freePowerUsedThisTurn = true;
@@ -1142,6 +1447,7 @@ export function resolveOutwit(state: GameState, actorId: string, targetId: strin
     type: 'outwit',
     actorId: actor.instanceId,
     targetId: target.instanceId,
+    outwittedPowerId: powerToCancel,
     summary,
   };
   state.log.unshift(summary);
