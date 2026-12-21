@@ -104,6 +104,8 @@ export class TabletopScene {
   private arenaPreviewYaw = 0.28;
   private arenaPreviewPitch = 0.66;
   private arenaPreviewDist = 15.2;
+  private arenaPreviewPanX = 0;
+  private arenaPreviewPanZ = 0;
 
   private highlightInstMesh: THREE.InstancedMesh | null = null;
   private highlightInstMat: THREE.MeshBasicMaterial | null = null;
@@ -179,6 +181,8 @@ export class TabletopScene {
   public onFloatingCallout?: (callout: FloatingCallout) => void;
 
   private pointerDownPos = { x: 0, y: 0 };
+  private readonly activeDomPointers = new Set<number>();
+  private hadMultiTouchGesture = false;
   private boardWidth = 10;
   private boardHeight = 8;
   private currentState: GameState | null = null;
@@ -227,6 +231,18 @@ export class TabletopScene {
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.08;
+    this.controls.enablePan = true;
+    this.controls.screenSpacePanning = false; // Pan smoothly along the horizontal tabletop XZ plane
+    this.controls.panSpeed = 1.15;
+    this.controls.mouseButtons = {
+      LEFT: THREE.MOUSE.ROTATE,
+      MIDDLE: THREE.MOUSE.PAN,
+      RIGHT: THREE.MOUSE.PAN,
+    };
+    this.controls.touches = {
+      ONE: THREE.TOUCH.ROTATE,
+      TWO: THREE.TOUCH.DOLLY_PAN,
+    };
     this.controls.minDistance = 3.2;
     this.controls.maxDistance = 36.0;
     this.controls.maxPolarAngle = Math.PI * 0.455;
@@ -812,6 +828,8 @@ export class TabletopScene {
       this.arenaPreviewYaw = 0.28;
       this.arenaPreviewPitch = 0.66;
       this.arenaPreviewDist = this.getDefaultArenaPreviewDist();
+      this.arenaPreviewPanX = 0;
+      this.arenaPreviewPanZ = 0;
       this.applyArenaPreviewCamera();
       return;
     }
@@ -863,16 +881,16 @@ export class TabletopScene {
     const h = Math.max(1, this.container.clientHeight);
     const pivotY = 0.22;
     const cp = Math.cos(this.arenaPreviewPitch);
-    const ex = this.arenaPreviewDist * cp * Math.sin(this.arenaPreviewYaw);
+    const ex = this.arenaPreviewPanX + this.arenaPreviewDist * cp * Math.sin(this.arenaPreviewYaw);
     const ey = pivotY + this.arenaPreviewDist * Math.sin(this.arenaPreviewPitch);
-    const ez = this.arenaPreviewDist * cp * Math.cos(this.arenaPreviewYaw);
+    const ez = this.arenaPreviewPanZ + this.arenaPreviewDist * cp * Math.cos(this.arenaPreviewYaw);
     this.camera.aspect = w / h;
     const xOff = Math.round(w * 0.5 - this.arenaPreviewPane.cx);
     const yOff = Math.round(h * 0.5 - this.arenaPreviewPane.cy);
     this.camera.setViewOffset(w, h, xOff, yOff, w, h);
     this.camera.position.set(ex, ey, ez);
-    this.controls.target.set(0, pivotY, 0);
-    this.camera.lookAt(0, pivotY, 0);
+    this.controls.target.set(this.arenaPreviewPanX, pivotY, this.arenaPreviewPanZ);
+    this.camera.lookAt(this.arenaPreviewPanX, pivotY, this.arenaPreviewPanZ);
   }
 
   public setShowcaseCenterYRatio(ratio: number): void {
@@ -897,6 +915,8 @@ export class TabletopScene {
     this.camOverride = null;
     if (resetDist) {
       this.arenaPreviewDist = this.getDefaultArenaPreviewDist();
+      this.arenaPreviewPanX = 0;
+      this.arenaPreviewPanZ = 0;
     }
     this.applyArenaPreviewCamera();
   }
@@ -907,11 +927,49 @@ export class TabletopScene {
     if (this.arenaPreviewPane) this.applyArenaPreviewCamera();
   }
 
+  public panArenaPreview(dxPx: number, dyPx: number): void {
+    const h = Math.max(200, this.container.clientHeight);
+    const fovRad = (this.camera.fov * Math.PI) / 180;
+    const unitsPerPx = (2 * this.arenaPreviewDist * Math.tan(fovRad * 0.5)) / h;
+    const forwardScale = unitsPerPx / Math.max(0.38, Math.sin(this.arenaPreviewPitch));
+    const rightX = Math.cos(this.arenaPreviewYaw);
+    const rightZ = -Math.sin(this.arenaPreviewYaw);
+    const fwdX = -Math.sin(this.arenaPreviewYaw);
+    const fwdZ = -Math.cos(this.arenaPreviewYaw);
+    const maxPanX = this.boardWidth * 0.6;
+    const maxPanZ = this.boardHeight * 0.6;
+    this.arenaPreviewPanX = THREE.MathUtils.clamp(
+      this.arenaPreviewPanX - rightX * dxPx * unitsPerPx + fwdX * dyPx * forwardScale,
+      -maxPanX,
+      maxPanX,
+    );
+    this.arenaPreviewPanZ = THREE.MathUtils.clamp(
+      this.arenaPreviewPanZ - rightZ * dxPx * unitsPerPx + fwdZ * dyPx * forwardScale,
+      -maxPanZ,
+      maxPanZ,
+    );
+    if (this.arenaPreviewPane) this.applyArenaPreviewCamera();
+  }
+
   public zoomArenaPreview(deltaDist: number): void {
     const minD = 7.2;
     const maxD = Math.max(28.0, this.getDefaultArenaPreviewDist() * 1.65);
     this.arenaPreviewDist = Math.max(minD, Math.min(maxD, this.arenaPreviewDist + deltaDist));
     if (this.arenaPreviewPane) this.applyArenaPreviewCamera();
+  }
+
+  public getCameraState(): {
+    tx: number;
+    ty: number;
+    tz: number;
+    px: number;
+    py: number;
+    pz: number;
+    dist: number;
+  } {
+    const t = this.controls.target;
+    const p = this.camera.position;
+    return { tx: t.x, ty: t.y, tz: t.z, px: p.x, py: p.y, pz: p.z, dist: p.distanceTo(t) };
   }
 
   /**
@@ -3128,11 +3186,26 @@ export class TabletopScene {
   private bindEvents(): void {
     const dom = this.renderer.domElement;
 
+    // Prevent Windows browser auto-scroll & stray context menu when middle/right-dragging to pan
+    dom.addEventListener('mousedown', (e) => {
+      if (e.button === 1) e.preventDefault();
+    });
+    dom.addEventListener('auxclick', (e) => {
+      if (e.button === 1) e.preventDefault();
+    });
+
     dom.addEventListener('pointerdown', (e) => {
-      this.pointerDownPos = { x: e.clientX, y: e.clientY };
+      this.activeDomPointers.add(e.pointerId);
+      if (this.activeDomPointers.size >= 2) {
+        this.hadMultiTouchGesture = true;
+      } else {
+        this.hadMultiTouchGesture = false;
+        this.pointerDownPos = { x: e.clientX, y: e.clientY };
+      }
     });
 
     dom.addEventListener('pointermove', (e) => {
+      if (this.activeDomPointers.size >= 2) return;
       this.updatePointer(e);
       const { coord, figureId } = this.pickUnderPointer();
       if (coord) {
@@ -3146,9 +3219,12 @@ export class TabletopScene {
     });
 
     dom.addEventListener('pointerup', (e) => {
-      if (e.button !== 0) return;
+      this.activeDomPointers.delete(e.pointerId);
+      const wasMulti = this.hadMultiTouchGesture;
+      if (this.activeDomPointers.size === 0) this.hadMultiTouchGesture = false;
+      if (wasMulti || e.button !== 0) return;
       const dist = Math.hypot(e.clientX - this.pointerDownPos.x, e.clientY - this.pointerDownPos.y);
-      if (dist > 6) return; // Was an orbit drag, not a click!
+      if (dist > 6) return; // Was an orbit/pan drag, not a click!
 
       this.updatePointer(e);
       const { coord, figureId } = this.pickUnderPointer();
@@ -3157,6 +3233,11 @@ export class TabletopScene {
       } else if (coord) {
         this.onTileClick?.(coord);
       }
+    });
+
+    dom.addEventListener('pointercancel', (e) => {
+      this.activeDomPointers.delete(e.pointerId);
+      if (this.activeDomPointers.size === 0) this.hadMultiTouchGesture = false;
     });
 
     window.addEventListener('resize', this.handleResize);
@@ -3298,6 +3379,22 @@ export class TabletopScene {
       }
 
       this.controls.update();
+
+      // Keep tabletop panning comfortably bounded over the board & surrounding walnut table
+      if (!this.showcaseBpId && !this.arenaPreviewPane && !this.camOverride?.active && !this.camOverride?.returning) {
+        const maxPanX = this.boardWidth * 0.6;
+        const maxPanZ = this.boardHeight * 0.6;
+        const clampedX = THREE.MathUtils.clamp(this.controls.target.x, -maxPanX, maxPanX);
+        const clampedZ = THREE.MathUtils.clamp(this.controls.target.z, -maxPanZ, maxPanZ);
+        const dx = clampedX - this.controls.target.x;
+        const dz = clampedZ - this.controls.target.z;
+        if (dx !== 0 || dz !== 0) {
+          this.controls.target.x = clampedX;
+          this.controls.target.z = clampedZ;
+          this.camera.position.x += dx;
+          this.camera.position.z += dz;
+        }
+      }
 
       // Micro camera shake on heavy Wizard's Chess impacts!
       if (this.shakeIntensity > 0.002) {

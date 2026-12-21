@@ -2485,12 +2485,37 @@ studio3dStage.addEventListener(
   { passive: false },
 );
 
-// Drag freely in full 3D on the Screen 2 Big Arena Preview Stage; dragging disables auto-rotate!
-let arenaDragPos: { x: number; y: number } | null = null;
+// Drag freely in full 3D on the Screen 2 Big Arena Preview Stage (left-drag/1-finger orbit, middle/right-drag or 2-finger pan + pinch-zoom)
+const arenaPointers = new Map<number, { x: number; y: number }>();
 let arenaDragStart: { x: number; y: number } | null = null;
+let arenaDragButton = 0;
+let arenaPinchDist: number | null = null;
+let arenaPinchMid: { x: number; y: number } | null = null;
+let arenaWasMultiTouch = false;
+
+arenaPreviewStage.addEventListener('mousedown', (e) => {
+  if (e.button === 1) e.preventDefault();
+});
+arenaPreviewStage.addEventListener('auxclick', (e) => {
+  if (e.button === 1) e.preventDefault();
+});
+arenaPreviewStage.addEventListener('contextmenu', (e) => {
+  e.preventDefault();
+});
 arenaPreviewStage.addEventListener('pointerdown', (e) => {
-  arenaDragPos = { x: e.clientX, y: e.clientY };
-  arenaDragStart = { x: e.clientX, y: e.clientY };
+  arenaPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (arenaPointers.size === 1) {
+    arenaDragStart = { x: e.clientX, y: e.clientY };
+    arenaDragButton = e.button;
+    arenaPinchDist = null;
+    arenaPinchMid = null;
+    arenaWasMultiTouch = false;
+  } else if (arenaPointers.size === 2) {
+    const [a, b] = Array.from(arenaPointers.values());
+    arenaPinchDist = Math.hypot(a.x - b.x, a.y - b.y);
+    arenaPinchMid = { x: (a.x + b.x) * 0.5, y: (a.y + b.y) * 0.5 };
+    arenaWasMultiTouch = true;
+  }
   try {
     arenaPreviewStage.setPointerCapture(e.pointerId);
   } catch {
@@ -2498,26 +2523,59 @@ arenaPreviewStage.addEventListener('pointerdown', (e) => {
   }
 });
 arenaPreviewStage.addEventListener('pointermove', (e) => {
-  if (!arenaDragPos || studioStep !== 'arena') return;
-  const dx = e.clientX - arenaDragPos.x;
-  const dy = e.clientY - arenaDragPos.y;
-  arenaDragPos = { x: e.clientX, y: e.clientY };
-  if (arenaDragStart && Math.hypot(e.clientX - arenaDragStart.x, e.clientY - arenaDragStart.y) > 3) {
+  if (!arenaPointers.has(e.pointerId) || studioStep !== 'arena') return;
+  const prev = arenaPointers.get(e.pointerId)!;
+  arenaPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+  if (arenaPointers.size === 2) {
+    const [a, b] = Array.from(arenaPointers.values());
+    const d = Math.hypot(a.x - b.x, a.y - b.y);
+    const mid = { x: (a.x + b.x) * 0.5, y: (a.y + b.y) * 0.5 };
     if (tabletop.getShowcaseState().autoRotate) {
       tabletop.setShowcaseAutoRotate(false);
       updateStudio3DStage();
     }
+    if (arenaPinchMid) {
+      tabletop.panArenaPreview(mid.x - arenaPinchMid.x, mid.y - arenaPinchMid.y);
+    }
+    if (arenaPinchDist && d > 8) {
+      tabletop.zoomArenaPreview(-(d - arenaPinchDist) * 0.035);
+    }
+    arenaPinchDist = d;
+    arenaPinchMid = mid;
+    return;
   }
-  tabletop.orbitArenaPreview(-dx * 0.009, dy * 0.008);
+
+  if (arenaPointers.size === 1 && !arenaWasMultiTouch) {
+    const dx = e.clientX - prev.x;
+    const dy = e.clientY - prev.y;
+    if (arenaDragStart && Math.hypot(e.clientX - arenaDragStart.x, e.clientY - arenaDragStart.y) > 3) {
+      if (tabletop.getShowcaseState().autoRotate) {
+        tabletop.setShowcaseAutoRotate(false);
+        updateStudio3DStage();
+      }
+    }
+    if (arenaDragButton === 1 || arenaDragButton === 2) {
+      tabletop.panArenaPreview(dx, dy);
+    } else {
+      tabletop.orbitArenaPreview(-dx * 0.009, dy * 0.008);
+    }
+  }
 });
-arenaPreviewStage.addEventListener('pointerup', () => {
-  arenaDragPos = null;
-  arenaDragStart = null;
-});
-arenaPreviewStage.addEventListener('pointercancel', () => {
-  arenaDragPos = null;
-  arenaDragStart = null;
-});
+const endArenaPointer = (e: PointerEvent) => {
+  arenaPointers.delete(e.pointerId);
+  if (arenaPointers.size < 2) {
+    arenaPinchDist = null;
+    arenaPinchMid = null;
+  }
+  if (arenaPointers.size === 0) {
+    arenaDragStart = null;
+    arenaWasMultiTouch = false;
+    arenaDragButton = 0;
+  }
+};
+arenaPreviewStage.addEventListener('pointerup', endArenaPointer);
+arenaPreviewStage.addEventListener('pointercancel', endArenaPointer);
 arenaPreviewStage.addEventListener(
   'wheel',
   (e) => {
@@ -2616,6 +2674,7 @@ window.addEventListener('keydown', (e) => {
     })),
   }),
   getViewport: () => tabletop.getQaViewport(),
+  getCamera: () => tabletop.getCameraState(),
   tileToClient: (gx: number, gy: number, part: 'top' | 'frontWall' | 'innerWall' = 'top') =>
     tabletop.projectTileToClient({ x: gx, y: gy }, part),
   figureToClient: (figId: string) => tabletop.projectFigureToClient(figId),

@@ -1260,6 +1260,7 @@ body,
   min-height: 180px;
   position: relative;
   pointer-events: auto;
+  touch-action: none;
   cursor: grab;
   display: flex;
   align-items: flex-end;
@@ -1458,6 +1459,7 @@ body,
   min-height: 0;
   position: relative;
   pointer-events: auto;
+  touch-action: none;
   cursor: grab;
   border-radius: 18px;
   border: 1.5px solid rgba(148, 163, 184, 0.28);
