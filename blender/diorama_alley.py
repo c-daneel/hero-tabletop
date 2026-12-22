@@ -554,11 +554,11 @@ def build_walnut_plinth(mats):
     # Tier 5: Upper walnut collector plinth table cradling the concrete slab (z = -0.134 .. -0.090)
     bm_append_box(bm_wood, (0.0, 0.0, -0.112), (9.56, 6.36, 0.044), bevel=0.012)
 
-    # Weathered dark concrete diorama base slab skirt resting cleanly atop Tier 5 (z = -0.090 .. -0.010)
+    # Weathered dark concrete diorama base slab skirt resting cleanly atop Tier 5 (z = -0.090 .. -0.010, zero corner overlap!)
     for sy in (-1.0, 1.0):
         bm_append_box(bm_curb, (0.0, sy * 3.038, -0.050), (9.32, 0.072, 0.080), bevel=0.008)
     for sx in (-1.0, 1.0):
-        bm_append_box(bm_curb, (sx * 4.636, 0.0, -0.050), (0.052, 6.08, 0.080), bevel=0.008)
+        bm_append_box(bm_curb, (sx * 4.636, 0.0, -0.050), (0.052, 6.000, 0.080), bevel=0.008)
 
     objs.append(bm_to_obj(
         bm_wood, "Frame_WalnutPlinth", mats["walnut_plinth"],
@@ -634,14 +634,14 @@ def build_elevated_docks_and_stairs(mats):
         rail_sy = -0.958
         wall_join_x = sx * 4.25
 
-        # Weathered concrete coping trim ledge tucked 16mm below top surface (z = 0.376 .. 0.426)
+        # Weathered concrete coping trim ledge tucked 16mm below top surface (zero corner Z-fighting!)
         bm_append_box(bm_coping, (inner_x - sx * 0.016, 0.0, z_plat - 0.041), (0.056, 2.02, 0.050), bevel=0.006)
-        bm_append_box(bm_coping, (sx * 3.63,  1.012, z_plat - 0.041), (1.28, 0.052, 0.050), bevel=0.006)
-        bm_append_box(bm_coping, (sx * 3.63, -1.012, z_plat - 0.041), (1.28, 0.052, 0.050), bevel=0.006)
+        bm_append_box(bm_coping, (sx * 3.642,  1.012, z_plat - 0.041), (1.254, 0.052, 0.050), bevel=0.006)
+        bm_append_box(bm_coping, (sx * 3.642, -1.012, z_plat - 0.041), (1.254, 0.052, 0.050), bevel=0.006)
 
-        # Weathered concrete bottom foundation curb along alley-facing brick riser
+        # Weathered concrete bottom foundation curb along alley-facing brick riser (zero corner Z-fighting!)
         bm_append_box(bm_coping, (inner_x - sx * 0.012, 0.0, z_gnd + 0.032), (0.044, 2.01, 0.064), bevel=0.006)
-        bm_append_box(bm_coping, (sx * 3.63,  1.008, z_gnd + 0.032), (1.27, 0.042, 0.064), bevel=0.006)
+        bm_append_box(bm_coping, (sx * 3.640,  1.008, z_gnd + 0.032), (1.256, 0.042, 0.064), bevel=0.006)
 
         # Ornate wrought-iron railings along inner alley edge & North end (South end open for stairs!)
         add_newel_post(rail_x, rail_sy)
@@ -1309,15 +1309,22 @@ def build_tenement_facades_and_lamps(mats):
         (-1.02, +0.98, 1.18),
         (-3.02, -1.02, 1.06),
     ]
+    # Single continuous concrete foundation plinth along entire West facade (zero bay-seam Z-fighting!)
+    bm_append_box(bm_conc, (wx_c, 0.0, z0 + 0.058), (w_thick + 0.064, 6.06, 0.132), bevel=0.006)
     for y0_b, y1_b, zt_b in west_bays:
-        yc_b = (y0_b + y1_b) * 0.5
-        yl_b = y1_b - y0_b
+        # Tuck brick bay ends 22mm inside their flanking brick pilasters so end walls NEVER share coplanar faces!
+        by0 = y0_b + 0.022
+        by1 = y1_b - 0.022
+        yc_b = (by0 + by1) * 0.5
+        yl_b = by1 - by0
         bm_append_box(bm_brick, (wx_c, yc_b, (-0.092 + zt_b) * 0.5), (w_thick, yl_b, zt_b + 0.092))
-        bm_append_box(bm_conc, (wx_c, yc_b, z0 + 0.058), (w_thick + 0.040, yl_b + 0.01, 0.132), bevel=0.006)
         add_segmented_coping(wx_c, y0_b, y1_b, zt_b, w_thick + 0.076)
 
     for py, zt_p in ((+2.95, 1.24), (+0.98, 1.24), (-1.02, 1.18), (-2.95, 1.06)):
-        bm_append_box(bm_brick, (wx_c, py, (-0.02 + zt_p) * 0.5), (w_thick + 0.050, 0.14, zt_p + 0.02), bevel=0.005)
+        # Pilasters rise cleanly from top of concrete foundation plinth to 10mm under coping cap (zero coplanar seams!)
+        pz0 = z0 + 0.120
+        pz1 = zt_p - 0.010
+        bm_append_box(bm_brick, (wx_c, py, (pz0 + pz1) * 0.5), (w_thick + 0.048, 0.14, pz1 - pz0), bevel=0.005)
 
     # Recessed warm-lit golden amber & evening apartment windows on BOTH alley & exterior West faces
     west_windows_in = [
@@ -1387,15 +1394,22 @@ def build_tenement_facades_and_lamps(mats):
         (-1.02, +0.98, 1.22),
         (-3.02, -1.02, 1.08),
     ]
+    # Single continuous concrete foundation plinth along entire East facade (zero bay-seam Z-fighting!)
+    bm_append_box(bm_conc, (ex_c, 0.0, z0 + 0.058), (w_thick + 0.064, 6.06, 0.132), bevel=0.006)
     for y0_b, y1_b, zt_b in east_bays:
-        yc_b = (y0_b + y1_b) * 0.5
-        yl_b = y1_b - y0_b
+        # Tuck brick bay ends 22mm inside their flanking brick pilasters so end walls NEVER share coplanar faces!
+        by0 = y0_b + 0.022
+        by1 = y1_b - 0.022
+        yc_b = (by0 + by1) * 0.5
+        yl_b = by1 - by0
         bm_append_box(bm_brick, (ex_c, yc_b, (-0.092 + zt_b) * 0.5), (w_thick, yl_b, zt_b + 0.092))
-        bm_append_box(bm_conc, (ex_c, yc_b, z0 + 0.058), (w_thick + 0.040, yl_b + 0.01, 0.132), bevel=0.006)
         add_segmented_coping(ex_c, y0_b, y1_b, zt_b, w_thick + 0.076)
 
     for py, zt_p in ((+2.95, 1.44), (+0.98, 1.44), (-1.02, 1.22), (-2.95, 1.08)):
-        bm_append_box(bm_brick, (ex_c, py, (-0.02 + zt_p) * 0.5), (w_thick + 0.050, 0.14, zt_p + 0.02), bevel=0.005)
+        # Pilasters rise cleanly from top of concrete foundation plinth to 10mm under coping cap (zero coplanar seams!)
+        pz0 = z0 + 0.120
+        pz1 = zt_p - 0.010
+        bm_append_box(bm_brick, (ex_c, py, (pz0 + pz1) * 0.5), (w_thick + 0.048, 0.14, pz1 - pz0), bevel=0.005)
 
     # --- Cozy East Bodega / Deli Storefront (`by in [+1.48, +2.50]`) ---
     # Dark green wooden storefront kickplate, cornice & pilasters (front face ex_in - 0.052)
