@@ -30,6 +30,10 @@ interface SharedLibraryTextures {
   windowEmissive: THREE.CanvasTexture;
   alcoveAlbedo: THREE.CanvasTexture;
   openBookAlbedo: THREE.CanvasTexture;
+  coffeeAlbedo: THREE.CanvasTexture;
+  leafAlbedo: THREE.CanvasTexture;
+  tuftedLeatherAlbedo: THREE.CanvasTexture;
+  tuftedLeatherBump: THREE.CanvasTexture;
   glowSprite: THREE.CanvasTexture;
 }
 
@@ -542,6 +546,209 @@ function getSharedLibraryTextures(): SharedLibraryTextures {
   const openBookAlbedo = new THREE.CanvasTexture(obCanvas);
   openBookAlbedo.colorSpace = THREE.SRGBColorSpace;
 
+  // -------------------------------------------------------------------------
+  // 8. 128x128 Rich Espresso & Golden Crema Latte-Swirl Coffee Texture
+  // -------------------------------------------------------------------------
+  const cfCanvas = document.createElement('canvas');
+  cfCanvas.width = 128;
+  cfCanvas.height = 128;
+  const cctx = cfCanvas.getContext('2d')!;
+  const cfGrad = cctx.createRadialGradient(64, 64, 8, 64, 64, 62);
+  cfGrad.addColorStop(0.0, '#2a1308');
+  cfGrad.addColorStop(0.55, '#3f1e0d');
+  cfGrad.addColorStop(0.80, '#78441e');
+  cfGrad.addColorStop(0.93, '#b87d3d');
+  cfGrad.addColorStop(1.0, '#d29e5e');
+  cctx.fillStyle = cfGrad;
+  cctx.fillRect(0, 0, 128, 128);
+  // Soft organic steamed-milk crema swirl (feathered foam droplets + gentle heart-leaf rosette)
+  cctx.save();
+  cctx.translate(64, 64);
+  const swirlGrad = cctx.createRadialGradient(0, -2, 2, 0, 0, 34);
+  swirlGrad.addColorStop(0.0, 'rgba(232, 200, 152, 0.52)');
+  swirlGrad.addColorStop(0.45, 'rgba(182, 128, 66, 0.28)');
+  swirlGrad.addColorStop(1.0, 'rgba(60, 28, 12, 0.0)');
+  cctx.fillStyle = swirlGrad;
+  cctx.beginPath();
+  cctx.arc(0, 0, 34, 0, Math.PI * 2);
+  cctx.fill();
+  // Soft creamy feathered latte-art heart & delicate wisps
+  cctx.fillStyle = 'rgba(238, 214, 176, 0.44)';
+  cctx.beginPath();
+  cctx.moveTo(0, 14);
+  cctx.bezierCurveTo(-18, 4, -22, -12, -9, -16);
+  cctx.bezierCurveTo(-3, -18, 0, -12, 0, -9);
+  cctx.bezierCurveTo(0, -12, 3, -18, 9, -16);
+  cctx.bezierCurveTo(22, -12, 18, 4, 0, 14);
+  cctx.closePath();
+  cctx.fill();
+  cctx.fillStyle = 'rgba(128, 74, 34, 0.36)';
+  cctx.beginPath();
+  cctx.ellipse(0, -6, 6, 4, 0, 0, Math.PI * 2);
+  cctx.fill();
+  // Delicate micro-bubbles tucked organically along the golden crema rim
+  const cfRand = makePrng(51721);
+  for (let i = 0; i < 36; i++) {
+    const a = cfRand() * Math.PI * 2;
+    const rad = 46 + cfRand() * 12;
+    cctx.fillStyle = i % 3 === 0 ? 'rgba(242, 218, 178, 0.45)' : 'rgba(196, 142, 78, 0.38)';
+    cctx.beginPath();
+    cctx.arc(Math.cos(a) * rad, Math.sin(a) * rad, 1.0 + cfRand() * 1.6, 0, Math.PI * 2);
+    cctx.fill();
+  }
+  cctx.restore();
+  const coffeeAlbedo = new THREE.CanvasTexture(cfCanvas);
+  coffeeAlbedo.colorSpace = THREE.SRGBColorSpace;
+
+  // -------------------------------------------------------------------------
+  // 9. 128x256 Organic Botanical Leaf Texture (Alpha-Cutout with Veins!)
+  // -------------------------------------------------------------------------
+  const lfCanvas = document.createElement('canvas');
+  lfCanvas.width = 128;
+  lfCanvas.height = 256;
+  const lctx = lfCanvas.getContext('2d')!;
+  lctx.clearRect(0, 0, 128, 256);
+  // Stem petiole at bottom + graceful ovate/heart botanical leaf blade
+  lctx.fillStyle = '#2a4d22';
+  lctx.fillRect(60, 214, 8, 42);
+  lctx.beginPath();
+  lctx.moveTo(64, 6); // tapered apex tip
+  lctx.bezierCurveTo(104, 48, 122, 118, 108, 178);
+  lctx.bezierCurveTo(96, 214, 78, 224, 64, 218);
+  lctx.bezierCurveTo(50, 224, 32, 214, 20, 178);
+  lctx.bezierCurveTo(6, 118, 24, 48, 64, 6);
+  lctx.closePath();
+  const lfGrad = lctx.createLinearGradient(0, 224, 0, 8);
+  lfGrad.addColorStop(0.0, '#224721');
+  lfGrad.addColorStop(0.45, '#356a2f');
+  lfGrad.addColorStop(0.82, '#4a8138');
+  lfGrad.addColorStop(1.0, '#5f9442');
+  lctx.fillStyle = lfGrad;
+  lctx.fill();
+  // Crisp pale-sage central midrib + curved lateral veins (clean natural un-outlined edges!)
+  lctx.strokeStyle = 'rgba(154, 198, 108, 0.48)';
+  lctx.lineCap = 'round';
+  lctx.lineWidth = 3.2;
+  lctx.beginPath();
+  lctx.moveTo(64, 220);
+  lctx.lineTo(64, 22);
+  lctx.stroke();
+  lctx.lineWidth = 1.8;
+  for (let v = 0; v < 5; v++) {
+    const vy = 192 - v * 32;
+    const span = 42 - Math.abs(v - 1.5) * 9;
+    for (const sx of [-1, 1]) {
+      lctx.beginPath();
+      lctx.moveTo(64, vy);
+      lctx.quadraticCurveTo(64 + sx * span * 0.55, vy - 10, 64 + sx * span, vy - 28);
+      lctx.stroke();
+    }
+  }
+  const leafAlbedo = new THREE.CanvasTexture(lfCanvas);
+  leafAlbedo.colorSpace = THREE.SRGBColorSpace;
+
+  // -------------------------------------------------------------------------
+  // 10. 256x256 Victorian Chesterfield Diamond-Tufted Leather Albedo & Bump
+  // -------------------------------------------------------------------------
+  const tlCanvas = document.createElement('canvas');
+  tlCanvas.width = 256;
+  tlCanvas.height = 256;
+  const tctx = tlCanvas.getContext('2d')!;
+  const tbCanvas = document.createElement('canvas');
+  tbCanvas.width = 256;
+  tbCanvas.height = 256;
+  const tbctx = tbCanvas.getContext('2d')!;
+
+  tctx.fillStyle = '#341b11';
+  tctx.fillRect(0, 0, 256, 256);
+  tbctx.fillStyle = '#b4b4b4';
+  tbctx.fillRect(0, 0, 256, 256);
+
+  const cell = 64;
+  // Pillowed soft highlights inside every tufted diamond
+  for (let gy = -1; gy <= 4; gy++) {
+    for (let gx = -1; gx <= 4; gx++) {
+      const cx0 = gx * cell + (gy % 2 === 0 ? 0 : cell * 0.5);
+      const cy0 = gy * cell * 0.5;
+      const cg = tctx.createRadialGradient(cx0, cy0 - 4, 2, cx0, cy0, cell * 0.48);
+      cg.addColorStop(0.0, '#4f2b1b');
+      cg.addColorStop(0.55, '#3b1f13');
+      cg.addColorStop(1.0, '#1e0e08');
+      tctx.fillStyle = cg;
+      tctx.beginPath();
+      tctx.moveTo(cx0, cy0 - cell * 0.5);
+      tctx.lineTo(cx0 + cell * 0.5, cy0);
+      tctx.lineTo(cx0, cy0 + cell * 0.5);
+      tctx.lineTo(cx0 - cell * 0.5, cy0);
+      tctx.closePath();
+      tctx.fill();
+
+      const bg = tbctx.createRadialGradient(cx0, cy0, 3, cx0, cy0, cell * 0.48);
+      bg.addColorStop(0.0, '#f4f4f4');
+      bg.addColorStop(0.65, '#b8b8b8');
+      bg.addColorStop(1.0, '#363636');
+      tbctx.fillStyle = bg;
+      tbctx.beginPath();
+      tbctx.moveTo(cx0, cy0 - cell * 0.5);
+      tbctx.lineTo(cx0 + cell * 0.5, cy0);
+      tbctx.lineTo(cx0, cy0 + cell * 0.5);
+      tbctx.lineTo(cx0 - cell * 0.5, cy0);
+      tbctx.closePath();
+      tbctx.fill();
+    }
+  }
+  // Diagonal pleat crease lines + recessed tufted leather buttons at diamond corners
+  tctx.strokeStyle = 'rgba(12, 5, 2, 0.72)';
+  tctx.lineWidth = 3;
+  tbctx.strokeStyle = '#242424';
+  tbctx.lineWidth = 3;
+  for (let i = -4; i <= 8; i++) {
+    tctx.beginPath();
+    tctx.moveTo(i * cell, 0);
+    tctx.lineTo(i * cell + 256, 256);
+    tctx.moveTo(i * cell, 0);
+    tctx.lineTo(i * cell - 256, 256);
+    tctx.stroke();
+    tbctx.beginPath();
+    tbctx.moveTo(i * cell, 0);
+    tbctx.lineTo(i * cell + 256, 256);
+    tbctx.moveTo(i * cell, 0);
+    tbctx.lineTo(i * cell - 256, 256);
+    tbctx.stroke();
+  }
+  for (let gy = 0; gy <= 8; gy++) {
+    for (let gx = 0; gx <= 4; gx++) {
+      const bx = gx * cell + (gy % 2 === 0 ? 0 : cell * 0.5);
+      const by = gy * cell * 0.5;
+      tctx.fillStyle = '#140905';
+      tctx.beginPath();
+      tctx.arc(bx, by, 6.2, 0, Math.PI * 2);
+      tctx.fill();
+      tctx.fillStyle = '#482819';
+      tctx.beginPath();
+      tctx.arc(bx - 0.8, by - 1.2, 3.6, 0, Math.PI * 2);
+      tctx.fill();
+      tbctx.fillStyle = '#121212';
+      tbctx.beginPath();
+      tbctx.arc(bx, by, 6.2, 0, Math.PI * 2);
+      tbctx.fill();
+      tbctx.fillStyle = '#787878';
+      tbctx.beginPath();
+      tbctx.arc(bx, by, 3.0, 0, Math.PI * 2);
+      tbctx.fill();
+    }
+  }
+  const tuftedLeatherAlbedo = new THREE.CanvasTexture(tlCanvas);
+  tuftedLeatherAlbedo.colorSpace = THREE.SRGBColorSpace;
+  tuftedLeatherAlbedo.wrapS = THREE.RepeatWrapping;
+  tuftedLeatherAlbedo.wrapT = THREE.RepeatWrapping;
+  tuftedLeatherAlbedo.repeat.set(0.32, 0.32);
+
+  const tuftedLeatherBump = new THREE.CanvasTexture(tbCanvas);
+  tuftedLeatherBump.wrapS = THREE.RepeatWrapping;
+  tuftedLeatherBump.wrapT = THREE.RepeatWrapping;
+  tuftedLeatherBump.repeat.set(0.32, 0.32);
+
   cachedLibTex = {
     bookshelfAlbedo,
     floorAlbedo,
@@ -550,6 +757,10 @@ function getSharedLibraryTextures(): SharedLibraryTextures {
     windowEmissive,
     alcoveAlbedo,
     openBookAlbedo,
+    coffeeAlbedo,
+    leafAlbedo,
+    tuftedLeatherAlbedo,
+    tuftedLeatherBump,
     glowSprite,
   };
   return cachedLibTex;
@@ -696,32 +907,105 @@ export class CozyLibraryScenery {
     );
     const leatherChairMat = this.trackMat(
       new THREE.MeshStandardMaterial({
-        color: '#341c12',
-        roughness: 0.44,
-        metalness: 0.06,
+        color: '#3b2015',
+        roughness: 0.42,
+        metalness: 0.05,
         envMap,
-        envMapIntensity: 0.65,
+        envMapIntensity: 0.55,
       }),
     );
-    const greenLeafMat = this.trackMat(
-      new THREE.MeshLambertMaterial({ color: '#2b5329', side: THREE.DoubleSide }),
-    );
-    const lightLeafMat = this.trackMat(
-      new THREE.MeshLambertMaterial({ color: '#427337', side: THREE.DoubleSide }),
+    const tuftedChairMat = this.trackMat(
+      new THREE.MeshStandardMaterial({
+        map: tex.tuftedLeatherAlbedo,
+        bumpMap: tex.tuftedLeatherBump,
+        bumpScale: 0.065,
+        roughness: 0.44,
+        metalness: 0.05,
+        envMap,
+        envMapIntensity: 0.55,
+      }),
     );
     const terracottaMat = this.trackMat(
-      new THREE.MeshLambertMaterial({ color: '#7d442b' }),
+      new THREE.MeshStandardMaterial({
+        color: '#9a5134',
+        roughness: 0.86,
+        metalness: 0.02,
+        envMap,
+        envMapIntensity: 0.25,
+      }),
+    );
+    const soilMat = this.trackMat(
+      new THREE.MeshLambertMaterial({ color: '#27180f' }),
+    );
+    const leafMat = this.trackMat(
+      new THREE.MeshLambertMaterial({
+        map: tex.leafAlbedo,
+        alphaTest: 0.45,
+        side: THREE.DoubleSide,
+      }),
     );
     const ceramicMugMat = this.trackMat(
-      new THREE.MeshStandardMaterial({ color: '#3b4f4a', roughness: 0.28, metalness: 0.05, envMap, envMapIntensity: 0.6 }),
+      new THREE.MeshStandardMaterial({
+        color: '#324b47',
+        roughness: 0.24,
+        metalness: 0.04,
+        envMap,
+        envMapIntensity: 0.72,
+      }),
+    );
+    const ceramicInnerMat = this.trackMat(
+      new THREE.MeshStandardMaterial({
+        color: '#e5d8c0',
+        roughness: 0.22,
+        metalness: 0.02,
+        envMap,
+        envMapIntensity: 0.55,
+      }),
+    );
+    const corkMat = this.trackMat(
+      new THREE.MeshLambertMaterial({ color: '#6b4728' }),
+    );
+    const coffeeMat = this.trackMat(
+      new THREE.MeshStandardMaterial({
+        map: tex.coffeeAlbedo,
+        roughness: 0.14,
+        metalness: 0.05,
+        envMap,
+        envMapIntensity: 0.92,
+      }),
     );
     const lampShadeMat = this.trackMat(
       new THREE.MeshStandardMaterial({
-        color: '#1b6d4a',
-        emissive: '#34a86e',
-        emissiveIntensity: 0.65,
-        roughness: 0.25,
+        color: '#0f6a40',
+        emissive: '#1e8a52',
+        emissiveIntensity: 0.46,
+        roughness: 0.16,
         metalness: 0.05,
+        envMap,
+        envMapIntensity: 0.85,
+        side: THREE.FrontSide,
+      }),
+    );
+    const lampInnerMat = this.trackMat(
+      new THREE.MeshStandardMaterial({
+        color: '#fff4d6',
+        emissive: '#ffdf9c',
+        emissiveIntensity: 0.82,
+        roughness: 0.22,
+        metalness: 0.0,
+        side: THREE.BackSide,
+      }),
+    );
+    const lampCapMat = this.trackMat(
+      new THREE.MeshStandardMaterial({
+        color: '#115e39',
+        emissive: '#1d7e4a',
+        emissiveIntensity: 0.40,
+        roughness: 0.18,
+        metalness: 0.05,
+        envMap,
+        envMapIntensity: 0.75,
+        side: THREE.DoubleSide,
       }),
     );
     const warmBulbMat = this.trackMat(
@@ -817,23 +1101,39 @@ export class CozyLibraryScenery {
     const flameGeo = this.trackGeo(new THREE.ConeGeometry(0.075, 0.27, 7));
     flameGeo.translate(0, 0.135, 0);
 
+    // Single-mesh turned brass candlesticks (LatheGeometry = 1 draw call per holder instead of 3!)
     const addCandlestick = (cx: number, cz: number, stemH: number, candleH: number, candleR = 0.125, withBrassHolder = true) => {
       let baseTopY = tableTopY;
       if (withBrassHolder) {
-        const base = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.24, 0.38, 0.11, 12)), brassMat);
-        base.position.set(cx, tableTopY + 0.055, cz);
-        addStatic(base);
-        const stem = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.075, 0.12, stemH, 10)), brassMat);
-        stem.position.set(cx, tableTopY + 0.11 + stemH * 0.5, cz);
-        addStatic(stem);
-        const cup = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(candleR * 1.48, candleR * 0.72, 0.12, 10)), brassMat);
-        cup.position.set(cx, tableTopY + 0.11 + stemH + 0.055, cz);
-        addStatic(cup);
-        baseTopY = tableTopY + 0.11 + stemH + 0.11;
+        const sH = Math.max(0.28, stemH);
+        const pts = [
+          new THREE.Vector2(0.001, 0),
+          new THREE.Vector2(0.38, 0),
+          new THREE.Vector2(0.37, 0.045),
+          new THREE.Vector2(0.24, 0.095),
+          new THREE.Vector2(0.11, 0.145),
+          new THREE.Vector2(0.078, 0.145 + sH * 0.34),
+          new THREE.Vector2(0.135, 0.145 + sH * 0.52), // decorative turned baluster knop
+          new THREE.Vector2(0.068, 0.145 + sH * 0.76),
+          new THREE.Vector2(candleR * 0.85, 0.145 + sH),
+          new THREE.Vector2(candleR * 1.95, 0.145 + sH + 0.065), // flared bobeche drip dish
+          new THREE.Vector2(candleR * 1.45, 0.145 + sH + 0.12),
+          new THREE.Vector2(candleR * 1.04, 0.145 + sH + 0.085),
+          new THREE.Vector2(0.001, 0.145 + sH + 0.075),
+        ];
+        const holder = new THREE.Mesh(this.trackGeo(new THREE.LatheGeometry(pts, 12)), brassMat);
+        holder.position.set(cx, tableTopY, cz);
+        addStatic(holder);
+        baseTopY = tableTopY + 0.145 + sH + 0.08;
       }
-      const candle = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(candleR * 0.94, candleR, candleH, 10)), waxMat);
+      const candle = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(candleR * 0.92, candleR, candleH, 10)), waxMat);
       candle.position.set(cx, baseTopY + candleH * 0.5, cz);
       addStatic(candle);
+      // Small melted-wax lip crown around top of candle
+      const waxLip = new THREE.Mesh(this.trackGeo(new THREE.TorusGeometry(candleR * 0.84, candleR * 0.18, 5, 10)), waxMat);
+      waxLip.rotation.x = Math.PI * 0.5;
+      waxLip.position.set(cx, baseTopY + candleH - 0.015, cz);
+      addStatic(waxLip);
 
       const wickY = baseTopY + candleH;
       const flame = new THREE.Mesh(flameGeo, flameMat);
@@ -896,84 +1196,230 @@ export class CozyLibraryScenery {
       return y;
     };
 
-    // A) Back-Left Corner: Vintage Emerald Banker's Lamp + Curated Stack of 3 Antique Tomes + Inkwell/Quill + Candlesticks!
+    // A) Back-Left Corner: Authentic Vintage Emerald-Glass Banker's Lamp + Curated Stack of 3 Antique Tomes + Inkwell/Quill!
     {
       const lx = -px - 0.55;
       const lz = -pz + 0.15;
       const lampGrp = new THREE.Group();
       lampGrp.position.set(lx, tableTopY, lz);
       lampGrp.rotation.y = 0.65;
-      lampGrp.scale.setScalar(1.38);
-      const lBase = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.36, 0.46, 0.14, 14)), brassMat);
-      lBase.position.y = 0.07;
-      lampGrp.add(lBase);
-      const lStem = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.07, 0.09, 1.55, 10)), brassMat);
-      lStem.position.y = 0.85;
-      lampGrp.add(lStem);
-      const lArm = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.045, 0.05, 0.62, 8)), brassMat);
-      lArm.position.set(0.20, 1.62, 0);
-      lArm.rotation.z = -0.68;
-      lampGrp.add(lArm);
-      const lShade = new THREE.Mesh(
-        this.trackGeo(new THREE.CylinderGeometry(0.28, 0.52, 0.36, 12, 1, false, 0, Math.PI * 1.45)),
-        lampShadeMat,
+      lampGrp.scale.setScalar(1.34);
+
+      // 1. Turned stepped antique brass base & slender baluster column (single clean LatheGeometry!)
+      const lampBasePts = [
+        new THREE.Vector2(0.001, 0.0),
+        new THREE.Vector2(0.45, 0.0),
+        new THREE.Vector2(0.45, 0.045),
+        new THREE.Vector2(0.41, 0.09),
+        new THREE.Vector2(0.32, 0.12),
+        new THREE.Vector2(0.28, 0.18),
+        new THREE.Vector2(0.16, 0.22),
+        new THREE.Vector2(0.095, 0.27),
+        new THREE.Vector2(0.072, 0.62),
+        new THREE.Vector2(0.115, 0.68), // decorative central brass ring
+        new THREE.Vector2(0.068, 0.74),
+        new THREE.Vector2(0.058, 1.14),
+        new THREE.Vector2(0.092, 1.19), // upper yoke hub collar
+        new THREE.Vector2(0.055, 1.24),
+        new THREE.Vector2(0.001, 1.26),
+      ];
+      const lColumn = new THREE.Mesh(this.trackGeo(new THREE.LatheGeometry(lampBasePts, 16)), brassMat);
+      lampGrp.add(lColumn);
+
+      // 2. Horizontal curved emerald cased-glass shade (emerald outside + glowing white lining + end caps, zero poking arms!)
+      const shadeLen = 0.90;
+      const shadeR = 0.255;
+      const shadeTilt = 0.26; // tilted cleanly toward the board & books!
+      const shadeCenterY = 1.50;
+      const shadeCenterZ = 0.30;
+      const shadeGrp = new THREE.Group();
+      shadeGrp.position.set(0, shadeCenterY, shadeCenterZ);
+      shadeGrp.rotation.x = shadeTilt;
+
+      const outerShellGeo = this.trackGeo(
+        new THREE.CylinderGeometry(shadeR, shadeR, shadeLen, 14, 1, true, -0.06, Math.PI + 0.12),
       );
-      lShade.position.set(0.36, 1.56, 0);
-      lShade.rotation.z = -0.30;
-      lShade.rotation.y = Math.PI * 0.78;
-      lampGrp.add(lShade);
-      const lBulb = new THREE.Mesh(this.trackGeo(new THREE.SphereGeometry(0.11, 8, 8)), warmBulbMat);
-      lBulb.position.set(0.36, 1.46, 0);
-      lampGrp.add(lBulb);
+      outerShellGeo.rotateZ(Math.PI * 0.5);
+      shadeGrp.add(new THREE.Mesh(outerShellGeo, lampShadeMat));
+
+      const innerShellGeo = this.trackGeo(
+        new THREE.CylinderGeometry(shadeR - 0.014, shadeR - 0.014, shadeLen - 0.012, 14, 1, true, -0.06, Math.PI + 0.12),
+      );
+      innerShellGeo.rotateZ(Math.PI * 0.5);
+      shadeGrp.add(new THREE.Mesh(innerShellGeo, lampInnerMat));
+
+      // Arched emerald-glass end-caps & side brass pivot thumb-screws
+      const capGeo = this.trackGeo(new THREE.CircleGeometry(shadeR, 14, 0, Math.PI));
+      const pivotGeo = this.trackGeo(new THREE.CylinderGeometry(0.042, 0.042, 0.07, 10));
+      pivotGeo.rotateZ(Math.PI * 0.5);
+      for (const sx of [-1, 1]) {
+        const cap = new THREE.Mesh(capGeo, lampCapMat);
+        cap.position.set(sx * shadeLen * 0.5, 0, 0);
+        cap.rotation.y = sx * Math.PI * 0.5;
+        shadeGrp.add(cap);
+        const pivot = new THREE.Mesh(pivotGeo, brassMat);
+        pivot.position.set(sx * (shadeLen * 0.5 + 0.025), 0.11, 0);
+        shadeGrp.add(pivot);
+      }
+
+      // Interior brass bulb socket + warm glowing Edison bulb tucked cleanly inside the hollow white-lined hood
+      const sock = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.055, 0.068, 0.13, 10)), brassMat);
+      sock.position.set(0, 0.145, -0.04);
+      sock.rotation.x = 0.25;
+      shadeGrp.add(sock);
+      const bulb = new THREE.Mesh(this.trackGeo(new THREE.SphereGeometry(0.095, 10, 8)), warmBulbMat);
+      bulb.scale.set(0.85, 1.18, 0.85);
+      bulb.position.set(0, 0.055, -0.01);
+      shadeGrp.add(bulb);
+      lampGrp.add(shadeGrp);
+
+      // 3. Symmetrical curved brass side yoke arms sweeping OUTSIDE both ends of the shade into the pivot hubs!
+      const pivY = shadeCenterY + 0.11 * Math.cos(shadeTilt);
+      const pivZ = shadeCenterZ + 0.11 * Math.sin(shadeTilt);
+      for (const sx of [-1, 1]) {
+        const armCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(0, 1.18, 0.0),
+          new THREE.Vector3(sx * 0.26, 1.24, 0.04),
+          new THREE.Vector3(sx * 0.495, 1.40, 0.16),
+          new THREE.Vector3(sx * (shadeLen * 0.5 + 0.042), pivY, pivZ),
+        ]);
+        const armMesh = new THREE.Mesh(this.trackGeo(new THREE.TubeGeometry(armCurve, 10, 0.024, 7, false)), brassMat);
+        lampGrp.add(armMesh);
+      }
+
+      // 4. Delicate brass pull-chain with acorn finial dangling beneath the hood + warm glow sprite
+      const pullChain = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.008, 0.008, 0.36, 5)), brassMat);
+      pullChain.position.set(0.10, shadeCenterY - 0.16, shadeCenterZ - 0.05);
+      lampGrp.add(pullChain);
+      const pullBead = new THREE.Mesh(this.trackGeo(new THREE.SphereGeometry(0.028, 7, 6)), brassMat);
+      pullBead.scale.set(0.85, 1.35, 0.85);
+      pullBead.position.set(0.10, shadeCenterY - 0.35, shadeCenterZ - 0.05);
+      lampGrp.add(pullBead);
+
       const lHalo = new THREE.Sprite(haloMat);
-      lHalo.position.set(0.36, 1.44, 0);
-      lHalo.scale.set(2.4, 2.4, 1);
+      lHalo.position.set(0, shadeCenterY - 0.06, shadeCenterZ + 0.04);
+      lHalo.scale.set(2.3, 2.3, 1);
       lampGrp.add(lHalo);
       addStatic(lampGrp);
 
-      // Single curated stack of 3 hardcover volumes + brass inkwell & curved feather quill cleanly behind diorama!
+      // Single curated stack of 3 hardcover volumes + turned brass inkwell & curved feather quill cleanly behind diorama!
       addBookStack(-px + 2.35, -pz - 0.10, 3, tableTopY, 1.0);
       const inkX = -px + 4.30;
       const inkZ = -pz + 0.15;
-      const inkBase = new THREE.Mesh(this.trackGeo(new THREE.BoxGeometry(0.56, 0.12, 0.48)), darkMahoganyMat);
-      inkBase.position.set(inkX, tableTopY + 0.06, inkZ);
+      const inkBase = new THREE.Mesh(this.trackGeo(new THREE.BoxGeometry(0.58, 0.10, 0.50)), darkMahoganyMat);
+      inkBase.position.set(inkX, tableTopY + 0.05, inkZ);
       addStatic(inkBase);
-      const inkPot = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.13, 0.16, 0.24, 10)), brassMat);
-      inkPot.position.set(inkX, tableTopY + 0.20, inkZ);
+      const inkPotPts = [
+        new THREE.Vector2(0.001, 0),
+        new THREE.Vector2(0.17, 0),
+        new THREE.Vector2(0.18, 0.11),
+        new THREE.Vector2(0.11, 0.19),
+        new THREE.Vector2(0.125, 0.25),
+        new THREE.Vector2(0.09, 0.25),
+        new THREE.Vector2(0.085, 0.19),
+      ];
+      const inkPot = new THREE.Mesh(this.trackGeo(new THREE.LatheGeometry(inkPotPts, 12)), brassMat);
+      inkPot.position.set(inkX, tableTopY + 0.10, inkZ);
       addStatic(inkPot);
-      const quill = new THREE.Mesh(this.trackGeo(new THREE.ConeGeometry(0.13, 1.15, 5)), pageMat);
-      quill.scale.set(0.28, 1.0, 1.0);
-      quill.position.set(inkX + 0.18, tableTopY + 0.78, inkZ - 0.06);
-      quill.rotation.z = -0.34;
-      addStatic(quill);
+      // Graceful curved feather quill stem + tapered vane
+      const quillCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(inkX, tableTopY + 0.22, inkZ),
+        new THREE.Vector3(inkX + 0.12, tableTopY + 0.65, inkZ - 0.04),
+        new THREE.Vector3(inkX + 0.34, tableTopY + 1.18, inkZ - 0.10),
+      ]);
+      addStatic(new THREE.Mesh(this.trackGeo(new THREE.TubeGeometry(quillCurve, 8, 0.015, 5, false)), pageMat));
+      const vane = new THREE.Mesh(this.trackGeo(new THREE.ConeGeometry(0.14, 0.72, 5)), pageMat);
+      vane.scale.set(0.22, 1.0, 1.0);
+      vane.position.set(inkX + 0.25, tableTopY + 0.94, inkZ - 0.08);
+      vane.rotation.z = -0.36;
+      addStatic(vane);
 
-      // Pair of substantial brass candlesticks along left walnut margin beside banker's lamp
+      // Pair of substantial turned brass candlesticks along left walnut margin beside banker's lamp
       addCandlestick(-px - 0.65, -pz + 2.35, 0.78, 0.85, 0.115, true);
       addCandlestick(-px - 0.05, -pz + 2.85, 0.46, 0.62, 0.105, true);
     }
 
-    // B) Back-Right Corner: Twin Tall Brass Candlesticks + Lush Potted Tabletop Fern (clean, uncluttered!)
+    // B) Back-Right Corner: Twin Tall Turned Candlesticks + Lush Potted Tabletop Botanical Plant!
     {
       addCandlestick(px - 0.20, -pz - 0.20, 0.90, 0.92, 0.125, true);
       addCandlestick(px - 1.00, -pz - 0.45, 0.58, 0.68, 0.11, true);
       addCandlestick(px + 0.40, -pz + 0.35, 0.0, 0.48, 0.15, false);
 
-      // Lush Potted Tabletop Fern in terracotta pot (real-world potted plant scale!)
+      // Sculpted rimmed terracotta planter + saucer + dark potting soil + arched veined botanical foliage (1 InstancedMesh!)
       const potX = px + 0.35;
       const potZ = -pz + 2.35;
-      const pot = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.54, 0.38, 0.72, 10)), terracottaMat);
-      pot.position.set(potX, tableTopY + 0.36, potZ);
-      addStatic(pot);
-      const frondGeo = this.trackGeo(new THREE.ConeGeometry(0.25, 1.28, 4));
-      for (let f = 0; f < 11; f++) {
-        const ang = (f / 11) * Math.PI * 2 + rand() * 0.25;
-        const frond = new THREE.Mesh(frondGeo, f % 2 === 0 ? greenLeafMat : lightLeafMat);
-        frond.scale.set(0.8, 1.0, 0.25);
-        frond.position.set(potX + Math.cos(ang) * 0.46, tableTopY + 0.80 + (f % 3) * 0.14, potZ + Math.sin(ang) * 0.46);
-        frond.rotation.y = -ang;
-        frond.rotation.z = -0.82 - rand() * 0.35;
-        addStatic(frond);
+      const potPts = [
+        new THREE.Vector2(0.001, 0.0),
+        new THREE.Vector2(0.42, 0.0),
+        new THREE.Vector2(0.47, 0.075), // flared terracotta drip saucer
+        new THREE.Vector2(0.43, 0.09),
+        new THREE.Vector2(0.36, 0.055),
+        new THREE.Vector2(0.35, 0.08),
+        new THREE.Vector2(0.47, 0.58), // tapered pot body
+        new THREE.Vector2(0.535, 0.59), // classic thick rolled rim lip
+        new THREE.Vector2(0.545, 0.72),
+        new THREE.Vector2(0.51, 0.74),
+        new THREE.Vector2(0.465, 0.72), // inner hollow rim wall
+        new THREE.Vector2(0.45, 0.58),
+      ];
+      const potMesh = new THREE.Mesh(this.trackGeo(new THREE.LatheGeometry(potPts, 16)), terracottaMat);
+      potMesh.position.set(potX, tableTopY, potZ);
+      addStatic(potMesh);
+
+      // Dark textured potting soil mound nested cleanly inside the hollow terracotta rim
+      const soilGeo = this.trackGeo(new THREE.SphereGeometry(0.458, 14, 5, 0, Math.PI * 2, 0, Math.PI * 0.42));
+      const soilMesh = new THREE.Mesh(soilGeo, soilMat);
+      soilMesh.scale.set(1.0, 0.26, 1.0);
+      soilMesh.position.set(potX, tableTopY + 0.58, potZ);
+      addStatic(soilMesh);
+
+      // Shared curved botanical leaf blade geometry (arched stem -> midrib V-fold -> graceful drooping tip, 16 tris!)
+      const leafGeo = this.trackGeo(new THREE.PlaneGeometry(0.46, 1.18, 2, 4));
+      const lPos = leafGeo.attributes.position as THREE.BufferAttribute;
+      for (let i = 0; i < lPos.count; i++) {
+        const vx = lPos.getX(i); // -0.23..+0.23
+        const vy = lPos.getY(i); // -0.59 (stem base) .. +0.59 (leaf tip)
+        const t = (vy + 0.59) / 1.18; // 0 at base -> 1 at tip
+        // Arc gracefully outward along +Z and arch up then gently droop at tip
+        const archY = Math.sin(t * Math.PI * 0.82) * 0.34 - t * t * 0.14;
+        const reachZ = t * 1.08;
+        // Subtle natural V-fold along center midrib
+        const vFold = Math.abs(vx) * 0.22 * Math.sin(t * Math.PI);
+        lPos.setXYZ(i, vx, archY + vFold, reachZ);
       }
+      leafGeo.computeVertexNormals();
+
+      // 18 organic botanical leaves arranged in 3 concentric tiers (inner upright shoots, lush mid rosette, cascading outer!)
+      const leafTiers: Array<{ count: number; rOff: number; yOff: number; pitch: number; scale: number; tint: THREE.Color }> = [
+        { count: 5, rOff: 0.04, yOff: 0.65, pitch: -0.68, scale: 0.66, tint: new THREE.Color('#c8e8a8') },
+        { count: 7, rOff: 0.12, yOff: 0.64, pitch: -0.34, scale: 0.94, tint: new THREE.Color('#a4d48c') },
+        { count: 6, rOff: 0.19, yOff: 0.62, pitch: 0.06, scale: 1.08, tint: new THREE.Color('#86b876') },
+      ];
+      const totalLeaves = leafTiers.reduce((s, t) => s + t.count, 0);
+      const leafInst = new THREE.InstancedMesh(leafGeo, leafMat, totalLeaves);
+      const lDummy = new THREE.Object3D();
+      let lIdx = 0;
+      for (let ti = 0; ti < leafTiers.length; ti++) {
+        const tier = leafTiers[ti];
+        for (let k = 0; k < tier.count; k++) {
+          const az = (k / tier.count) * Math.PI * 2 + ti * 0.55 + (rand() - 0.5) * 0.28;
+          const sc = tier.scale * (0.88 + rand() * 0.24);
+          lDummy.position.set(
+            potX + Math.sin(az) * tier.rOff,
+            tableTopY + tier.yOff + (rand() - 0.5) * 0.03,
+            potZ + Math.cos(az) * tier.rOff,
+          );
+          lDummy.rotation.set(tier.pitch + (rand() - 0.5) * 0.16, az, (rand() - 0.5) * 0.18, 'YXZ');
+          lDummy.scale.set(sc, sc, sc);
+          lDummy.updateMatrix();
+          leafInst.setMatrixAt(lIdx, lDummy.matrix);
+          leafInst.setColorAt(lIdx, tier.tint);
+          lIdx++;
+        }
+      }
+      leafInst.instanceMatrix.needsUpdate = true;
+      if (leafInst.instanceColor) leafInst.instanceColor.needsUpdate = true;
+      addStatic(leafInst);
     }
 
     // C) Right Flank: Full-Scale Open Illuminated Antique Folio Tome + Ceramic Tea Mug on Brass Coaster!
@@ -1023,19 +1469,73 @@ export class CozyLibraryScenery {
       openGrp.add(ribbon);
       addStatic(openGrp);
 
-      // Cozy Ceramic Tea Mug on Brass Coaster at front-right corner (real-world mug scale!)
+      // Detailed Hollow Glazed Stoneware Coffee Mug with Cream Interior, Glossy Espresso Crema & Recessed Brass/Cork Coaster!
       const mugX = px + 0.05;
       const mugZ = pz - 0.55;
-      const coaster = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.44, 0.47, 0.045, 14)), brassMat);
-      coaster.position.set(mugX, tableTopY + 0.022, mugZ);
-      addStatic(coaster);
-      const mug = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.32, 0.29, 0.62, 14)), ceramicMugMat);
-      mug.position.set(mugX, tableTopY + 0.34, mugZ);
-      addStatic(mug);
-      const handle = new THREE.Mesh(this.trackGeo(new THREE.TorusGeometry(0.17, 0.044, 6, 10, Math.PI)), ceramicMugMat);
-      handle.position.set(mugX + 0.29, tableTopY + 0.34, mugZ);
-      handle.rotation.z = -Math.PI * 0.5;
-      addStatic(handle);
+      const mugGrp = new THREE.Group();
+      mugGrp.position.set(mugX, tableTopY, mugZ);
+      mugGrp.rotation.y = -0.52;
+
+      // Turned beveled antique-brass coaster tray with recessed cork center pad
+      const coasterPts = [
+        new THREE.Vector2(0.001, 0.0),
+        new THREE.Vector2(0.48, 0.0),
+        new THREE.Vector2(0.485, 0.045),
+        new THREE.Vector2(0.455, 0.068),
+        new THREE.Vector2(0.415, 0.068),
+        new THREE.Vector2(0.40, 0.036),
+        new THREE.Vector2(0.001, 0.036),
+      ];
+      mugGrp.add(new THREE.Mesh(this.trackGeo(new THREE.LatheGeometry(coasterPts, 18)), brassMat));
+      const corkPad = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.398, 0.398, 0.012, 16)), corkMat);
+      corkPad.position.y = 0.042;
+      mugGrp.add(corkPad);
+
+      // Hollow ceramic mug outer shell + smooth rounded lip rim (starts on top of cork coaster at y = 0.048)
+      const mugBaseY = 0.048;
+      const mugOuterPts = [
+        new THREE.Vector2(0.001, 0.0),
+        new THREE.Vector2(0.258, 0.0),
+        new THREE.Vector2(0.268, 0.038),
+        new THREE.Vector2(0.302, 0.16),
+        new THREE.Vector2(0.324, 0.40),
+        new THREE.Vector2(0.332, 0.57),
+        new THREE.Vector2(0.334, 0.612),
+        new THREE.Vector2(0.316, 0.635), // smooth rounded drinking rim
+        new THREE.Vector2(0.296, 0.620),
+      ];
+      const mugOuter = new THREE.Mesh(this.trackGeo(new THREE.LatheGeometry(mugOuterPts, 20)), ceramicMugMat);
+      mugOuter.position.y = mugBaseY;
+      mugGrp.add(mugOuter);
+
+      // Warm cream-glazed hollow interior cavity wall (meets outer rim cleanly at 0.296, 0.620 — zero overlap!)
+      const mugInnerPts = [
+        new THREE.Vector2(0.296, 0.620),
+        new THREE.Vector2(0.288, 0.56),
+        new THREE.Vector2(0.278, 0.40),
+        new THREE.Vector2(0.252, 0.10),
+        new THREE.Vector2(0.001, 0.075),
+      ];
+      const mugInner = new THREE.Mesh(this.trackGeo(new THREE.LatheGeometry(mugInnerPts, 20)), ceramicInnerMat);
+      mugInner.position.y = mugBaseY;
+      mugGrp.add(mugInner);
+
+      // Rich glossy espresso & golden crema coffee surface recessed naturally below the lip!
+      const coffeeMesh = new THREE.Mesh(this.trackGeo(new THREE.CircleGeometry(0.285, 20)), coffeeMat);
+      coffeeMesh.rotation.x = -Math.PI * 0.5;
+      coffeeMesh.position.y = mugBaseY + 0.495;
+      mugGrp.add(coffeeMesh);
+
+      // Sculpted ergonomic C-shaped ceramic ear handle (joins outer wall cleanly — zero interior poke-through!)
+      const handleCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.320, mugBaseY + 0.50, 0),
+        new THREE.Vector3(0.455, mugBaseY + 0.51, 0),
+        new THREE.Vector3(0.505, mugBaseY + 0.36, 0),
+        new THREE.Vector3(0.455, mugBaseY + 0.19, 0),
+        new THREE.Vector3(0.300, mugBaseY + 0.16, 0),
+      ]);
+      mugGrp.add(new THREE.Mesh(this.trackGeo(new THREE.TubeGeometry(handleCurve, 12, 0.032, 8, false)), ceramicMugMat));
+      addStatic(mugGrp);
     }
 
     // D) Front-Left Outer Corner: Warm Low Pillar Candle Cluster (open, calm tabletop sightline!)
@@ -1072,41 +1572,154 @@ export class CozyLibraryScenery {
     rugMesh.position.y = floorY + 0.03;
     addStatic(rugMesh);
 
-    // Carved Tufted Dark-Leather Wingback Library Armchairs (straight from dark-academia inspiration!)
+    // Sculpted Chesterfield Diamond-Tufted Wingback Library Armchairs (curved camelback, swept wings, rolled arms & turned legs!)
+    const chairLegPts = [
+      new THREE.Vector2(0.001, 0.0),
+      new THREE.Vector2(0.11, 0.0),
+      new THREE.Vector2(0.125, 0.24),
+      new THREE.Vector2(0.11, 0.45),
+      new THREE.Vector2(0.18, 1.05),
+      new THREE.Vector2(0.22, 1.48),
+      new THREE.Vector2(0.19, 1.78),
+    ];
+    const chairLegGeo = this.trackGeo(new THREE.LatheGeometry(chairLegPts, 10));
+    const ferruleGeo = this.trackGeo(new THREE.CylinderGeometry(0.128, 0.114, 0.24, 10));
+
+    // Rounded pillowed seat cushion (smooth bevelled ExtrudeGeometry, zero sharp edges!)
+    const seatShape = new THREE.Shape();
+    const sw = 1.24, sd = 1.32, sr = 0.28;
+    seatShape.moveTo(-sw + sr, -sd);
+    seatShape.lineTo(sw - sr, -sd);
+    seatShape.quadraticCurveTo(sw, -sd, sw, -sd + sr);
+    seatShape.lineTo(sw, sd - sr);
+    seatShape.quadraticCurveTo(sw, sd, sw - sr, sd);
+    seatShape.lineTo(-sw + sr, sd);
+    seatShape.quadraticCurveTo(-sw, sd, -sw, sd - sr);
+    seatShape.lineTo(-sw, -sd + sr);
+    seatShape.quadraticCurveTo(-sw, -sd, -sw + sr, -sd);
+    const seatCushionGeo = this.trackGeo(
+      new THREE.ExtrudeGeometry(seatShape, {
+        depth: 0.48,
+        bevelEnabled: true,
+        bevelThickness: 0.18,
+        bevelSize: 0.16,
+        bevelSegments: 2,
+        curveSegments: 6,
+      }),
+    );
+    seatCushionGeo.rotateX(Math.PI * 0.5);
+
+    // Gracefully arched Victorian camelback tufted backrest
+    const backShape = new THREE.Shape();
+    backShape.moveTo(-1.38, 0.0);
+    backShape.lineTo(1.38, 0.0);
+    backShape.bezierCurveTo(1.52, 1.5, 1.56, 3.1, 1.38, 4.15);
+    backShape.bezierCurveTo(1.05, 4.95, 0.52, 5.25, 0.0, 5.28);
+    backShape.bezierCurveTo(-0.52, 5.25, -1.05, 4.95, -1.38, 4.15);
+    backShape.bezierCurveTo(-1.56, 3.1, -1.52, 1.5, -1.38, 0.0);
+    const backGeo = this.trackGeo(
+      new THREE.ExtrudeGeometry(backShape, {
+        depth: 0.54,
+        bevelEnabled: true,
+        bevelThickness: 0.18,
+        bevelSize: 0.15,
+        bevelSegments: 2,
+        curveSegments: 8,
+      }),
+    );
+    backGeo.translate(0, 0, -0.27);
+
+    // Curved carved mahogany crest rail hugging the camelback top arch
+    const crestCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-1.42, 4.22, -0.02),
+      new THREE.Vector3(-0.92, 4.98, -0.02),
+      new THREE.Vector3(0.0, 5.36, -0.02),
+      new THREE.Vector3(0.92, 4.98, -0.02),
+      new THREE.Vector3(1.42, 4.22, -0.02),
+    ]);
+    const crestGeo = this.trackGeo(new THREE.TubeGeometry(crestCurve, 14, 0.15, 7, false));
+
+    // Sculpted S-curved wingback side "ears" (in local X=forward-Z, Y=up plane, then rotated ±90°)
+    const wingShape = new THREE.Shape();
+    wingShape.moveTo(0.0, 0.0); // bottom rear joining backrest
+    wingShape.lineTo(0.95, 0.0); // base sitting atop rolled armrest
+    wingShape.bezierCurveTo(0.92, 0.85, 0.72, 1.40, 1.12, 2.30); // classic curved wingback cheek
+    wingShape.bezierCurveTo(1.26, 2.85, 0.88, 3.45, 0.0, 3.65); // graceful sweep into headrest arch
+    wingShape.closePath();
+    const wingGeo = this.trackGeo(
+      new THREE.ExtrudeGeometry(wingShape, {
+        depth: 0.24,
+        bevelEnabled: true,
+        bevelThickness: 0.08,
+        bevelSize: 0.08,
+        bevelSegments: 2,
+        curveSegments: 7,
+      }),
+    );
+    wingGeo.translate(0, 0, -0.12);
+    wingGeo.rotateY(-Math.PI * 0.5); // shape +X now points along +Z (forward)!
+
+    const armPanelGeo = this.trackGeo(new THREE.BoxGeometry(0.46, 1.12, 2.75));
+    const armRollGeo = this.trackGeo(new THREE.CylinderGeometry(0.36, 0.34, 2.92, 12));
+    armRollGeo.rotateX(Math.PI * 0.5);
+    const armCapGeo = this.trackGeo(new THREE.CylinderGeometry(0.32, 0.34, 0.12, 12));
+    armCapGeo.rotateX(Math.PI * 0.5);
+    const chairApronGeo = this.trackGeo(new THREE.BoxGeometry(3.26, 0.44, 3.04));
+
     const addWingbackChair = (cx: number, cz: number, yaw: number) => {
       const grp = new THREE.Group();
       grp.position.set(cx, floorY, cz);
       grp.rotation.y = yaw;
-      // 4 carved wooden chair legs
-      const cLegGeo = this.trackGeo(new THREE.CylinderGeometry(0.18, 0.12, 1.9, 8));
-      for (const sx of [-1.45, 1.45]) {
-        for (const sz of [-1.35, 1.35]) {
-          const cl = new THREE.Mesh(cLegGeo, darkMahoganyMat);
-          cl.position.set(sx, 0.95, sz);
-          grp.add(cl);
+
+      // 4 turned mahogany legs with antique brass foot ferrules
+      for (const sx of [-1.40, 1.40]) {
+        for (const sz of [-1.26, 1.26]) {
+          const leg = new THREE.Mesh(chairLegGeo, darkMahoganyMat);
+          leg.position.set(sx, 0, sz);
+          if (sz < 0) leg.rotation.x = 0.07; // gently splayed antique rear legs
+          grp.add(leg);
+          const fer = new THREE.Mesh(ferruleGeo, brassMat);
+          fer.position.set(sx, 0.12, sz);
+          grp.add(fer);
         }
       }
-      // Deep seat cushion & mahogany apron
-      const seat = new THREE.Mesh(this.trackGeo(new THREE.BoxGeometry(3.4, 1.15, 3.3)), leatherChairMat);
-      seat.position.set(0, 2.35, 0);
+
+      // Carved mahogany lower frame & plump bevelled leather seat cushion
+      const apron = new THREE.Mesh(chairApronGeo, darkMahoganyMat);
+      apron.position.set(0, 1.94, 0.0);
+      grp.add(apron);
+
+      const seat = new THREE.Mesh(seatCushionGeo, leatherChairMat);
+      seat.position.set(0, 2.76, 0.10);
       grp.add(seat);
-      // High tufted backrest + mahogany carved crest
-      const back = new THREE.Mesh(this.trackGeo(new THREE.BoxGeometry(3.4, 4.9, 0.95)), leatherChairMat);
-      back.position.set(0, 4.95, -1.28);
-      back.rotation.x = -0.09;
-      grp.add(back);
-      const crest = new THREE.Mesh(this.trackGeo(new THREE.BoxGeometry(3.65, 0.55, 0.45)), darkMahoganyMat);
-      crest.position.set(0, 7.55, -1.48);
-      grp.add(crest);
-      // Rolled leather armrests & curved side wings
+
+      // Arched diamond-tufted leather backrest + carved mahogany crest arch + flush curved side wings!
+      const backGrp = new THREE.Group();
+      backGrp.position.set(0, 2.32, -1.26);
+      backGrp.rotation.x = -0.11;
+      backGrp.add(new THREE.Mesh(backGeo, tuftedChairMat));
+      backGrp.add(new THREE.Mesh(crestGeo, darkMahoganyMat));
       for (const sx of [-1, 1]) {
-        const arm = new THREE.Mesh(this.trackGeo(new THREE.BoxGeometry(0.68, 1.55, 3.2)), leatherChairMat);
-        arm.position.set(sx * 1.55, 3.25, -0.05);
-        grp.add(arm);
-        const wing = new THREE.Mesh(this.trackGeo(new THREE.BoxGeometry(0.45, 3.1, 1.25)), leatherChairMat);
-        wing.position.set(sx * 1.56, 5.45, -0.82);
-        grp.add(wing);
+        const wing = new THREE.Mesh(wingGeo, leatherChairMat);
+        wing.position.set(sx * 1.44, 1.18, 0.04);
+        wing.rotation.y = sx * 0.14; // softly flared welcoming side wings flush with tilted backrest!
+        backGrp.add(wing);
       }
+      grp.add(backGrp);
+
+      // Smooth cylindrical rolled leather armrests & mahogany front scroll medallions
+      for (const sx of [-1, 1]) {
+        const panel = new THREE.Mesh(armPanelGeo, leatherChairMat);
+        panel.position.set(sx * 1.46, 2.72, -0.02);
+        grp.add(panel);
+        const roll = new THREE.Mesh(armRollGeo, leatherChairMat);
+        roll.position.set(sx * 1.54, 3.44, 0.04);
+        grp.add(roll);
+        const cap = new THREE.Mesh(armCapGeo, darkMahoganyMat);
+        cap.position.set(sx * 1.54, 3.44, 1.50);
+        grp.add(cap);
+      }
+
       addStatic(grp);
     };
     addWingbackChair(tableW * 0.5 + 3.2, -tableD * 0.30, -Math.PI * 0.62);

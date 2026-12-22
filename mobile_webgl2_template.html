@@ -4610,15 +4610,58 @@
     // 2. Cozy Tabletop Props (Real-World Proportioned & Guaranteed Clear of Even Wide-Cliff Dioramas!)
     const px = Math.max(boardW * 0.5 + 4.35, tableW * 0.5 - 3.15);
     const pz = Math.max(boardH * 0.5 + 3.65, tableD * 0.5 - 2.65);
+    const addLathe = (cx, cz, yOff, pts, segs, hex, matType = 0) => {
+      const rgb = hexToRGB255(hex);
+      for (let p = 0; p < pts.length - 1; p++) {
+        const [r0, y0] = pts[p], [r1, y1] = pts[p + 1];
+        for (let i = 0; i < segs; i++) {
+          const a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2;
+          const s0 = Math.sin(a0), c0 = Math.cos(a0), s1 = Math.sin(a1), c1 = Math.cos(a1);
+          mb.addQuad(
+            [cx + s0 * r0, yOff + y0, cz + c0 * r0],
+            [cx + s1 * r0, yOff + y0, cz + c1 * r0],
+            [cx + s1 * r1, yOff + y1, cz + c1 * r1],
+            [cx + s0 * r1, yOff + y1, cz + c0 * r1],
+            rgb, matType,
+          );
+        }
+      }
+    };
+    const addSegTube = (pts, rad, segs, hex, matType = 0) => {
+      const rgb = hexToRGB255(hex);
+      for (let k = 0; k < pts.length - 1; k++) {
+        const p0 = pts[k], p1 = pts[k + 1];
+        let dx = p1[0] - p0[0], dy = p1[1] - p0[1], dz = p1[2] - p0[2];
+        const dl = Math.hypot(dx, dy, dz) || 1;
+        dx /= dl; dy /= dl; dz /= dl;
+        const ux = Math.abs(dy) < 0.9 ? 0 : 1, uy = Math.abs(dy) < 0.9 ? 1 : 0, uz = 0;
+        let rx = dy * uz - dz * uy, ry = dz * ux - dx * uz, rz = dx * uy - dy * ux;
+        const rl = Math.hypot(rx, ry, rz) || 1; rx /= rl; ry /= rl; rz /= rl;
+        const bx = dy * rz - dz * ry, by = dz * rx - dx * rz, bz = dx * ry - dy * rx;
+        for (let i = 0; i < segs; i++) {
+          const a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2;
+          const c0 = Math.cos(a0) * rad, s0 = Math.sin(a0) * rad, c1 = Math.cos(a1) * rad, s1 = Math.sin(a1) * rad;
+          const v00 = [p0[0] + rx * c0 + bx * s0, p0[1] + ry * c0 + by * s0, p0[2] + rz * c0 + bz * s0];
+          const v01 = [p0[0] + rx * c1 + bx * s1, p0[1] + ry * c1 + by * s1, p0[2] + rz * c1 + bz * s1];
+          const v10 = [p1[0] + rx * c0 + bx * s0, p1[1] + ry * c0 + by * s0, p1[2] + rz * c0 + bz * s0];
+          const v11 = [p1[0] + rx * c1 + bx * s1, p1[1] + ry * c1 + by * s1, p1[2] + rz * c1 + bz * s1];
+          mb.addQuad(v00, v01, v11, v10, rgb, matType);
+        }
+      }
+    };
+
     const addCandle = (cx, cz, stemH, candH, rad = 0.125, holder = true) => {
       let y0 = tableTopY;
       if (holder) {
-        mb.addCylinderAt(cx, cz, tableTopY, tableTopY + 0.11, 0.36, 0.24, 10, brass, 1);
-        mb.addCylinderAt(cx, cz, tableTopY + 0.11, tableTopY + 0.11 + stemH, 0.115, 0.075, 8, brass, 1);
-        mb.addCylinderAt(cx, cz, tableTopY + 0.11 + stemH, tableTopY + 0.22 + stemH, rad * 0.75, rad * 1.48, 8, brass, 1);
-        y0 = tableTopY + 0.22 + stemH;
+        const sH = Math.max(0.28, stemH);
+        addLathe(cx, cz, tableTopY, [
+          [0.001, 0], [0.36, 0], [0.35, 0.045], [0.22, 0.095], [0.105, 0.14],
+          [0.075, 0.14 + sH * 0.35], [0.13, 0.14 + sH * 0.52], [0.068, 0.14 + sH * 0.76],
+          [rad * 0.85, 0.14 + sH], [rad * 1.9, 0.14 + sH + 0.065], [rad * 1.35, 0.14 + sH + 0.11], [0.001, 0.14 + sH + 0.08],
+        ], 10, brass, 1);
+        y0 = tableTopY + 0.14 + sH + 0.08;
       }
-      mb.addCylinderAt(cx, cz, y0, y0 + candH, rad, rad * 0.94, 8, wax, 0);
+      mb.addCylinderAt(cx, cz, y0, y0 + candH, rad, rad * 0.92, 8, wax, 0);
       mb.addDiamond(cx, y0 + candH + 0.16, cz, 0.085, 0.18, 0.085, flame, 3);
     };
     const addBookPile = (sx, sz, n, baseY = tableTopY, sc = 1.0) => {
@@ -4638,44 +4681,166 @@
       }
     };
 
-    // Back-Left: Emerald Banker's Lamp + Curated Stack of 3 Antique Tomes + Brass Candlesticks
-    const lx = -px - 0.55, lz = -pz + 0.15;
-    mb.addCylinderAt(lx, lz, tableTopY, tableTopY + 0.19, 0.58, 0.45, 10, brass, 1);
-    mb.addCylinderAt(lx, lz, tableTopY + 0.19, tableTopY + 2.15, 0.11, 0.09, 8, brass, 1);
-    mb.addBox(lx + 0.34, tableTopY + 2.15, lz + 0.16, 0.98, 0.42, 0.60, '#1b7a52', 0);
-    mb.addDiamond(lx + 0.34, tableTopY + 1.90, lz + 0.16, 0.18, 0.16, 0.18, '#ffe194', 3);
+    // Back-Left: Authentic Vintage Emerald-Glass Banker's Lamp (turned base, twin side yoke arms, curved arched hood & pull-chain!)
+    {
+      const lx = -px - 0.55, lz = -pz + 0.15, lSc = 1.34, lYaw = 0.65;
+      const cY = Math.cos(lYaw), sY = Math.sin(lYaw);
+      const lpt = (x, y, z) => [lx + (x * cY + z * sY) * lSc, tableTopY + y * lSc, lz + (-x * sY + z * cY) * lSc];
+      addLathe(lx, lz, tableTopY, [
+        [0.001, 0], [0.44 * lSc, 0], [0.41 * lSc, 0.09 * lSc], [0.30 * lSc, 0.17 * lSc],
+        [0.10 * lSc, 0.27 * lSc], [0.072 * lSc, 0.62 * lSc], [0.115 * lSc, 0.68 * lSc],
+        [0.068 * lSc, 0.74 * lSc], [0.058 * lSc, 1.15 * lSc], [0.092 * lSc, 1.20 * lSc], [0.001, 1.25 * lSc],
+      ], 12, brass, 1);
+      // Horizontal arched emerald cased-glass shade (emerald outside + glowing cream inside + end caps!)
+      const sLen = 0.90, sR = 0.255, sTilt = 0.26, sCY = 1.50, sCZ = 0.30;
+      const cT = Math.cos(sTilt), sT = Math.sin(sTilt);
+      const shPt = (x, y, z) => lpt(x, sCY + y * cT - z * sT, sCZ + y * sT + z * cT);
+      const emRGB = hexToRGB255('#127045'), inRGB = hexToRGB255('#fff0c8');
+      const arcSegs = 10;
+      for (let i = 0; i < arcSegs; i++) {
+        const a0 = -0.06 + (i / arcSegs) * (Math.PI + 0.12);
+        const a1 = -0.06 + ((i + 1) / arcSegs) * (Math.PI + 0.12);
+        const y0 = Math.sin(a0) * sR, z0 = Math.cos(a0) * sR;
+        const y1 = Math.sin(a1) * sR, z1 = Math.cos(a1) * sR;
+        // Outer emerald trough
+        mb.addQuad(shPt(-sLen * 0.5, y0, z0), shPt(sLen * 0.5, y0, z0), shPt(sLen * 0.5, y1, z1), shPt(-sLen * 0.5, y1, z1), emRGB, 0);
+        // Inner warm milk-glass glow lining (reversed winding)
+        const ir = sR - 0.018;
+        const iy0 = Math.sin(a0) * ir, iz0 = Math.cos(a0) * ir, iy1 = Math.sin(a1) * ir, iz1 = Math.cos(a1) * ir;
+        mb.addQuad(shPt(-sLen * 0.49, iy1, iz1), shPt(sLen * 0.49, iy1, iz1), shPt(sLen * 0.49, iy0, iz0), shPt(-sLen * 0.49, iy0, iz0), inRGB, 3);
+        // Arched emerald end-caps on left & right ends
+        mb.addTri(shPt(sLen * 0.5, 0, 0), shPt(sLen * 0.5, y0, z0), shPt(sLen * 0.5, y1, z1), emRGB, 0);
+        mb.addTri(shPt(-sLen * 0.5, 0, 0), shPt(-sLen * 0.5, y1, z1), shPt(-sLen * 0.5, y0, z0), emRGB, 0);
+      }
+      // Twin curved brass side yoke arms gripping outside left/right ends cleanly (zero poke-through!)
+      for (const sx of [-1, 1]) {
+        const pEnd = shPt(sx * (sLen * 0.5 + 0.04), 0.11, 0);
+        addSegTube([
+          lpt(0, 1.18, 0), lpt(sx * 0.27, 1.24, 0.04), lpt(sx * 0.495, 1.40, 0.16), pEnd,
+        ], 0.025 * lSc, 6, brass, 1);
+      }
+      const bPos = shPt(0, 0.06, -0.01);
+      mb.addDiamond(bPos[0], bPos[1], bPos[2], 0.11, 0.13, 0.11, '#ffe49e', 3);
+      addSegTube([lpt(0.10, sCY - 0.02, sCZ - 0.05), lpt(0.10, sCY - 0.34, sCZ - 0.05)], 0.011 * lSc, 5, brass, 1);
+    }
     addBookPile(-px + 2.35, -pz - 0.10, 3, tableTopY, 1.0);
     addCandle(-px - 0.65, -pz + 2.35, 0.76, 0.82, 0.115, true);
     addCandle(-px - 0.05, -pz + 2.85, 0.46, 0.60, 0.105, true);
 
-    // Back-Right: Tall Twin Candlesticks + Lush Potted Fern (clean, uncluttered!)
+    // Back-Right: Tall Twin Turned Candlesticks + Rimmed Terracotta Potted Botanical Plant!
     addCandle(px - 0.20, -pz - 0.20, 0.88, 0.88, 0.125, true);
     addCandle(px - 1.00, -pz - 0.45, 0.56, 0.66, 0.11, true);
     addCandle(px + 0.40, -pz + 0.35, 0.0, 0.46, 0.15, false);
-    mb.addCylinderAt(px + 0.35, -pz + 2.35, tableTopY, tableTopY + 0.70, 0.36, 0.52, 8, '#7c432a', 0);
-    for (let f = 0; f < 6; f++) {
-      const a = (f / 6) * Math.PI * 2;
-      mb.addDiamond(px + 0.35 + Math.cos(a) * 0.44, tableTopY + 0.88, -pz + 2.35 + Math.sin(a) * 0.44, 0.34, 0.38, 0.34, f % 2 ? '#417336' : '#2b5228', 0);
+    {
+      const potX = px + 0.35, potZ = -pz + 2.35;
+      addLathe(potX, potZ, tableTopY, [
+        [0.001, 0], [0.42, 0], [0.465, 0.075], [0.35, 0.065], [0.465, 0.58],
+        [0.535, 0.59], [0.54, 0.72], [0.47, 0.73], [0.45, 0.59],
+      ], 12, '#9a5134', 0);
+      mb.addCylinderAt(potX, potZ, tableTopY + 0.58, tableTopY + 0.64, 0.45, 0.42, 10, '#27180f', 0);
+      // 14 curved arched botanical leaf blades in 3 concentric tiers!
+      const leafCols = ['#4d823b', '#386c30', '#295324'];
+      const tiers = [
+        { cnt: 4, r0: 0.05, pitch: -0.62, sc: 0.65, col: hexToRGB255(leafCols[0]) },
+        { cnt: 5, r0: 0.12, pitch: -0.28, sc: 0.92, col: hexToRGB255(leafCols[1]) },
+        { cnt: 5, r0: 0.18, pitch: 0.08, sc: 1.05, col: hexToRGB255(leafCols[2]) },
+      ];
+      for (let ti = 0; ti < tiers.length; ti++) {
+        const tr = tiers[ti];
+        for (let k = 0; k < tr.cnt; k++) {
+          const az = (k / tr.cnt) * Math.PI * 2 + ti * 0.62;
+          const sA = Math.sin(az), cA = Math.cos(az), cP = Math.cos(tr.pitch), sP = Math.sin(tr.pitch);
+          const bx = potX + sA * tr.r0, by = tableTopY + 0.64, bz = potZ + cA * tr.r0;
+          const lfPt = (lx0, ly0, lz0) => {
+            const ry = ly0 * cP - lz0 * sP, rz = ly0 * sP + lz0 * cP;
+            return [bx + (lx0 * cA + rz * sA) * tr.sc, by + ry * tr.sc, bz + (-lx0 * sA + rz * cA) * tr.sc];
+          };
+          const pBase = lfPt(0, 0, 0), pMidL = lfPt(-0.21, 0.24, 0.42), pMidR = lfPt(0.21, 0.24, 0.42);
+          const pFarL = lfPt(-0.14, 0.25, 0.78), pFarR = lfPt(0.14, 0.25, 0.78), pTip = lfPt(0, 0.12, 1.08);
+          // Double-sided gracefully arched leaf blade
+          mb.addTri(pBase, pMidR, pMidL, tr.col, 0);
+          mb.addTri(pBase, pMidL, pMidR, tr.col, 0);
+          mb.addQuad(pMidL, pMidR, pFarR, pFarL, tr.col, 0);
+          mb.addQuad(pMidR, pMidL, pFarL, pFarR, tr.col, 0);
+          mb.addTri(pFarL, pFarR, pTip, tr.col, 0);
+          mb.addTri(pFarR, pFarL, pTip, tr.col, 0);
+        }
+      }
     }
 
-    // Right Flank: Full-Scale Open Antique Folio + Ceramic Tea Mug
+    // Right Flank: Full-Scale Open Antique Folio + Hollow Stoneware Coffee Mug with Cream Interior & Espresso Crema!
     mb.addBox(px + 0.15 - 0.78, tableTopY + 0.09, 0.75, 1.54, 0.16, 2.12, '#6e201f', 0);
     mb.addBox(px + 0.15 + 0.78, tableTopY + 0.09, 0.75, 1.54, 0.16, 2.12, '#6e201f', 0);
     mb.addBox(px + 0.15 - 0.74, tableTopY + 0.18, 0.75, 1.40, 0.11, 1.94, page, 0);
     mb.addBox(px + 0.15 + 0.74, tableTopY + 0.18, 0.75, 1.40, 0.11, 1.94, page, 0);
-    mb.addCylinderAt(px + 0.05, pz - 0.55, tableTopY, tableTopY + 0.045, 0.44, 0.44, 10, brass, 1);
-    mb.addCylinderAt(px + 0.05, pz - 0.55, tableTopY + 0.045, tableTopY + 0.64, 0.29, 0.32, 10, '#3a4f4a', 0);
+    {
+      const mx = px + 0.05, mz = pz - 0.55;
+      // Beveled brass coaster + recessed cork pad
+      addLathe(mx, mz, tableTopY, [
+        [0.001, 0], [0.47, 0], [0.48, 0.055], [0.415, 0.065], [0.40, 0.036], [0.001, 0.036],
+      ], 14, brass, 1);
+      mb.addCylinderAt(mx, mz, tableTopY + 0.036, tableTopY + 0.048, 0.395, 0.395, 12, '#6b4728', 0);
+      // Hollow glazed ceramic outer mug + smooth rounded lip + cream-glazed inner cavity!
+      const mY = tableTopY + 0.048;
+      addLathe(mx, mz, mY, [
+        [0.001, 0], [0.258, 0], [0.30, 0.16], [0.324, 0.42], [0.332, 0.60], [0.316, 0.635], [0.296, 0.620],
+      ], 14, '#324b47', 0);
+      addLathe(mx, mz, mY, [
+        [0.296, 0.620], [0.286, 0.48], [0.254, 0.10], [0.001, 0.08],
+      ], 14, '#e5d8c0', 0);
+      // Recessed espresso + golden crema coffee ring inside the hollow cup!
+      mb.addCylinderAt(mx, mz, mY + 0.47, mY + 0.495, 0.282, 0.282, 14, '#b87d3d', 0);
+      mb.addCylinderAt(mx, mz, mY + 0.485, mY + 0.498, 0.242, 0.242, 12, '#3a1b0b', 0);
+      mb.addCylinderAt(mx, mz, mY + 0.492, mY + 0.500, 0.105, 0.105, 10, '#d8bc90', 0);
+      // Curved ceramic C-handle cleanly attached to outer mug wall (zero interior poke-through!)
+      addSegTube([
+        [mx + 0.320, mY + 0.50, mz], [mx + 0.455, mY + 0.51, mz],
+        [mx + 0.505, mY + 0.36, mz], [mx + 0.455, mY + 0.19, mz], [mx + 0.300, mY + 0.16, mz],
+      ], 0.032, 6, '#324b47', 0);
+    }
 
     // Front-Left Corner: Low Pillar Candles (clean open sightline!)
     addCandle(-px - 0.35, pz - 0.65, 0.30, 0.52, 0.125, true);
     addCandle(-px + 0.30, pz - 0.20, 0.0, 0.38, 0.135, false);
 
-    // 3. Tufted Leather Wingback Library Armchairs flanking the table
-    for (const [cx, cz] of [[tableW * 0.5 + 3.4, -tableD * 0.28], [-tableW * 0.5 - 3.4, -tableD * 0.18]]) {
-      mb.addBox(cx, floorY + 2.3, cz, 3.2, 1.1, 3.1, leather, 0);
-      mb.addBox(cx, floorY + 4.9, cz - 1.15, 3.2, 4.6, 0.85, leather, 0);
-      mb.addBox(cx - 1.45, floorY + 3.2, cz, 0.62, 1.5, 3.0, leather, 0);
-      mb.addBox(cx + 1.45, floorY + 3.2, cz, 0.62, 1.5, 3.0, leather, 0);
+    // 3. Sculpted Tufted Leather Wingback Library Armchairs (turned legs, beveled cushions, arched camelback & rolled arms!)
+    for (const [cx, cz, yaw] of [[tableW * 0.5 + 3.4, -tableD * 0.28, -Math.PI * 0.62], [-tableW * 0.5 - 3.4, -tableD * 0.18, Math.PI * 0.58]]) {
+      const cY = Math.cos(yaw), sY = Math.sin(yaw);
+      const cpt = (x, y, z) => [cx + x * cY + z * sY, floorY + y, cz - x * sY + z * cY];
+      // 4 turned mahogany legs with brass ferrules
+      for (const sx of [-1.38, 1.38]) for (const sz of [-1.24, 1.24]) {
+        const lp = cpt(sx, 0, sz);
+        addLathe(lp[0], lp[2], floorY, [[0.001, 0], [0.11, 0], [0.125, 0.25], [0.19, 1.25], [0.21, 1.78]], 8, mah, 0);
+        mb.addCylinderAt(lp[0], lp[2], floorY, floorY + 0.24, 0.115, 0.13, 8, brass, 1);
+      }
+      // Mahogany apron + plump rounded seat cushion + arched camelback backrest
+      const addChBox = (lx0, ly0, lz0, w, h, d, hex) => {
+        const rgb = hexToRGB255(hex), hx = w * 0.5, hy = h * 0.5, hz = d * 0.5;
+        const p = [
+          cpt(lx0-hx,ly0-hy,lz0-hz), cpt(lx0+hx,ly0-hy,lz0-hz), cpt(lx0+hx,ly0+hy,lz0-hz), cpt(lx0-hx,ly0+hy,lz0-hz),
+          cpt(lx0-hx,ly0-hy,lz0+hz), cpt(lx0+hx,ly0-hy,lz0+hz), cpt(lx0+hx,ly0+hy,lz0+hz), cpt(lx0-hx,ly0+hy,lz0+hz),
+        ];
+        mb.addQuad(p[3],p[7],p[6],p[2],rgb,0); mb.addQuad(p[4],p[5],p[6],p[7],rgb,0);
+        mb.addQuad(p[1],p[0],p[3],p[2],rgb,0); mb.addQuad(p[5],p[1],p[2],p[6],rgb,0);
+        mb.addQuad(p[0],p[4],p[7],p[3],rgb,0); mb.addQuad(p[0],p[1],p[5],p[4],rgb,0);
+      };
+      addChBox(0, 1.94, 0, 3.2, 0.44, 3.0, mah);
+      addChBox(0, 2.52, 0.08, 2.74, 0.72, 2.86, leather);
+      addChBox(0, 2.90, 0.12, 2.46, 0.22, 2.54, '#442416'); // soft crowned seat pillow top
+      // Tapered arched camelback backrest + curved mahogany crest rail
+      addChBox(0, 4.45, -1.28, 2.98, 3.65, 0.78, leather);
+      addChBox(0, 6.52, -1.46, 2.50, 0.92, 0.72, leather);
+      addChBox(0, 7.12, -1.52, 1.76, 0.46, 0.62, leather);
+      addSegTube([
+        cpt(-1.42, 6.20, -1.46), cpt(-0.92, 7.02, -1.52), cpt(0, 7.42, -1.54), cpt(0.92, 7.02, -1.52), cpt(1.42, 6.20, -1.46),
+      ], 0.14, 6, mah, 0);
+      // Rolled cylindrical armrests + gracefully swept wingback side cheeks
+      for (const sx of [-1, 1]) {
+        addChBox(sx * 1.44, 2.70, -0.02, 0.44, 1.12, 2.72, leather);
+        addSegTube([cpt(sx * 1.52, 3.44, -1.36), cpt(sx * 1.52, 3.44, 1.46)], 0.35, 8, leather, 0);
+        addChBox(sx * 1.46, 4.65, -0.95, 0.34, 1.95, 1.05, leather);
+        addChBox(sx * 1.44, 6.00, -1.16, 0.30, 1.15, 0.96, leather);
+      }
     }
 
     // 4. North Arched Book-and-Ivy Reading Doorway + Mezzanine Gallery + Chandelier!
