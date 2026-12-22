@@ -69,23 +69,23 @@ function getSharedLibraryTextures(): SharedLibraryTextures {
     '#aa936f', '#8d795a',            // parchment vellum
   ];
 
-  const shelfRows = 7;
+  const shelfRows = 4;
   const rowH = bsSize / shelfRows;
-  const bayCols = 4;
+  const bayCols = 2;
   const bayW = bsSize / bayCols;
 
   for (let r = 0; r < shelfRows; r++) {
     const yTop = Math.round(r * rowH);
     const yBot = Math.round((r + 1) * rowH);
-    const shelfThick = 15;
-    const innerTop = yTop + 6;
+    const shelfThick = 24;
+    const innerTop = yTop + 8;
     const innerBot = yBot - shelfThick;
     const innerH = innerBot - innerTop;
 
-    // Dark recessed mahogany back panel + richly packed antique books (zero artificial shelf lights!)
+    // Dark recessed mahogany back panel + architecturally scaled antique leather volumes (~8-10 per bay)
     for (let c = 0; c < bayCols; c++) {
-      const bx0 = Math.round(c * bayW) + 10;
-      const bx1 = Math.round((c + 1) * bayW) - 10;
+      const bx0 = Math.round(c * bayW) + 16;
+      const bx1 = Math.round((c + 1) * bayW) - 16;
       const bGrad = bctx.createLinearGradient(0, innerTop, 0, innerBot);
       bGrad.addColorStop(0, '#120a06');
       bGrad.addColorStop(0.45, '#1d110a');
@@ -93,86 +93,91 @@ function getSharedLibraryTextures(): SharedLibraryTextures {
       bctx.fillStyle = bGrad;
       bctx.fillRect(bx0, innerTop, bx1 - bx0, innerH);
 
-      // Pack every bay densely with richly varied leather-bound antique books (+ occasional horizontal stacks!)
-      let x = bx0 + 3;
-      while (x < bx1 - 11) {
-        // Occasional horizontal stack of 3-4 books
-        if (rand() < 0.08 && x < bx1 - 68) {
-          const stackW = 46 + rand() * 18;
+      // Stock each bay with ~8-10 substantial hardcover volumes (+ occasional neat 3-book horizontal stack)
+      let x = bx0 + 8;
+      while (x < bx1 - 36) {
+        if (rand() < 0.08 && x < bx1 - 134) {
+          const stackW = 104 + rand() * 28;
           let sy = innerBot;
-          const cnt = 3 + Math.floor(rand() * 2);
+          const cnt = 2 + Math.floor(rand() * 2);
           for (let k = 0; k < cnt; k++) {
-            const bh = 11 + rand() * 5;
+            const bh = 26 + rand() * 11;
             sy -= bh;
             bctx.fillStyle = spinePalette[Math.floor(rand() * spinePalette.length)];
-            bctx.fillRect(x, sy, stackW, bh - 1);
-            bctx.fillStyle = 'rgba(218, 178, 96, 0.50)';
-            bctx.fillRect(x + 4, sy + bh * 0.45, stackW - 8, 1.5);
+            bctx.fillRect(x, sy, stackW, bh - 2);
+            bctx.fillStyle = 'rgba(218, 178, 96, 0.52)';
+            bctx.fillRect(x + 8, sy + bh * 0.45, stackW - 16, 2.5);
+            bctx.fillStyle = 'rgba(8, 4, 2, 0.65)';
+            bctx.fillRect(x, sy + bh - 2, stackW, 2);
           }
-          x += stackW + 4;
+          x += stackW + 10;
           continue;
         }
 
-        const bw = Math.round(10 + rand() * 14);
-        const bh = Math.round(innerH * (0.64 + rand() * 0.30));
-        if (x + bw > bx1 - 2) break;
+        const bw = Math.round(34 + rand() * 30);
+        const bh = Math.round(innerH * (0.68 + rand() * 0.24));
+        if (x + bw > bx1 - 6) break;
         const by = innerBot - bh;
         const col = spinePalette[Math.floor(rand() * spinePalette.length)];
 
-        // Spine body with rounded cylindrical shading
+        // Rounded cylindrical leather spine shading
         const sGrad = bctx.createLinearGradient(x, 0, x + bw, 0);
-        sGrad.addColorStop(0, 'rgba(0,0,0,0.42)');
-        sGrad.addColorStop(0.28, col);
-        sGrad.addColorStop(0.65, col);
-        sGrad.addColorStop(1, 'rgba(0,0,0,0.52)');
+        sGrad.addColorStop(0, 'rgba(0,0,0,0.48)');
+        sGrad.addColorStop(0.24, col);
+        sGrad.addColorStop(0.68, col);
+        sGrad.addColorStop(1, 'rgba(0,0,0,0.56)');
         bctx.fillStyle = col;
         bctx.fillRect(x, by, bw, bh);
         bctx.fillStyle = sGrad;
         bctx.fillRect(x, by, bw, bh);
 
-        // Embossed gold spine bands & title plates
-        if (rand() < 0.72) {
-          bctx.fillStyle = 'rgba(222, 180, 92, 0.52)';
-          bctx.fillRect(x + 1, by + Math.round(bh * 0.14), bw - 2, 2);
-          bctx.fillRect(x + 1, by + Math.round(bh * 0.22), bw - 2, 1.5);
-          bctx.fillRect(x + 1, by + Math.round(bh * 0.80), bw - 2, 2);
-          if (bw >= 13 && rand() < 0.55) {
-            bctx.fillStyle = 'rgba(205, 165, 88, 0.32)';
-            bctx.fillRect(x + 3, by + Math.round(bh * 0.30), bw - 6, Math.round(bh * 0.22));
+        // Embossed gold spine bands, raised leather hubs & gilt title label
+        if (rand() < 0.78) {
+          bctx.fillStyle = 'rgba(222, 180, 92, 0.56)';
+          bctx.fillRect(x + 3, by + Math.round(bh * 0.12), bw - 6, 3.5);
+          bctx.fillRect(x + 3, by + Math.round(bh * 0.20), bw - 6, 2.5);
+          bctx.fillRect(x + 3, by + Math.round(bh * 0.78), bw - 6, 3.5);
+          bctx.fillRect(x + 3, by + Math.round(bh * 0.85), bw - 6, 2.5);
+          if (bw >= 42 && rand() < 0.60) {
+            bctx.fillStyle = 'rgba(205, 165, 88, 0.30)';
+            bctx.fillRect(x + 6, by + Math.round(bh * 0.28), bw - 12, Math.round(bh * 0.22));
+            bctx.strokeStyle = 'rgba(225, 186, 98, 0.45)';
+            bctx.lineWidth = 1.5;
+            bctx.strokeRect(x + 6, by + Math.round(bh * 0.28), bw - 12, Math.round(bh * 0.22));
           }
         }
-        // Subtle dark crease between adjacent books
-        bctx.fillStyle = 'rgba(8, 4, 2, 0.75)';
-        bctx.fillRect(x + bw - 1, by, 1.5, bh);
-        x += bw + (rand() < 0.12 ? 2 : 0);
+        // Crisp dark shadow seam between adjacent books
+        bctx.fillStyle = 'rgba(8, 4, 2, 0.78)';
+        bctx.fillRect(x + bw - 3, by, 3, bh);
+        x += bw + (rand() < 0.16 ? 5 : 2);
       }
 
       // Natural dark overhang ambient-occlusion shadow cast by the shelf above
-      const aoGrad = bctx.createLinearGradient(0, innerTop, 0, innerTop + 34);
-      aoGrad.addColorStop(0, 'rgba(5, 2, 1, 0.78)');
+      const aoGrad = bctx.createLinearGradient(0, innerTop, 0, innerTop + 48);
+      aoGrad.addColorStop(0, 'rgba(5, 2, 1, 0.80)');
       aoGrad.addColorStop(1, 'rgba(5, 2, 1, 0)');
       bctx.fillStyle = aoGrad;
-      bctx.fillRect(bx0, innerTop, bx1 - bx0, 34);
+      bctx.fillRect(bx0, innerTop, bx1 - bx0, 48);
     }
 
     // Thick carved dark-mahogany horizontal shelf plank
     const shGrad = bctx.createLinearGradient(0, innerBot, 0, yBot);
-    shGrad.addColorStop(0, '#5d3820');
-    shGrad.addColorStop(0.28, '#412615');
-    shGrad.addColorStop(1, '#201109');
+    shGrad.addColorStop(0, '#623c23');
+    shGrad.addColorStop(0.26, '#432716');
+    shGrad.addColorStop(1, '#1e1008');
     bctx.fillStyle = shGrad;
     bctx.fillRect(0, innerBot, bsSize, shelfThick);
   }
 
-  // Vertical mahogany bookcase stiles framing the 4 bays
+  // Heavy vertical mahogany bookcase stiles framing the 2 wide bays
   for (let c = 0; c <= bayCols; c++) {
     const px = Math.round(c * bayW);
-    const pGrad = bctx.createLinearGradient(px - 10, 0, px + 10, 0);
-    pGrad.addColorStop(0, '#22120a');
-    pGrad.addColorStop(0.5, '#55331d');
-    pGrad.addColorStop(1, '#1d0f08');
+    const pGrad = bctx.createLinearGradient(px - 17, 0, px + 17, 0);
+    pGrad.addColorStop(0, '#201109');
+    pGrad.addColorStop(0.5, '#58351e');
+    pGrad.addColorStop(1, '#1b0e07');
     bctx.fillStyle = pGrad;
-    bctx.fillRect(px - 10, 0, 20, bsSize);
+    bctx.fillRect(px - 17, 0, 34, bsSize);
   }
 
   const bookshelfAlbedo = new THREE.CanvasTexture(bsCanvas);
@@ -391,22 +396,25 @@ function getSharedLibraryTextures(): SharedLibraryTextures {
   actx.lineWidth = 3;
   actx.stroke();
 
-  // Perspective recessed side bookcases lining the inner cozy parlor
+  // Perspective recessed side bookcases lining the inner cozy parlor (4 crisp rows matching main wall scale!)
   const aRand = makePrng(40933);
   const drawSideRack = (x0: number, x1: number) => {
     actx.fillStyle = '#1b0f08';
     actx.fillRect(x0, 95, x1 - x0, 295);
-    for (let s = 0; s < 6; s++) {
-      const sy = 110 + s * 46;
-      actx.fillStyle = '#382012';
-      actx.fillRect(x0, sy + 34, x1 - x0, 5);
-      let bx = x0 + 4;
-      while (bx < x1 - 8) {
-        const bw = Math.round(7 + aRand() * 9);
-        const bh = Math.round(22 + aRand() * 10);
+    for (let s = 0; s < 4; s++) {
+      const sy = 104 + s * 71;
+      actx.fillStyle = '#3d2313';
+      actx.fillRect(x0, sy + 56, x1 - x0, 8);
+      let bx = x0 + 6;
+      while (bx < x1 - 14) {
+        const bw = Math.round(12 + aRand() * 11);
+        const bh = Math.round(38 + aRand() * 16);
+        if (bx + bw > x1 - 4) break;
         actx.fillStyle = spinePalette[Math.floor(aRand() * spinePalette.length)];
-        actx.fillRect(bx, sy + 34 - bh, bw, bh);
-        bx += bw + 1;
+        actx.fillRect(bx, sy + 56 - bh, bw, bh);
+        actx.fillStyle = 'rgba(218, 178, 96, 0.45)';
+        actx.fillRect(bx + 2, sy + 56 - bh + 7, bw - 4, 2);
+        bx += bw + 2;
       }
     }
   };
@@ -800,32 +808,28 @@ export class CozyLibraryScenery {
     addStatic(centerRail);
 
     // =========================================================================
-    // 2. COZY TABLETOP PROPS (Dynamically Placed Outside Active Board Bounds!)
+    // 2. COZY TABLETOP PROPS (Real-World Proportioned to Board & Miniatures!)
     // =========================================================================
-    // Safe margin outside the diorama's perimeter frame (diorama frames extend ~0.6m past W/2, H/2)
-    const bxEdge = boardW * 0.5 + 2.05;
-    const bzEdge = boardH * 0.5 + 1.75;
-    const txMax = tableW * 0.5 - 1.15;
-    const tzMax = tableD * 0.5 - 1.05;
-    const px = Math.min(txMax, bxEdge + 0.75);
-    const pz = Math.min(tzMax, bzEdge + 0.65);
+    // Guaranteed safe perimeter outside even wide-cliff dioramas (~1.7m overhang) & well inside walnut molding
+    const px = Math.max(boardW * 0.5 + 4.35, tableW * 0.5 - 3.15);
+    const pz = Math.max(boardH * 0.5 + 3.65, tableD * 0.5 - 2.65);
 
-    const flameGeo = this.trackGeo(new THREE.ConeGeometry(0.055, 0.20, 7));
-    flameGeo.translate(0, 0.10, 0);
+    const flameGeo = this.trackGeo(new THREE.ConeGeometry(0.075, 0.27, 7));
+    flameGeo.translate(0, 0.135, 0);
 
-    const addCandlestick = (cx: number, cz: number, stemH: number, candleH: number, candleR = 0.09, withBrassHolder = true) => {
+    const addCandlestick = (cx: number, cz: number, stemH: number, candleH: number, candleR = 0.125, withBrassHolder = true) => {
       let baseTopY = tableTopY;
       if (withBrassHolder) {
-        const base = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.18, 0.28, 0.08, 12)), brassMat);
-        base.position.set(cx, tableTopY + 0.04, cz);
+        const base = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.24, 0.38, 0.11, 12)), brassMat);
+        base.position.set(cx, tableTopY + 0.055, cz);
         addStatic(base);
-        const stem = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.055, 0.09, stemH, 10)), brassMat);
-        stem.position.set(cx, tableTopY + 0.08 + stemH * 0.5, cz);
+        const stem = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.075, 0.12, stemH, 10)), brassMat);
+        stem.position.set(cx, tableTopY + 0.11 + stemH * 0.5, cz);
         addStatic(stem);
-        const cup = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(candleR * 1.45, candleR * 0.7, 0.09, 10)), brassMat);
-        cup.position.set(cx, tableTopY + 0.08 + stemH + 0.04, cz);
+        const cup = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(candleR * 1.48, candleR * 0.72, 0.12, 10)), brassMat);
+        cup.position.set(cx, tableTopY + 0.11 + stemH + 0.055, cz);
         addStatic(cup);
-        baseTopY = tableTopY + 0.08 + stemH + 0.08;
+        baseTopY = tableTopY + 0.11 + stemH + 0.11;
       }
       const candle = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(candleR * 0.94, candleR, candleH, 10)), waxMat);
       candle.position.set(cx, baseTopY + candleH * 0.5, cz);
@@ -833,12 +837,12 @@ export class CozyLibraryScenery {
 
       const wickY = baseTopY + candleH;
       const flame = new THREE.Mesh(flameGeo, flameMat);
-      flame.position.set(cx, wickY + 0.02, cz);
+      flame.position.set(cx, wickY + 0.025, cz);
       this.root.add(flame);
 
       const halo = new THREE.Sprite(haloMat);
-      const hScale = 1.05 + candleR * 3.8;
-      halo.position.set(cx, wickY + 0.16, cz);
+      const hScale = 1.35 + candleR * 4.4;
+      halo.position.set(cx, wickY + 0.20, cz);
       halo.scale.set(hScale, hScale, 1);
       this.root.add(halo);
 
@@ -851,40 +855,55 @@ export class CozyLibraryScenery {
       });
     };
 
+    // Real-world hardcover books matching the open folio's single-cover size (~2.30 x 1.64 x 0.27) with open cream page edges!
     const addBookStack = (sx: number, sz: number, count: number, baseY = tableTopY, scale = 1.0) => {
       let y = baseY;
       for (let i = 0; i < count; i++) {
-        const bw = (1.18 - i * 0.04 + (rand() - 0.5) * 0.14) * scale;
-        const bd = (0.86 - i * 0.03 + (rand() - 0.5) * 0.10) * scale;
-        const bh = (0.14 + rand() * 0.07) * scale;
-        const yaw = (rand() - 0.5) * 0.34;
-        const mat = bookMats[Math.floor(rand() * bookMats.length)];
+        const bw = (2.30 - i * 0.11 + (rand() - 0.5) * 0.16) * scale;
+        const bd = (1.64 - i * 0.08 + (rand() - 0.5) * 0.12) * scale;
+        const bh = (0.24 + rand() * 0.08) * scale;
+        const boardT = 0.042 * scale;
+        const spineT = 0.085 * scale;
+        const yaw = (rand() - 0.5) * 0.32;
+        const mat = bookMats[(i * 2 + Math.floor(rand() * bookMats.length)) % bookMats.length];
         const grp = new THREE.Group();
-        grp.position.set(sx + (rand() - 0.5) * 0.08 * scale, y + bh * 0.5, sz + (rand() - 0.5) * 0.08 * scale);
+        grp.position.set(sx + (rand() - 0.5) * 0.10 * scale, y + bh * 0.5, sz + (rand() - 0.5) * 0.08 * scale);
         grp.rotation.y = yaw;
-        const cover = new THREE.Mesh(this.trackGeo(new THREE.BoxGeometry(bw, bh, bd)), mat);
-        grp.add(cover);
-        // Cream parchment page block inset slightly from cover edges
-        const pages = new THREE.Mesh(this.trackGeo(new THREE.BoxGeometry(bw - 0.05 * scale, bh * 0.74, bd - 0.05 * scale)), pageMat);
-        pages.position.x = 0.02 * scale;
+        // Overhanging bottom & top leather hardcover boards + rounded spine + exposed cream page block on 3 open sides!
+        const botBoard = new THREE.Mesh(this.trackGeo(new THREE.BoxGeometry(bw, boardT, bd)), mat);
+        botBoard.position.y = -bh * 0.5 + boardT * 0.5;
+        grp.add(botBoard);
+        const topBoard = new THREE.Mesh(this.trackGeo(new THREE.BoxGeometry(bw, boardT, bd)), mat);
+        topBoard.position.y = bh * 0.5 - boardT * 0.5;
+        grp.add(topBoard);
+        const spine = new THREE.Mesh(this.trackGeo(new THREE.BoxGeometry(spineT, bh, bd)), mat);
+        spine.position.x = -bw * 0.5 + spineT * 0.5;
+        grp.add(spine);
+        const pagesH = Math.max(0.05 * scale, bh - boardT * 2);
+        const pagesW = bw - spineT - 0.07 * scale;
+        const pages = new THREE.Mesh(this.trackGeo(new THREE.BoxGeometry(pagesW, pagesH, bd - 0.12 * scale)), pageMat);
+        pages.position.x = -bw * 0.5 + spineT + pagesW * 0.5 - 0.01 * scale;
         grp.add(pages);
-        // Gold spine band
-        const band = new THREE.Mesh(this.trackGeo(new THREE.BoxGeometry(0.02 * scale, bh * 0.84, bd * 0.16)), brassMat);
-        band.position.set(-bw * 0.5 - 0.005, 0, 0);
-        grp.add(band);
+        // Twin embossed gold spine bands
+        for (const zFrac of [-0.26, 0.26]) {
+          const band = new THREE.Mesh(this.trackGeo(new THREE.BoxGeometry(0.025 * scale, bh * 0.88, bd * 0.09)), brassMat);
+          band.position.set(-bw * 0.5 - 0.01 * scale, 0, bd * zFrac);
+          grp.add(band);
+        }
         addStatic(grp);
         y += bh;
       }
       return y;
     };
 
-    // A) Back-Left Corner: Vintage Brass & Emerald-Glass Banker's Lamp + Tall Book Stack + Inkwell/Quill + Candles!
+    // A) Back-Left Corner: Vintage Emerald Banker's Lamp + Curated Stack of 3 Antique Tomes + Inkwell/Quill + Candlesticks!
     {
-      const lx = -px - 0.10;
-      const lz = -pz + 0.05;
+      const lx = -px - 0.55;
+      const lz = -pz + 0.15;
       const lampGrp = new THREE.Group();
       lampGrp.position.set(lx, tableTopY, lz);
       lampGrp.rotation.y = 0.65;
+      lampGrp.scale.setScalar(1.38);
       const lBase = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.36, 0.46, 0.14, 14)), brassMat);
       lBase.position.y = 0.07;
       lampGrp.add(lBase);
@@ -912,59 +931,59 @@ export class CozyLibraryScenery {
       lampGrp.add(lHalo);
       addStatic(lampGrp);
 
-      // Tall antique leather book stack + brass inkwell & curved feather quill!
-      addBookStack(-px + 1.25, -pz - 0.10, 5, tableTopY, 1.05);
-      const inkX = -px + 2.35;
-      const inkZ = -pz + 0.18;
-      const inkBase = new THREE.Mesh(this.trackGeo(new THREE.BoxGeometry(0.38, 0.08, 0.32)), darkMahoganyMat);
-      inkBase.position.set(inkX, tableTopY + 0.04, inkZ);
+      // Single curated stack of 3 hardcover volumes + brass inkwell & curved feather quill cleanly behind diorama!
+      addBookStack(-px + 2.35, -pz - 0.10, 3, tableTopY, 1.0);
+      const inkX = -px + 4.30;
+      const inkZ = -pz + 0.15;
+      const inkBase = new THREE.Mesh(this.trackGeo(new THREE.BoxGeometry(0.56, 0.12, 0.48)), darkMahoganyMat);
+      inkBase.position.set(inkX, tableTopY + 0.06, inkZ);
       addStatic(inkBase);
-      const inkPot = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.09, 0.11, 0.16, 10)), brassMat);
-      inkPot.position.set(inkX, tableTopY + 0.14, inkZ);
+      const inkPot = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.13, 0.16, 0.24, 10)), brassMat);
+      inkPot.position.set(inkX, tableTopY + 0.20, inkZ);
       addStatic(inkPot);
-      const quill = new THREE.Mesh(this.trackGeo(new THREE.ConeGeometry(0.09, 0.78, 5)), pageMat);
+      const quill = new THREE.Mesh(this.trackGeo(new THREE.ConeGeometry(0.13, 1.15, 5)), pageMat);
       quill.scale.set(0.28, 1.0, 1.0);
-      quill.position.set(inkX + 0.12, tableTopY + 0.54, inkZ - 0.04);
+      quill.position.set(inkX + 0.18, tableTopY + 0.78, inkZ - 0.06);
       quill.rotation.z = -0.34;
       addStatic(quill);
 
-      // Pair of tall brass candlesticks beside back-left books
-      addCandlestick(-px - 0.25, -pz + 1.35, 0.58, 0.62, 0.085, true);
-      addCandlestick(-px + 0.32, -pz + 1.70, 0.34, 0.44, 0.075, true);
+      // Pair of substantial brass candlesticks along left walnut margin beside banker's lamp
+      addCandlestick(-px - 0.65, -pz + 2.35, 0.78, 0.85, 0.115, true);
+      addCandlestick(-px - 0.05, -pz + 2.85, 0.46, 0.62, 0.105, true);
     }
 
-    // B) Back-Right Corner: Twin Tall Brass Candlesticks + Potted Tabletop Trailing Fern + Stacked Tomes!
+    // B) Back-Right Corner: Twin Tall Brass Candlesticks + Lush Potted Tabletop Fern (clean, uncluttered!)
     {
-      addCandlestick(px - 0.10, -pz - 0.15, 0.66, 0.68, 0.09, true);
-      addCandlestick(px - 0.65, -pz - 0.40, 0.42, 0.48, 0.08, true);
-      addCandlestick(px + 0.28, -pz + 0.28, 0.0, 0.34, 0.11, false);
-      addBookStack(px - 1.85, -pz - 0.22, 4, tableTopY, 1.0);
+      addCandlestick(px - 0.20, -pz - 0.20, 0.90, 0.92, 0.125, true);
+      addCandlestick(px - 1.00, -pz - 0.45, 0.58, 0.68, 0.11, true);
+      addCandlestick(px + 0.40, -pz + 0.35, 0.0, 0.48, 0.15, false);
 
-      // Lush Potted Tabletop Fern in terracotta pot
-      const potX = px + 0.15;
-      const potZ = -pz + 1.45;
-      const pot = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.38, 0.26, 0.52, 10)), terracottaMat);
-      pot.position.set(potX, tableTopY + 0.26, potZ);
+      // Lush Potted Tabletop Fern in terracotta pot (real-world potted plant scale!)
+      const potX = px + 0.35;
+      const potZ = -pz + 2.35;
+      const pot = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.54, 0.38, 0.72, 10)), terracottaMat);
+      pot.position.set(potX, tableTopY + 0.36, potZ);
       addStatic(pot);
-      const frondGeo = this.trackGeo(new THREE.ConeGeometry(0.18, 0.92, 4));
+      const frondGeo = this.trackGeo(new THREE.ConeGeometry(0.25, 1.28, 4));
       for (let f = 0; f < 11; f++) {
         const ang = (f / 11) * Math.PI * 2 + rand() * 0.25;
         const frond = new THREE.Mesh(frondGeo, f % 2 === 0 ? greenLeafMat : lightLeafMat);
         frond.scale.set(0.8, 1.0, 0.25);
-        frond.position.set(potX + Math.cos(ang) * 0.34, tableTopY + 0.58 + (f % 3) * 0.10, potZ + Math.sin(ang) * 0.34);
+        frond.position.set(potX + Math.cos(ang) * 0.46, tableTopY + 0.80 + (f % 3) * 0.14, potZ + Math.sin(ang) * 0.46);
         frond.rotation.y = -ang;
         frond.rotation.z = -0.82 - rand() * 0.35;
         addStatic(frond);
       }
     }
 
-    // C) Right Flank: Open Illuminated Antique Folio Tome (with printed calligraphy & celestial map!) + Tea Mug!
+    // C) Right Flank: Full-Scale Open Illuminated Antique Folio Tome + Ceramic Tea Mug on Brass Coaster!
     {
-      const ox = px + 0.05;
-      const oz = 0.65;
+      const ox = px + 0.15;
+      const oz = 0.75;
       const openGrp = new THREE.Group();
       openGrp.position.set(ox, tableTopY, oz);
-      openGrp.rotation.y = -0.42;
+      openGrp.rotation.y = -0.32;
+      openGrp.scale.setScalar(1.78);
       const lCov = new THREE.Mesh(this.trackGeo(new THREE.BoxGeometry(0.92, 0.05, 1.24)), bookMats[0]);
       lCov.position.set(-0.46, 0.035, 0);
       lCov.rotation.z = 0.06;
@@ -1004,26 +1023,25 @@ export class CozyLibraryScenery {
       openGrp.add(ribbon);
       addStatic(openGrp);
 
-      // Cozy Ceramic Tea Mug on Brass Coaster at front-right corner
-      const mugX = px - 0.25;
+      // Cozy Ceramic Tea Mug on Brass Coaster at front-right corner (real-world mug scale!)
+      const mugX = px + 0.05;
       const mugZ = pz - 0.55;
-      const coaster = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.28, 0.30, 0.03, 12)), brassMat);
-      coaster.position.set(mugX, tableTopY + 0.015, mugZ);
+      const coaster = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.44, 0.47, 0.045, 14)), brassMat);
+      coaster.position.set(mugX, tableTopY + 0.022, mugZ);
       addStatic(coaster);
-      const mug = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.20, 0.18, 0.38, 12)), ceramicMugMat);
-      mug.position.set(mugX, tableTopY + 0.21, mugZ);
+      const mug = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.32, 0.29, 0.62, 14)), ceramicMugMat);
+      mug.position.set(mugX, tableTopY + 0.34, mugZ);
       addStatic(mug);
-      const handle = new THREE.Mesh(this.trackGeo(new THREE.TorusGeometry(0.11, 0.028, 6, 10, Math.PI)), ceramicMugMat);
-      handle.position.set(mugX + 0.18, tableTopY + 0.21, mugZ);
+      const handle = new THREE.Mesh(this.trackGeo(new THREE.TorusGeometry(0.17, 0.044, 6, 10, Math.PI)), ceramicMugMat);
+      handle.position.set(mugX + 0.29, tableTopY + 0.34, mugZ);
       handle.rotation.z = -Math.PI * 0.5;
       addStatic(handle);
     }
 
-    // D) Front-Left Outer Corner: Short Pillar Candle Cluster & Small Stacked Notebooks (kept low so sightlines stay open!)
+    // D) Front-Left Outer Corner: Warm Low Pillar Candle Cluster (open, calm tabletop sightline!)
     {
-      addCandlestick(-px - 0.20, pz - 0.50, 0.22, 0.38, 0.09, true);
-      addCandlestick(-px + 0.24, pz - 0.18, 0.0, 0.26, 0.095, false);
-      addBookStack(-px - 0.10, 0.55, 3, tableTopY, 0.92);
+      addCandlestick(-px - 0.35, pz - 0.65, 0.32, 0.54, 0.125, true);
+      addCandlestick(-px + 0.30, pz - 0.20, 0.0, 0.38, 0.135, false);
     }
 
     // =========================================================================
@@ -1106,18 +1124,18 @@ export class CozyLibraryScenery {
         metalness: 0.0,
       }),
     );
-    // Cloned repeat textures for crisp proportional bookshelves on all 4 walls (tracked for zero-leak disposal!)
-    const wallRowsRep = Math.max(2, Math.round(wallH / 10.5));
+    // Cloned repeat textures at constant architectural scale: each shelf = 3.2m tall, each bay = 7.5m (matches pilasters!)
+    const wallRowsRep = wallH / 12.8;
     const bsTexNS = this.trackTex(tex.bookshelfAlbedo.clone());
     bsTexNS.needsUpdate = true;
-    bsTexNS.repeat.set(Math.max(3, Math.round((roomHalfW * 2) / 10)), wallRowsRep);
+    bsTexNS.repeat.set((roomHalfW * 2) / 15.0, wallRowsRep);
     bsMatNS.map = bsTexNS;
 
     const bsMatEW = bsMatNS.clone();
     this.trackMat(bsMatEW);
     const bsTexEW = this.trackTex(tex.bookshelfAlbedo.clone());
     bsTexEW.needsUpdate = true;
-    bsTexEW.repeat.set(Math.max(3, Math.round((roomHalfD * 2) / 10)), wallRowsRep);
+    bsTexEW.repeat.set((roomHalfD * 2) / 15.0, wallRowsRep);
     bsMatEW.map = bsTexEW;
 
     // 4 Perimeter Bookcase Walls
@@ -1372,11 +1390,9 @@ export class CozyLibraryScenery {
       }
       addStatic(ladGrp);
 
-      // Cozy Floor Piles of Antique Books stacked near bookshelves (wizarding bookshop charm!)
-      addBookStack(-roomHalfW + 2.8, -roomHalfD + 3.2, 8, floorY, 1.55);
-      addBookStack(-roomHalfW + 4.4, -roomHalfD + 2.4, 6, floorY, 1.45);
-      addBookStack(roomHalfW - 3.2, -roomHalfD + 3.5, 9, floorY, 1.60);
-      addBookStack(roomHalfW - 3.0, 4.5, 7, floorY, 1.50);
+      // Just 2 tasteful floor stacks of hardcover folios tucked near far bookcase corners
+      addBookStack(-roomHalfW + 4.2, -roomHalfD + 4.2, 4, floorY, 1.05);
+      addBookStack(roomHalfW - 4.4, -roomHalfD + 4.4, 5, floorY, 1.05);
     }
 
     // =========================================================================

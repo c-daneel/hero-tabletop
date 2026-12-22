@@ -4453,55 +4453,55 @@
     const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
     g.fillStyle = '#140b06'; g.fillRect(0, 0, S, S);
     const spines = ['#6b2220','#842b24','#244630','#2f573c','#233550','#7a5029','#966432','#9c7638','#3d2d25','#a68f6c'];
-    const rows = 6, rowH = S / rows, cols = 4, bayW = S / cols;
+    const rows = 4, rowH = S / rows, cols = 2, bayW = S / cols;
     for (let r = 0; r < rows; r++) {
       const y0 = Math.round(r * rowH), y1 = Math.round((r + 1) * rowH);
-      const inTop = y0 + 4, inBot = y1 - 10, inH = inBot - inTop;
+      const inTop = y0 + 4, inBot = y1 - 12, inH = inBot - inTop;
       for (let col = 0; col < cols; col++) {
-        const bx0 = Math.round(col * bayW) + 6, bx1 = Math.round((col + 1) * bayW) - 6;
+        const bx0 = Math.round(col * bayW) + 8, bx1 = Math.round((col + 1) * bayW) - 8;
         const bg = g.createLinearGradient(0, inTop, 0, inBot);
         bg.addColorStop(0, '#120a05'); bg.addColorStop(0.5, '#1d110a'); bg.addColorStop(1, '#120a05');
         g.fillStyle = bg; g.fillRect(bx0, inTop, bx1 - bx0, inH);
-        let x = bx0 + 2;
-        while (x < bx1 - 8) {
-          if (rand() < 0.08 && x < bx1 - 36) {
-            const sw = 26 + Math.round(rand() * 10);
+        let x = bx0 + 4;
+        while (x < bx1 - 18) {
+          if (rand() < 0.08 && x < bx1 - 66) {
+            const sw = 50 + Math.round(rand() * 14);
             let sy = inBot;
-            for (let k = 0; k < 3; k++) {
-              const bh = 7 + Math.round(rand() * 3);
+            for (let k = 0; k < 2 + Math.floor(rand() * 2); k++) {
+              const bh = 13 + Math.round(rand() * 5);
               sy -= bh;
               g.fillStyle = spines[Math.floor(rand() * spines.length)];
               g.fillRect(x, sy, sw, bh - 1);
             }
-            x += sw + 2; continue;
+            x += sw + 5; continue;
           }
-          const bw = Math.min(bx1 - x - 1, Math.round(7 + rand() * 10));
-          const bh = Math.round(inH * (0.64 + rand() * 0.28));
+          const bw = Math.min(bx1 - x - 3, Math.round(17 + rand() * 15));
+          const bh = Math.round(inH * (0.68 + rand() * 0.24));
           const by = inBot - bh;
           g.fillStyle = spines[Math.floor(rand() * spines.length)];
           g.fillRect(x, by, bw, bh);
-          g.fillStyle = 'rgba(255,222,165,0.14)'; g.fillRect(x, by, 1.5, bh);
-          g.fillStyle = 'rgba(0,0,0,0.44)'; g.fillRect(x + bw - 1.5, by, 1.5, bh);
-          if (rand() > 0.35) {
+          g.fillStyle = 'rgba(255,222,165,0.14)'; g.fillRect(x, by, 2, bh);
+          g.fillStyle = 'rgba(0,0,0,0.46)'; g.fillRect(x + bw - 2, by, 2, bh);
+          if (rand() > 0.30) {
             g.fillStyle = 'rgba(225,184,96,0.62)';
-            g.fillRect(x + 1, by + Math.round(bh * 0.22), bw - 2, 1.5);
-            g.fillRect(x + 1, by + Math.round(bh * 0.76), bw - 2, 1.5);
+            g.fillRect(x + 2, by + Math.round(bh * 0.16), bw - 4, 2);
+            g.fillRect(x + 2, by + Math.round(bh * 0.80), bw - 4, 2);
           }
-          x += bw + 1;
+          x += bw + 2;
         }
         // Soft natural top-of-shelf overhang shadow (zero artificial shelf lights!)
-        const ao = g.createLinearGradient(0, inTop, 0, inTop + 20);
-        ao.addColorStop(0, 'rgba(6,3,1,0.75)'); ao.addColorStop(1, 'rgba(6,3,1,0)');
-        g.fillStyle = ao; g.fillRect(bx0, inTop, bx1 - bx0, 20);
+        const ao = g.createLinearGradient(0, inTop, 0, inTop + 24);
+        ao.addColorStop(0, 'rgba(6,3,1,0.78)'); ao.addColorStop(1, 'rgba(6,3,1,0)');
+        g.fillStyle = ao; g.fillRect(bx0, inTop, bx1 - bx0, 24);
       }
       // Mahogany shelf plank & vertical stiles
-      g.fillStyle = '#3f2414'; g.fillRect(0, inBot, S, 10);
-      g.fillStyle = '#5c371f'; g.fillRect(0, inBot, S, 2);
-      g.fillStyle = '#180c06'; g.fillRect(0, y1 - 2, S, 2);
+      g.fillStyle = '#412515'; g.fillRect(0, inBot, S, 12);
+      g.fillStyle = '#5e3820'; g.fillRect(0, inBot, S, 3);
+      g.fillStyle = '#180c06'; g.fillRect(0, y1 - 3, S, 3);
     }
     for (let col = 0; col <= cols; col++) {
       const px = Math.round(col * bayW);
-      g.fillStyle = '#2d180c'; g.fillRect(px - 6, 0, 12, S);
+      g.fillStyle = '#2d180c'; g.fillRect(px - 9, 0, 18, S);
     }
     return uploadCanvasTexture(c, true);
   }
@@ -4541,16 +4541,16 @@
     g.beginPath(); g.moveTo(0, S); g.lineTo(78, 184); g.lineTo(178, 184); g.lineTo(S, S); g.closePath(); g.fill();
     g.fillStyle = '#4e1615';
     g.beginPath(); g.moveTo(60, S); g.lineTo(104, 186); g.lineTo(152, 186); g.lineTo(196, S); g.closePath(); g.fill();
-    // Recessed perspective side bookcases
+    // Recessed perspective side bookcases (4 crisp rows matching main wall book scale)
     const spines = ['#5e1d1c','#1f3c29','#1e2c44','#8b5c2c','#8f6b32','#967f5e'];
     for (const [x0, x1] of [[8, 76], [180, 248]]) {
       g.fillStyle = '#1b0f08'; g.fillRect(x0, 48, x1 - x0, 148);
-      for (let s = 0; s < 5; s++) {
-        const sy = 56 + s * 28;
-        g.fillStyle = '#382012'; g.fillRect(x0, sy + 20, x1 - x0, 3);
-        for (let bx = x0 + 2, idx = s; bx < x1 - 5; bx += 7, idx++) {
+      for (let s = 0; s < 4; s++) {
+        const sy = 52 + s * 35;
+        g.fillStyle = '#382012'; g.fillRect(x0, sy + 28, x1 - x0, 4);
+        for (let bx = x0 + 3, idx = s; bx < x1 - 8; bx += 9, idx++) {
           g.fillStyle = spines[idx % spines.length];
-          g.fillRect(bx, sy + 4, 5, 16);
+          g.fillRect(bx, sy + 5, 7, 23);
         }
       }
     }
@@ -4607,64 +4607,68 @@
     }
     mb.addBox(0, floorY + 1.35, 0, legX * 2, 0.30, 0.36, mah, 0);
 
-    // 2. Cozy Tabletop Props outside Active Board Bounds
-    const px = Math.min(tableW * 0.5 - 1.15, boardW * 0.5 + 2.75);
-    const pz = Math.min(tableD * 0.5 - 1.05, boardH * 0.5 + 2.35);
-    const addCandle = (cx, cz, stemH, candH, rad = 0.09, holder = true) => {
+    // 2. Cozy Tabletop Props (Real-World Proportioned & Guaranteed Clear of Even Wide-Cliff Dioramas!)
+    const px = Math.max(boardW * 0.5 + 4.35, tableW * 0.5 - 3.15);
+    const pz = Math.max(boardH * 0.5 + 3.65, tableD * 0.5 - 2.65);
+    const addCandle = (cx, cz, stemH, candH, rad = 0.125, holder = true) => {
       let y0 = tableTopY;
       if (holder) {
-        mb.addCylinderAt(cx, cz, tableTopY, tableTopY + 0.08, 0.28, 0.18, 10, brass, 1);
-        mb.addCylinderAt(cx, cz, tableTopY + 0.08, tableTopY + 0.08 + stemH, 0.085, 0.055, 8, brass, 1);
-        mb.addCylinderAt(cx, cz, tableTopY + 0.08 + stemH, tableTopY + 0.16 + stemH, rad * 0.75, rad * 1.45, 8, brass, 1);
-        y0 = tableTopY + 0.16 + stemH;
+        mb.addCylinderAt(cx, cz, tableTopY, tableTopY + 0.11, 0.36, 0.24, 10, brass, 1);
+        mb.addCylinderAt(cx, cz, tableTopY + 0.11, tableTopY + 0.11 + stemH, 0.115, 0.075, 8, brass, 1);
+        mb.addCylinderAt(cx, cz, tableTopY + 0.11 + stemH, tableTopY + 0.22 + stemH, rad * 0.75, rad * 1.48, 8, brass, 1);
+        y0 = tableTopY + 0.22 + stemH;
       }
       mb.addCylinderAt(cx, cz, y0, y0 + candH, rad, rad * 0.94, 8, wax, 0);
-      mb.addDiamond(cx, y0 + candH + 0.12, cz, 0.065, 0.14, 0.065, flame, 3);
+      mb.addDiamond(cx, y0 + candH + 0.16, cz, 0.085, 0.18, 0.085, flame, 3);
     };
     const addBookPile = (sx, sz, n, baseY = tableTopY, sc = 1.0) => {
       let y = baseY;
       for (let i = 0; i < n; i++) {
-        const bw = (1.16 - i * 0.04) * sc, bd = (0.86 - i * 0.03) * sc, bh = (0.14 + (i % 2) * 0.04) * sc;
-        const ox = (rand() - 0.5) * 0.10 * sc, oz = (rand() - 0.5) * 0.08 * sc;
-        mb.addBox(sx + ox, y + bh * 0.5, sz + oz, bw, bh, bd, bookCols[(i + Math.floor(rand() * 6)) % bookCols.length], 0);
-        mb.addBox(sx + ox + 0.03 * sc, y + bh * 0.5, sz + oz, bw - 0.05 * sc, bh * 0.70, bd - 0.05 * sc, page, 0);
+        const bw = (2.30 - i * 0.11) * sc, bd = (1.64 - i * 0.08) * sc, bh = (0.24 + (i % 2) * 0.06) * sc;
+        const boardT = 0.042 * sc, spineT = 0.085 * sc;
+        const ox = (rand() - 0.5) * 0.12 * sc, oz = (rand() - 0.5) * 0.09 * sc;
+        const col = bookCols[(i * 2 + Math.floor(rand() * 6)) % bookCols.length];
+        // Real 4-part hardcover book: bottom board, top board, spine & recessed cream pages visible on 3 sides!
+        mb.addBox(sx + ox, y + boardT * 0.5, sz + oz, bw, boardT, bd, col, 0);
+        mb.addBox(sx + ox, y + bh - boardT * 0.5, sz + oz, bw, boardT, bd, col, 0);
+        mb.addBox(sx + ox - bw * 0.5 + spineT * 0.5, y + bh * 0.5, sz + oz, spineT, bh, bd, col, 0);
+        const pgW = bw - spineT - 0.07 * sc;
+        mb.addBox(sx + ox - bw * 0.5 + spineT + pgW * 0.5 - 0.01 * sc, y + bh * 0.5, sz + oz, pgW, Math.max(0.05 * sc, bh - boardT * 2), bd - 0.12 * sc, page, 0);
         y += bh;
       }
     };
 
-    // Back-Left: Emerald Banker's Lamp + Vintage Book Stack + Brass Candlesticks
-    const lx = -px - 0.40, lz = -pz - 0.20;
-    mb.addCylinderAt(lx, lz, tableTopY, tableTopY + 0.14, 0.44, 0.34, 10, brass, 1);
-    mb.addCylinderAt(lx, lz, tableTopY + 0.14, tableTopY + 1.56, 0.08, 0.065, 8, brass, 1);
-    mb.addBox(lx + 0.24, tableTopY + 1.56, lz + 0.12, 0.72, 0.30, 0.44, '#1b7a52', 0);
-    mb.addDiamond(lx + 0.24, tableTopY + 1.38, lz + 0.12, 0.14, 0.12, 0.14, '#ffe194', 3);
-    addBookPile(-px + 1.25, -pz - 0.10, 5, tableTopY, 1.02);
-    addCandle(-px - 0.22, -pz + 1.32, 0.56, 0.60, 0.085, true);
-    addCandle(-px + 0.32, -pz + 1.66, 0.34, 0.42, 0.075, true);
+    // Back-Left: Emerald Banker's Lamp + Curated Stack of 3 Antique Tomes + Brass Candlesticks
+    const lx = -px - 0.55, lz = -pz + 0.15;
+    mb.addCylinderAt(lx, lz, tableTopY, tableTopY + 0.19, 0.58, 0.45, 10, brass, 1);
+    mb.addCylinderAt(lx, lz, tableTopY + 0.19, tableTopY + 2.15, 0.11, 0.09, 8, brass, 1);
+    mb.addBox(lx + 0.34, tableTopY + 2.15, lz + 0.16, 0.98, 0.42, 0.60, '#1b7a52', 0);
+    mb.addDiamond(lx + 0.34, tableTopY + 1.90, lz + 0.16, 0.18, 0.16, 0.18, '#ffe194', 3);
+    addBookPile(-px + 2.35, -pz - 0.10, 3, tableTopY, 1.0);
+    addCandle(-px - 0.65, -pz + 2.35, 0.76, 0.82, 0.115, true);
+    addCandle(-px - 0.05, -pz + 2.85, 0.46, 0.60, 0.105, true);
 
-    // Back-Right: Tall Twin Candlesticks + Stacked Books + Potted Fern
-    addCandle(px - 0.10, -pz - 0.14, 0.64, 0.64, 0.09, true);
-    addCandle(px - 0.62, -pz - 0.38, 0.40, 0.46, 0.08, true);
-    addCandle(px + 0.26, -pz + 0.28, 0.0, 0.34, 0.11, false);
-    addBookPile(px - 1.80, -pz - 0.22, 4, tableTopY, 0.98);
-    mb.addCylinderAt(px + 0.15, -pz + 1.42, tableTopY, tableTopY + 0.50, 0.25, 0.36, 8, '#7c432a', 0);
+    // Back-Right: Tall Twin Candlesticks + Lush Potted Fern (clean, uncluttered!)
+    addCandle(px - 0.20, -pz - 0.20, 0.88, 0.88, 0.125, true);
+    addCandle(px - 1.00, -pz - 0.45, 0.56, 0.66, 0.11, true);
+    addCandle(px + 0.40, -pz + 0.35, 0.0, 0.46, 0.15, false);
+    mb.addCylinderAt(px + 0.35, -pz + 2.35, tableTopY, tableTopY + 0.70, 0.36, 0.52, 8, '#7c432a', 0);
     for (let f = 0; f < 6; f++) {
       const a = (f / 6) * Math.PI * 2;
-      mb.addDiamond(px + 0.15 + Math.cos(a) * 0.32, tableTopY + 0.64, -pz + 1.42 + Math.sin(a) * 0.32, 0.24, 0.28, 0.24, f % 2 ? '#417336' : '#2b5228', 0);
+      mb.addDiamond(px + 0.35 + Math.cos(a) * 0.44, tableTopY + 0.88, -pz + 2.35 + Math.sin(a) * 0.44, 0.34, 0.38, 0.34, f % 2 ? '#417336' : '#2b5228', 0);
     }
 
-    // Right Flank: Open Illustrated Antique Folio + Ceramic Tea Mug
-    mb.addBox(px + 0.12 - 0.42, tableTopY + 0.06, 0.65, 0.82, 0.10, 1.14, '#6e201f', 0);
-    mb.addBox(px + 0.12 + 0.42, tableTopY + 0.06, 0.65, 0.82, 0.10, 1.14, '#6e201f', 0);
-    mb.addBox(px + 0.12 - 0.40, tableTopY + 0.12, 0.65, 0.74, 0.07, 1.04, page, 0);
-    mb.addBox(px + 0.12 + 0.40, tableTopY + 0.12, 0.65, 0.74, 0.07, 1.04, page, 0);
-    mb.addCylinderAt(px - 0.24, pz - 0.54, tableTopY, tableTopY + 0.03, 0.28, 0.28, 10, brass, 1);
-    mb.addCylinderAt(px - 0.24, pz - 0.54, tableTopY + 0.03, tableTopY + 0.40, 0.18, 0.20, 10, '#3a4f4a', 0);
+    // Right Flank: Full-Scale Open Antique Folio + Ceramic Tea Mug
+    mb.addBox(px + 0.15 - 0.78, tableTopY + 0.09, 0.75, 1.54, 0.16, 2.12, '#6e201f', 0);
+    mb.addBox(px + 0.15 + 0.78, tableTopY + 0.09, 0.75, 1.54, 0.16, 2.12, '#6e201f', 0);
+    mb.addBox(px + 0.15 - 0.74, tableTopY + 0.18, 0.75, 1.40, 0.11, 1.94, page, 0);
+    mb.addBox(px + 0.15 + 0.74, tableTopY + 0.18, 0.75, 1.40, 0.11, 1.94, page, 0);
+    mb.addCylinderAt(px + 0.05, pz - 0.55, tableTopY, tableTopY + 0.045, 0.44, 0.44, 10, brass, 1);
+    mb.addCylinderAt(px + 0.05, pz - 0.55, tableTopY + 0.045, tableTopY + 0.64, 0.29, 0.32, 10, '#3a4f4a', 0);
 
-    // Front-Left Corner: Low Pillar Candles & Notebooks
-    addCandle(-px - 0.20, pz - 0.48, 0.20, 0.36, 0.09, true);
-    addCandle(-px + 0.24, pz - 0.16, 0.0, 0.26, 0.095, false);
-    addBookPile(-px - 0.10, 0.55, 3, tableTopY, 0.90);
+    // Front-Left Corner: Low Pillar Candles (clean open sightline!)
+    addCandle(-px - 0.35, pz - 0.65, 0.30, 0.52, 0.125, true);
+    addCandle(-px + 0.30, pz - 0.20, 0.0, 0.38, 0.135, false);
 
     // 3. Tufted Leather Wingback Library Armchairs flanking the table
     for (const [cx, cz] of [[tableW * 0.5 + 3.4, -tableD * 0.28], [-tableW * 0.5 - 3.4, -tableD * 0.18]]) {
@@ -4693,9 +4697,9 @@
     for (let bx = -roomHalfW + 2; bx <= roomHalfW - 2; bx += 2.4) {
       mb.addBox(bx, mezY + 1.05, -roomHalfD + 2.6, 0.14, 1.9, 0.14, oak, 0);
     }
-    // Cozy Floor Book Stacks near corners
-    addBookPile(-roomHalfW + 3.0, -roomHalfD + 3.4, 6, floorY, 1.5);
-    addBookPile( roomHalfW - 3.2, -roomHalfD + 3.4, 7, floorY, 1.5);
+    // Just 2 tasteful floor stacks of hardcover folios near far bookcase corners
+    addBookPile(-roomHalfW + 4.2, -roomHalfD + 4.2, 4, floorY, 1.05);
+    addBookPile( roomHalfW - 4.4, -roomHalfD + 4.4, 5, floorY, 1.05);
     // Overhead Wrought-Iron Chandelier & Warm Glowing Globes
     const chanY = ceilY - 3.2, chanZ = -tableD * 0.35;
     mb.addCylinderAt(0, chanZ, chanY, ceilY, 0.08, 0.08, 6, iron, 1);
@@ -4732,13 +4736,13 @@
     const mapDef = MAPS[mapId] || MAPS.manhattan;
     let entry = mapGpuCache.get(mapDef.id);
     if (!entry) {
-      const tableW = Math.max(18.5, mapDef.width + 9.5);
-      const tableD = Math.max(15.0, mapDef.height + 8.2);
+      const tableW = Math.max(24.0, mapDef.width + 15.0);
+      const tableD = Math.max(19.5, mapDef.height + 12.5);
       const tableTopY = mapDef.dioramaModel ? -0.40 : -0.255;
-      const repX = Math.max(1.4, tableW / 10.5), repZ = Math.max(1.1, tableD / 10.5);
+      const repX = Math.max(1.6, tableW / 10.5), repZ = Math.max(1.3, tableD / 10.5);
       const libBuilt = buildLibraryPropsMesh(mapDef.width, mapDef.height, tableW, tableD, tableTopY);
       const wallH = libBuilt.ceilY - libBuilt.floorY;
-      const wallRows = Math.max(2, Math.round(wallH / 10.5));
+      const wallRows = wallH / 12.8;
       entry = {
         frame: buildBoardFrameMesh(mapDef.width, mapDef.height, mapDef.trimColor),
         plane: createTexturedPlane(mapDef.width, mapDef.height),
@@ -4751,8 +4755,8 @@
         libCeilY: libBuilt.ceilY,
         libHalfW: libBuilt.roomHalfW,
         libHalfD: libBuilt.roomHalfD,
-        libWallNS: createVerticalTexturedWall(libBuilt.roomHalfW * 2, wallH, Math.max(3, Math.round((libBuilt.roomHalfW * 2) / 10)), wallRows),
-        libWallEW: createVerticalTexturedWall(libBuilt.roomHalfD * 2, wallH, Math.max(3, Math.round((libBuilt.roomHalfD * 2) / 10)), wallRows),
+        libWallNS: createVerticalTexturedWall(libBuilt.roomHalfW * 2, wallH, (libBuilt.roomHalfW * 2) / 15.0, wallRows),
+        libWallEW: createVerticalTexturedWall(libBuilt.roomHalfD * 2, wallH, (libBuilt.roomHalfD * 2) / 15.0, wallRows),
         libAlcoveWall: createVerticalTexturedWall(7.0, 10.2, 1, 1),
         libFloorPlane: createTexturedPlane(libBuilt.roomHalfW * 2, libBuilt.roomHalfD * 2, 1, 1),
       };

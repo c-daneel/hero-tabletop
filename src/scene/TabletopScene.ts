@@ -923,10 +923,10 @@ export class TabletopScene {
     this.isDioramaBoard = isDiorama;
 
     // 1. Handcrafted Antique Multi-Plank Walnut Gaming Table Surface + Stepped Mahogany Molding & Brass Corner Inlays
-    //    (Displayed in BOTH Scenery OFF & Scenery ON modes so the table always feels heirloom-quality!)
+    //    (Generous margin around any board size so full-scale hardcover books & study props sit comfortably!)
     const woodPbr = createWoodTablePbrMaps();
-    const tableW = Math.max(18.5, state.width + 9.5);
-    const tableD = Math.max(15.0, state.height + 8.2);
+    const tableW = Math.max(24.0, state.width + 15.0);
+    const tableD = Math.max(19.5, state.height + 12.5);
     const tableThick = 0.56;
     const tableTopY = isDiorama ? -0.40 : -0.12;
     const repX = Math.max(1.4, tableW / 10.5);
