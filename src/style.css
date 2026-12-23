@@ -1181,10 +1181,28 @@ body,
 
 .studio-brand {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
   justify-self: start;
   min-width: 0;
+}
+
+.studio-brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.studio-emblem {
+  height: 34px;
+  width: auto;
+  display: block;
+  flex-shrink: 0;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.55));
+  opacity: 0.96;
 }
 
 .studio-logo {
