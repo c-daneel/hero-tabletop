@@ -124,6 +124,8 @@ export class TabletopScene {
   private keyLight!: THREE.DirectionalLight;
   private studioFillLight!: THREE.DirectionalLight;
   private rimLight!: THREE.DirectionalLight;
+  private vfxFlashLight!: THREE.PointLight;
+  private vfxFlashOwner: THREE.Object3D | null = null;
 
   private readonly rigs = new Map<string, MiniatureRig>();
   private readonly loadedModels = new Map<string, THREE.Object3D>();
@@ -353,6 +355,12 @@ export class TabletopScene {
     this.rimLight = rim;
     rim.position.set(6.5, 7.5, -8.5);
     this.scene.add(rim);
+
+    // Permanent reusable VFX impact flash light (intensity=0 when idle) so spawning lightning/energy bolts
+    // never changes NUM_POINT_LIGHTS or triggers synchronous WebGL shader recompiles mid-attack!
+    this.vfxFlashLight = new THREE.PointLight('#38bdf8', 0, 7.5, 1.5);
+    this.vfxFlashLight.castShadow = false;
+    this.scene.add(this.vfxFlashLight);
 
     this.boardFillLight = null;
   }
@@ -1991,11 +1999,12 @@ export class TabletopScene {
       );
     }
 
-    let flashLight: THREE.PointLight | null = null;
-    if (opts?.flashLight !== false) {
-      flashLight = new THREE.PointLight(colorHex, 6.5, 7.5, 1.5);
-      flashLight.position.copy(end).add(new THREE.Vector3(0, 0.6, 0));
-      group.add(flashLight);
+    const useFlash = opts?.flashLight !== false;
+    if (useFlash) {
+      this.vfxFlashLight.color.set(colorHex);
+      this.vfxFlashLight.position.copy(end).add(new THREE.Vector3(0, 0.6, 0));
+      this.vfxFlashLight.intensity = 6.5;
+      this.vfxFlashOwner = group;
     }
 
     this.fxGroup.add(group);
@@ -2008,7 +2017,9 @@ export class TabletopScene {
         const fade = Math.pow(1 - t, 1.35);
         outerMat.opacity = 0.88 * fade * flicker;
         coreMat.opacity = 1.0 * fade;
-        if (flashLight) flashLight.intensity = 6.5 * fade * flicker;
+        if (useFlash && this.vfxFlashOwner === group) {
+          this.vfxFlashLight.intensity = t >= 0.99 ? 0 : 6.5 * fade * flicker;
+        }
       },
     });
   }
@@ -3888,6 +3899,10 @@ export class TabletopScene {
         const t = Math.min(1, fx.life / fx.maxLife);
         fx.onUpdate(t, dt);
         if (fx.life >= fx.maxLife) {
+          if (this.vfxFlashOwner === fx.obj) {
+            this.vfxFlashOwner = null;
+            this.vfxFlashLight.intensity = 0;
+          }
           this.fxGroup.remove(fx.obj);
           disposeObject3D(fx.obj);
           this.timedFx.splice(i, 1);
