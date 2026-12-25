@@ -1736,13 +1736,13 @@
 
   function checkLoS(st, from, to, ignoreIds = new Set()) {
     if (from.x === to.x && from.y === to.y) return { clear: true, hindered: false };
-    const ft = st.tiles[from.y][from.x], tt = st.tiles[to.y][to.x];
+    const ft = st.tiles[from.y]?.[from.x], tt = st.tiles[to.y]?.[to.x];
+    if (!ft || !tt) return { clear: false, hindered: false };
     const sameElev = ft.elev === tt.elev;
     const maxE = Math.max(ft.elev, tt.elev);
+    const minE = Math.min(ft.elev, tt.elev);
     let hindered = tt.terrain === 'hindering';
     const dx = to.x - from.x, dy = to.y - from.y;
-    const steps = Math.max(Math.abs(dx), Math.abs(dy)) * 8;
-    const seen = new Set();
     const isBlockingTile = (tx, ty) => {
       const tile = st.tiles[ty]?.[tx];
       if (!tile) return false;
@@ -1753,24 +1753,87 @@
       if (occ && !ignoreIds.has(occ.id) && tile.elev >= maxE) return true;
       return false;
     };
-    for (let i = 1; i < steps; i++) {
-      const fx = from.x + dx * (i / steps);
-      const fy = from.y + dy * (i / steps);
-      // Exact grid vertex (diagonal corner): official Hero-Tabletop LoS is only blocked if BOTH flanking tiles block
-      if (Math.abs(fx - Math.floor(fx) - 0.5) < 1e-6 && Math.abs(fy - Math.floor(fy) - 0.5) < 1e-6) {
-        const x0 = Math.floor(fx), x1 = Math.ceil(fx), y0 = Math.floor(fy), y1 = Math.ceil(fy);
-        const [fA, fB] = dx * dy > 0 ? [[x1, y0], [x0, y1]] : [[x0, y0], [x1, y1]];
-        if (isBlockingTile(fA[0], fA[1]) && isBlockingTile(fB[0], fB[1])) return { clear: false, hindered };
-        continue;
+    const isHinderingTile = (tx, ty) => {
+      const tile = st.tiles[ty]?.[tx];
+      return Boolean(tile && tile.terrain === 'hindering' && tile.elev >= minE);
+    };
+    // Exact analytic ray-vs-grid traversal across every half-integer tile boundary (x = k + 0.5, y = m + 0.5)
+    const rawCross = [];
+    if (dx !== 0) {
+      const minX = Math.min(from.x, to.x), maxX = Math.max(from.x, to.x);
+      for (let x = minX; x < maxX; x++) {
+        const t = (x + 0.5 - from.x) / dx;
+        if (t > 1e-9 && t < 1 - 1e-9) rawCross.push({ t, axis: 'x' });
       }
-      const sx = Math.round(fx), sy = Math.round(fy);
-      if ((sx === from.x && sy === from.y) || (sx === to.x && sy === to.y)) continue;
-      const k = `${sx},${sy}`; if (seen.has(k)) continue; seen.add(k);
-      const tile = st.tiles[sy]?.[sx]; if (!tile) continue;
-      if (isBlockingTile(sx, sy)) return { clear: false, hindered };
-      if (tile.terrain === 'hindering' && tile.elev >= Math.min(ft.elev, tt.elev)) hindered = true;
+    }
+    if (dy !== 0) {
+      const minY = Math.min(from.y, to.y), maxY = Math.max(from.y, to.y);
+      for (let y = minY; y < maxY; y++) {
+        const t = (y + 0.5 - from.y) / dy;
+        if (t > 1e-9 && t < 1 - 1e-9) rawCross.push({ t, axis: 'y' });
+      }
+    }
+    rawCross.sort((a, b) => a.t - b.t);
+    const cross = [];
+    for (const c of rawCross) {
+      const last = cross[cross.length - 1];
+      if (last && Math.abs(c.t - last.t) < 1e-7) {
+        if (c.axis === 'x') last.cx = true;
+        else last.cy = true;
+      } else {
+        cross.push({ t: c.t, cx: c.axis === 'x', cy: c.axis === 'y' });
+      }
+    }
+    let prevT = 0;
+    for (let i = 0; i <= cross.length; i++) {
+      const nextT = i < cross.length ? cross[i].t : 1;
+      const midT = (prevT + nextT) * 0.5;
+      const sx = Math.floor(from.x + dx * midT + 0.5);
+      const sy = Math.floor(from.y + dy * midT + 0.5);
+      if (!((sx === from.x && sy === from.y) || (sx === to.x && sy === to.y))) {
+        if (isBlockingTile(sx, sy)) return { clear: false, hindered };
+        if (isHinderingTile(sx, sy)) hindered = true;
+      }
+      if (i < cross.length && cross[i].cx && cross[i].cy) {
+        const vx = from.x + dx * cross[i].t, vy = from.y + dy * cross[i].t;
+        const x0 = Math.round(vx - 0.5), x1 = x0 + 1, y0 = Math.round(vy - 0.5), y1 = y0 + 1;
+        const [fA, fB] = dx * dy > 0 ? [[x1, y0], [x0, y1]] : [[x0, y0], [x1, y1]];
+        const blkA = isBlockingTile(fA[0], fA[1]), blkB = isBlockingTile(fB[0], fB[1]);
+        if (blkA && blkB) return { clear: false, hindered };
+        if ((isHinderingTile(fA[0], fA[1]) || blkA) && (isHinderingTile(fB[0], fB[1]) || blkB)) hindered = true;
+      }
+      prevT = nextT;
     }
     return { clear: true, hindered };
+  }
+
+  function getLoSIgnoreIds(st, atk, tgt) {
+    const ignore = new Set([atk.id]);
+    if (tgt) ignore.add(tgt.id);
+    if (isGiant(atk) || (tgt && isGiant(tgt))) {
+      for (const u of st.figures) {
+        if (!u.ko && !isGiant(u)) ignore.add(u.id);
+      }
+    }
+    return ignore;
+  }
+
+  function evalTargetLoS(st, atk, tgt, isSupport = false) {
+    if (!atk || !tgt || atk.ko || tgt.ko) return { clear: false, hindered: false };
+    const d = gDist(atk.pos, tgt.pos);
+    const tt = st.tiles[tgt.pos.y]?.[tgt.pos.x];
+    if (!tt) return { clear: false, hindered: false };
+    if (!isSupport) {
+      const bp = ROSTER[atk.bpId];
+      if (!bp || bp.range <= 0 || adjToEnemy(st, atk)) return { clear: false, hindered: false };
+      if (d === 0 || d > bp.range) return { clear: false, hindered: false };
+      if (tgt.team !== atk.team && tt.terrain === 'hindering' && hasPower(st, tgt, 'stealth')) return { clear: false, hindered: true };
+    } else {
+      if (d > 6) return { clear: false, hindered: false };
+      if (d === 0) return { clear: true, hindered: false };
+      if (tgt.team !== atk.team && tt.terrain === 'hindering' && hasPower(st, tgt, 'stealth')) return { clear: false, hindered: true };
+    }
+    return checkLoS(st, atk.pos, tgt.pos, getLoSIgnoreIds(st, atk, tgt));
   }
 
   function getReachable(st, f, maxOverride = null) {
@@ -1847,14 +1910,10 @@
     if (f.ko) return [];
     const bp = ROSTER[f.bpId];
     if (bp.range <= 0 || adjToEnemy(st, f)) return [];
-    const ignore = new Set([f.id]);
     const res = [];
     for (const o of st.figures) {
       if (o.ko || o.team === f.team) continue;
-      const d = gDist(f.pos, o.pos);
-      if (d === 0 || d > bp.range) continue;
-      if (st.tiles[o.pos.y][o.pos.x].terrain === 'hindering' && hasPower(st, o, 'stealth')) continue;
-      const los = checkLoS(st, f.pos, o.pos, ignore);
+      const los = evalTargetLoS(st, f, o, false);
       if (los.clear) res.push({ target: o, los });
     }
     return res;
@@ -1862,15 +1921,11 @@
 
   function getSupportTargets(st, f, enemiesOnly) {
     if (f.ko) return [];
-    const ignore = new Set([f.id]);
     return st.figures.filter(o => {
       if (o.ko) return false;
       if (enemiesOnly && o.team === f.team) return false;
-      const d = gDist(f.pos, o.pos);
-      if (d > 6) return false;
-      // Stealth blocks opposing LoS for Outwit and opposing Perplex when in hindering terrain!
-      if (o.team !== f.team && st.tiles[o.pos.y][o.pos.x].terrain === 'hindering' && hasPower(st, o, 'stealth')) return false;
-      return d === 0 ? !enemiesOnly : checkLoS(st, f.pos, o.pos, ignore).clear;
+      if (o.id === f.id) return !enemiesOnly;
+      return evalTargetLoS(st, f, o, true).clear;
     });
   }
 
@@ -2079,6 +2134,7 @@
       if (seenDef.has(id) || defenders.length >= maxT) continue;
       const f = getFig(st, id);
       if (!f || f.ko || f.team === atk.team) continue;
+      if (opts.isRanged && !evalTargetLoS(st, atk, f, false).clear) continue;
       seenDef.add(id);
       defenders.push(f);
     }
@@ -2119,7 +2175,7 @@
     const evaluated = defenders.map(dFig => {
       const ds = effStats(st, dFig);
       const dt = st.tiles[dFig.pos.y][dFig.pos.x];
-      const los = opts.isRanged ? checkLoS(st, atk.pos, dFig.pos, new Set([atk.id])) : { clear: true, hindered: false };
+      const los = opts.isRanged ? checkLoS(st, atk.pos, dFig.pos, getLoSIgnoreIds(st, atk, dFig)) : { clear: true, hindered: false };
       let aMod = baseAMod + (at.elev > dt.elev ? 1 : 0);
       let dMod = 0;
       if (opts.isRanged) {
@@ -2428,7 +2484,7 @@
             }
           }
           for (const e of enemies) {
-            const inR = giantR ? (gDist(dest, e.pos) <= 2 && (areAdj(st, dest, e.pos) || checkLoS(st, dest, e.pos, new Set([f.id])).clear)) : areAdj(st, dest, e.pos);
+            const inR = giantR ? (gDist(dest, e.pos) <= 2 && (areAdj(st, dest, e.pos) || checkLoS(st, dest, e.pos, getLoSIgnoreIds(st, f, e)).clear)) : areAdj(st, dest, e.pos);
             if (!inR) continue;
             cands.push({ s: 82 + scoreTgt(e) - pushPen - baPen, run: () => {
               const mv = resolveMove(st, f.id, dest, { maxSteps: half, skipToken: true });
@@ -2440,7 +2496,6 @@
       }
       if (hasPower(st, f, 'running_shot') && bp.range > 0) {
         const half = Math.ceil(stats.speed / 2);
-        const ignore = new Set([f.id]);
         for (const path of getReachable(st, f, half).values()) {
           const dest = path[path.length - 1];
           if (enemies.some(e => areAdj(st, dest, e.pos))) continue;
@@ -2448,7 +2503,7 @@
             const d = gDist(dest, e.pos);
             if (d === 0 || d > bp.range) continue;
             if (st.tiles[e.pos.y][e.pos.x].terrain === 'hindering' && hasPower(st, e, 'stealth')) continue;
-            const los = checkLoS(st, dest, e.pos, ignore);
+            const los = checkLoS(st, dest, e.pos, getLoSIgnoreIds(st, f, e));
             if (!los.clear) continue;
             const adjSp = hasEE ? enemies.filter(o => o.id !== e.id && areAdj(st, e.pos, o.pos)).length : 0;
             const useEe = hasEE && adjSp >= 1;
@@ -5185,7 +5240,7 @@
     for (let gy = 0; gy < H; gy++) {
       for (let gx = 0; gx < W; gx++) {
         const tile = state.tiles[gy][gx];
-        if (tile.terrain !== 'elevated') continue;
+        if (!(tile.elev > 0 && tile.terrain !== 'blocking')) continue;
         const p = gridToWorld({ x: gx, y: gy }, 0);
         const t = intersectRayAABB(ray, p.x - 0.5, 0.0, p.z - 0.5, p.x + 0.5, getElevY(tile.elev) + 0.02, p.z + 0.5);
         if (t !== null && t < bestTileT) {
@@ -6039,7 +6094,7 @@
     // Zero-cost skip + hide when completely empty (only active during LoS aiming or 2D beams/lightning/webs/slashes!)
     // =======================================================================
     const hasAimLoS = !inspectMode && selectedId && hoveredFigId && hoveredFigId !== selectedId &&
-      (mode === 'ranged_attack' || mode === 'running_shot_attack' || mode === 'perplex_target' || mode === 'outwit_target');
+      (mode === 'ranged_attack' || mode === 'energy_explosion_attack' || mode === 'running_shot_attack' || mode === 'perplex_target' || mode === 'outwit_target');
     const hasOverlayWork = hasAimLoS ||
       beams.length > 0 || lightningBolts.length > 0 || webLines.length > 0 || slashArcs.length > 0;
     if (!hasOverlayWork) {
@@ -6054,12 +6109,11 @@
     octx.clearRect(0, 0, viewW, viewH);
 
     // 1. Live 3D Line-of-Sight Laser Sightline when aiming
-    if (!inspectMode && selectedId && hoveredFigId && hoveredFigId !== selectedId &&
-        (mode === 'ranged_attack' || mode === 'running_shot_attack' || mode === 'perplex_target' || mode === 'outwit_target')) {
+    if (hasAimLoS) {
       const a = getFig(state, selectedId), b = getFig(state, hoveredFigId);
       const ra = rigs.get(selectedId), rb = rigs.get(hoveredFigId);
       if (a && b && ra && rb) {
-        const los = checkLoS(state, a.pos, b.pos, new Set([a.id]));
+        const los = evalTargetLoS(state, a, b, mode === 'perplex_target' || mode === 'outwit_target');
         const col = !los.clear ? '#ef4444' : los.hindered ? '#f59e0b' : '#22c55e';
         drawLine2D({ x: ra.x, y: ra.y + 0.85, z: ra.z }, { x: rb.x, y: rb.y + 0.85, z: rb.z }, 0.035, col, { glow: true, glowBlur: 12, minPx: 2.6 });
       }
@@ -8643,9 +8697,10 @@
       const tile = state.tiles[gy]?.[gx];
       if (!tile) return null;
       const p = gridToWorld({ x: gx, y: gy }, 0);
-      const tElevY = tile.terrain === 'elevated' ? getElevY(tile.elev) : 0;
+      const isRaised = tile.elev > 0 && tile.terrain !== 'blocking';
+      const tElevY = isRaised ? getElevY(tile.elev) : 0;
       let wx = p.x, wy = tElevY, wz = p.z;
-      if (tile.terrain === 'elevated') {
+      if (isRaised) {
         if (part === 'frontWall') { wy = tElevY * 0.45; wz = p.z + 0.46; }
         else if (part === 'innerWall') { wy = tElevY * 0.48; wx = gx < W * 0.5 ? p.x + 0.46 : p.x - 0.46; }
       }

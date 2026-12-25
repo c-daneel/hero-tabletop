@@ -6,7 +6,7 @@ import { sound } from '../audio/sound';
 import { createBattleMatTexture, createWoodTablePbrMaps, prewarmWoodTablePbr, type BaseDialModifiers } from './dialTexture';
 import { CozyLibraryScenery, prewarmLibraryTextures } from './libraryScenery';
 import { MiniatureRig } from './MiniatureRig';
-import { checkLineOfSight, faceToward, getBlueprint, getFigure } from '../game/engine';
+import { evaluateTargetLoS, faceToward, getBlueprint, getFigure } from '../game/engine';
 import { ALL_DIORAMA_MODEL_IDS, getMapDefinition, MAP_LIST, resolveTilePropMesh } from '../game/map';
 import { ALL_ROSTER_IDS, ROSTER } from '../game/roster';
 import type { CombatEvent, GameState, GridCoord, MapId } from '../game/types';
@@ -1612,10 +1612,11 @@ export class TabletopScene {
     if (!tile) return null;
     const p = this.gridToWorld(coord, 0);
     let wx = p.x;
-    const tileElevY = tile.terrain === 'elevated' ? this.getElevationY(tile.elevation) : 0;
+    const isRaised = tile.elevation > 0 && tile.terrain !== 'blocking';
+    const tileElevY = isRaised ? this.getElevationY(tile.elevation) : 0;
     let wy = tileElevY;
     let wz = p.z;
-    if (tile.terrain === 'elevated') {
+    if (isRaised) {
       if (part === 'frontWall') {
         wy = tileElevY * 0.45;
         wz = p.z + 0.46;
@@ -1695,7 +1696,7 @@ export class TabletopScene {
     for (const c of coords) {
       const tile = this.currentState?.tiles[c.y]?.[c.x];
       if (!tile) continue;
-      const isElev = tile.terrain === 'elevated';
+      const isElev = tile.elevation > 0 && tile.terrain !== 'blocking';
       const pos = this.gridToWorld(c, isElev ? tile.elevation : 0);
       this.tmpPos.set(pos.x, pos.y + 0.022, pos.z);
       this.tmpMatrix.compose(this.tmpPos, this.tmpQuat, this.tmpScale);
@@ -1747,7 +1748,12 @@ export class TabletopScene {
   }
 
   /** Renders live 3D Line-of-Sight laser sightline between attacker and target */
-  public showLineOfSight(state: GameState, fromId: string, toId: string): void {
+  public showLineOfSight(
+    state: GameState,
+    fromId: string,
+    toId: string,
+    mode: 'ranged' | 'support' = 'ranged',
+  ): void {
     this.clearLoS();
     const fromFig = getFigure(state, fromId);
     const toFig = getFigure(state, toId);
@@ -1755,7 +1761,7 @@ export class TabletopScene {
     const toRig = this.rigs.get(toId);
     if (!fromFig || !toFig || !fromRig || !toRig) return;
 
-    const los = checkLineOfSight(state, fromFig.pos, toFig.pos, new Set([fromId]));
+    const los = evaluateTargetLoS(state, fromFig, toFig, mode);
     const color = !los.clear ? '#ef4444' : los.hindered ? '#f59e0b' : '#22c55e';
 
     const start = fromRig.getWorldChestPosition();
@@ -3660,7 +3666,7 @@ export class TabletopScene {
         const gy = Math.round(oz + dz * tPlane + halfH);
         if (gx >= 0 && gx < this.boardWidth && gy >= 0 && gy < this.boardHeight) {
           const tile = this.currentState.tiles[gy]?.[gx];
-          if (tile && tile.terrain !== 'elevated') {
+          if (tile && !(tile.elevation > 0 && tile.terrain !== 'blocking')) {
             bestTileT = tPlane;
             hitCoord = { x: gx, y: gy };
           }
@@ -3672,7 +3678,7 @@ export class TabletopScene {
       const row = this.currentState.tiles[gy];
       const wz = gy - halfH;
       for (let gx = 0; gx < this.boardWidth; gx++) {
-        if (row[gx].terrain !== 'elevated') continue;
+        if (!(row[gx].elevation > 0 && row[gx].terrain !== 'blocking')) continue;
         const elevH = this.getElevationY(row[gx].elevation) + 0.02;
         const wx = gx - halfW;
         const tHit = TabletopScene.intersectRayAABB(

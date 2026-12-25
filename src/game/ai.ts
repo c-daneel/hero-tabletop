@@ -4,6 +4,7 @@ import {
   checkLineOfSight,
   getBlueprint,
   getEffectiveStats,
+  getLoSIgnoreFigureIds,
   getMaxTargets,
   getReachableTiles,
   getValidCloseTargets,
@@ -468,7 +469,8 @@ export function chooseNextAiAction(state: GameState): AiDecision | null {
         for (const enemy of enemies) {
           const inReach = giantReach
             ? gridDistance(dest, enemy.pos) <= 2 &&
-              (areAdjacentOnBoard(state, dest, enemy.pos) || checkLineOfSight(state, dest, enemy.pos, new Set([fig.instanceId])).clear)
+              (areAdjacentOnBoard(state, dest, enemy.pos) ||
+                checkLineOfSight(state, dest, enemy.pos, getLoSIgnoreFigureIds(state, fig, enemy)).clear)
             : areAdjacentOnBoard(state, dest, enemy.pos);
           if (!inReach) continue;
           const lethalBonus = getBlueprint(enemy).dial.length - enemy.clickIndex <= normalCloseDmg ? 45 : 0;
@@ -497,7 +499,6 @@ export function chooseNextAiAction(state: GameState): AiDecision | null {
     if (hasActivePower(state, fig, 'running_shot') && bp.range > 0) {
       const halfSpeed = Math.ceil(stats.speed / 2);
       const reach = getReachableTiles(state, fig, { maxSteps: halfSpeed });
-      const ignore = new Set<string>([fig.instanceId]);
       for (const path of reach.paths.values()) {
         const dest = path[path.length - 1];
         if (enemies.some((e) => areAdjacentOnBoard(state, dest, e.pos))) continue; // don't run into same-level melee!
@@ -507,7 +508,7 @@ export function chooseNextAiAction(state: GameState): AiDecision | null {
           if (dist === 0 || dist > bp.range) continue;
           const enemyTile = state.tiles[enemy.pos.y][enemy.pos.x];
           if (enemyTile.terrain === 'hindering' && hasActivePower(state, enemy, 'stealth')) continue;
-          const los = checkLineOfSight(state, dest, enemy.pos, ignore);
+          const los = checkLineOfSight(state, dest, enemy.pos, getLoSIgnoreFigureIds(state, fig, enemy));
           if (!los.clear) continue;
 
           const adjSplash = hasEE

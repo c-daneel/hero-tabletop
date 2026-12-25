@@ -569,7 +569,8 @@ tabletop.onHoverTile = (coord, hoveredFigId) => {
       actionMode === 'perplex_target' ||
       actionMode === 'outwit_target')
   ) {
-    tabletop.showLineOfSight(state, activeFig.instanceId, hoveredFigId);
+    const losMode = actionMode === 'perplex_target' || actionMode === 'outwit_target' ? 'support' : 'ranged';
+    tabletop.showLineOfSight(state, activeFig.instanceId, hoveredFigId, losMode);
   } else {
     tabletop.clearLoS();
   }

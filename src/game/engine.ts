@@ -410,17 +410,18 @@ export function checkLineOfSight(
     return { clear: true, hindered: false };
   }
 
-  const fromTile = state.tiles[fromPos.y][fromPos.x];
-  const toTile = state.tiles[toPos.y][toPos.x];
+  const fromTile = state.tiles[fromPos.y]?.[fromPos.x];
+  const toTile = state.tiles[toPos.y]?.[toPos.x];
+  if (!fromTile || !toTile) return { clear: false, hindered: false, blockedReason: 'Out of bounds' };
+
   const sameElevation = fromTile.elevation === toTile.elevation;
   const maxElev = Math.max(fromTile.elevation, toTile.elevation);
+  const minElev = Math.min(fromTile.elevation, toTile.elevation);
 
   let hindered = toTile.terrain === 'hindering';
 
   const dx = toPos.x - fromPos.x;
   const dy = toPos.y - fromPos.y;
-  const steps = Math.max(Math.abs(dx), Math.abs(dy)) * 8;
-  const visited = new Set<string>();
 
   const getTileBlockReason = (tx: number, ty: number): string | null => {
     const tile = state.tiles[ty]?.[tx];
@@ -438,19 +439,69 @@ export function checkLineOfSight(
     return null;
   };
 
-  for (let i = 1; i < steps; i++) {
-    const t = i / steps;
-    const fx = fromPos.x + dx * t;
-    const fy = fromPos.y + dy * t;
+  const isTileHindering = (tx: number, ty: number): boolean => {
+    const tile = state.tiles[ty]?.[tx];
+    return Boolean(tile && tile.terrain === 'hindering' && tile.elevation >= minElev);
+  };
 
-    // Exact grid vertex (diagonal corner): official Hero-Tabletop LoS is only blocked if BOTH flanking squares block
-    const nearHalfX = Math.abs(fx - Math.floor(fx) - 0.5) < 1e-6;
-    const nearHalfY = Math.abs(fy - Math.floor(fy) - 0.5) < 1e-6;
-    if (nearHalfX && nearHalfY) {
-      const x0 = Math.floor(fx);
-      const x1 = Math.ceil(fx);
-      const y0 = Math.floor(fy);
-      const y1 = Math.ceil(fy);
+  // Exact analytic ray-vs-grid traversal across every half-integer tile boundary (x = k + 0.5, y = m + 0.5).
+  // Guarantees zero skipped blocking/elevated/occupied tiles, exact corner flanking checks, and 100% symmetry.
+  const rawCrossings: Array<{ t: number; axis: 'x' | 'y' }> = [];
+  if (dx !== 0) {
+    const minX = Math.min(fromPos.x, toPos.x);
+    const maxX = Math.max(fromPos.x, toPos.x);
+    for (let x = minX; x < maxX; x++) {
+      const t = (x + 0.5 - fromPos.x) / dx;
+      if (t > 1e-9 && t < 1 - 1e-9) rawCrossings.push({ t, axis: 'x' });
+    }
+  }
+  if (dy !== 0) {
+    const minY = Math.min(fromPos.y, toPos.y);
+    const maxY = Math.max(fromPos.y, toPos.y);
+    for (let y = minY; y < maxY; y++) {
+      const t = (y + 0.5 - fromPos.y) / dy;
+      if (t > 1e-9 && t < 1 - 1e-9) rawCrossings.push({ t, axis: 'y' });
+    }
+  }
+  rawCrossings.sort((a, b) => a.t - b.t);
+
+  const crossings: Array<{ t: number; crossX: boolean; crossY: boolean }> = [];
+  for (const c of rawCrossings) {
+    const last = crossings[crossings.length - 1];
+    if (last && Math.abs(c.t - last.t) < 1e-7) {
+      if (c.axis === 'x') last.crossX = true;
+      else last.crossY = true;
+    } else {
+      crossings.push({ t: c.t, crossX: c.axis === 'x', crossY: c.axis === 'y' });
+    }
+  }
+
+  let prevT = 0;
+  for (let i = 0; i <= crossings.length; i++) {
+    const nextT = i < crossings.length ? crossings[i].t : 1;
+    const midT = (prevT + nextT) * 0.5;
+    const sx = Math.floor(fromPos.x + dx * midT + 0.5);
+    const sy = Math.floor(fromPos.y + dy * midT + 0.5);
+
+    if (!((sx === fromPos.x && sy === fromPos.y) || (sx === toPos.x && sy === toPos.y))) {
+      const reason = getTileBlockReason(sx, sy);
+      if (reason) {
+        return { clear: false, hindered, blockedReason: reason };
+      }
+      if (isTileHindering(sx, sy)) {
+        hindered = true;
+      }
+    }
+
+    // Exact grid vertex (diagonal corner): official Hero-Tabletop LoS is only blocked if BOTH flanking squares block,
+    // and hindered if BOTH flanking squares hinder (or block+hinder).
+    if (i < crossings.length && crossings[i].crossX && crossings[i].crossY) {
+      const vx = fromPos.x + dx * crossings[i].t;
+      const vy = fromPos.y + dy * crossings[i].t;
+      const x0 = Math.round(vx - 0.5);
+      const x1 = x0 + 1;
+      const y0 = Math.round(vy - 0.5);
+      const y1 = y0 + 1;
       const [flankA, flankB] =
         dx * dy > 0
           ? [
@@ -466,31 +517,81 @@ export function checkLineOfSight(
       if (reasonA && reasonB) {
         return { clear: false, hindered, blockedReason: reasonA };
       }
-      continue;
+      if (
+        (isTileHindering(flankA.x, flankA.y) || Boolean(reasonA)) &&
+        (isTileHindering(flankB.x, flankB.y) || Boolean(reasonB))
+      ) {
+        hindered = true;
+      }
     }
 
-    const sx = Math.round(fx);
-    const sy = Math.round(fy);
-    if ((sx === fromPos.x && sy === fromPos.y) || (sx === toPos.x && sy === toPos.y)) {
-      continue;
-    }
-    const key = `${sx},${sy}`;
-    if (visited.has(key)) continue;
-    visited.add(key);
-
-    const tile = state.tiles[sy]?.[sx];
-    if (!tile) continue;
-
-    const reason = getTileBlockReason(sx, sy);
-    if (reason) {
-      return { clear: false, hindered, blockedReason: reason };
-    }
-    if (tile.terrain === 'hindering' && tile.elevation >= Math.min(fromTile.elevation, toTile.elevation)) {
-      hindered = true;
-    }
+    prevT = nextT;
   }
 
   return { clear: true, hindered };
+}
+
+/** Returns the set of figure IDs ignored when drawing LoS between attacker and target (Giant/Colossal sees over & is seen over non-Giants). */
+export function getLoSIgnoreFigureIds(
+  state: GameState,
+  attacker: FigureState,
+  target?: FigureState,
+): Set<string> {
+  const ignore = new Set<string>([attacker.instanceId]);
+  if (target) ignore.add(target.instanceId);
+  if (isGiant(attacker) || (target && isGiant(target))) {
+    for (const f of state.figures) {
+      if (!f.ko && !isGiant(f)) {
+        ignore.add(f.instanceId);
+      }
+    }
+  }
+  return ignore;
+}
+
+/** Full rules-accurate LoS check for ranged attacks or support powers (range, engagement, Stealth, Giant size & terrain). */
+export function evaluateTargetLoS(
+  state: GameState,
+  attacker: FigureState,
+  target: FigureState,
+  mode: 'ranged' | 'support' = 'ranged',
+): LoSResult {
+  if (attacker.ko || target.ko) {
+    return { clear: false, hindered: false, blockedReason: 'Knocked out' };
+  }
+  const dist = gridDistance(attacker.pos, target.pos);
+  const targetTile = state.tiles[target.pos.y]?.[target.pos.x];
+  if (!targetTile) {
+    return { clear: false, hindered: false, blockedReason: 'Out of bounds' };
+  }
+
+  if (mode === 'ranged') {
+    const bp = getBlueprint(attacker);
+    if (bp.range <= 0) {
+      return { clear: false, hindered: false, blockedReason: 'No ranged attack' };
+    }
+    if (isAdjacentToEnemy(state, attacker)) {
+      return { clear: false, hindered: false, blockedReason: 'Engaged in close combat' };
+    }
+    if (dist === 0 || dist > bp.range) {
+      return { clear: false, hindered: false, blockedReason: `Out of range (${dist}/${bp.range})` };
+    }
+    if (target.team !== attacker.team && targetTile.terrain === 'hindering' && hasActivePower(state, target, 'stealth')) {
+      return { clear: false, hindered: true, blockedReason: 'Hidden by Stealth' };
+    }
+  } else {
+    if (dist > 6) {
+      return { clear: false, hindered: false, blockedReason: `Out of range (${dist}/6)` };
+    }
+    if (dist === 0) {
+      return { clear: true, hindered: false };
+    }
+    if (target.team !== attacker.team && targetTile.terrain === 'hindering' && hasActivePower(state, target, 'stealth')) {
+      return { clear: false, hindered: true, blockedReason: 'Hidden by Stealth' };
+    }
+  }
+
+  return checkLineOfSight(state, attacker.pos, target.pos, getLoSIgnoreFigureIds(state, attacker, target));
 }
 
 // ---------------------------------------------------------------------------
@@ -651,20 +752,10 @@ export function getValidRangedTargets(state: GameState, fig: FigureState): Array
   if (isAdjacentToEnemy(state, fig)) return [];
 
   const results: Array<{ target: FigureState; los: LoSResult }> = [];
-  const ignore = new Set<string>([fig.instanceId]);
 
   for (const other of state.figures) {
     if (other.ko || other.team === fig.team) continue;
-    const dist = gridDistance(fig.pos, other.pos);
-    if (dist === 0 || dist > bp.range) continue;
-
-    // Stealth check: cannot draw LoS to figure with Stealth in hindering terrain
-    const targetTile = state.tiles[other.pos.y][other.pos.x];
-    if (targetTile.terrain === 'hindering' && hasActivePower(state, other, 'stealth')) {
-      continue;
-    }
-
-    const los = checkLineOfSight(state, fig.pos, other.pos, ignore);
+    const los = evaluateTargetLoS(state, fig, other, 'ranged');
     if (los.clear) {
       results.push({ target: other, los });
     }
@@ -674,23 +765,11 @@ export function getValidRangedTargets(state: GameState, fig: FigureState): Array
 
 export function getValidSupportTargets(state: GameState, fig: FigureState, enemiesOnly: boolean): FigureState[] {
   if (fig.ko) return [];
-  const ignore = new Set<string>([fig.instanceId]);
   return state.figures.filter((other) => {
     if (other.ko) return false;
     if (enemiesOnly && other.team === fig.team) return false;
-    const dist = gridDistance(fig.pos, other.pos);
-    if (dist > 6) return false;
-    if (dist === 0) return !enemiesOnly;
-    // Official Hero-Tabletop rule: Stealth in hindering terrain blocks opposing LoS for Outwit & Perplex!
-    if (
-      other.team !== fig.team &&
-      state.tiles[other.pos.y][other.pos.x].terrain === 'hindering' &&
-      hasActivePower(state, other, 'stealth')
-    ) {
-      return false;
-    }
-    const los = checkLineOfSight(state, fig.pos, other.pos, ignore);
-    return los.clear;
+    if (other.instanceId === fig.instanceId) return !enemiesOnly;
+    return evaluateTargetLoS(state, fig, other, 'support').clear;
   });
 }
 
@@ -978,6 +1057,7 @@ export function resolveAttack(
     if (seenDef.has(tid) || uniqueDefenders.length >= maxTargets) continue;
     const f = getFigure(state, tid);
     if (!f || f.ko || f.team === attacker.team) continue;
+    if (opts.isRanged && !evaluateTargetLoS(state, attacker, f, 'ranged').clear) continue;
     seenDef.add(tid);
     uniqueDefenders.push(f);
   }
@@ -1047,7 +1127,7 @@ export function resolveAttack(
     const dStats = getEffectiveStats(state, def);
     const dTile = state.tiles[def.pos.y][def.pos.x];
     const los = opts.isRanged
-      ? checkLineOfSight(state, attacker.pos, def.pos, new Set([attacker.instanceId]))
+      ? checkLineOfSight(state, attacker.pos, def.pos, getLoSIgnoreFigureIds(state, attacker, def))
       : { clear: true, hindered: false };
 
     let atkMod = baseAttackMod;

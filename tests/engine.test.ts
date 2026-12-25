@@ -270,6 +270,7 @@ describe('HERO-TABLETOP Hero-Tabletop Rules Engine (Avengers vs Masters of Doom)
     expect(spidey.clickIndex).toBe(0);
 
     // 2. Iron Man distinct Energy Explosion hits Doom (2 - 2 Invuln = 0) and splashes adjacent Venom (2 - 1 Toughness = 1 click)
+    spidey.pos = { x: 7, y: 5 }; // Step out of Iron Man's sightline!
     ironman.pos = { x: 5, y: 6 };
     doom.pos = { x: 5, y: 3 };
     venom.pos = { x: 4, y: 3 };
