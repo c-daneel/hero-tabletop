@@ -109,27 +109,43 @@
 
   <!-- PRE-GAME HERO-TABLETOP STUDIO (2-Screen Flow: 1. Hand-of-Cards Hero Draft -> 2. Arena Selection!) -->
   <div id="start-modal" class="fixed inset-0 flex flex-col justify-between pointer-events-none z-50">
-    <!-- Top Studio Header -->
-    <div class="pointer-events-auto shrink-0 bg-[var(--card)]/96 border-b border-[var(--border)] px-2 py-1.5 flex items-center justify-between gap-1.5">
-      <div class="flex items-center gap-1.5 min-w-0">
+    <!-- Top Studio Header (Clean Brand + Expandable Burger Menu) -->
+    <div id="m-studio-header" class="relative pointer-events-auto shrink-0 border-b border-[var(--border)] px-3 py-2 flex items-center justify-between gap-2 z-50" style="background:rgba(15,23,42,0.97);">
+      <div class="flex items-center gap-2 min-w-0">
         <div class="flex flex-col leading-none">
-          <h1 class="text-xs font-black tracking-tight whitespace-nowrap leading-none">HERO <span class="text-[var(--warning)]">TABLETOP</span></h1>
+          <h1 class="text-sm font-black tracking-tight whitespace-nowrap leading-none">HERO <span class="text-[var(--warning)]">TABLETOP</span></h1>
           <span class="text-[10px] font-semibold text-[var(--muted-foreground)] tracking-wide mt-0.5 leading-none">Alpha 0.1</span>
         </div>
         <img src="data:image/webp;base64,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" alt="Ichthyosaur Studios" title="Ichthyosaur Studios" class="h-5 w-auto shrink-0 object-contain" />
         <span id="m-step-badge" class="hidden px-1.5 py-0.5 rounded-full text-xs font-extrabold bg-[var(--secondary)] text-[var(--warning)] border border-[var(--warning)] whitespace-nowrap">Step 2/2</span>
       </div>
-      <div class="flex items-center gap-1 shrink-0">
-        <button id="btn-m-stage-hero" class="px-1.5 py-0.5 rounded-full text-xs font-bold bg-[var(--secondary)] text-[var(--warning)] border border-[var(--warning)] active:scale-95" title="Reset 3D view">3D</button>
-        <button id="btn-m-autorotate" class="px-1.5 py-0.5 rounded-full text-xs font-bold bg-[var(--secondary)] text-[var(--warning)] border border-[var(--warning)] active:scale-95" title="Toggle Auto-Rotate">⟳ Auto</button>
-        <button id="btn-m-scenery" class="hidden px-1.5 py-0.5 rounded-full text-xs font-bold bg-[var(--secondary)] text-[var(--warning)] border border-[var(--warning)] active:scale-95" title="Toggle Cozy Library Scenery">🕯️ Room</button>
-        <div id="m-hero-presets" class="flex items-center gap-1">
-          <button id="btn-m-classic" class="px-1.5 py-0.5 rounded-full text-xs font-bold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] active:scale-95">Classic</button>
-          <button id="btn-m-wave2" class="px-1.5 py-0.5 rounded-full text-xs font-bold bg-[var(--secondary)] text-[var(--warning)] border border-[var(--border)] active:scale-95">Wave 2</button>
-          <button id="btn-m-xmen" class="px-1.5 py-0.5 rounded-full text-xs font-bold bg-[var(--secondary)] text-[#60a5fa] border border-[var(--border)] active:scale-95">X-Men</button>
-          <button id="btn-m-random" class="px-1 py-0.5 rounded-full text-xs font-bold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] active:scale-95" title="Random Squads">🎲</button>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-m-back-heroes" class="hidden px-2.5 py-1 rounded-lg text-xs font-extrabold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] active:scale-95 whitespace-nowrap">← Squads</button>
+        <button id="btn-m-top-menu" class="w-8 h-8 rounded-lg bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] flex items-center justify-center active:scale-95 transition" title="Menu" aria-label="Menu" aria-expanded="false">
+          <svg id="m-burger-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+          <svg id="m-burger-close" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+        </button>
+      </div>
+
+      <!-- Expandable Burger Dropdown Menu -->
+      <div id="m-top-menu" class="hidden absolute top-full right-2.5 mt-1.5 w-60 rounded-2xl border border-[var(--border)] shadow-2xl p-2.5 space-y-2.5 z-50" style="background:rgba(15,23,42,0.97);backdrop-filter:blur(12px);">
+        <div class="space-y-1.5">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-[var(--muted-foreground)] px-0.5">3D View</div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btn-m-stage-hero" class="flex-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[var(--secondary)] text-[var(--warning)] border border-[var(--warning)] active:scale-95 whitespace-nowrap" title="Reset 3D view">3D Reset</button>
+            <button id="btn-m-autorotate" class="flex-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[var(--secondary)] text-[var(--warning)] border border-[var(--warning)] active:scale-95 whitespace-nowrap" title="Toggle Auto-Rotate">⟳ Auto</button>
+            <button id="btn-m-scenery" class="hidden w-full px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[var(--secondary)] text-[var(--warning)] border border-[var(--warning)] active:scale-95 whitespace-nowrap" title="Toggle Cozy Library Scenery">🕯️ Room</button>
+          </div>
         </div>
-        <button id="btn-m-back-heroes" class="hidden px-2 py-0.5 rounded-full text-xs font-extrabold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] active:scale-95 whitespace-nowrap">← Squads</button>
+        <div id="m-hero-presets" class="space-y-1.5 pt-2 border-t border-[var(--border)]">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-[var(--muted-foreground)] px-0.5">Quick Squads</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="btn-m-classic" class="px-2 py-1.5 rounded-xl text-xs font-bold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] active:scale-95">Classic</button>
+            <button id="btn-m-wave2" class="px-2 py-1.5 rounded-xl text-xs font-bold bg-[var(--secondary)] text-[var(--warning)] border border-[var(--border)] active:scale-95">Wave 2</button>
+            <button id="btn-m-xmen" class="px-2 py-1.5 rounded-xl text-xs font-bold bg-[var(--secondary)] text-[#60a5fa] border border-[var(--border)] active:scale-95">X-Men</button>
+            <button id="btn-m-random" class="px-2 py-1.5 rounded-xl text-xs font-bold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] active:scale-95" title="Random Squads">🎲 Random</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -189,47 +205,44 @@
       </div>
     </div>
 
-    <!-- SCREEN 2: ARENA SELECTION (Vertical Map List Left + Big Selected Map Picture Right!) -->
+    <!-- SCREEN 2: ARENA SELECTION (Full-Width 3D Preview Top Half + Scrollable Arena List Bottom Half!) -->
     <div id="m-screen-arena" class="hidden flex-1 min-h-0 flex flex-col justify-between pointer-events-none">
-      <!-- Split Body: Vertical Map List (Left) + Big Selected Map Picture (Right) -->
-      <div class="flex-1 min-h-0 flex gap-2 p-2 pointer-events-none">
-        <!-- Left: Vertical List of All 20 Maps -->
-        <aside id="m-arena-list-col" class="pointer-events-auto w-[158px] shrink-0 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-1.5 flex flex-col gap-1.5 min-h-0 shadow-xl">
-          <div class="text-xs font-extrabold uppercase tracking-wider text-[var(--warning)] px-1">Arenas</div>
-          <div id="mobile-map-picker" class="flex-1 min-h-0 overflow-y-auto no-scrollbar flex flex-col gap-1.5"></div>
-        </aside>
-
-        <!-- Right: Big Picture of the Currently Selected Map -->
-        <section id="m-arena-preview-col" class="flex-1 min-w-0 flex flex-col gap-1.5 min-h-0 pointer-events-none">
-          <!-- Selected Arena Title & Tagline Card -->
-          <div class="pointer-events-auto shrink-0 rounded-2xl bg-[var(--card)]/95 border border-[var(--border)] px-2.5 py-2 space-y-0.5">
-            <div class="flex items-center justify-between gap-1">
+      <!-- TOP HALF: Selected Arena Details + Full-Width Live 3D Interactive Arena Preview -->
+      <section id="m-arena-preview-col" class="flex-1 min-h-0 flex flex-col gap-1.5 px-2 pt-2 pb-1.5 pointer-events-none">
+        <!-- Compact Full-Width Arena Info + Overhead Tactical Minimap Strip -->
+        <div class="pointer-events-auto shrink-0 rounded-2xl border border-[var(--border)] px-2.5 py-2 flex items-center gap-2.5 shadow-lg" style="background:rgba(15,23,42,0.93);backdrop-filter:blur(8px);">
+          <div class="flex-1 min-w-0 space-y-0.5">
+            <div class="flex items-center gap-1.5 min-w-0">
               <span id="mobile-map-meta" class="text-xs font-black text-[var(--foreground)] truncate">Alleyway Ambush</span>
-              <span id="mobile-map-size-badge" class="shrink-0 px-1.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--warning)] text-xs font-extrabold">8×6 • Small</span>
+              <span id="mobile-map-size-badge" class="shrink-0 px-1.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--warning)] text-[10px] font-extrabold whitespace-nowrap">8×6 • Small</span>
             </div>
-            <div id="mobile-map-tagline" class="text-xs text-[var(--muted-foreground)] leading-snug">Full-3D Hell’s Kitchen brick alley — warm cozy streetlights, fire-escape landings, green dumpster &amp; steam stack!</div>
-            <div id="mobile-map-terrain" class="flex items-center gap-1.5 pt-0.5 text-xs font-bold text-[var(--foreground)]"></div>
+            <div id="mobile-map-tagline" class="text-[11px] text-[var(--muted-foreground)] leading-snug" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">Full-3D Hell’s Kitchen brick alley — warm cozy streetlights, fire-escape landings, green dumpster &amp; steam stack!</div>
+            <div id="mobile-map-terrain" class="flex flex-wrap items-center gap-x-2 gap-y-0.5 pt-0.5 text-[11px] font-bold text-[var(--foreground)]"></div>
           </div>
-
-          <!-- Big Live 3D Interactive Arena Window -->
-          <div id="m-arena-preview-stage" class="pointer-events-auto flex-1 min-h-[150px] rounded-2xl border border-[var(--border)] flex items-end justify-center pb-1.5 relative overflow-hidden" style="touch-action:none;">
-            <span id="m-arena-stage-pill" class="pointer-events-none px-2 py-0.5 rounded-full text-xs font-bold bg-[var(--card)]/82 border border-[var(--border)] text-[var(--foreground)]">⟳ Arena</span>
-          </div>
-
-          <!-- Crisp Overhead Tactical Map Picture -->
-          <div class="pointer-events-auto shrink-0 rounded-2xl bg-[var(--card)]/96 border border-[var(--border)] p-2 flex flex-col items-center gap-1">
-            <canvas id="m-arena-blueprint" width="212" height="122" class="w-full max-w-[212px] h-auto rounded-lg border border-[var(--border)]"></canvas>
-            <div id="m-arena-blueprint-legend" class="flex flex-wrap items-center justify-center gap-2 text-xs text-[var(--muted-foreground)] font-semibold">
-              <span><span class="inline-block w-2 h-2 rounded-sm bg-[#f59e0b] mr-1"></span>Elev</span>
-              <span><span class="inline-block w-2 h-2 rounded-sm bg-[#ef4444] mr-1"></span>Block</span>
-              <span><span class="inline-block w-2 h-2 rounded-sm bg-[#22c55e] mr-1"></span>Cover</span>
+          <div class="shrink-0 flex flex-col items-center gap-0.5">
+            <canvas id="m-arena-blueprint" width="212" height="122" class="w-[88px] h-[51px] rounded-lg border border-[var(--border)]"></canvas>
+            <div id="m-arena-blueprint-legend" class="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0 text-[9px] text-[var(--muted-foreground)] font-semibold max-w-[94px]">
+              <span><span class="inline-block w-1.5 h-1.5 rounded-sm bg-[#f59e0b] mr-0.5"></span>Elev</span>
+              <span><span class="inline-block w-1.5 h-1.5 rounded-sm bg-[#ef4444] mr-0.5"></span>Block</span>
+              <span><span class="inline-block w-1.5 h-1.5 rounded-sm bg-[#22c55e] mr-0.5"></span>Cover</span>
             </div>
           </div>
-        </section>
-      </div>
+        </div>
+
+        <!-- Full-Width Live 3D Interactive Arena Window -->
+        <div id="m-arena-preview-stage" class="pointer-events-auto flex-1 min-h-[145px] rounded-2xl border border-[var(--border)]/75 flex items-end justify-center pb-1.5 relative overflow-hidden" style="touch-action:none;">
+          <span id="m-arena-stage-pill" class="pointer-events-none px-2.5 py-0.5 rounded-full text-xs font-bold bg-[var(--card)]/82 border border-[var(--border)] text-[var(--foreground)]">⟳ Arena</span>
+        </div>
+      </section>
+
+      <!-- BOTTOM HALF: Scrollable Arena List (2-Column Responsive Grid) -->
+      <aside id="m-arena-list-col" class="pointer-events-auto shrink-0 h-[35dvh] min-h-[184px] max-h-[310px] border-t border-[var(--border)] px-2.5 pt-2 pb-1.5 flex flex-col gap-1.5 shadow-2xl" style="background:rgba(15,23,42,0.97);">
+        <div class="text-[11px] font-extrabold uppercase tracking-wider text-[var(--warning)] px-0.5">Arenas</div>
+        <div id="mobile-map-picker" class="flex-1 min-h-0 overflow-y-auto no-scrollbar grid grid-cols-2 gap-1.5 content-start pb-1"></div>
+      </aside>
 
       <!-- Bottom Launch Dock -->
-      <div class="pointer-events-auto shrink-0 bg-[var(--card)]/97 border-t border-[var(--border)] px-2.5 py-2 space-y-1.5">
+      <div class="pointer-events-auto shrink-0 border-t border-[var(--border)] px-2.5 py-2 space-y-1.5" style="background:rgba(15,23,42,0.98);">
         <div id="m-arena-matchup" class="text-xs font-bold text-center text-[var(--foreground)] truncate"></div>
         <div class="grid grid-cols-2 gap-1.5">
           <button id="btn-play-ai" class="py-2.5 px-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-extrabold text-xs flex items-center justify-center leading-tight active:scale-95 transition">
@@ -7714,10 +7727,25 @@
     el.innerHTML = `<span class="text-[#60a5fa]">${p1}</span> <span class="text-[var(--warning)] px-1">VS</span> <span class="text-[#f87171]">${p2}</span>`;
   }
 
+  function setMobileTopMenuOpen(open) {
+    const menu = document.getElementById('m-top-menu');
+    const btn = document.getElementById('btn-m-top-menu');
+    const icOpen = document.getElementById('m-burger-icon');
+    const icClose = document.getElementById('m-burger-close');
+    if (!menu || !btn) return;
+    menu.classList.toggle('hidden', !open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.style.borderColor = open ? 'var(--warning)' : 'var(--border)';
+    btn.style.color = open ? 'var(--warning)' : 'var(--foreground)';
+    if (icOpen) icOpen.classList.toggle('hidden', open);
+    if (icClose) icClose.classList.toggle('hidden', !open);
+  }
+
   function setMobileStudioStep(step) {
     const p1Ok = isSquadValid(selectedHeroes, heroPointLimit);
     const p2Ok = aiDynamicEnemy || isSquadValid(selectedVillains, villainPointLimit);
     if (step === 'arena' && (!p1Ok || !p2Ok)) return;
+    setMobileTopMenuOpen(false);
     mStageMode = step;
     const isArena = step === 'arena';
     document.getElementById('m-screen-heroes').classList.toggle('hidden', isArena);
@@ -7773,7 +7801,7 @@
       state = createGameState(state.mode, selectedMapId, p1, p2, { heroPointLimit, villainPointLimit });
       reachablePaths.clear(); reachableVersion++;
       initRigs();
-      cam.targetDist = getBoardCamDist() * (viewW < 520 ? 1.88 : 1.18);
+      cam.targetDist = getBoardCamDist() * (viewW < 520 ? 1.56 : 1.18);
       cam.targetPitch = 0.86;
       cam.targetTx = 0; cam.targetTy = 0.25; cam.targetTz = 0;
       document.getElementById('m-arena-stage-pill').textContent = `${showcaseAutoRotate ? '⟳' : '✋'} ${MAPS[selectedMapId].shortName}`;
@@ -7988,12 +8016,12 @@
       const cc = active.chasmColor || '#f97316';
       const cl = (active.chasmLabel || 'Lava').split(' ')[0];
       bpLeg.innerHTML = `
-        <span><span class="inline-block w-2 h-2 rounded-sm bg-[#f59e0b] mr-1"></span>Elev</span>
-        ${active.elevated2?.length ? `<span><span class="inline-block w-2 h-2 rounded-sm bg-[#fde047] mr-1"></span>T2</span>` : ''}
-        <span><span class="inline-block w-2 h-2 rounded-sm bg-[#ef4444] mr-1"></span>Block</span>
-        <span><span class="inline-block w-2 h-2 rounded-sm bg-[#22c55e] mr-1"></span>Cover</span>
-        ${active.lava?.length ? `<span><span class="inline-block w-2 h-2 rounded-sm mr-1" style="background:${cc}"></span>${cl}</span>` : ''}
-        ${active.teleporters?.length ? `<span><span class="inline-block w-2 h-2 rounded-full bg-[#22d3ee] mr-1"></span>Warp</span>` : ''}
+        <span><span class="inline-block w-1.5 h-1.5 rounded-sm bg-[#f59e0b] mr-0.5"></span>Elev</span>
+        ${active.elevated2?.length ? `<span><span class="inline-block w-1.5 h-1.5 rounded-sm bg-[#fde047] mr-0.5"></span>T2</span>` : ''}
+        <span><span class="inline-block w-1.5 h-1.5 rounded-sm bg-[#ef4444] mr-0.5"></span>Block</span>
+        <span><span class="inline-block w-1.5 h-1.5 rounded-sm bg-[#22c55e] mr-0.5"></span>Cover</span>
+        ${active.lava?.length ? `<span><span class="inline-block w-1.5 h-1.5 rounded-sm mr-0.5" style="background:${cc}"></span>${cl}</span>` : ''}
+        ${active.teleporters?.length ? `<span><span class="inline-block w-1.5 h-1.5 rounded-full bg-[#22d3ee] mr-0.5"></span>Warp</span>` : ''}
       `;
     }
     drawMobileArenaBlueprint(active.id);
@@ -8172,6 +8200,7 @@
     startModalVisible = false;
     reachablePaths.clear(); reachableVersion++;
     initRigs();
+    setMobileTopMenuOpen(false);
     document.getElementById('start-modal').classList.add('hidden');
     document.getElementById('victory-modal').classList.add('hidden');
     document.getElementById('top-hud-bar').classList.remove('hidden');
@@ -8203,12 +8232,27 @@
     }
     sound.select(); renderSquadDraft();
   };
+  document.getElementById('btn-m-top-menu').onclick = (e) => {
+    e.stopPropagation();
+    const menu = document.getElementById('m-top-menu');
+    const willOpen = menu.classList.contains('hidden');
+    setMobileTopMenuOpen(willOpen);
+    sound.select();
+  };
+  document.addEventListener('pointerdown', (e) => {
+    const menu = document.getElementById('m-top-menu');
+    const hdr = document.getElementById('m-studio-header');
+    if (menu && !menu.classList.contains('hidden') && hdr && !hdr.contains(e.target)) {
+      setMobileTopMenuOpen(false);
+    }
+  });
   document.getElementById('btn-m-classic').onclick = () => {
     heroPointLimit = DEFAULT_TEAM_POINTS;
     villainPointLimit = DEFAULT_TEAM_POINTS;
     selectedHeroes = ['hero_thor', 'hero_ironman', 'hero_spiderman'];
     selectedVillains = ['villain_doom', 'villain_magneto', 'villain_venom'];
     aiDynamicEnemy = false;
+    setMobileTopMenuOpen(false);
     focusMobileHeroById(selectedHeroes[0]);
     sound.select(); renderSquadDraft(); updateMobileStudioStage();
   };
@@ -8218,6 +8262,7 @@
     selectedHeroes = ['hero_hulk', 'hero_captain_america', 'hero_wolverine'];
     selectedVillains = ['villain_thanos', 'villain_goblin', 'villain_loki'];
     aiDynamicEnemy = false;
+    setMobileTopMenuOpen(false);
     focusMobileHeroById(selectedHeroes[0]);
     sound.select(); renderSquadDraft(); updateMobileStudioStage();
   };
@@ -8227,6 +8272,7 @@
     selectedHeroes = ['hero_cyclops', 'hero_jean_grey', 'hero_storm'];
     selectedVillains = ['villain_magneto', 'villain_mystique', 'villain_doc_ock'];
     aiDynamicEnemy = false;
+    setMobileTopMenuOpen(false);
     focusMobileHeroById(selectedHeroes[0]);
     sound.select(); renderSquadDraft(); updateMobileStudioStage();
   };
@@ -8235,6 +8281,7 @@
     const pick = chooseAiSquad(selectedHeroes, selectedVillains, villainPointLimit);
     selectedVillains = pick.ids;
     enemyStrategyLabel = `${pick.strategyLabel} • ${pick.totalPoints}/${villainPointLimit}pt`;
+    setMobileTopMenuOpen(false);
     focusMobileHeroById(selectedHeroes[0]);
     sound.select(); renderSquadDraft(); updateMobileStudioStage();
   };
@@ -8258,11 +8305,12 @@
   };
   document.getElementById('btn-m-stage-hero').onclick = () => {
     sound.select();
+    setMobileTopMenuOpen(false);
     if (mStageMode === 'hero') {
       showcaseAngle = 0; showcasePitch = 0.16; showcaseZoom = 1.0;
       showcasePanX = 0; showcasePanY = 0; showcasePanZ = 0;
     } else {
-      cam.targetYaw = 0; cam.targetPitch = 0.86; cam.targetDist = getBoardCamDist() * (viewW < 520 ? 1.88 : 1.18);
+      cam.targetYaw = 0; cam.targetPitch = 0.86; cam.targetDist = getBoardCamDist() * (viewW < 520 ? 1.56 : 1.18);
       cam.targetTx = 0; cam.targetTy = 0.25; cam.targetTz = 0;
     }
   };
