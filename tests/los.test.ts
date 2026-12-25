@@ -4,10 +4,12 @@ import mobileTemplateHtml from '../mobile_webgl2_template.html?raw';
 import {
   areAdjacentOnBoard,
   checkLineOfSight,
+  classifyComboReachableTiles,
   createInitialGameState,
   evaluateTargetLoS,
   getFigure,
   getLoSIgnoreFigureIds,
+  getReachableTiles,
   getValidRangedTargets,
   getValidSupportTargets,
   gridDistance,
@@ -405,6 +407,7 @@ describe('Comprehensive Line of Sight & Ranged Attack Verification (All 20 Maps)
     // Also confirm Mobile LoS laser supports energy_explosion_attack & evalTargetLoS
     expect(mobileTemplateHtml).toContain("mode === 'energy_explosion_attack'");
     expect(mobileTemplateHtml).toContain('evalTargetLoS(state, a, b,');
+    expect(mobileTemplateHtml).toContain('function classifyComboReachable(');
 
     for (const map of MAP_LIST) {
       const desktopState = createInitialGameState('hotseat', map.id);
@@ -441,5 +444,47 @@ describe('Comprehensive Line of Sight & Ranged Attack Verification (All 20 Maps)
         }
       }
     }
+  });
+
+  it('classifies Running Shot & Charge landing squares into Clear, Hindered, and Move-Only accurately', () => {
+    const state = createInitialGameState('hotseat', 'alley');
+    const ironman = getFigure(state, 'hero_ironman_1')!; // Running Shot, Rng 6, Fly
+    const thor = getFigure(state, 'hero_thor_1')!; // Charge, Fly
+    const doom = getFigure(state, 'villain_doom_1')!;
+    const venom = getFigure(state, 'villain_venom_1')!;
+    const magneto = getFigure(state, 'villain_magneto_1')!;
+    const spidey = getFigure(state, 'hero_spiderman_1')!;
+
+    spidey.pos = { x: 0, y: 5 };
+    ironman.pos = { x: 1, y: 5 };
+    thor.pos = { x: 3, y: 5 };
+    doom.pos = { x: 4, y: 0 };
+    venom.pos = { x: 2, y: 1 }; // hindering cover + click 2 Stealth!
+    venom.clickIndex = 1;
+    magneto.pos = { x: 6, y: 2 };
+
+    // 1. Running Shot classification for Iron Man
+    const rsReach = getReachableTiles(state, ironman, { maxSteps: 5 });
+    const rsMap = classifyComboReachableTiles(state, ironman, rsReach.paths, 'running_shot');
+    // (3,1) is adjacent to Venom (2,1) & Doom (4,0) -> melee locked -> move-only!
+    expect(rsMap.get('3,1')?.tier).toBe('move');
+    expect(rsMap.get('3,1')?.targets).toHaveLength(0);
+    // (4,2) has clear LoS straight north to Doom (4,0) -> 'clear'!
+    expect(rsMap.get('4,2')?.tier).toBe('clear');
+    expect(rsMap.get('4,2')?.targets.some((t) => t.target.instanceId === doom.instanceId)).toBe(true);
+    // Venom is in hindering cover with Stealth -> NEVER targetable from any Running Shot square!
+    for (const entry of rsMap.values()) {
+      expect(entry.targets.some((t) => t.target.instanceId === venom.instanceId)).toBe(false);
+    }
+
+    // 2. Charge classification for Thor
+    const chgReach = getReachableTiles(state, thor, { maxSteps: 5 });
+    const chgMap = classifyComboReachableTiles(state, thor, chgReach.paths, 'charge');
+    // (3,1) is adjacent to both Doom (4,0) & Venom (2,1) -> 'clear' with 2 targets!
+    expect(chgMap.get('3,1')?.tier).toBe('clear');
+    expect(chgMap.get('3,1')?.targets).toHaveLength(2);
+    // (1,4) is far from all enemies -> 'move'!
+    expect(chgMap.get('1,4')?.tier).toBe('move');
+    expect(chgMap.get('1,4')?.targets).toHaveLength(0);
   });
 });

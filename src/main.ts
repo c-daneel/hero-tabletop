@@ -3,6 +3,7 @@ import { sound } from './audio/sound';
 import { buildRandomSquad, chooseAiSquad, chooseNextAiAction } from './game/ai';
 import {
   canFigureTakeCostedAction,
+  classifyComboReachableTiles,
   coordKey,
   createInitialGameState,
   endTurn,
@@ -37,6 +38,7 @@ import {
   resolvePerplex,
   resolvePoison,
   resolveQuake,
+  type ComboTilePreview,
 } from './game/engine';
 import { getMapDefinition, INITIAL_UI_MAP_ID, MAP_LIST } from './game/map';
 import { POWERS } from './game/powers';
@@ -205,6 +207,7 @@ let comboUseBlades = false;
 let comboUseEE = false;
 let pendingOutwitTargetId: string | null = null;
 let activeReachable = new Map<string, GridCoord[]>();
+let comboTilePreviews = new Map<string, ComboTilePreview>();
 let validTargetIds = new Set<string>();
 let isAnimating = false;
 let autoEndingTurn = false;
@@ -324,6 +327,7 @@ function setActionMode(mode: ActionMode): void {
   selectedMultiTargets = [];
   if (mode !== 'outwit_power') pendingOutwitTargetId = null;
   activeReachable.clear();
+  comboTilePreviews.clear();
   validTargetIds.clear();
   tabletop.clearHighlights();
   tabletop.clearLoS();
@@ -347,14 +351,22 @@ function setActionMode(mode: ActionMode): void {
     const half = Math.ceil(stats.speed / 2);
     const reach = getReachableTiles(state, fig, { maxSteps: half });
     activeReachable = reach.paths;
-    const coords = Array.from(reach.paths.values()).map((p) => p[p.length - 1]);
-    tabletop.showTileHighlights(coords, '#f59e0b', 0.42);
+    comboTilePreviews = classifyComboReachableTiles(state, fig, reach.paths, 'charge');
+    const colored = Array.from(comboTilePreviews.values()).map((p) => ({
+      coord: p.coord,
+      color: p.tier === 'clear' ? '#22c55e' : '#38bdf8',
+    }));
+    tabletop.showColoredTileHighlights(colored, 0.44);
   } else if (mode === 'running_shot_move') {
     const half = Math.ceil(stats.speed / 2);
     const reach = getReachableTiles(state, fig, { maxSteps: half });
     activeReachable = reach.paths;
-    const coords = Array.from(reach.paths.values()).map((p) => p[p.length - 1]);
-    tabletop.showTileHighlights(coords, '#38bdf8', 0.42);
+    comboTilePreviews = classifyComboReachableTiles(state, fig, reach.paths, 'running_shot');
+    const colored = Array.from(comboTilePreviews.values()).map((p) => ({
+      coord: p.coord,
+      color: p.tier === 'clear' ? '#22c55e' : p.tier === 'hindered' ? '#f59e0b' : '#38bdf8',
+    }));
+    tabletop.showColoredTileHighlights(colored, 0.44);
   } else if (mode === 'close_attack' || mode === 'blades_attack' || mode === 'charge_attack') {
     const targets = getValidCloseTargets(state, fig);
     targets.forEach((t) => validTargetIds.add(t.instanceId));
@@ -546,16 +558,46 @@ tabletop.onHoverTile = (coord, hoveredFigId) => {
   if (isAnimating || !matchStarted) return;
   const activeFig = selectedFigureId ? getFigure(state, selectedFigureId) : undefined;
 
-  // Path breadcrumbs on move modes
+  // Path breadcrumbs & live Charge / Running Shot attack-range hover preview!
   if (
     coord &&
     (actionMode === 'move' || actionMode === 'charge_move' || actionMode === 'running_shot_move')
   ) {
-    const path = activeReachable.get(coordKey(coord)) ?? null;
-    const color = actionMode === 'charge_move' ? '#f59e0b' : '#38bdf8';
+    const k = coordKey(coord);
+    const path = activeReachable.get(k) ?? null;
+    const preview = comboTilePreviews.get(k);
+    const color = preview
+      ? preview.tier === 'clear'
+        ? '#22c55e'
+        : preview.tier === 'hindered'
+        ? '#f59e0b'
+        : '#38bdf8'
+      : '#38bdf8';
     tabletop.showPathPreview(path, color);
+
+    if (actionMode === 'charge_move' || actionMode === 'running_shot_move') {
+      if (preview && preview.targets.length > 0) {
+        tabletop.setTargetHighlights(
+          preview.targets.map((t) => t.target.instanceId),
+          '#facc15',
+        );
+        tabletop.showPreviewSightlines(
+          coord,
+          preview.targets.map((t) => ({ targetId: t.target.instanceId, hindered: t.los.hindered })),
+        );
+      } else {
+        tabletop.setTargetHighlights([]);
+        tabletop.clearLoS();
+      }
+      return;
+    }
   } else {
     tabletop.clearPathPreview();
+    if (actionMode === 'charge_move' || actionMode === 'running_shot_move') {
+      tabletop.setTargetHighlights([]);
+      tabletop.clearLoS();
+      return;
+    }
   }
 
   // Live 3D Line of Sight Laser when aiming ranged/support attacks!
@@ -1386,11 +1428,11 @@ function renderModeBanner(): void {
 
   const hints: Partial<Record<ActionMode, string>> = {
     move: `Select a glowing square to move${baNote} (Esc to cancel)`,
-    charge_move: `CHARGE: Select a golden tile up to half speed, then strike or Quake!${baNote}`,
+    charge_move: `CHARGE: Green = Strike/Quake in reach • Blue = Move only${baNote}`,
     charge_attack: comboUseBlades
       ? 'CHARGE BLADES (1d6): Click a pulsing enemy to roll 1d6 damage!'
       : 'CHARGE STRIKE: Click a pulsing enemy for your FREE Close Attack (or choose Blades/Quake below)!',
-    running_shot_move: `RUNNING SHOT: Select a cyan tile up to half speed, then fire!${baNote}`,
+    running_shot_move: `RUNNING SHOT: Green = Clear Shot • Amber = Hindered (+1 DEF) • Blue = Move only${baNote}`,
     running_shot_attack:
       multiNote ??
       (comboUseEE
@@ -2505,6 +2547,7 @@ function returnToStudio(): void {
   comboUseBlades = false;
   comboUseEE = false;
   activeReachable.clear();
+  comboTilePreviews.clear();
   validTargetIds.clear();
   selectedFigureId = null;
   inspectedClickPreview = null;

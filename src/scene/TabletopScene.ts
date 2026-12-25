@@ -1112,13 +1112,16 @@ export class TabletopScene {
     const hlGeo = new THREE.PlaneGeometry(0.90, 0.90);
     hlGeo.rotateX(-Math.PI / 2);
     const hlMat = new THREE.MeshBasicMaterial({
-      color: '#38bdf8',
+      color: '#ffffff',
       transparent: true,
-      opacity: 0.36,
+      opacity: 0.40,
       side: THREE.DoubleSide,
       depthWrite: false,
     });
     const hlInst = new THREE.InstancedMesh(hlGeo, hlMat, state.width * state.height);
+    // Pre-allocate instanceColor buffer once up front so per-tile coloring never triggers a shader recompile mid-game
+    hlInst.setColorAt(0, new THREE.Color('#ffffff'));
+    if (hlInst.instanceColor) hlInst.instanceColor.needsUpdate = true;
     hlInst.count = 0;
     hlInst.visible = false;
     hlInst.frustumCulled = false;
@@ -1686,25 +1689,42 @@ export class TabletopScene {
     }
   }
 
+  private readonly tmpHighlightColor = new THREE.Color();
+
   public showTileHighlights(coords: GridCoord[], colorHex: string, opacity = 0.36): void {
+    this.showColoredTileHighlights(
+      coords.map((coord) => ({ coord, color: colorHex })),
+      opacity,
+    );
+  }
+
+  public showColoredTileHighlights(
+    items: Array<{ coord: GridCoord; color: string }>,
+    opacity = 0.44,
+  ): void {
     this.clearHighlights();
-    if (!this.highlightInstMesh || !this.highlightInstMat || coords.length === 0) return;
-    this.highlightInstMat.color.set(colorHex);
+    if (!this.highlightInstMesh || !this.highlightInstMat || items.length === 0) return;
+    this.highlightInstMat.color.set('#ffffff');
     this.highlightInstMat.opacity = opacity;
     this.tmpQuat.identity();
     let idx = 0;
-    for (const c of coords) {
+    for (const item of items) {
+      const c = item.coord;
       const tile = this.currentState?.tiles[c.y]?.[c.x];
       if (!tile) continue;
       const isElev = tile.elevation > 0 && tile.terrain !== 'blocking';
       const pos = this.gridToWorld(c, isElev ? tile.elevation : 0);
       this.tmpPos.set(pos.x, pos.y + 0.022, pos.z);
       this.tmpMatrix.compose(this.tmpPos, this.tmpQuat, this.tmpScale);
-      this.highlightInstMesh.setMatrixAt(idx++, this.tmpMatrix);
+      this.highlightInstMesh.setMatrixAt(idx, this.tmpMatrix);
+      this.tmpHighlightColor.set(item.color);
+      this.highlightInstMesh.setColorAt(idx, this.tmpHighlightColor);
+      idx++;
       this.highlightedTileKeys.add(`${c.x},${c.y}`);
     }
     this.highlightInstMesh.count = idx;
     this.highlightInstMesh.instanceMatrix.needsUpdate = true;
+    if (this.highlightInstMesh.instanceColor) this.highlightInstMesh.instanceColor.needsUpdate = true;
     this.highlightInstMesh.visible = idx > 0;
   }
 
@@ -1779,6 +1799,39 @@ export class TabletopScene {
     beam.position.copy(start).addScaledVector(dir, 0.5);
     beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
     this.losGroup.add(beam);
+  }
+
+  /** Renders live 3D preview sightlines from a candidate Charge / Running Shot landing square to attackable foes */
+  public showPreviewSightlines(
+    fromCoord: GridCoord,
+    targets: Array<{ targetId: string; hindered: boolean }>,
+  ): void {
+    this.clearLoS();
+    if (targets.length === 0) return;
+    const fromElev = this.getTileElevation(fromCoord);
+    const start = this.gridToWorld(fromCoord, fromElev);
+    start.y += 0.78;
+
+    for (const t of targets) {
+      const toRig = this.rigs.get(t.targetId);
+      if (!toRig) continue;
+      const end = toRig.getWorldChestPosition();
+      const dir = new THREE.Vector3().subVectors(end, start);
+      const dist = dir.length();
+      if (dist < 0.05) continue;
+
+      const color = t.hindered ? '#f59e0b' : '#22c55e';
+      const beamGeo = new THREE.CylinderGeometry(0.018, 0.018, dist, 8);
+      const beamMat = new THREE.MeshBasicMaterial({
+        color,
+        transparent: true,
+        opacity: 0.76,
+      });
+      const beam = new THREE.Mesh(beamGeo, beamMat);
+      beam.position.copy(start).addScaledVector(dir, 0.5);
+      beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+      this.losGroup.add(beam);
+    }
   }
 
   public clearLoS(): void {

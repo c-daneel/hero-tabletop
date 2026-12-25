@@ -773,6 +773,93 @@ export function getValidSupportTargets(state: GameState, fig: FigureState, enemi
   });
 }
 
+export type ComboTileTier = 'clear' | 'hindered' | 'move';
+
+export interface ComboTilePreview {
+  coord: GridCoord;
+  tier: ComboTileTier;
+  targets: Array<{ target: FigureState; los: LoSResult }>;
+}
+
+/**
+ * Evaluates which opposing figures will be attackable after moving `fig` to `dest`
+ * as part of a Charge (Close / Giant Reach / Quake) or Running Shot (Ranged / Energy Explosion).
+ */
+export function getComboTargetsFromPos(
+  state: GameState,
+  fig: FigureState,
+  dest: GridCoord,
+  comboKind: 'charge' | 'running_shot',
+): Array<{ target: FigureState; los: LoSResult }> {
+  if (fig.ko) return [];
+  const results: Array<{ target: FigureState; los: LoSResult }> = [];
+
+  if (comboKind === 'charge') {
+    const giantReach = isGiant(fig);
+    for (const other of state.figures) {
+      if (other.ko || other.team === fig.team) continue;
+      if (areAdjacentOnBoard(state, dest, other.pos)) {
+        results.push({ target: other, los: { clear: true, hindered: false } });
+        continue;
+      }
+      if (giantReach) {
+        const dist = gridDistance(dest, other.pos);
+        if (dist >= 1 && dist <= 2) {
+          const los = checkLineOfSight(state, dest, other.pos, getLoSIgnoreFigureIds(state, fig, other));
+          if (los.clear) {
+            results.push({ target: other, los });
+          }
+        }
+      }
+    }
+    return results;
+  }
+
+  // Running Shot: must have ranged attack and cannot land adjacent (same elevation) to any enemy!
+  const bp = getBlueprint(fig);
+  if (bp.range <= 0) return [];
+  const lockedInMelee = state.figures.some(
+    (other) => !other.ko && other.team !== fig.team && areAdjacentOnBoard(state, dest, other.pos),
+  );
+  if (lockedInMelee) return [];
+
+  for (const other of state.figures) {
+    if (other.ko || other.team === fig.team) continue;
+    const dist = gridDistance(dest, other.pos);
+    if (dist === 0 || dist > bp.range) continue;
+    const targetTile = state.tiles[other.pos.y]?.[other.pos.x];
+    if (!targetTile) continue;
+    if (targetTile.terrain === 'hindering' && hasActivePower(state, other, 'stealth')) continue;
+    const los = checkLineOfSight(state, dest, other.pos, getLoSIgnoreFigureIds(state, fig, other));
+    if (los.clear) {
+      results.push({ target: other, los });
+    }
+  }
+  return results;
+}
+
+/**
+ * Classifies every reachable Charge or Running Shot landing square by whether an enemy
+ * will be attackable from that square (`clear`, `hindered`, or `move`-only).
+ */
+export function classifyComboReachableTiles(
+  state: GameState,
+  fig: FigureState,
+  reachablePaths: Map<string, GridCoord[]>,
+  comboKind: 'charge' | 'running_shot',
+): Map<string, ComboTilePreview> {
+  const out = new Map<string, ComboTilePreview>();
+  for (const [key, path] of reachablePaths.entries()) {
+    const dest = path[path.length - 1];
+    const targets = getComboTargetsFromPos(state, fig, dest, comboKind);
+    let tier: ComboTileTier = 'move';
+    if (targets.some((t) => !t.los.hindered)) tier = 'clear';
+    else if (targets.length > 0) tier = 'hindered';
+    out.set(key, { coord: dest, tier, targets });
+  }
+  return out;
+}
+
 export function getOutwittablePowers(state: GameState, target: FigureState): PowerId[] {
   // Power Cosmic: Colossal Cosmic Entities cannot have their powers countered by Outwit!
   if (isCosmicEntity(target)) return [];

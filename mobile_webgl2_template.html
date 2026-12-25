@@ -1942,6 +1942,53 @@
     });
   }
 
+  function getComboTargetsFromPos(st, f, dest, comboKind) {
+    if (!f || f.ko) return [];
+    const res = [];
+    if (comboKind === 'charge') {
+      const giantR = isGiant(f);
+      for (const o of st.figures) {
+        if (o.ko || o.team === f.team) continue;
+        if (areAdj(st, dest, o.pos)) { res.push({ target: o, los: { clear: true, hindered: false } }); continue; }
+        if (giantR) {
+          const d = gDist(dest, o.pos);
+          if (d >= 1 && d <= 2) {
+            const los = checkLoS(st, dest, o.pos, getLoSIgnoreIds(st, f, o));
+            if (los.clear) res.push({ target: o, los });
+          }
+        }
+      }
+      return res;
+    }
+    const bp = ROSTER[f.bpId];
+    if (!bp || bp.range <= 0) return [];
+    if (st.figures.some(o => !o.ko && o.team !== f.team && areAdj(st, dest, o.pos))) return [];
+    for (const o of st.figures) {
+      if (o.ko || o.team === f.team) continue;
+      const d = gDist(dest, o.pos);
+      if (d === 0 || d > bp.range) continue;
+      const tt = st.tiles[o.pos.y]?.[o.pos.x];
+      if (!tt) continue;
+      if (tt.terrain === 'hindering' && hasPower(st, o, 'stealth')) continue;
+      const los = checkLoS(st, dest, o.pos, getLoSIgnoreIds(st, f, o));
+      if (los.clear) res.push({ target: o, los });
+    }
+    return res;
+  }
+
+  function classifyComboReachable(st, f, reachPaths, comboKind) {
+    const out = new Map();
+    for (const [k, path] of reachPaths.entries()) {
+      const dest = path[path.length - 1];
+      const targets = getComboTargetsFromPos(st, f, dest, comboKind);
+      let tier = 'move';
+      if (targets.some(t => !t.los.hindered)) tier = 'clear';
+      else if (targets.length > 0) tier = 'hindered';
+      out.set(k, { coord: dest, tier, targets });
+    }
+    return out;
+  }
+
   function getOutwitPowers(st, t) {
     if (isCosmicEntity(t)) return [];
     const c = getClick(t);
@@ -3025,18 +3072,21 @@
       layout(location = 0) in vec3 aPos;
       layout(location = 2) in vec2 aUv;
       layout(location = 3) in vec3 aInstPos;
+      layout(location = 4) in vec4 aInstCol;
 
       uniform mat4 uViewProj;
       out vec2 vUv;
+      out vec4 vCol;
       void main() {
         vUv = aUv;
+        vCol = aInstCol;
         vec3 wp = vec3(aPos.x * 0.92 + aInstPos.x, aInstPos.y, aPos.z * 0.92 + aInstPos.z);
         gl_Position = uViewProj * vec4(wp, 1.0);
       }`,
       `#version 300 es
       precision highp float;
       in vec2 vUv;
-      uniform vec4 uColor;
+      in vec4 vCol;
       uniform float uTime;
       out vec4 fragColor;
       void main() {
@@ -3044,13 +3094,12 @@
         float e = min(edge.x, edge.y);
         float border = 1.0 - smoothstep(0.035, 0.085, e);
         float pulse = 0.88 + 0.12 * sin(uTime * 4.5);
-        float a = (0.28 + border * 0.56) * uColor.a * pulse;
-        fragColor = vec4(uColor.rgb * (1.0 + border * 0.35), clamp(a, 0.0, 0.92));
+        float a = (0.28 + border * 0.56) * vCol.a * pulse;
+        fragColor = vec4(vCol.rgb * (1.0 + border * 0.35), clamp(a, 0.0, 0.92));
       }`
     );
     hlInstLoc = {
       uViewProj: gl.getUniformLocation(hlInstProg, 'uViewProj'),
-      uColor: gl.getUniformLocation(hlInstProg, 'uColor'),
       uTime: gl.getUniformLocation(hlInstProg, 'uTime'),
     };
   }
@@ -3630,8 +3679,10 @@
     gl.bindBuffer(gl.ARRAY_BUFFER, unitQuad.uvBuf);
     gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 0, 0);
     gl.bindBuffer(gl.ARRAY_BUFFER, hlInstBuf);
-    gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 3, gl.FLOAT, false, 12, 0);
+    gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 3, gl.FLOAT, false, 28, 0);
     gl.vertexAttribDivisor(3, 1);
+    gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 4, gl.FLOAT, false, 28, 12);
+    gl.vertexAttribDivisor(4, 1);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, unitQuad.idxBuf);
     gl.bindVertexArray(null);
     return vao;
@@ -5027,8 +5078,10 @@
   let comboUseEE = false;
   let pendingOutwitTargetId = null;
   let reachablePaths = new Map();
+  let comboTilePreviews = new Map();
   let targetSet = new Set();
   let hoveredFigId = null;
+  let hoveredCoord = null;
   let animating = false;
   let autoEndingTurn = false;
   let autoEndReason = 'done';
@@ -5374,14 +5427,17 @@
   }
 
   function ensureHighlightInstanceBuffer() {
-    const key = `${state.mapId}|${W}x${H}|${reachableVersion}`;
+    const selFig = selectedId ? getFig(state, selectedId) : null;
+    const isPhase = mode === 'move' && selFig && hasPower(state, selFig, 'phasing');
+    const key = `${state.mapId}|${W}x${H}|${mode}|${isPhase ? 1 : 0}|${reachableVersion}`;
     if (key === hlCachedKey) return hlCachedCount;
     hlCachedKey = key;
     const n = reachablePaths.size;
     hlCachedCount = n;
     if (n === 0) return 0;
-    const arr = new Float32Array(n * 3);
+    const arr = new Float32Array(n * 7);
     let idx = 0;
+    const isCombo = mode === 'charge_move' || mode === 'running_shot_move';
     for (const k of reachablePaths.keys()) {
       const comma = k.indexOf(',');
       const gx = Number(k.slice(0, comma));
@@ -5389,11 +5445,24 @@
       const tile = state.tiles[gy]?.[gx];
       if (!tile) continue;
       const p = gridToWorld({ x: gx, y: gy }, tile.elev);
+      let r = 0.13, g = 0.83, b = 0.93, a = 0.82;
+      if (isCombo) {
+        const preview = comboTilePreviews.get(k);
+        if (preview?.tier === 'clear') { r = 0.13; g = 0.80; b = 0.39; a = 0.92; }
+        else if (preview?.tier === 'hindered') { r = 0.96; g = 0.62; b = 0.04; a = 0.90; }
+        else { r = 0.22; g = 0.74; b = 0.97; a = 0.44; }
+      } else if (isPhase) {
+        r = 0.75; g = 0.52; b = 0.99; a = 0.84;
+      }
       arr[idx++] = p.x;
       arr[idx++] = p.y + 0.018;
       arr[idx++] = p.z;
+      arr[idx++] = r;
+      arr[idx++] = g;
+      arr[idx++] = b;
+      arr[idx++] = a;
     }
-    hlCachedCount = idx / 3;
+    hlCachedCount = idx / 7;
     gl.bindBuffer(gl.ARRAY_BUFFER, hlInstBuf);
     gl.bufferData(gl.ARRAY_BUFFER, arr.subarray(0, idx), gl.STATIC_DRAW);
     return hlCachedCount;
@@ -6011,21 +6080,26 @@
       gl.drawElements(gl.TRIANGLES, unitQuad.count, gl.UNSIGNED_SHORT, 0);
     }
 
-    // Glowing board tile highlights (1 single WebGL2 hardware-instanced draw call!)
+    // Glowing board tile highlights (1 single WebGL2 hardware-instanced draw call with per-tile RGBA!)
     if (!inspectMode && reachablePaths.size > 0) {
       const hlCount = ensureHighlightInstanceBuffer();
       if (hlCount > 0) {
         gl.useProgram(hlInstProg);
         gl.uniformMatrix4fv(hlInstLoc.uViewProj, false, viewProjMat);
         gl.uniform1f(hlInstLoc.uTime, elapsed);
-        if (mode === 'charge_move') gl.uniform4f(hlInstLoc.uColor, 0.96, 0.62, 0.04, 0.85);
-        else gl.uniform4f(hlInstLoc.uColor, 0.13, 0.83, 0.93, 0.82);
         gl.bindVertexArray(hlInstVao);
         gl.drawElementsInstanced(gl.TRIANGLES, unitQuad.count, gl.UNSIGNED_SHORT, 0, hlCount);
         gl.useProgram(texProg);
         gl.bindVertexArray(unitQuad.vao);
       }
     }
+
+    const comboHover = !inspectMode && (mode === 'charge_move' || mode === 'running_shot_move') && hoveredCoord
+      ? comboTilePreviews.get(keyOf(hoveredCoord)) || null
+      : null;
+    const comboHoverTargetIds = comboHover && comboHover.targets.length > 0
+      ? new Set(comboHover.targets.map(t => t.target.id))
+      : null;
 
     // Pulsing Gold Selection Halo, Target Halos & Shockwave Rings!
     gl.uniform1i(texLoc.uMode, 2);
@@ -6039,9 +6113,11 @@
         gl.uniform4f(texLoc.uColor, 0.98, 0.80, 0.08, 0.95);
         gl.drawElements(gl.TRIANGLES, unitQuad.count, gl.UNSIGNED_SHORT, 0);
       }
-      if (targetSet.has(f.id)) {
+      if (targetSet.has(f.id) || (comboHoverTargetIds && comboHoverTargetIds.has(f.id))) {
         const s = (1.17 + Math.sin(elapsed * 7.5) * 0.07) * r.scale;
-        const col = mode === 'perplex_target' ? [0.52, 0.80, 0.09] : mode === 'outwit_target' ? [0.96, 0.25, 0.37] : [0.94, 0.27, 0.27];
+        const col = comboHoverTargetIds && comboHoverTargetIds.has(f.id)
+          ? [0.98, 0.80, 0.08]
+          : mode === 'perplex_target' ? [0.52, 0.80, 0.09] : mode === 'outwit_target' ? [0.96, 0.25, 0.37] : [0.94, 0.27, 0.27];
         mat4TRS(tmpMat4A, r.x, r.y + 0.018, r.z, 0, 0, 0, s, 1, s);
         gl.uniformMatrix4fv(texLoc.uModel, false, tmpMat4A);
         gl.uniform4f(texLoc.uColor, col[0], col[1], col[2], 0.96);
@@ -6108,7 +6184,8 @@
     // =======================================================================
     const hasAimLoS = !inspectMode && selectedId && hoveredFigId && hoveredFigId !== selectedId &&
       (mode === 'ranged_attack' || mode === 'energy_explosion_attack' || mode === 'running_shot_attack' || mode === 'perplex_target' || mode === 'outwit_target');
-    const hasOverlayWork = hasAimLoS ||
+    const hasComboPreviewLoS = Boolean(comboHover && comboHover.targets.length > 0);
+    const hasOverlayWork = hasAimLoS || hasComboPreviewLoS ||
       beams.length > 0 || lightningBolts.length > 0 || webLines.length > 0 || slashArcs.length > 0;
     if (!hasOverlayWork) {
       hideIdleOverlay();
@@ -6121,7 +6198,7 @@
     }
     octx.clearRect(0, 0, viewW, viewH);
 
-    // 1. Live 3D Line-of-Sight Laser Sightline when aiming
+    // 1. Live 3D Line-of-Sight Laser Sightline when aiming (or previewing Charge/Running Shot landing square!)
     if (hasAimLoS) {
       const a = getFig(state, selectedId), b = getFig(state, hoveredFigId);
       const ra = rigs.get(selectedId), rb = rigs.get(hoveredFigId);
@@ -6129,6 +6206,16 @@
         const los = evalTargetLoS(state, a, b, mode === 'perplex_target' || mode === 'outwit_target');
         const col = !los.clear ? '#ef4444' : los.hindered ? '#f59e0b' : '#22c55e';
         drawLine2D({ x: ra.x, y: ra.y + 0.85, z: ra.z }, { x: rb.x, y: rb.y + 0.85, z: rb.z }, 0.035, col, { glow: true, glowBlur: 12, minPx: 2.6 });
+      }
+    } else if (hasComboPreviewLoS) {
+      const tile = state.tiles[comboHover.coord.y]?.[comboHover.coord.x];
+      const fp = gridToWorld(comboHover.coord, tile ? tile.elev : 0);
+      const fromPt = { x: fp.x, y: fp.y + 0.78, z: fp.z };
+      for (const t of comboHover.targets) {
+        const rb = rigs.get(t.target.id);
+        if (!rb) continue;
+        const col = t.los.hindered ? '#f59e0b' : '#22c55e';
+        drawLine2D(fromPt, { x: rb.x, y: rb.y + 0.85, z: rb.z }, 0.028, col, { glow: true, glowBlur: 10, alpha: 0.84, minPx: 2.2 });
       }
     }
 
@@ -6838,6 +6925,7 @@
     selectedMultiTargets = [];
     if (newMode !== 'outwit_power') pendingOutwitTargetId = null;
     reachablePaths.clear();
+    comboTilePreviews.clear();
     targetSet.clear();
     reachableVersion++;
     const f = selectedId ? getFig(state, selectedId) : null;
@@ -6845,7 +6933,13 @@
     const stats = effStats(state, f);
 
     if (mode === 'move') reachablePaths = getReachable(state, f);
-    else if (mode === 'charge_move' || mode === 'running_shot_move') reachablePaths = getReachable(state, f, Math.ceil(stats.speed / 2));
+    else if (mode === 'charge_move') {
+      reachablePaths = getReachable(state, f, Math.ceil(stats.speed / 2));
+      comboTilePreviews = classifyComboReachable(state, f, reachablePaths, 'charge');
+    } else if (mode === 'running_shot_move') {
+      reachablePaths = getReachable(state, f, Math.ceil(stats.speed / 2));
+      comboTilePreviews = classifyComboReachable(state, f, reachablePaths, 'running_shot');
+    }
     else if (mode === 'close_attack' || mode === 'blades_attack' || mode === 'charge_attack') getCloseTargets(state, f).forEach(t => targetSet.add(t.id));
     else if (mode === 'ranged_attack' || mode === 'energy_explosion_attack' || mode === 'running_shot_attack') getRangedTargets(state, f).forEach(({ target }) => targetSet.add(target.id));
     else if (mode === 'perplex_target') getSupportTargets(state, f, perplexOpt.delta < 0).forEach(t => targetSet.add(t.id));
@@ -7131,6 +7225,7 @@
         const rect = canvas.getBoundingClientRect();
         const pick = pickAt(e.clientX - rect.left, e.clientY - rect.top);
         hoveredFigId = pick.figureId;
+        hoveredCoord = pick.coord;
       }
       return;
     }
@@ -7274,9 +7369,9 @@
         : null;
       const hints = {
         move: `Tap a glowing tile to move${baTxt}`,
-        charge_move: `CHARGE: Tap gold tile, then Strike/Quake!${baTxt}`,
+        charge_move: `CHARGE: Green = Strike • Blue = Move${baTxt}`,
         charge_attack: comboUseBlades ? 'CHARGE BLADES: Tap foe to roll 1d6!' : 'CHARGE: Tap foe (or pick Blades/Quake)!',
-        running_shot_move: `RUNNING SHOT: Tap cyan tile, then fire!${baTxt}`,
+        running_shot_move: `RUN SHOT: Green = Clear • Amber = Cover • Blue = Move${baTxt}`,
         running_shot_attack: multiTxt || (comboUseEE ? 'RUN SHOT EEX: Tap target (2 dmg + splash)!' : 'RUN SHOT: Tap target in LoS!'),
         close_attack: 'Tap a pulsing enemy in reach to clash!',
         blades_attack: 'BLADES: Tap foe to roll 1d6 damage!',
@@ -8582,8 +8677,10 @@
     comboUseBlades = false;
     comboUseEE = false;
     hoveredFigId = null;
+    hoveredCoord = null;
     previewClick = null;
     reachablePaths.clear();
+    comboTilePreviews.clear();
     targetSet.clear();
     reachableVersion++;
     document.getElementById('action-subrow')?.classList.add('hidden');
